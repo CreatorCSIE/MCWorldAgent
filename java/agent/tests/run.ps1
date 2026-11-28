@@ -97,6 +97,14 @@ New-Item -ItemType Directory -Force "$O\a2out12a" | Out-Null
   "$T\src\com\mcworldagent\agent\A2Table12FamilyTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite 12a javac failed' }
 
+# [Alpha a1.1 子带批 2026-11-28 L-18] 三版家族批（TARGETS_110 新组 nt 断代+
+# a1.1.2→TARGETS_1121 复用+两参 LOAD_WORLD 冒烟）
+New-Item -ItemType Directory -Force "$O\a2out11a" | Out-Null
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\a2out11a" `
+  "$T\src\com\mcworldagent\agent\A2TableTest.java" `
+  "$T\src\com\mcworldagent\agent\A2Table11FamilyTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'suite 11a javac failed' }
+
 # ---- B5 loader + snapshot tools + guard batch ----
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
   "$T\src\com\mcworldagent\agent\B5LoaderTest.java" "$T\src\com\mcworldagent\agent\GuardTest.java" `
@@ -171,6 +179,10 @@ Invoke-Test 'com.mcworldagent.agent.A2Table18Pre1FamilyTest' `
 # a1.2.5 五版 vs 终账锚 61 槽+mobClasses 9+mob=fb 在册+WORLD_CTOR+跨组零钩+ASM 冒烟）
 Invoke-Test 'com.mcworldagent.agent.A2Table12FamilyTest' `
   "$O\a2out12a;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table12FamilyTest' @()
+# Alpha a1.1 子带批（2026-11-28 全覆盖批产 L-18: TinyAnchor 直建 a1.1.0-1/-2+
+# a1.1.2 三版 vs 终账锚 58 槽+mob=ek+TARGETS_110/1121 复用+两参 LOAD 冒烟）
+Invoke-Test 'com.mcworldagent.agent.A2Table11FamilyTest' `
+  "$O\a2out11a;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table11FamilyTest' @()
 # b1.5_01 trio (2026-11-28 转正批: builtin build1501()+TARGETS_1501 in, InjectSmoke added;
 # A2Table1501Test keeps injectTable as anchor-regression leg after builtin cross-check)
 $cp1501 = "$O\a2out1501;out\classes;libs\asm-9.7.jar"

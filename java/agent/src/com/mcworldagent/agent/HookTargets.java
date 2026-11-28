@@ -387,6 +387,25 @@ public final class HookTargets {
     };
 
     /**
+     * a1.1.0-1/-2 钩组（Alpha a1.1 子带批 L-18 2026-11-28，两件同映射共用）。
+     * vs TARGETS_1121 唯一断代=SAVE_WORLD desc nu→**nt**（IProgress 字母）；
+     * LOAD_WORLD 两参形 ENTRY 沿用（a1.2 起三参 EXIT 断代反向）。
+     * a1.1.2 与 a1.1.2_01 全同形=直接复用 TARGETS_1121。
+     */
+    public static final Target[] TARGETS_110 = {
+        new Target("cn", "a", "(Lnt;)V",
+                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
+        new Target("cn", "<init>", "(Ljava/io/File;Ljava/lang/String;)V",
+                0x0001, 1, ENTRY, WORLD_CTOR, "World.<init>(File,String)"),
+        new Target("net/minecraft/client/Minecraft", "a", "(Lcn;Ljava/lang/String;)V",
+                0x0001, 1, ENTRY, LOAD_WORLD, "Minecraft.loadWorld(World,String)"),
+        new Target("net/minecraft/client/Minecraft", "i", "()V",
+                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
+        new Target("lu", "a", "(FZII)V",
+                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
+    };
+
+    /**
      * b1.9-pre2 钩组（Beta 1.9 pre-release 2，活体测试转正批 2026-11-25）。
      * 锚库 java/agent/registry/fingerprints/b1.9-pre2.json hooks 段四节对榫
      * （A2Table19pre2 五项全中纪律断言）；取证=%TEMP%\mcaut\exp\b19pre2\。
@@ -626,6 +645,11 @@ public final class HookTargets {
         GROUPS.put("a1.2.3_02", TARGETS_123);
         GROUPS.put("a1.2.3_04", TARGETS_123);
         GROUPS.put("a1.2.5", TARGETS_125);
+        // Alpha a1.1 子带批（L-18 2026-11-28）：a1.1.0 两件新组（nt 断代）；
+        // a1.1.2 与转正件 a1.1.2_01 全同形=TARGETS_1121 复用。
+        GROUPS.put("a1.1.0-1", TARGETS_110);
+        GROUPS.put("a1.1.0-2", TARGETS_110);
+        GROUPS.put("a1.1.2", TARGETS_1121);
     }
 
     private static volatile Map<String, List<Target>> BY_CLASS = index(TARGETS_0327);

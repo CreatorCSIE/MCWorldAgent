@@ -79,7 +79,7 @@ public final class GuardTest {
         List<VersionTable> lenient = FingerprintLoader.loadAll();
         eq("lenient size", Integer.valueOf(2), Integer.valueOf(lenient.size()));
 
-        // ---------- B. 35 JSON 闸（扩版首波 +3 锚：b1.5_01/b1.9-pre2/b1.3_01；V-1 批 +1 锚：b1.4_01；V-6 批 +1 锚：b1.6；全覆盖批产 +6 锚：b1.6.1-1.6.6 SlotVerify 草稿；b1.7 带批 +3 锚：b1.7/b1.7_01/b1.7.2 SlotVerify v2.1 草稿；b1.8 带批 +1 锚：b1.8-pre2 SlotVerify v2.1 草稿——b1.8.json 系替换旧 F6 转写 draft 件数不变；b1.9-pre 带批 +4 锚：b1.9-pre1/b1.9-pre3-1402/b1.9-pre3-1350/b1.9-pre5 TinyAnchor 直建+SlotVerify 继承终账；b1.8-pre1 取证批 +2 锚：b1.8-pre1-1/b1.8-pre1-2 TinyAnchor 直建终账=L-14 留案翻正；Alpha a1.2 子带批 +5 锚：a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5 TinyAnchor 直建终账） ----------
+        // ---------- B. 35 JSON 闸（扩版首波 +3 锚：b1.5_01/b1.9-pre2/b1.3_01；V-1 批 +1 锚：b1.4_01；V-6 批 +1 锚：b1.6；全覆盖批产 +6 锚：b1.6.1-1.6.6 SlotVerify 草稿；b1.7 带批 +3 锚：b1.7/b1.7_01/b1.7.2 SlotVerify v2.1 草稿；b1.8 带批 +1 锚：b1.8-pre2 SlotVerify v2.1 草稿——b1.8.json 系替换旧 F6 转写 draft 件数不变；b1.9-pre 带批 +4 锚：b1.9-pre1/b1.9-pre3-1402/b1.9-pre3-1350/b1.9-pre5 TinyAnchor 直建+SlotVerify 继承终账；b1.8-pre1 取证批 +2 锚：b1.8-pre1-1/b1.8-pre1-2 TinyAnchor 直建终账=L-14 留案翻正；Alpha a1.2 子带批 +5 锚：a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5 TinyAnchor 直建终账；Alpha a1.1 子带批 +3 锚：a1.1.0-1/a1.1.0-2/a1.1.2 TinyAnchor 直建终账） ----------
         File[] all = fpDir.listFiles();
         List<File> jsons = new ArrayList<File>();
         for (File f : all) {
@@ -87,7 +87,7 @@ public final class GuardTest {
                 jsons.add(f);
             }
         }
-        eq("json count", Integer.valueOf(40), Integer.valueOf(jsons.size()));
+        eq("json count", Integer.valueOf(43), Integer.valueOf(jsons.size()));
         int marked = 0;
         for (File f : jsons) {
             String text = readUtf8(f);

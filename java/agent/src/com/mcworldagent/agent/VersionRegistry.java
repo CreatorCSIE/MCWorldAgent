@@ -128,6 +128,16 @@ public final class VersionRegistry {
     private static final VersionTable T_123_04 = derive123("a1.2.3_04", "7f60cb9d0d40af20001d15287b78aa26a217a910");
     private static final VersionTable T_125 = build125();
 
+    // 全覆盖批产 Alpha a1.1 子带批转正（2026-11-28，L-18）：a1.1.0-1/-2+a1.1.2
+    // 三版=TinyAnchor 直建终账锚（a1.1.0-1/-2 互查全等=同映射；a1.1.2 与
+    // a1.1.2_01 转正件全同形=TARGETS_1121 钩组复用）。specA11=a1.1.2_01 表 dump
+    // +genspec v1.1.1 tiny+MCP 稳定名修正 7 槽，回灌校准逐槽全等+mob=ek 全等。
+    // a1.1.0 断代：IProgress nu→nt（saveWorldDesc）+pig mu；a1.1.2=pig mv 其余
+    // 同 1121。LOAD_WORLD 两参形 a(Lcn;String;)V ENTRY（a1.2 起三参断代反向）。
+    private static final VersionTable T_110_1 = build110();
+    private static final VersionTable T_110_2 = derive1102();
+    private static final VersionTable T_112 = build112();
+
     private static final Map<String, VersionTable> BY_ID = new HashMap<String, VersionTable>();
     private static final Map<String, VersionTable> BY_SHA1 = new HashMap<String, VersionTable>();
 
@@ -135,7 +145,8 @@ public final class VersionRegistry {
         VersionTable[] tables = { T_0327, T_0618, T_0629, T_1121, T_120, T_1202, T_173, T_181, T_19pre2, T_19pre3, T_1501, T_1401, T_16,
                 T_161, T_162, T_163, T_164, T_165, T_166, T_17, T_17_01, T_172, T_18, T_18pre2,
                 T_19pre1, T_19pre3_1350, T_19pre5, T_18pre1_1, T_18pre1_2,
-                T_123, T_123_01, T_123_02, T_123_04, T_125 };
+                T_123, T_123_01, T_123_02, T_123_04, T_125,
+                T_110_1, T_110_2, T_112 };
         for (VersionTable t : tables) {
             BY_ID.put(t.versionId, t);
             BY_SHA1.put(t.jarSha1, t);
@@ -2885,6 +2896,159 @@ public final class VersionRegistry {
         t.saveWorldDesc = "(Lpt;)V";
         t.mobClasses.put("pig", "oo");
         t.mobClasses.put("zombie", "ns");
+        return t;
+    }
+
+    /** a1.1.0-1 内建表——Alpha a1.1 子带（L-18 2026-11-28，TinyAnchor 直建）。
+     *  值源=锚库 a1.1.0-1.json（PASS=57 零 MISS；specA11 回灌 a1.1.2_01 校准
+     *  逐槽全等=产线自证）。a1.1 结构面：World=cn 直读（无 WorldInfo——time c/
+     *  seed u/spawn o-p-q/difficulty l）；Entity=kh pos ak-ar 群+healthF=E+
+     *  iframesF=aW；IProgress nu→**nt**（a1.1.0 断代，a1.1.2 回 nu）；
+     *  entityListM=i（a1.2=k 断代）；LOAD_WORLD=两参形 a(Lcn;String;)V ENTRY
+     *  （a1.2 起三参断代反向）；mob=ek concrete 在册；getbiome UNSUPPORTED
+     *  （biomeNameF 未钉随 T_1121 表）。saveNullArgOk=null 禁假绿。 */
+    private static VersionTable build110() {
+        VersionTable t = new VersionTable();
+        t.versionId = "a1.1.0-1";
+        t.family = "G3"; // 扁平散件+未混淆主类（G3-alpha，a1.1.2_01 同族）
+        t.blockClassG = "ly"; // Block 类（v1.1.0/v1.1.1 tiny 同字母）
+        t.jarSha1 = "ea8db151ce4d1b2d4c60beb6ebc0abb65e8d7444"; // 实算对榫
+
+        // World 写读面（cn）
+        t.setBlockM = "d";
+        t.getBlockM = "a";
+        t.getMetaM = "e";
+        t.setMetaSilentM = "b"; // setBlockMetadataWithNotify (IIII)V
+        t.getLightM = "j";
+        t.teGetM = "b";
+        t.playSoundM = "a";
+        t.spawnEntityM = "a";
+        t.setEntityDeadM = "d";
+        t.entityListM = "i";   // ⚠️ a1.2=k 断代
+        t.explodeM = "a";
+        t.saveWorldM = "a";    // a(Lnt;)V public 包装（IProgress nt，1.1.2 回 nu）
+        t.saveWorldDesc = "(Lnt;)V";
+        t.difficultyF = "l";
+        t.playerListF = "k";
+        // World 直读面（无 WorldInfo——宿主=World）
+        t.worldTimeF = "c";
+        t.randSeedF = "u";
+        t.spawnXF = "o";
+        t.spawnYF = "p";
+        t.spawnZF = "q";
+        // Entity 定位面（kh）
+        t.entityClassG = "kh";
+        t.setPosRotM = "b";
+        t.setPosRotDesc = "(DDDFF)V";
+        t.posXF = "ak";
+        t.posYF = "al";
+        t.posZF = "am";
+        t.motXF = "an";
+        t.motYF = "ao";
+        t.motZF = "ap";
+        t.yawF = "aq";
+        t.pitchF = "ar";
+        t.healthF = "E";
+        t.iframesF = "aW";
+        // 物品栏面（EP=dm/InventoryPlayer=ev/ItemStack=fp 随 tiny）
+        t.invF = "b";
+        t.invMainF = "a";
+        t.invArmorF = "b";
+        t.invCurF = "d";
+        t.isCountF = "a";
+        t.isIdF = "c";
+        t.isDmgF = "d";
+        t.addStackM = "a";     // addItemStackToInventory(Lev/fp;)Z
+        t.itemClassG = "di";
+        t.itemsF = "c";
+        t.itemEntityG = "dx";
+        t.entityListClassG = "ew";
+        t.entityListLookupM = "b";
+        // 结构缺位 null 群（随 T_1121 表形态：biome 名未钉+TE/XP/效果/饥饿/
+        // gamemode/sleep/hud 字段面 alpha 缺位）
+        t.getWorldInfoM = null;
+        t.rainStrF = null;
+        t.thunderStrF = null;
+        t.wiSetRainM = null;
+        t.wiSetThunderM = null;
+        t.gameTypeF = null;
+        t.biomeWcmM = null;
+        t.biomeAtM = null;
+        t.biomeNameF = null;
+        t.sleepInBedM = null;
+        t.wakeUpM = null;
+        t.capSleep = Boolean.FALSE;
+        t.sleepOkF = null;
+        t.hudPlayerF = null;
+        t.hudFontF = null;
+        t.hudSettingsF = null;
+        t.hudDebugGateF = null;
+        t.hudXyzPaint = Boolean.FALSE;
+        t.invSizeM = null;
+        t.invGetM = null;
+        t.invSetM = null;
+        t.teBurnF = null;
+        t.teCookF = null;
+        t.xpF = null;
+        t.xpLevelF = null;
+        t.playerLevelF = null;
+        t.scoreF = null;
+        t.xpCooldownF = null;
+        t.addXpM = null;
+        t.increaseLevelM = null;
+        t.xpOrbClassG = null;
+        t.addEffectM = null;
+        t.removeEffectM = null;
+        t.clearEffectsM = null;
+        t.effectsMapF = null;
+        t.potionClassG = null;
+        t.potionEffectClassG = null;
+        t.foodStatsM = null;
+        t.foodStatsClassG = null;
+        t.capXp = Boolean.FALSE;
+        t.capEffect = Boolean.FALSE;
+        t.capHunger = Boolean.FALSE;
+        t.capWeather = Boolean.FALSE;
+        t.capGamemode = Boolean.FALSE;
+        t.saveNullArgOk = null; // 未取证（禁假绿）
+        t.playerF = null;
+        t.entityTypeM = null;
+        t.light6M = null;
+        t.observersF = null;
+        t.scatterClassG = null;
+        t.idCrops = null;
+        t.idSapling = null;
+        t.cropsRipeMeta = null;
+        // mob 表（mob=ek concrete 在册）
+        t.mobClasses.put("pig", "mu");
+        t.mobClasses.put("sheep", "bo");
+        t.mobClasses.put("creeper", "dd");
+        t.mobClasses.put("skeleton", "cw");
+        t.mobClasses.put("zombie", "mb");
+        t.mobClasses.put("spider", "ax");
+        t.mobClasses.put("tnt", "jd");
+        t.mobClasses.put("giant", "hl");
+        t.mobClasses.put("mob", "ek");
+        return t;
+    }
+
+    /** a1.1.0-2 派生——与 a1.1.0-1 互查 58 键全等=同映射两构建（derive 配方）。 */
+    private static VersionTable derive1102() {
+        VersionTable t = build110();
+        t.versionId = "a1.1.0-2";
+        t.jarSha1 = "66e8319d9b34662cdaf985ec3c1e0e926fcad46e"; // 实算对榫
+        return t;
+    }
+
+    /** a1.1.2 内建表——build110 两 delta（IProgress nt→nu 回 1121 形+pig mu→mv）；
+     *  钩四项六元组与 TARGETS_1121 全等=钩组复用（GROUPS a1.1.2→TARGETS_1121）。
+     *  锚库=a1.1.2.json（tiny=v1.1.1）。 */
+    private static VersionTable build112() {
+        VersionTable t = build110();
+        t.versionId = "a1.1.2";
+        t.jarSha1 = "f9b4b66f9c18bf4800d80f1c8865a837f92c6105"; // 实算对榫
+        t.saveWorldDesc = "(Lnu;)V";
+        t.mobClasses.put("pig", "mv");
         return t;
     }
 }
