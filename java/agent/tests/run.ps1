@@ -113,6 +113,12 @@ New-Item -ItemType Directory -Force "$O\a2outinf" | Out-Null
   "$T\src\com\mcworldagent\agent\A2TableInfdevEarlyTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite inf javac failed' }
 
+# [Alpha a1.0.x 子带批 2026-11-28 L-21] 六版运行时 JSON 家族对榫（同 B5 路线）
+New-Item -ItemType Directory -Force "$O\a2outa10" | Out-Null
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\a2outa10" `
+  "$T\src\com\mcworldagent\agent\A2TableA10FamilyTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'suite a10 javac failed' }
+
 # ---- B5 loader + snapshot tools + guard batch ----
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
   "$T\src\com\mcworldagent\agent\B5LoaderTest.java" "$T\src\com\mcworldagent\agent\GuardTest.java" `
@@ -199,6 +205,9 @@ Invoke-Test 'com.mcworldagent.agent.A2TableInfdevFamilyTest' `
 # 钉值+hooks 六元组+mobs 8 键+跨组隔离+基线不回退）
 Invoke-Test 'com.mcworldagent.agent.A2TableInfdevEarlyTest' `
   "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableInfdevEarlyTest' @()
+# Alpha a1.0.x 子带批（2026-11-28 L-21: TinyAnchor specA10 直建六版运行时 JSON）
+Invoke-Test 'com.mcworldagent.agent.A2TableA10FamilyTest' `
+  "$O\a2outa10;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableA10FamilyTest' @()
 # b1.5_01 trio (2026-11-28 转正批: builtin build1501()+TARGETS_1501 in, InjectSmoke added;
 # A2Table1501Test keeps injectTable as anchor-regression leg after builtin cross-check)
 $cp1501 = "$O\a2out1501;out\classes;libs\asm-9.7.jar"
