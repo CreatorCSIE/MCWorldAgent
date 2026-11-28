@@ -647,7 +647,9 @@ public class TinyAnchor {
                 report.add("MISS mob." + e.getKey() + " " + deobfCls);
             }
         }
-        mobs.put("mob", null);
+        if (!mobs.containsKey("mob")) {
+            mobs.put("mob", null);
+        }
         ops.put("mobClasses", mobs);
 
         Map<String, Object> hooks = new LinkedHashMap<String, Object>();
@@ -806,6 +808,92 @@ public class TinyAnchor {
         return c;
     }
 
+    // ===== dump：硬编码表+GROUPS 钩组→锚 JSON 形（老 B5 代锚 a1.2.0/a1.1.2_01 的
+    // JSON ops 段空缺，genspec 输入改走内建表反射转写，零手抄） =====
+    @SuppressWarnings("unchecked")
+    static void dump(String versionId, String outPath) throws Exception {
+        com.mcworldagent.agent.VersionTable t =
+                com.mcworldagent.agent.VersionRegistry.byVersionId(versionId);
+        if (t == null) throw new RuntimeException("dump: no table for " + versionId);
+        java.lang.reflect.Field[] fs =
+                com.mcworldagent.agent.VersionTable.class.getDeclaredFields();
+        java.util.Arrays.sort(fs, new java.util.Comparator<java.lang.reflect.Field>() {
+            public int compare(java.lang.reflect.Field x, java.lang.reflect.Field y) {
+                return x.getName().compareTo(y.getName());
+            }
+        });
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\"versionId\":\"").append(versionId)
+          .append("\",\"jarSha1\":\"").append(t.jarSha1).append("\",\"ops\":{");
+        boolean first = true;
+        for (java.lang.reflect.Field f : fs) {
+            if (!java.lang.reflect.Modifier.isPublic(f.getModifiers())) continue;
+            String n = f.getName();
+            if (n.equals("versionId") || n.equals("jarSha1") || n.equals("family")
+                    || n.equals("mobClasses") || n.equals("hookSpecs")) continue;
+            Object v = f.get(t);
+            if (!first) sb.append(',');
+            first = false;
+            sb.append('"').append(n).append("\":");
+            if (v == null) sb.append("null");
+            else sb.append('"').append(v.toString()).append('"');
+        }
+        sb.append("},\"mobClasses\":{");
+        first = true;
+        java.lang.reflect.Field mf =
+                com.mcworldagent.agent.VersionTable.class.getDeclaredField("mobClasses");
+        mf.setAccessible(true);
+        java.util.Map<String, Object> mc = (java.util.Map<String, Object>) mf.get(t);
+        for (java.util.Map.Entry<String, Object> me : mc.entrySet()) {
+            if (!first) sb.append(',');
+            first = false;
+            sb.append('"').append(me.getKey()).append("\":");
+            if (me.getValue() == null) sb.append("null");
+            else sb.append('"').append(me.getValue().toString()).append('"');
+        }
+        sb.append("},\"hooks\":{");
+        java.lang.reflect.Field gf =
+                com.mcworldagent.agent.HookTargets.class.getDeclaredField("GROUPS");
+        gf.setAccessible(true);
+        java.util.Map<String, com.mcworldagent.agent.HookTargets.Target[]> groups =
+                (java.util.Map<String, com.mcworldagent.agent.HookTargets.Target[]>) gf.get(null);
+        com.mcworldagent.agent.HookTargets.Target[] arr = groups.get(versionId);
+        if (arr == null) throw new RuntimeException("dump: no GROUPS for " + versionId);
+        first = true;
+        for (com.mcworldagent.agent.HookTargets.Target tg : arr) {
+            String hid = hookKeyOf(tg.hookId);
+            boolean known = false;
+            for (String k : HOOK_KEYS) if (k.equals(hid)) known = true;
+            if (!known) continue;
+            if (!first) sb.append(',');
+            first = false;
+            sb.append('"').append(hid).append("\":{\"class\":\"").append(tg.className)
+              .append("\",\"method\":\"").append(tg.methodName)
+              .append("\",\"desc\":\"").append(tg.desc)
+              .append("\",\"access\":\"0x").append(Integer.toHexString(tg.access))
+              .append("\",\"expectedHits\":").append(tg.expectedHits)
+              .append(",\"injectMode\":\"").append(modeName(tg.injectMode))
+              .append("\",\"note\":\"dump\"}");
+        }
+        sb.append("}}");
+        java.io.OutputStream os = new java.io.FileOutputStream(outPath);
+        os.write(sb.toString().getBytes("UTF-8"));
+        os.close();
+        System.out.println("dump: " + versionId + " -> " + outPath);
+    }
+
+    static String modeName(int m) {
+        if (m == 1) return "ENTRY";
+        if (m == 2) return "ENTRY_AND_RESULT";
+        if (m == 4) return "EXIT";
+        return "MODE" + m;
+    }
+
+    /** hookId 值形（"save-world"）→ JSON 键形（"SAVE_WORLD"）——hookIdOf 逆映。 */
+    static String hookKeyOf(String id) {
+        return id == null ? null : id.toUpperCase().replace('-', '_');
+    }
+
     public static void main(String[] a) throws Exception {
         if (a.length >= 4 && a[0].equals("genspec")) {
             genspec(a[1], a[2], a[3]);
@@ -815,8 +903,13 @@ public class TinyAnchor {
             anchor(a[1], a[2], a[3], a[4], a[5]);
             return;
         }
+        if (a.length >= 3 && a[0].equals("dump")) {
+            dump(a[1], a[2]);
+            return;
+        }
         System.out.println("usage: TinyAnchor genspec <baseAnchor> <baseTiny> <outSpec>");
         System.out.println("   or: TinyAnchor anchor <spec> <targetTiny> <targetJar> <versionId> <outDraft>");
+        System.out.println("   or: TinyAnchor dump <versionId> <outAnchorJSON>");
         System.exit(2);
     }
 }
