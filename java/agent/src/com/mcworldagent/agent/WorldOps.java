@@ -459,15 +459,62 @@ public final class WorldOps {
         return worldInfoM == null ? world : worldInfoM.invoke(world);
     }
 
+    // [L-22 Infdev 早期段适配 2026-11-28] 字段类型自适应三腿：
+    // 0227-0325 worldTime/seed=**int**（%12000 循环，0327 起才 long）、
+    // spawn=**float**（0327 起 int）——long/int/float 统一读写。
+    // 既有带零行为变化（getType 分支走原路：long 带=getLong/setLong，
+    // int 带=getInt/setInt）。
+
+    private static long getLongV(Field f, Object o) throws Exception {
+        Class<?> t = f.getType();
+        if (t == Long.TYPE) {
+            return f.getLong(o);
+        }
+        if (t == Float.TYPE) {
+            return (long) f.getFloat(o);
+        }
+        return f.getInt(o);
+    }
+
+    private static void setLongV(Field f, Object o, long v) throws Exception {
+        Class<?> t = f.getType();
+        if (t == Long.TYPE) {
+            f.setLong(o, v);
+            return;
+        }
+        if (t == Float.TYPE) {
+            f.setFloat(o, (float) v);
+            return;
+        }
+        f.setInt(o, (int) v);
+    }
+
+    private static int getIntV(Field f, Object o) throws Exception {
+        Class<?> t = f.getType();
+        if (t == Float.TYPE) {
+            return (int) f.getFloat(o);
+        }
+        return f.getInt(o);
+    }
+
+    private static void setIntV(Field f, Object o, int v) throws Exception {
+        Class<?> t = f.getType();
+        if (t == Float.TYPE) {
+            f.setFloat(o, (float) v);
+            return;
+        }
+        f.setInt(o, v);
+    }
+
     /** 世界信息快照（op=getinfo，只读）：tick 边界执行=一致读。 */
     public static String getInfo(Object world) throws Exception {
         require("difficultyF", F_DIFFICULTY); // 0618 未钉→UNSUPPORTED（spec §3）
         Object wi = timeHolder(world);
-        long time = worldTime.getLong(wi);
-        long seed = randSeed.getLong(wi);
-        int sx = spawnX.getInt(wi);
-        int sy = spawnY.getInt(wi);
-        int sz = spawnZ.getInt(wi);
+        long time = getLongV(worldTime, wi);
+        long seed = getLongV(randSeed, wi);
+        int sx = getIntV(spawnX, wi);
+        int sy = getIntV(spawnY, wi);
+        int sz = getIntV(spawnZ, wi);
         int diff = difficulty.getInt(world);
         return "time=" + time + " spawnX=" + sx + " spawnY=" + sy + " spawnZ=" + sz
                 + " seed=" + seed + " difficulty=" + diff;
@@ -476,17 +523,17 @@ public final class WorldOps {
     /** 设置 worldTime（op=settime）。渲染每帧经 b(F) 实时读，无通知面；返回旧值供回滚。 */
     public static long setTime(Object world, long time) throws Exception {
         Object wi = timeHolder(world);
-        long old = worldTime.getLong(wi);
-        worldTime.setLong(wi, time);
+        long old = getLongV(worldTime, wi);
+        setLongV(worldTime, wi, time);
         return old;
     }
 
     /** 设置出生点（op=setspawn）。唯一消费方=EntityPlayer 构造器，下次进世界生效。 */
     public static void setSpawn(Object world, int x, int y, int z) throws Exception {
         Object wi = timeHolder(world);
-        spawnX.setInt(wi, x);
-        spawnY.setInt(wi, y);
-        spawnZ.setInt(wi, z);
+        setIntV(spawnX, wi, x);
+        setIntV(spawnY, wi, y);
+        setIntV(spawnZ, wi, z);
     }
 
     /**

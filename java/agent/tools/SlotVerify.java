@@ -378,6 +378,28 @@ public class SlotVerify {
         Map<String, Object> lw = (Map<String, Object>) hooks.get("LOAD_WORLD");
         // LOAD_WORLD desc=(LWorld;Ljava/lang/String;LEntityPlayer;)V——EP=最后一个 L 参
         String ep = lastArgLType((String) lw.get("desc"));
+        // [L-22 a1.0 带] 两参 LOAD 形（无 EP 参）回退=World.playerF 字段类型
+        // （a1.1 起三参 EXIT 形主路不变；playerF=null 或非法时维持原样）
+        if (ep == null || ep.startsWith("java/") || ep.equals(world)) {
+            String pf = (String) ops.get("playerF");
+            if (pf != null) {
+                String t = trimL(fieldType(world, pf));
+                if (t != null && !t.startsWith("java/")) {
+                    ep = t;
+                }
+            }
+        }
+        if (ep == null || ep.startsWith("java/") || ep.equals(world)) {
+            // [L-22 二腿] Minecraft.hudPlayerF（thePlayer）字段类型=EntityPlayer
+            String hp = (String) ops.get("hudPlayerF");
+            String mc = (String) ((Map<String, Object>) hooks.get("RUN_TICK")).get("class");
+            if (hp != null && mc != null) {
+                String t = trimL(fieldType(mc, hp));
+                if (t != null && !t.startsWith("java/") && !t.equals(world)) {
+                    ep = t;
+                }
+            }
+        }
         String gi = (String) ((Map<String, Object>) hooks.get("HUD_RENDER")).get("class");
         String entity = (String) ops.get("entityClassG");
         // EntityLiving=EntityPlayer 的超类（gq→lo；Entity 本身 extends Object）
