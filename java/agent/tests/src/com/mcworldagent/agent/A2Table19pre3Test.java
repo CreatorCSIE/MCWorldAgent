@@ -6,8 +6,8 @@ package com.mcworldagent.agent;
  * ②药水链槽逐值 vs T1 取证表（potcmp all-p3.txt javap 全量对榫，判决注释详
  *   VersionTable 药水链段/build19pre3 头注）；
  * ③TARGETS_19pre3 六元组对榫（class|name|desc|access|hits|mode）。
- * 无 JSON 锚（b1.9-pre3-1402.json 未建——内建表转正批，A2 对榫腿不适用）；
- * 无假件（最小转正不含写读面，形状复验留全 76 槽批）。
+ * 无假件（形状复验腿=全量升级批 A2Table19PreFamilyTest；本窗 JSON 锚已建
+ * b1.9-pre3-1402.json，100 槽对榫腿在 FamilyTest）。
  * 顺带复验 pre2 药水链槽已钉（同 op 双版依赖）+ 门控边界（其余版本 capPotionTest=null）。
  */
 public class A2Table19pre3Test {
@@ -80,13 +80,17 @@ public class A2Table19pre3Test {
         // worldPlayer 取玩家链
         eq("pre3 playerListF", "i", t.playerListF);               // uc.i（uc.a(Llu;)Z instanceof vj 对榫）
         eq("pre3 entityClassG", "lu", t.entityClassG);            // yv extends lu
-        // 最小转正边界：未取证槽必须 null（响亮 UNSUPPORTED 而非错值）
-        ok("pre3 最小转正: setBlockM null", t.setBlockM == null);
-        ok("pre3 最小转正: getBlockM null", t.getBlockM == null);
-        ok("pre3 最小转正: invF null", t.invF == null);
-        ok("pre3 最小转正: spawnEntityM null", t.spawnEntityM == null);
-        ok("pre3 最小转正: capXp null", t.capXp == null);
-        ok("pre3 最小转正: capHunger null", t.capHunger == null);
+        // TinyAnchor 全量升级批（2026-11-28）：原"最小转正边界=未取证槽必须 null"
+        // 段翻面——其余槽已全量钉满（锚库 b1.9-pre3-1402.json 对榫腿见
+        // A2Table19PreFamilyTest），本处复写关键钉值防回退。
+        eq("pre3 全量: setBlockM", "g", t.setBlockM);
+        eq("pre3 全量: getBlockM", "a", t.getBlockM);
+        eq("pre3 全量: invF", "ar", t.invF);
+        eq("pre3 全量: spawnEntityM", "a", t.spawnEntityM);
+        eq("pre3 全量: capXp", Boolean.TRUE, t.capXp);
+        eq("pre3 全量: capHunger", Boolean.TRUE, t.capHunger);
+        // saveNullArgOk FALSE 撤账（uc.a(ZLpr;)V 守卫 @14/@30 javap 实锤批）
+        eq("pre3 全量: saveNullArgOk", Boolean.TRUE, t.saveNullArgOk);
 
         // ---------- ③TARGETS_19pre3 六元组对榫 ----------
         HookTargets.Target[] g3 = HookTargets.TARGETS_19pre3;

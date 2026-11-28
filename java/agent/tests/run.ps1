@@ -1,4 +1,4 @@
-# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no &&)
+﻿# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no &&)
 # Archived 2026-11-22 from %TEMP%\mcaut (B5 test-infra archival batch). Suites:
 #   old 11 (A2 0618/0629/1121 + F1 RegistryEquals + VersionResolver)
 #   a1.2.0 trio, b1.2_02 trio, b1.7.3 trio, b1.8.1 trio
@@ -73,6 +73,14 @@ Compile-Trio '1501' @('A2Table1501Test', 'FakeOps1501Test', 'InjectSmoke1501Test
 Compile-Trio '1401' @('A2Table1401Test', 'FakeOps1401Test', 'InjectSmoke1401Test')
 Compile-Trio '16' @('A2Table16Test', 'FakeOps16Test', 'InjectSmoke16Test', 'A2Table16FamilyTest')
 
+# [b1.9-pre 带批 2026-11-28 L-15] TinyAnchor 家族批（无 trio 依赖——冒烟腿=
+# 逐版 ASM 合成实形，本带逐版独立映射无共用 a2out 件）
+New-Item -ItemType Directory -Force "$O\a2out19pre" | Out-Null
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\a2out19pre" `
+  "$T\src\com\mcworldagent\agent\A2TableTest.java" `
+  "$T\src\com\mcworldagent\agent\A2Table19PreFamilyTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'suite 19pre javac failed' }
+
 # ---- B5 loader + snapshot tools + guard batch ----
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
   "$T\src\com\mcworldagent\agent\B5LoaderTest.java" "$T\src\com\mcworldagent\agent\GuardTest.java" `
@@ -135,6 +143,10 @@ Invoke-Test 'com.mcworldagent.agent.A2Table17FamilyTest' `
 # TARGETS_181 复用+逐版织入冒烟；跑在 a2out181 件上=带内零断代同形实证）
 Invoke-Test 'com.mcworldagent.agent.A2Table18FamilyTest' `
   "$O\a2out181;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table18FamilyTest' @()
+# b1.9-pre 带家族批（2026-11-28 全覆盖批产 L-15: TinyAnchor 直建 pre1/pre3-1402/
+# pre5+SlotVerify 继承 pre3-1350 四版 vs 终账锚 100 槽+留案负判决+ASM 合成冒烟）
+Invoke-Test 'com.mcworldagent.agent.A2Table19PreFamilyTest' `
+  "$O\a2out19pre;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table19PreFamilyTest' @()
 # b1.5_01 trio (2026-11-28 转正批: builtin build1501()+TARGETS_1501 in, InjectSmoke added;
 # A2Table1501Test keeps injectTable as anchor-regression leg after builtin cross-check)
 $cp1501 = "$O\a2out1501;out\classes;libs\asm-9.7.jar"
