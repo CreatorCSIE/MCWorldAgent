@@ -1,0 +1,104 @@
+// [全覆盖批产 Infdev 早期段批 2026-11-28 L-20] inf-20100413~0420 四版运行时 JSON
+// 转正对榫（B5 数据路线=registry/fingerprints/*.json mca-runtime-v1，零 Java 表；
+// TinyAnchor 直建+实 jar ASM 核验；0327=既有硬编码基线不重复入列；
+// 0227-0325 六件=结构断代留案：worldTime int/spawn float/setBlock 6 参形/
+// saveWorld+EntityList tiny 无名，B5 ops 语义面不承载，见 plan.md L-20 详账）
+package com.mcworldagent.agent;
+
+/**
+ * Infdev 早期段四版对榫：
+ * 1. 注册三态（BY_ID/BY_SHA1+activate，sha=在库 jar 实算）；
+ * 2. ops 关键槽钉值（带判决=0413/0414 同形、0415/0420 同形：worldTime c→b
+ *    回移、spawn h/i/j→g/h/i 左移、health X 恒定、saveWorld (Z)V 恒定）；
+ * 3. hooks 六元组（SAVE/LOAD/RUN 四版同形=g|a|(Z)V + client/d 两参 changeWorld2
+ *    + client/d h()V；HUD=c/m→c/n 断代腿；早期段无 WORLD_CTOR 钩=四钩）；
+ * 4. mobs 8 键在册（tnt=EntityTNT、giant=EntityGiant 别名断代腿）；
+ * 5. 跨组隔离（激活早期版后 alpha cn 零钩、自身 World g 命中）；
+ * 6. 基线不回退腿（0327 硬编码优先，JSON 不覆盖）。
+ */
+public class A2TableInfdevEarlyTest {
+    static int checks = 0;
+
+    static void ok(boolean c, String n) {
+        checks++;
+        if (!c) {
+            System.out.println("FAIL: " + n);
+            throw new RuntimeException("check failed: " + n);
+        }
+    }
+
+    static void eq(String n, Object a, Object b) {
+        ok(a == null ? b == null : a.equals(b), n + " expected=" + a + " actual=" + b);
+    }
+
+    /** {id, sha, setB, health, rand, time, spawnX, HUD 类, RUN 名}。 */
+    static final String[][] FOUR = {
+        {"inf-20100413", "7b39167f14d9f0ce7af6819433856be7b82d2412",
+            "c", "X", "y", "c", "h", "net/minecraft/client/c/m", "h"},
+        {"inf-20100414", "86dd3b1558352b38d4d15c7ec51b9131bd7aed4b",
+            "c", "X", "y", "c", "h", "net/minecraft/client/c/m", "h"},
+        {"inf-20100415", "a91c9d8e0184eda610213b1a5425fbfa078cb191",
+            "c", "X", "y", "b", "g", "net/minecraft/client/c/n", "h"},
+        {"inf-20100420", "27010a5137abd2c8d8df85e99c14f5406ec197b3",
+            "c", "X", "y", "b", "g", "net/minecraft/client/c/n", "h"},
+    };
+
+    static String hook3(String flat) {
+        String[] p = flat.split("\\|");
+        return p[0] + "|" + p[1] + "|" + p[2];
+    }
+
+    public static void main(String[] args) {
+        for (int i = 0; i < FOUR.length; i++) {
+            String[] r = FOUR[i];
+            String id = r[0];
+            VersionTable t = VersionRegistry.byVersionId(id);
+            ok(t != null, id + " BY_ID");
+            eq(id + " sha", r[1], t.jarSha1);
+            eq(id + " family", "G2", t.family);
+            ok(VersionRegistry.byJarSha1(r[1]) == t, id + " BY_SHA1 same-object");
+            ok(VersionRegistry.activate(id), id + " activate");
+            eq(id + " current", id, VersionRegistry.currentVersionId());
+            // ops 钉值
+            eq(id + " setBlockM", r[2], t.setBlockM);
+            eq(id + " getBlockM", "a", t.getBlockM);
+            eq(id + " getMetaM", "d", t.getMetaM);
+            eq(id + " teGetM", "i", t.teGetM);
+            eq(id + " healthF", r[3], t.healthF);
+            eq(id + " saveWorldM", "a", t.saveWorldM);
+            eq(id + " saveWorldDesc", "(Z)V", t.saveWorldDesc);
+            eq(id + " randSeedF", r[4], t.randSeedF);
+            eq(id + " worldTimeF", r[5], t.worldTimeF);
+            eq(id + " entityListM", "j", t.entityListM);
+            eq(id + " spawnXF", r[6], t.spawnXF);
+            eq(id + " spawnYF", String.valueOf((char) (r[6].charAt(0) + 1)), t.spawnYF); // X+1 连位
+            eq(id + " spawnZF", String.valueOf((char) (r[6].charAt(0) + 2)), t.spawnZF);
+            eq(id + " blockClassG", "net.minecraft.a.a.b.x", t.blockClassG);
+            // hooks 六元组前三段（SAVE/LOAD/RUN 四版同形）
+            eq(id + " SAVE", "net/minecraft/a/a/g|a|(Z)V", hook3(t.hookSpecs.get("SAVE_WORLD")));
+            eq(id + " LOAD", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V",
+                    hook3(t.hookSpecs.get("LOAD_WORLD")));
+            ok(hook3(t.hookSpecs.get("RUN_TICK")).endsWith("|" + r[8] + "|()V"), id + " RUN_TICK m");
+            eq(id + " HUD", r[7] + "|a|(F)V", hook3(t.hookSpecs.get("HUD_RENDER")));
+            eq(id + " hookSpecs size", Integer.valueOf(4), Integer.valueOf(t.hookSpecs.size()));
+            // mobs 8 键在册（tnt/giant=断代别名 EntityTNT/EntityGiant）
+            eq(id + " mobs size", Integer.valueOf(8), Integer.valueOf(t.mobClasses.size()));
+            ok(t.mobClasses.get("pig") != null && t.mobClasses.get("sheep") != null
+                    && t.mobClasses.get("creeper") != null && t.mobClasses.get("zombie") != null
+                    && t.mobClasses.get("giant") != null && t.mobClasses.get("tnt") != null,
+                    id + " mobs non-null");
+        }
+        // 跨组隔离：激活早期版后 alpha 类零钩、自身 World 命中
+        HookTargets.activate("inf-20100413");
+        ok(HookTargets.forClass("net/minecraft/a/a/g").length > 0, "0413 World hooked");
+        ok(HookTargets.forClass("cn").length == 0, "alpha cn zero-hook");
+        ok(HookTargets.forClass("net/minecraft/src/cn").length == 0, "alpha cn(slash) zero-hook");
+        HookTargets.activate("inf-20100420");
+        ok(HookTargets.forClass("net/minecraft/client/c/n").length > 0, "0420 GuiIngame hooked");
+        // 基线不回退：0327 硬编码优先
+        VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
+        ok(t327 != null, "0327 hardcoded present");
+        eq("0327 setBlockM", "c", t327.setBlockM);
+        System.out.println("A2TableInfdevEarlyTest PASS (" + checks + " checks)");
+    }
+}
