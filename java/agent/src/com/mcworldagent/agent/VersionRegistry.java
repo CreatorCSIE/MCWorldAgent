@@ -102,13 +102,23 @@ public final class VersionRegistry {
     private static final VersionTable T_19pre3_1350 = derive19pre3_1350();
     private static final VersionTable T_19pre5 = build19pre5();
 
+    // [全覆盖批产 2026-11-28 b1.8-pre1 取证批 L-16] L-14 留案翻正：pre1 两件=
+    // TinyAnchor 直建（spec18=b1.8.1 活体锚 genspec 63 槽+MCP 稳定名扩展 21 槽，
+    // 回灌 181 校准逐槽全等=产线自证；两件 PASS=97 零 MISS+互查 99 键全同=
+    // 单映射两构建）。身份面四断代 vs 181：entityClassG kj→ki/healthF bz→bx/
+    // hudDebugGateF E→D/invF as→e；XP 面 sz 右移 aX/aY/aZ/ay/aG→aT/aU/aV/au/aC
+    // （field_35xxx 稳定名对榫）；saveNullArgOk=TRUE（ru.a(ZLnx;)V javap @14/@30
+    // ifnull 双点两件同体）。单源=锚库 b1.8-pre1-1.json；1350 式派生=pre1-2。
+    private static final VersionTable T_18pre1_1 = build18pre1();
+    private static final VersionTable T_18pre1_2 = derive18pre1_2();
+
     private static final Map<String, VersionTable> BY_ID = new HashMap<String, VersionTable>();
     private static final Map<String, VersionTable> BY_SHA1 = new HashMap<String, VersionTable>();
 
     static {
         VersionTable[] tables = { T_0327, T_0618, T_0629, T_1121, T_120, T_1202, T_173, T_181, T_19pre2, T_19pre3, T_1501, T_1401, T_16,
                 T_161, T_162, T_163, T_164, T_165, T_166, T_17, T_17_01, T_172, T_18, T_18pre2,
-                T_19pre1, T_19pre3_1350, T_19pre5 };
+                T_19pre1, T_19pre3_1350, T_19pre5, T_18pre1_1, T_18pre1_2 };
         for (VersionTable t : tables) {
             BY_ID.put(t.versionId, t);
             BY_SHA1.put(t.jarSha1, t);
@@ -2531,6 +2541,173 @@ public final class VersionRegistry {
         VersionTable t = build181();
         t.versionId = versionId;
         t.jarSha1 = jarSha1;
+        return t;
+    }
+
+    /** b1.8-pre1-1 内建表——G3 家族 TinyAnchor 直建（b1.8-pre1 取证批 L-16
+     *  2026-11-28，L-14 留案翻正）。值源=锚库 b1.8-pre1-1.json（PASS=97 零 MISS，
+     *  实 jar ASM 逐槽核验；spec18 回灌 b1.8.1 校准=build181 表逐槽全等实锤）。
+     *  ⚠️ 独立映射带禁抄 181 表：World=ru/Entity=ki/EntityLiving=wc/WorldInfo=rk/
+     *  GuiIngame=abi/Item=su/IProgressUpdate=nx/EP=sz（同字母巧合同位）；
+     *  四断代实钉 entityClassG kj→ki/healthF bz→bx/hudDebugGateF E→D/invF as→e；
+     *  XP 面 sz 右移 aX/aY/aZ/ay/aG→**aT/aU/aV/au/aC**（MCP field_35211/35210/
+     *  35209/35214 稳定名对榫，181 tiny 同名行反查）；increaseLevelM ab→W；
+     *  效果面 EntityLiving=wc 方法字母全同（a/f/a/b）唯 effectsMapF bR→bP、
+     *  PotionEffect ade→add（Potion=ud 同字母）；饥饿 at→an、FoodStats kc→kb
+     *  （四字段 a/b/c/d 同字母）；gameTypeF p 同字母；xpOrbClassG=bg 新钉
+     *  （181 表留 null 的 EntityXPOrb 两件实 jar 同字母 bg——旁证 181 可后续补钉）。
+     *  saveNullArgOk=TRUE：ru.a(ZLnx;)V 守卫 @14/@30 ifnull 双点 javap 实锤。
+     *  mob 槽不登记：tz=EntityCreature pre1-1/pre1-2 双件 javap abstract 实锤
+     *  （L-14 "pre1-2 起断代"说修正=EntityCreature 本体 pre1-1 已 abstract）。 */
+    private static VersionTable build18pre1() {
+        VersionTable t = new VersionTable();
+        t.versionId = "b1.8-pre1-1";
+        t.family = "G3";
+        t.blockClassG = "lq";     // Block 类（tiny net/minecraft/src/Block=lq）
+        t.jarSha1 = "81fe0f9ec4b1d9f861482e4bad2a076dd4ed3e44"; // 实算对榫（L-14 钉版）
+
+        // World 写读面（ru；getBlock/getMeta/teGet/biomeWcm 声明位=IBlockAccess）
+        t.setBlockM = "g";
+        t.getBlockM = "a";
+        t.getMetaM = "e";
+        t.setMetaSilentM = "f";   // f(IIII)V setBlockMetadataWithNotify（181 同形；
+        // genspec pat (IIII)Z 假红腿=1.7 带 v2.1 判决同族，手工注入）
+        t.getLightM = "n";
+        t.teGetM = "b";
+        t.getWorldInfoM = "x";    // 181=x 同字母异代
+        t.playSoundM = "a";
+        t.spawnEntityM = "a";
+        t.setEntityDeadM = "b";
+        t.entityListM = "p";
+        t.explodeM = "a";
+        t.saveWorldM = "a";       // a(Lnx;)V public 包装 saveWorldIndirectly
+        t.saveWorldDesc = "(Lnx;)V"; // IProgressUpdate ny→nx 断代（181=ny）
+        t.difficultyF = "v";
+        t.rainStrF = "o";
+        t.thunderStrF = "q";
+        t.playerListF = "i";
+        // WorldInfo 面（rk）
+        t.worldTimeF = "e";
+        t.randSeedF = "a";
+        t.spawnXF = "b";
+        t.spawnYF = "c";
+        t.spawnZF = "d";
+        t.gameTypeF = "p";        // field_35920_p 稳定名对榫（181 同字母）
+        t.wiSetRainM = "b";
+        t.wiSetThunderM = "a";
+        // Entity 定位面（ki；⚠️181=kj 断代）
+        t.entityClassG = "ki";
+        t.setPosRotM = "b";
+        t.setPosRotDesc = "(DDDFF)V";
+        t.posXF = "o";
+        t.posYF = "p";
+        t.posZF = "q";
+        t.motXF = "r";
+        t.motYF = "s";
+        t.motZF = "t";
+        t.yawF = "u";
+        t.pitchF = "v";
+        t.healthF = "bx";         // ⚠️ 181=bz 断代（wc 面）
+        t.iframesF = "aa";        // heartsLife（181 同字母）
+        // sleep 面（EP=sz 同字母巧合同位）
+        t.sleepInBedM = "d";
+        t.wakeUpM = "a";
+        t.capSleep = Boolean.TRUE;
+        t.sleepOkF = "a";
+        // HUD 面
+        t.hudPlayerF = "h";
+        t.hudFontF = "q";
+        t.hudSettingsF = "z";
+        t.hudDebugGateF = "D";    // ⚠️ 181=E 断代（GameSettings.showDebugInfo）
+        t.hudXyzPaint = Boolean.FALSE;
+        // 物品栏面（sz 字段 as→**e** 断代；InventoryPlayer=ui/ItemStack=ul 同 181 字母）
+        t.playerF = null;
+        t.invF = "e";             // ⚠️ 181=as 断代
+        t.invMainF = "a";
+        t.invArmorF = "b";
+        t.invCurF = "c";
+        t.isCountF = "a";
+        t.isIdF = "c";
+        t.isDmgF = "d";
+        t.addStackM = "a";
+        t.itemClassG = "su";      // ⚠️ 181=sv 断代
+        t.itemsF = "f";
+        t.itemEntityG = "ee";
+        t.entityListClassG = "um";
+        t.entityListLookupM = "b";
+        t.entityTypeM = null;
+        // TE 容器面（IInventory=gl 同字母面；d_ 尾下划线链同 181）
+        t.invSizeM = "a";
+        t.invGetM = "d_";
+        t.invSetM = "a";
+        t.teBurnF = "a";
+        t.teCookF = "c";
+        // 群系链（BiomeGenBase=vh 同 181 字母位）
+        t.biomeWcmM = "a";
+        t.biomeAtM = "a";
+        t.biomeNameF = "l";
+        // XP 面（sz 右移断代群——field_35xxx 稳定名对榫，禁抄 181）
+        t.capXp = Boolean.TRUE;
+        t.xpF = "aT";             // field_35211_aX（181=aX）
+        t.xpLevelF = "aU";        // field_35210_aY（181=aY）
+        t.playerLevelF = "aV";    // field_35209_aZ（181=aZ）
+        t.scoreF = "au";          // score 语义名（181=ay）
+        t.xpCooldownF = "aC";     // field_35214_aG（181=aG）
+        t.addXpM = null;          // 181 同判：无独立方法（内联）
+        t.increaseLevelM = "W";   // func_35206_ab（181=ab；留档不消费）
+        // 效果面（EntityLiving=wc；方法字母全同，map/参类断代）
+        t.capEffect = Boolean.TRUE;
+        t.addEffectM = "a";       // func_35165_a(Ladd;)V
+        t.addEffectDesc = "(Ladd;)V";
+        t.removeEffectM = "f";    // damageEntity(I)V MCP 误名实为 removePotionEffect（181 同字母）
+        t.clearEffectsM = null;   // 181 同判：无清空面（逐 id 移除不连坐）
+        t.isActiveEffectM = "a";  // func_35160_a(Lud;)Z（留档）
+        t.getActiveEffectM = "b"; // func_35167_b(Lud;)Ladd;（留档）
+        t.effectsMapF = "bP";     // ⚠️ 181=bR 断代（field_35170_bR 稳定名对榫）
+        t.potionClassG = "ud";    // Potion 同字母
+        t.potionEffectClassG = "add"; // ⚠️ 181=ade 断代
+        t.potionEffectCtorDesc = "(III)V";
+        t.xpOrbClassG = "bg";     // EntityXPOrb 新钉（两件实 jar 同字母 bg）
+        // 饥饿面（FoodStats kc→kb；四字段 a/b/c/d 同字母）
+        t.capHunger = Boolean.TRUE;
+        t.foodStatsM = "an";      // ⚠️ 181=at 断代（func_35191_at 稳定名对榫）
+        t.foodStatsClassG = "kb";
+        t.foodLevelF = "a";       // field_35776_a
+        t.foodSatF = "b";         // field_35774_b
+        t.foodExhaustF = "c";     // field_35775_c（留档）
+        t.foodTimerF = "d";       // field_35772_d（留档）
+        // weather/gamemode 面（181 同字母位）
+        t.capWeather = Boolean.TRUE;
+        t.capGamemode = Boolean.TRUE;
+        t.saveNullArgOk = Boolean.TRUE; // ru.a(ZLnx;)V 守卫 @14/@30 javap 实锤（本窗）
+        // 结构断代 null 群（随 181 带：observers 换代+WorldGenMinable 异+作物面未钉）
+        t.light6M = null;
+        t.observersF = null;
+        t.scatterClassG = null;
+        t.idCrops = null;
+        t.idSapling = null;
+        t.cropsRipeMeta = null;
+        // mob 槽不登记（tz=EntityCreature abstract 双件 javap 实锤）
+        t.mobClasses.put("pig", "mw");
+        t.mobClasses.put("sheep", "bx");
+        t.mobClasses.put("creeper", "sm");
+        t.mobClasses.put("skeleton", "sd");
+        t.mobClasses.put("zombie", "abp");
+        t.mobClasses.put("spider", "bh");
+        t.mobClasses.put("tnt", "zd");
+        t.mobClasses.put("giant", "hv");
+        return t;
+    }
+
+    /** b1.8-pre1-2 内建表——derive19pre3_1350 同款单源派生（同映射两构建判决：
+     *  两件 tiny SHA1 全同+草稿 99 键互查全等+四钩六元组全等；jar 体积差
+     *  1890166/1893151=资源面非映射面）。件=%APPDATA%\.minecraft\versions\
+     *  b1.8-pre1-2\b1.8-pre1-2.jar sha1=6789c69e…（L-14 钉版实算）。
+     *  锚库=b1.8-pre1-2.json（tiny-anchor）。 */
+    private static VersionTable derive18pre1_2() {
+        VersionTable t = build18pre1();
+        t.versionId = "b1.8-pre1-2";
+        t.jarSha1 = "6789c69ede3aedf83b800c76bea56855d38a0afc"; // 实算对榫
         return t;
     }
 }

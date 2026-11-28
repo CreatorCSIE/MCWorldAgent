@@ -331,6 +331,28 @@ public final class HookTargets {
     };
 
     /**
+     * b1.8-pre1-1/-2 钩组（b1.8-pre1 取证批 L-16 2026-11-28，TinyAnchor 直建）。
+     * 锚库 b1.8-pre1-1/-2.json hooks 段=实 jar ASM 逐钩核验（access=0x0001 四件全中）。
+     * 独立映射带（L-14 留案翻正）：World rv→**ru**、IProgressUpdate ny→**nx**、
+     * GuiIngame abj→**abi**；EP=sz 同字母巧合同位——四元组与 TARGETS_181 形异，
+     * 严禁复用 181 组。SAVE_WORLD=ru.a(Lnx;)V public ENTRY 包装（saveWorldIndirectly）；
+     * LOAD_WORLD=Minecraft.a(Lru;String;Lsz;)V EXIT（判决 B 超集沿用）；
+     * RUN_TICK=Minecraft.k()V ENTRY（k 字母 173/181/pre2/pre3 全代保留）；
+     * HUD_RENDER=abi.a(FZII)V EXIT（fv.D=showDebugInfo 门——⚠️181=fv.E 断代）。
+     * 省略：WORLD_CTOR/LOAD_CHUNK/GEN_HEIGHT/GIANT_CTOR（181 同族判决）。
+     */
+    public static final Target[] TARGETS_18pre1 = {
+        new Target("ru", "a", "(Lnx;)V",
+                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
+        new Target("net/minecraft/client/Minecraft", "a", "(Lru;Ljava/lang/String;Lsz;)V",
+                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
+        new Target("net/minecraft/client/Minecraft", "k", "()V",
+                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
+        new Target("abi", "a", "(FZII)V",
+                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
+    };
+
+    /**
      * b1.9-pre2 钩组（Beta 1.9 pre-release 2，活体测试转正批 2026-11-25）。
      * 锚库 java/agent/registry/fingerprints/b1.9-pre2.json hooks 段四节对榫
      * （A2Table19pre2 五项全中纪律断言）；取证=%TEMP%\mcaut\exp\b19pre2\。
@@ -559,6 +581,10 @@ public final class HookTargets {
         // 锚数组（同 TARGETS_173 家族先例）。pre1 两件=独立映射带未入组。
         GROUPS.put("b1.8", TARGETS_181);
         GROUPS.put("b1.8-pre2", TARGETS_181);
+        // b1.8-pre1 取证批（L-16 2026-11-28）：独立映射带新组（ru/nx/abi 三字母
+        // 断代 vs 181，禁复用）；两件同映射=同数组双登记。
+        GROUPS.put("b1.8-pre1-1", TARGETS_18pre1);
+        GROUPS.put("b1.8-pre1-2", TARGETS_18pre1);
     }
 
     private static volatile Map<String, List<Target>> BY_CLASS = index(TARGETS_0327);
