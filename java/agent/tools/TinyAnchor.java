@@ -203,6 +203,46 @@ public class TinyAnchor {
 
     static final String[] HOOK_KEYS = {"SAVE_WORLD", "LOAD_WORLD", "RUN_TICK", "HUD_RENDER"};
 
+    /** [Infdev 带 L-19] genspec 宿主别名回退——主宿主不在 tiny 才启用
+     *  （infdev retromcp=net/minecraft/game/* 命名系 vs beta/alpha src 系；
+     *  IBA/WorldInfo infdev 无=声明/直读面宿主并 World）。 */
+    static final String[][] HOST_ALIAS = {
+        {W, "net/minecraft/game/world/World"},
+        {"net/minecraft/src/IBlockAccess", "net/minecraft/game/world/World"},
+        {WI, "net/minecraft/game/world/World"},
+        {EN, "net/minecraft/game/entity/Entity"},
+        {EL, "net/minecraft/game/entity/EntityLiving"},
+        {EP, "net/minecraft/game/entity/player/EntityPlayer"},
+        {IP, "net/minecraft/game/entity/player/InventoryPlayer"},
+        {"net/minecraft/src/ItemStack", "net/minecraft/game/item/ItemStack"},
+        {"net/minecraft/src/EntityList", "net/minecraft/game/entity/EntityList"},
+    };
+
+    static String hostAlias(String host) {
+        for (String[] r : HOST_ALIAS) {
+            if (r[0].equals(host)) {
+                return r[1];
+            }
+        }
+        return null;
+    }
+
+    /** [Infdev 带 L-19] anchor 宿主简名回退——infdev 带双命名系（0227-0625=
+     *  retromcp game/* vs 0627+=src/*，简名一致）；spec 宿主在目标 tiny 精确缺位
+     *  时按简名匹配重试（World/Entity/ItemStack… 简名在 tiny 类表内唯一）。 */
+    static String resolveCls(String deobfCls) {
+        if (deobfCls == null || clsDeobf2Obf.containsKey(deobfCls)) {
+            return deobfCls;
+        }
+        String simple = deobfCls.substring(deobfCls.lastIndexOf('/') + 1);
+        for (String k : clsDeobf2Obf.keySet()) {
+            if (k.substring(k.lastIndexOf('/') + 1).equals(simple)) {
+                return k;
+            }
+        }
+        return null;
+    }
+
     // ===== desc 转换 =====
     /** obf desc → deobf desc（L<obf>; → L<deobf>;；tiny 缺类=保留原样并记 miss）。 */
     static String obfDescToDeobf(String desc, List<String> missing) {
@@ -242,7 +282,8 @@ public class TinyAnchor {
                 if (t.startsWith("java/")) {
                     sb.append('L').append(t).append(';');
                 } else {
-                    String o = clsDeobf2Obf.get(t);
+                    String r = resolveCls(t); // [Infdev 带] 双命名系=简名回退
+                    String o = r == null ? null : clsDeobf2Obf.get(r);
                     if (o == null) {
                         return null;
                     }
@@ -344,7 +385,7 @@ public class TinyAnchor {
                 pat = (String) ops.get("saveWorldDesc"); // 包装壳全形消歧（a 重载八形面）
             }
             if ("c".equals(kind)) {
-                String deobf = clsObf2Deobf.get((String) v);
+                String deobf = clsObf2Deobf.get(((String) v).replace('.', '/'));
                 if (deobf == null) {
                     unresolved.add(slot + "=" + v + " 类不在 tiny");
                     continue;
@@ -364,6 +405,15 @@ public class TinyAnchor {
             }
             String letter = (String) v;
             Map<String, List<TinyMember>> idx = "f".equals(kind) ? obfIdxF.get(host) : obfIdxM.get(host);
+            if (idx == null) {
+                String alias = hostAlias(host);
+                if (alias != null) {
+                    idx = "f".equals(kind) ? obfIdxF.get(alias) : obfIdxM.get(alias);
+                    if (idx != null) {
+                        host = alias;
+                    }
+                }
+            }
             if (idx == null) {
                 unresolved.add(slot + " 宿主 " + host + " 不在 tiny");
                 continue;
@@ -405,7 +455,20 @@ public class TinyAnchor {
 
         Map<String, Object> mobs = new LinkedHashMap<String, Object>();
         for (String[] row : MOB_TABLE) {
-            mobs.put(row[0], row[1]);
+            String name = row[1];
+            if (!clsDeobf2Obf.containsKey(name)) {
+                // [Infdev 带] game/entity/{animal,monster,misc} 系=简名回退；仍缺=null
+                String simple = name.substring(name.lastIndexOf('/') + 1);
+                String found = null;
+                for (String k : clsDeobf2Obf.keySet()) {
+                    if (k.substring(k.lastIndexOf('/') + 1).equals(simple)) {
+                        found = k;
+                        break;
+                    }
+                }
+                name = found;
+            }
+            mobs.put(row[0], name);
         }
         spec.put("mobs", mobs);
 
@@ -524,14 +587,14 @@ public class TinyAnchor {
             if (!"c".equals(se.get("k"))) {
                 continue;
             }
-            String deobfCls = (String) se.get("c");
-            String obf = clsDeobf2Obf.get(deobfCls);
+            String deobfCls = resolveCls((String) se.get("c"));
+            String obf = deobfCls == null ? null : clsDeobf2Obf.get(deobfCls);
             if (obf != null && SlotVerify.CLS.containsKey(obf)) {
                 ops.put(e.getKey(), obf);
                 pass++;
             } else {
                 ops.put(e.getKey(), null);
-                report.add("MISS " + e.getKey() + " 类 " + deobfCls + " obf=" + obf);
+                report.add("MISS " + e.getKey() + " 类 " + se.get("c") + " obf=" + obf);
             }
         }
 
@@ -542,29 +605,37 @@ public class TinyAnchor {
             if ("c".equals(kind)) {
                 continue;
             }
-            String deobfCls = (String) se.get("c");
+            String deobfCls = resolveCls((String) se.get("c"));
             String name = (String) se.get("n");
             String dd = (String) se.get("dd");
-            String obfCls = clsDeobf2Obf.get(deobfCls);
-            if (obfCls == null) {
+            if (deobfCls == null) {
                 ops.put(slot, null);
-                report.add("MISS " + slot + " 宿主 " + deobfCls + " 不在目标 tiny");
+                report.add("MISS " + slot + " 宿主 " + se.get("c") + " 不在目标 tiny");
                 continue;
             }
+            String obfCls = clsDeobf2Obf.get(deobfCls);
             // 别名面：n2/n3=逐版命名漂移替补名（人工诊断注入，如 pre2 xp→pre5 totalXP）
             String[] names = { name, (String) se.get("n2"), (String) se.get("n3") };
             Map<String, List<TinyMember>> idx = "f".equals(kind) ? fieldsByDeobfCls.get(deobfCls) : methodsByDeobfCls.get(deobfCls);
             List<TinyMember> cands = lookupCands(idx, names);
             if (cands == null || cands.isEmpty()) {
-                // 宿主回退：接口/实现类声明位逐版漂移（IBlockAccess↔World 面）
-                String alt = deobfCls.equals(W) ? "net/minecraft/src/IBlockAccess" : W;
-                Map<String, List<TinyMember>> idx2 = "f".equals(kind) ? fieldsByDeobfCls.get(alt) : methodsByDeobfCls.get(alt);
-                List<TinyMember> c2 = lookupCands(idx2, names);
-                if (c2 != null && !c2.isEmpty() && clsDeobf2Obf.get(alt) != null) {
-                    deobfCls = alt;
-                    obfCls = clsDeobf2Obf.get(alt);
-                    cands = c2;
-                    report.add("HOST-FALLBACK " + slot + " → " + alt);
+                // 宿主回退：接口/实现类声明位逐版漂移（IBlockAccess↔World 面，
+                // [Infdev 带] IBA 双命名系=src/game 两形都试）
+                String[] alts = { "net/minecraft/src/IBlockAccess",
+                        "net/minecraft/game/world/IBlockAccess", W };
+                for (int ai = 0; ai < alts.length && (cands == null || cands.isEmpty()); ai++) {
+                    String alt = alts[ai];
+                    if (alt.equals(deobfCls)) {
+                        continue;
+                    }
+                    Map<String, List<TinyMember>> idx2 = "f".equals(kind) ? fieldsByDeobfCls.get(alt) : methodsByDeobfCls.get(alt);
+                    List<TinyMember> c2 = lookupCands(idx2, names);
+                    if (c2 != null && !c2.isEmpty() && clsDeobf2Obf.get(alt) != null) {
+                        deobfCls = alt;
+                        obfCls = clsDeobf2Obf.get(alt);
+                        cands = c2;
+                        report.add("HOST-FALLBACK " + slot + " → " + alt);
+                    }
                 }
             }
             if (cands == null || cands.isEmpty()) {
@@ -637,8 +708,8 @@ public class TinyAnchor {
         Map<String, Object> mobs = new LinkedHashMap<String, Object>();
         Map<String, Object> mobSpec = (Map<String, Object>) spec.get("mobs");
         for (Map.Entry<String, Object> e : mobSpec.entrySet()) {
-            String deobfCls = (String) e.getValue();
-            String obf = clsDeobf2Obf.get(deobfCls);
+            String deobfCls = resolveCls((String) e.getValue());
+            String obf = deobfCls == null ? null : clsDeobf2Obf.get(deobfCls);
             if (obf != null && SlotVerify.CLS.containsKey(obf)) {
                 mobs.put(e.getKey(), obf);
                 pass++;
@@ -657,14 +728,14 @@ public class TinyAnchor {
         for (Map.Entry<String, Object> e : hookSpec.entrySet()) {
             String k = e.getKey();
             Map<String, Object> he = (Map<String, Object>) e.getValue();
-            String deobfCls = (String) he.get("c");
+            String deobfCls = resolveCls((String) he.get("c"));
             String name = (String) he.get("n");
             String dd = (String) he.get("dd");
-            String obfCls = clsDeobf2Obf.get(deobfCls);
-            if (obfCls == null) {
-                report.add("MISS hook." + k + " 类 " + deobfCls + " 不在目标 tiny");
+            if (deobfCls == null) {
+                report.add("MISS hook." + k + " 类 " + he.get("c") + " 不在目标 tiny");
                 continue;
             }
+            String obfCls = clsDeobf2Obf.get(deobfCls);
             List<TinyMember> cands = methodsByDeobfCls.get(deobfCls) == null ? null : methodsByDeobfCls.get(deobfCls).get(name);
             String wantDesc = deobfDescToObf(dd);
             TinyMember pick = null;
