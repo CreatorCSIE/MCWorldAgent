@@ -112,13 +112,30 @@ public final class VersionRegistry {
     private static final VersionTable T_18pre1_1 = build18pre1();
     private static final VersionTable T_18pre1_2 = derive18pre1_2();
 
+    // 全覆盖批产 Alpha a1.2 子带批转正（2026-11-28，L-17）：a1.2.3 系四件+
+    // a1.2.5 五版=TinyAnchor 直建终账锚（registry/fingerprints/a1.2.3*.json/
+    // a1.2.5.json，specA12=a1.2.0 内建表 dump 反射转写 genspec+MCP 稳定名手工
+    // 修正，回灌 a1.2.0 校准逐槽全等=产线自证）。alpha 结构断代群 vs beta 带：
+    // 无 WorldInfo（时间/出生点六槽宿主=World）/无 BiomeGenBase（群系面=
+    // WorldChunkManager→MobSpawnerBase 顶替）/无 TE 容器-药水-XP-饥饿-gamemode-
+    // sleep 面（14 op UNSUPPORTED 实钉）/mob=fb concrete 在册（与 beta 带
+    // mob:null 断代反向）。a1.2.3 系四件同映射（草稿互查全等）；a1.2.5=
+    // entityClassG lv+pig oo/zombie ns+IProgress pt 三delta。a1.2.6 交叉验证
+    // 通过（vs 老 B5 锚 targets 面）但老锚保留原样不覆盖（schema 兼容）。
+    private static final VersionTable T_123 = build123();
+    private static final VersionTable T_123_01 = derive123("a1.2.3_01", "1d46e65022f3a7cf4b8ad30ee5a8d52b3b2b9486");
+    private static final VersionTable T_123_02 = derive123("a1.2.3_02", "dc61158e1df763f87483abb6ab540dc1c42e63c4");
+    private static final VersionTable T_123_04 = derive123("a1.2.3_04", "7f60cb9d0d40af20001d15287b78aa26a217a910");
+    private static final VersionTable T_125 = build125();
+
     private static final Map<String, VersionTable> BY_ID = new HashMap<String, VersionTable>();
     private static final Map<String, VersionTable> BY_SHA1 = new HashMap<String, VersionTable>();
 
     static {
         VersionTable[] tables = { T_0327, T_0618, T_0629, T_1121, T_120, T_1202, T_173, T_181, T_19pre2, T_19pre3, T_1501, T_1401, T_16,
                 T_161, T_162, T_163, T_164, T_165, T_166, T_17, T_17_01, T_172, T_18, T_18pre2,
-                T_19pre1, T_19pre3_1350, T_19pre5, T_18pre1_1, T_18pre1_2 };
+                T_19pre1, T_19pre3_1350, T_19pre5, T_18pre1_1, T_18pre1_2,
+                T_123, T_123_01, T_123_02, T_123_04, T_125 };
         for (VersionTable t : tables) {
             BY_ID.put(t.versionId, t);
             BY_SHA1.put(t.jarSha1, t);
@@ -2708,6 +2725,166 @@ public final class VersionRegistry {
         VersionTable t = build18pre1();
         t.versionId = "b1.8-pre1-2";
         t.jarSha1 = "6789c69ede3aedf83b800c76bea56855d38a0afc"; // 实算对榫
+        return t;
+    }
+
+    /** a1.2.3 内建表——Alpha a1.2 子带（L-17 2026-11-28，TinyAnchor 直建）。
+     *  值源=锚库 a1.2.3.json（PASS=60 零 MISS，实 jar ASM 逐槽核验；specA12 回灌
+     *  a1.2.0 校准逐槽全等=产线自证）。alpha 结构断代群（vs a1.2.0/beta 带）：
+     *  ⚠️ 无 WorldInfo 类——worldTimeF=e/randSeedF=u/spawn m-n-o 宿主=World 直读
+     *  （SLOT_TABLE 手工改宿主，非漏钉）；⚠️ 无 BiomeGenBase——群系三槽宿主=
+     *  WorldChunkManager/MobSpawnerBase 顶替（func_4075_a/func_4073_a/biomeName）；
+     *  TE 容器/药水/XP/饥饿/gamemode/sleep 面结构缺位=null（锚 capabilities
+     *  UNSUPPORTED 14 键实钉）；mob=fb **concrete 在册**（spawn kind=mob OK，
+     *  与 beta 带 mob:null 断代反向）；Entity lk→lu pos 右移 ap-aW→aw-be；
+     *  explodeM DRIFT 采纳=func_12243_a 别名+返回 Explosion（非 void 基准形）。
+     *  saveNullArgOk 未钉=null（alpha 包装守卫未取证，禁假绿）。 */
+    private static VersionTable build123() {
+        VersionTable t = new VersionTable();
+        t.versionId = "a1.2.3";
+        t.family = "G3"; // 扁平散件+未混淆主类（G3-alpha，a1.2.0 同族）
+        t.blockClassG = "no"; // Block 类（tiny net/minecraft/src/Block=no）
+        t.jarSha1 = "f4be258122cb62208b350cd2068685ad859bb447"; // 实算对榫
+
+        // World 写读面（cx）
+        t.setBlockM = "d";
+        t.getBlockM = "a";
+        t.getMetaM = "e";
+        t.setMetaSilentM = "b"; // setBlockMetadataWithNotify (IIII)V
+        t.getLightM = "j";
+        t.teGetM = "b";
+        t.playSoundM = "a";
+        t.spawnEntityM = "a";
+        t.setEntityDeadM = "d";
+        t.entityListM = "k";
+        t.explodeM = "a";       // func_12243_a(LEntity;DDDF)LExplosion; DRIFT 采纳
+        t.saveWorldM = "a";     // a(Lps;)V public 包装（IProgress ph→ps 断代）
+        t.saveWorldDesc = "(Lps;)V";
+        t.difficultyF = "k";
+        t.playerListF = "d";
+        // World 直读面（alpha 无 WorldInfo——宿主=World 手工修正，非漏钉）
+        t.worldTimeF = "e";
+        t.randSeedF = "u";      // ⚠️ a1.2.0=v 断代
+        t.spawnXF = "m";        // ⚠️ a1.2.0=n 断代（整体左移一位）
+        t.spawnYF = "n";
+        t.spawnZF = "o";
+        // Entity 定位面（lu；⚠️ a1.2.0=lk pos ap-aW→aw-be 右移）
+        t.entityClassG = "lu";
+        t.setPosRotM = "b";
+        t.setPosRotDesc = "(DDDFF)V";
+        t.posXF = "aw";
+        t.posYF = "ax";
+        t.posZF = "ay";
+        t.motXF = "az";
+        t.motYF = "aA";
+        t.motZF = "aB";
+        t.yawF = "aC";
+        t.pitchF = "aD";
+        t.healthF = "J";        // EntityLiving.J（a1.2.0 同字母）
+        t.iframesF = "be";      // ⚠️ a1.2.0=aW 断代
+        // 物品栏面（EP=ea/InventoryPlayer=fo/ItemStack=fp——字母随 tiny）
+        t.invF = "e";
+        t.invMainF = "a";
+        t.invArmorF = "b";
+        t.invCurF = "d";
+        t.isCountF = "a";
+        t.isIdF = "c";
+        t.isDmgF = "d";
+        t.addStackM = "a";      // addItemStackToInventory(LEntityStack;)Z 别名腿
+        t.itemClassG = "dw";    // ⚠️ a1.2.0=dr 断代
+        t.itemsF = "c";
+        t.itemEntityG = "en";
+        t.entityListClassG = "fp";
+        t.entityListLookupM = "b";
+        // 群系链（alpha 顶替面：World.a()Lpb;→pb.a(II)Lfy;→fy.m=biomeName）
+        t.biomeWcmM = "a";
+        t.biomeAtM = "a";
+        t.biomeNameF = "m";
+        // 结构缺位 null 群（alpha 无面=UNSUPPORTED 14 键随锚 capabilities 实钉）
+        t.getWorldInfoM = null;
+        t.rainStrF = null;
+        t.thunderStrF = null;
+        t.wiSetRainM = null;
+        t.wiSetThunderM = null;
+        t.gameTypeF = null;
+        t.sleepInBedM = null;
+        t.wakeUpM = null;
+        t.capSleep = Boolean.FALSE;
+        t.sleepOkF = null;
+        t.hudPlayerF = null;
+        t.hudFontF = null;
+        t.hudSettingsF = null;
+        t.hudDebugGateF = null;
+        t.hudXyzPaint = Boolean.FALSE;
+        t.invSizeM = null;
+        t.invGetM = null;
+        t.invSetM = null;
+        t.teBurnF = null;
+        t.teCookF = null;
+        t.xpF = null;
+        t.xpLevelF = null;
+        t.playerLevelF = null;
+        t.scoreF = null;
+        t.xpCooldownF = null;
+        t.addXpM = null;
+        t.increaseLevelM = null;
+        t.xpOrbClassG = null;
+        t.addEffectM = null;
+        t.removeEffectM = null;
+        t.clearEffectsM = null;
+        t.effectsMapF = null;
+        t.potionClassG = null;
+        t.potionEffectClassG = null;
+        t.foodStatsM = null;
+        t.foodStatsClassG = null;
+        t.capXp = Boolean.FALSE;
+        t.capEffect = Boolean.FALSE;
+        t.capHunger = Boolean.FALSE;
+        t.capWeather = Boolean.FALSE;
+        t.capGamemode = Boolean.FALSE;
+        t.saveNullArgOk = null; // 未取证（禁假绿）
+        t.playerF = null;
+        t.entityTypeM = null;
+        t.light6M = null;
+        t.observersF = null;
+        t.scatterClassG = null;
+        t.idCrops = null;
+        t.idSapling = null;
+        t.cropsRipeMeta = null;
+        // mob 表（⚠️ mob=fb concrete 在册——beta 带 mob:null 断代反向）
+        t.mobClasses.put("pig", "on");
+        t.mobClasses.put("sheep", "bw");
+        t.mobClasses.put("creeper", "dp");
+        t.mobClasses.put("skeleton", "dg");
+        t.mobClasses.put("zombie", "nr");
+        t.mobClasses.put("spider", "be");
+        t.mobClasses.put("tnt", "kq");
+        t.mobClasses.put("giant", "io");
+        t.mobClasses.put("mob", "fb");
+        return t;
+    }
+
+    /** a1.2.3_01/_02/_04 派生——同映射三构建（草稿互查 62 键全同，TinyAnchor
+     *  批跑实证），覆写 id/sha 两键（derive 家族配方）。 */
+    private static VersionTable derive123(String versionId, String jarSha1) {
+        VersionTable t = build123();
+        t.versionId = versionId;
+        t.jarSha1 = jarSha1;
+        return t;
+    }
+
+    /** a1.2.5 内建表——build123 三 delta（entityClassG lu→lv/pig on→oo/
+     *  zombie nr→ns+IProgress ps→pt 随 saveWorldDesc）；钩组独立 TARGETS_125
+     *  （HUD nj→nk）。锚库=a1.2.5.json。 */
+    private static VersionTable build125() {
+        VersionTable t = build123();
+        t.versionId = "a1.2.5";
+        t.blockClassG = "np";
+        t.jarSha1 = "f48c7b6442ad8d01099ecee1c7c7332f1b1a80da"; // 实算对榫
+        t.entityClassG = "lv";
+        t.saveWorldDesc = "(Lpt;)V";
+        t.mobClasses.put("pig", "oo");
+        t.mobClasses.put("zombie", "ns");
         return t;
     }
 }

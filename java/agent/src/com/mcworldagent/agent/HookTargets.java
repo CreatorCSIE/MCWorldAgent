@@ -353,6 +353,40 @@ public final class HookTargets {
     };
 
     /**
+     * a1.2.3 系钩组（Alpha a1.2 子带批 L-17 2026-11-28，a1.2.3/_01/_02/_04 四件
+     * 同映射共用）。锚库 a1.2.3*.json hooks=实 jar ASM 逐钩核验 access=0x0001。
+     * vs TARGETS_120（a1.2.0）断代：World cu→cx、IProgress ph→ps、GuiIngame mz→nj；
+     * RUN_TICK=i()V/LOAD_WORLD 三参形/WORLD_CTOR(File,String) 结构同族。
+     * Minecraft 类=jar 真名不混淆（alpha tiny 无行，恒等补丁+降级形直验腿）。
+     */
+    public static final Target[] TARGETS_123 = {
+        new Target("cx", "a", "(Lps;)V",
+                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
+        new Target("cx", "<init>", "(Ljava/io/File;Ljava/lang/String;)V",
+                0x0001, 1, ENTRY, WORLD_CTOR, "World.<init>(File,String)"),
+        new Target("net/minecraft/client/Minecraft", "a", "(Lcx;Ljava/lang/String;Lea;)V",
+                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
+        new Target("net/minecraft/client/Minecraft", "i", "()V",
+                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
+        new Target("nj", "a", "(FZII)V",
+                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
+    };
+
+    /** a1.2.5 钩组（同带三 delta：IProgress ps→pt、GuiIngame nj→nk；其余同 123）。 */
+    public static final Target[] TARGETS_125 = {
+        new Target("cx", "a", "(Lpt;)V",
+                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
+        new Target("cx", "<init>", "(Ljava/io/File;Ljava/lang/String;)V",
+                0x0001, 1, ENTRY, WORLD_CTOR, "World.<init>(File,String)"),
+        new Target("net/minecraft/client/Minecraft", "a", "(Lcx;Ljava/lang/String;Lea;)V",
+                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
+        new Target("net/minecraft/client/Minecraft", "i", "()V",
+                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
+        new Target("nk", "a", "(FZII)V",
+                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
+    };
+
+    /**
      * b1.9-pre2 钩组（Beta 1.9 pre-release 2，活体测试转正批 2026-11-25）。
      * 锚库 java/agent/registry/fingerprints/b1.9-pre2.json hooks 段四节对榫
      * （A2Table19pre2 五项全中纪律断言）；取证=%TEMP%\mcaut\exp\b19pre2\。
@@ -585,6 +619,13 @@ public final class HookTargets {
         // 断代 vs 181，禁复用）；两件同映射=同数组双登记。
         GROUPS.put("b1.8-pre1-1", TARGETS_18pre1);
         GROUPS.put("b1.8-pre1-2", TARGETS_18pre1);
+        // Alpha a1.2 子带批（L-17 2026-11-28）：a1.2.3 系四件同组；a1.2.5 独立
+        // （IProgress/GuiIngame 两字母 delta）。
+        GROUPS.put("a1.2.3", TARGETS_123);
+        GROUPS.put("a1.2.3_01", TARGETS_123);
+        GROUPS.put("a1.2.3_02", TARGETS_123);
+        GROUPS.put("a1.2.3_04", TARGETS_123);
+        GROUPS.put("a1.2.5", TARGETS_125);
     }
 
     private static volatile Map<String, List<Target>> BY_CLASS = index(TARGETS_0327);
