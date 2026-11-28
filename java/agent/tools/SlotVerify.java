@@ -377,7 +377,8 @@ public class SlotVerify {
         String world = (String) sw.get("class");
         Map<String, Object> lw = (Map<String, Object>) hooks.get("LOAD_WORLD");
         // LOAD_WORLD desc=(LWorld;Ljava/lang/String;LEntityPlayer;)V——EP=最后一个 L 参
-        String ep = lastArgLType((String) lw.get("desc"));
+        // [L-23] 基准锚可无 LOAD_WORLD（0327 组=ctor/LOAD_CHUNK 设计）——null 走回退腿
+        String ep = lw == null ? null : lastArgLType((String) lw.get("desc"));
         // [L-22 a1.0 带] 两参 LOAD 形（无 EP 参）回退=World.playerF 字段类型
         // （a1.1 起三参 EXIT 形主路不变；playerF=null 或非法时维持原样）
         if (ep == null || ep.startsWith("java/") || ep.equals(world)) {
@@ -431,6 +432,11 @@ public class SlotVerify {
         String[] hk = {"SAVE_WORLD", "LOAD_WORLD", "RUN_TICK", "HUD_RENDER"};
         for (String k : hk) {
             Map<String, Object> h = (Map<String, Object>) hooks.get(k);
+            if (h == null) {
+                // [L-23] 基准锚缺钩（0327 组无 LOAD_WORLD）=跳过不崩
+                check("hook." + k, false, "基准锚无此钩");
+                continue;
+            }
             String hc = (String) h.get("class");
             String hm = (String) h.get("method");
             String hd = (String) h.get("desc");
@@ -568,6 +574,13 @@ public class SlotVerify {
 
         // ---- mobClasses ----
         Map<String, Object> mobs = (Map<String, Object>) ops.get("mobClasses");
+        if (mobs == null) {
+            // [L-23] dump 形=顶层 mobClasses（draft 形=ops 内）双源兼容
+            mobs = (Map<String, Object>) base.get("mobClasses");
+        }
+        if (mobs == null) {
+            mobs = new java.util.HashMap<String, Object>();
+        }
         for (String mk : mobs.keySet()) {
             String mv = (String) mobs.get(mk);
             if (mv == null) {
