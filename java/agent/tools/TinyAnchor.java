@@ -203,6 +203,13 @@ public class TinyAnchor {
 
     static final String[] HOOK_KEYS = {"SAVE_WORLD", "LOAD_WORLD", "RUN_TICK", "HUD_RENDER"};
 
+    /** [L-20] mob 简名断代表（retromcp 树 0327 起改名）。 */
+    static final java.util.Map<String, String> MOB_SIMPLE_ALT = new java.util.HashMap<String, String>();
+    static {
+        MOB_SIMPLE_ALT.put("EntityTNTPrimed", "EntityTNT");
+        MOB_SIMPLE_ALT.put("EntityGiantZombie", "EntityGiant");
+    }
+
     /** [Infdev 带 L-19] genspec 宿主别名回退——主宿主不在 tiny 才启用
      *  （infdev retromcp=net/minecraft/game/* 命名系 vs beta/alpha src 系；
      *  IBA/WorldInfo infdev 无=声明/直读面宿主并 World）。 */
@@ -475,6 +482,12 @@ public class TinyAnchor {
         Map<String, Object> hs = new LinkedHashMap<String, Object>();
         for (String k : HOOK_KEYS) {
             Map<String, Object> h = (Map<String, Object>) hooks.get(k);
+            if (h == null) {
+                // [Infdev 早期段 L-20] 基准锚可缺某钩（0327 组无 LOAD_WORLD=
+                // 基线走 LOAD_CHUNK/ctor 设计）——跳过记账，spec 缺段由批跑侧补
+                unresolved.add("hook." + k + " 基准锚无此钩");
+                continue;
+            }
             String hc = (String) h.get("class");
             String hm = (String) h.get("method");
             String hd = (String) h.get("desc");
@@ -709,6 +722,21 @@ public class TinyAnchor {
         Map<String, Object> mobSpec = (Map<String, Object>) spec.get("mobs");
         for (Map.Entry<String, Object> e : mobSpec.entrySet()) {
             String deobfCls = resolveCls((String) e.getValue());
+            if (deobfCls == null) {
+                // [L-20] mob 类名断代别名（0327 起 EntityTNTPrimed→EntityTNT、
+                // EntityGiantZombie→EntityGiant，retromcp 树改名）
+                String simple = ((String) e.getValue()).substring(((String) e.getValue()).lastIndexOf('/') + 1);
+                String alt = MOB_SIMPLE_ALT.get(simple);
+                if (alt != null) {
+                    for (String k : clsDeobf2Obf.keySet()) {
+                        if (k.substring(k.lastIndexOf('/') + 1).equals(alt)) {
+                            deobfCls = k;
+                            report.add("MOB-ALT " + e.getKey() + " " + simple + "→" + alt);
+                            break;
+                        }
+                    }
+                }
+            }
             String obf = deobfCls == null ? null : clsDeobf2Obf.get(deobfCls);
             if (obf != null && SlotVerify.CLS.containsKey(obf)) {
                 mobs.put(e.getKey(), obf);
@@ -736,7 +764,11 @@ public class TinyAnchor {
                 continue;
             }
             String obfCls = clsDeobf2Obf.get(deobfCls);
-            List<TinyMember> cands = methodsByDeobfCls.get(deobfCls) == null ? null : methodsByDeobfCls.get(deobfCls).get(name);
+            // [Infdev 早期段 L-20] 钩名逐版漂移（0618 tick vs 早期 runTick、
+            // changeWorld vs changeWorld2）——n2/n3 别名面与槽段同构
+            List<TinyMember> cands = lookupCands(
+                    methodsByDeobfCls.get(deobfCls),
+                    new String[] { name, (String) he.get("n2"), (String) he.get("n3") });
             String wantDesc = deobfDescToObf(dd);
             TinyMember pick = null;
             int n = 0;
@@ -747,6 +779,14 @@ public class TinyAnchor {
                         n++;
                     }
                 }
+            }
+            if (n != 1 && cands != null && cands.size() == 1) {
+                // [L-20] 钩 desc 漂移放宽：名唯一命中但形不合=采纳（0327
+                // changeWorld2 单参形），实 jar 核验照常
+                pick = cands.get(0);
+                n = 1;
+                report.add("HOOK-DRIFT " + k + " 基准dd=" + dd + " 目标实形="
+                        + pick.obfName + pick.obfDesc + "（已采纳）");
             }
             String hm;
             String hd;
