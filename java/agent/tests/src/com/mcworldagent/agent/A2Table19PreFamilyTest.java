@@ -148,7 +148,11 @@ public class A2Table19PreFamilyTest {
                 ok(A2TableTest.str(mv).equals(t.mobClasses.get(mk)), id + " mob " + mk);
                 mn++;
             }
-            ok(mn == 8 && t.mobClasses.size() == 8, id + " mobClasses 8（mob 槽不登记）");
+            // [末影龙补测批 2026-11-29] pre5=tiny 有龙件+nd(uu) 构造健在实锤
+            // =dragon 第 9 键；其余 pre 系无 tiny/无龙面维持 8 键。
+            int mobExp = "b1.9-pre5".equals(id) ? 9 : 8;
+            ok(mn == mobExp && t.mobClasses.size() == mobExp,
+                    id + " mobClasses " + mobExp + "（mob 槽不登记）");
             // ---- 3. saveNullArgOk 守卫取证腿（本窗 javap @14/@30 三版实锤） ----
             ok(Boolean.TRUE.equals(t.saveNullArgOk), id + " saveNullArgOk=TRUE（守卫实锤）");
             // ---- 4. 钩组+冒烟腿 ----

@@ -1956,6 +1956,11 @@ public final class VersionRegistry {
         t.mobClasses.put("spider", "bp");
         t.mobClasses.put("tnt", "add");
         t.mobClasses.put("giant", "je");
+        // [末影龙补测批 2026-11-29] pre5=tiny 有龙件（afx=EntityDragonBase/nd=
+        // EntityDragon）；实 jar javap 核验 nd extends afx extends zs 且
+        // **nd(uu) (World) 构造健在**=spawn kind=dragon 直通免 GIANT_CTOR。
+        // pre4 无 tiny 留案（龙面=pre4 结构跳变根源），pre5 起龙入册。
+        t.mobClasses.put("dragon", "nd");
         return t;
     }
 
