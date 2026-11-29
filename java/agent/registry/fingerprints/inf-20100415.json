@@ -43,6 +43,7 @@
                 "randSeedF":  "y",
                 "saveWorldDesc":  "(Z)V",
                 "saveWorldM":  "a",
+                "spawnEntityM":  "a",
                 "setBlockM":  "c",
                 "setPosRotDesc":  "(DDDFF)V",
                 "setPosRotM":  "b",
@@ -54,7 +55,7 @@
                 "yawF":  "n",
                 "blockClassG":  "net.minecraft.a.a.b.x"
             },
-    "provenance":  "TinyAnchor batch L-20 Infdev-early 0413-0420 (2026-11-28): spec from inf-20100618 dump+genspec + early-band aliases (runTick/changeWorld2/randomSeed + TNT/Giant mob alt), per-version tiny forward + real-jar ASM verify; unattended batch, no live window yet",
+    "provenance":  "TinyAnchor L-20 early batch (2026-11-28): spec=0618 dump+genspec+early aliases, tiny forward+real-jar ASM verify; spawnEntityM=a per attach-api matrix (seven leaf ctors ALL present 0415=early-band spawn live representative); live pending",
     "schema":  "mca-runtime-v1",
     "status":  "draft",
     "versionId":  "inf-20100415"

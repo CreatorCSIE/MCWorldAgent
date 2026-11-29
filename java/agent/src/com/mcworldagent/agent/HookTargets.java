@@ -679,8 +679,9 @@ public final class HookTargets {
     }
 
     /** JSON hookSpecs→钩组（class|name|desc|access|hits|mode 六元组逐条解析，
-     *  key 升序=确定性）。NEW_CTOR 拒收（六元组无 superOwner 面）；任何违例=
-     *  响亮跳过整组返回 null（回退 0327=改前行为）。 */
+     *  key 升序=确定性）。GIANT_CTOR 例外七元组（末位 superOwner，NEW_CTOR
+     *  补构造器=0327 resurrect 配方运行时化，0413/0414 复缺窗口件）；其余
+     *  NEW_CTOR 违例=响亮跳过整组返回 null（回退 0327=改前行为）。 */
     static Target[] fromTable(VersionTable t) {
         if (t == null || t.hookSpecs.isEmpty()) {
             return null;
@@ -696,13 +697,18 @@ public final class HookTargets {
             int mode;
             int access;
             int hits;
+            String superOwner = null;
             try {
-                if (hookId == null || p.length != 6) {
+                if (hookId == null || (p.length != 6
+                        && !(p.length == 7 && "GIANT_CTOR".equals(key)))) {
                     throw new IllegalArgumentException("bad key/arity");
                 }
                 mode = modeOf(p[5]);
-                if (mode < 0 || mode == NEW_CTOR) {
+                if (mode < 0 || (mode == NEW_CTOR && p.length != 7)) {
                     throw new IllegalArgumentException("mode '" + p[5] + "' unsupported from JSON");
+                }
+                if (p.length == 7) {
+                    superOwner = p[6];
                 }
                 access = Integer.parseInt(p[3]);
                 hits = Integer.parseInt(p[4]);
@@ -712,7 +718,7 @@ public final class HookTargets {
                 return null;
             }
             out.add(new Target(p[0], p[1], p[2], access, hits, mode, hookId,
-                    "json:" + t.versionId + ":" + key));
+                    "json:" + t.versionId + ":" + key, superOwner));
         }
         return out.toArray(new Target[0]);
     }

@@ -80,7 +80,17 @@ public class A2TableInfdevEarlyTest {
                     hook3(t.hookSpecs.get("LOAD_WORLD")));
             ok(hook3(t.hookSpecs.get("RUN_TICK")).endsWith("|" + r[8] + "|()V"), id + " RUN_TICK m");
             eq(id + " HUD", r[7] + "|a|(F)V", hook3(t.hookSpecs.get("HUD_RENDER")));
-            eq(id + " hookSpecs size", Integer.valueOf(4), Integer.valueOf(t.hookSpecs.size()));
+            // 2026-11-29 补测批：0413/0414=叶类构造器复缺窗口→GIANT_CTOR 七元组
+            // resurrect 在册（attach-api 案底矩阵，0327 配方运行时化首例）=5 钩；
+            // 0415/0420=七叶全存直通窗口=4 钩免补。
+            boolean earlyPair = id.equals("inf-20100413") || id.equals("inf-20100414");
+            eq(id + " hookSpecs size", Integer.valueOf(earlyPair ? 5 : 4),
+                    Integer.valueOf(t.hookSpecs.size()));
+            if (earlyPair) {
+                eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a|<init>|"
+                        + "(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                        t.hookSpecs.get("GIANT_CTOR"));
+            }
             // mobs 8 键在册（tnt/giant=断代别名 EntityTNT/EntityGiant）
             eq(id + " mobs size", Integer.valueOf(8), Integer.valueOf(t.mobClasses.size()));
             ok(t.mobClasses.get("pig") != null && t.mobClasses.get("sheep") != null
@@ -91,10 +101,17 @@ public class A2TableInfdevEarlyTest {
         // 跨组隔离：激活早期版后 alpha 类零钩、自身 World 命中
         HookTargets.activate("inf-20100413");
         ok(HookTargets.forClass("net/minecraft/a/a/g").length > 0, "0413 World hooked");
+        // fromTable 七元组解析腿：superOwner 面入 Target（NEW_CTOR 注入消费面）
+        HookTargets.Target[] gc = HookTargets.forClass("net/minecraft/a/c/a/a");
+        ok(gc.length == 1 && gc[0].injectMode == HookTargets.NEW_CTOR
+                && "net/minecraft/a/c/a/e".equals(gc[0].superOwner),
+                "0413 GIANT_CTOR parsed superOwner=a.c.a.e");
         ok(HookTargets.forClass("cn").length == 0, "alpha cn zero-hook");
         ok(HookTargets.forClass("net/minecraft/src/cn").length == 0, "alpha cn(slash) zero-hook");
         HookTargets.activate("inf-20100420");
         ok(HookTargets.forClass("net/minecraft/client/c/n").length > 0, "0420 GuiIngame hooked");
+        ok(HookTargets.forClass("net/minecraft/a/c/a/a").length == 0,
+                "0420 免补窗口无 GIANT_CTOR");
         // 基线不回退：0327 硬编码优先
         VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
         ok(t327 != null, "0327 hardcoded present");
