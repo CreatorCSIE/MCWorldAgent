@@ -158,7 +158,7 @@
     "mobCow": "verscan §3 Cow=am（注册 91；op 白名单键未含 cow——数据留档）",
     "mobChicken": "verscan §3 Chicken=mz（91；同上）",
     "mobTnt": "verscan §3 PrimedTnt=jd (cn,FFF)V fuse 内置（20）✓同 0327 配方",
-    "mobGiant": "verscan §3/§9 Giant=hl 构造健在候选（注册 53，仍在生物树——非 0327 死桩，无头逐个验）",
+    "mobGiant": "verscan §3/§9 Giant=hl 构造健在候选（注册 53，仍在生物树——非 0327 死桩）；活锤 2026-11-29 §13：spawn→Giant@182.5,70.0,-229.5[h=200]=candidate→confirmed",
     "mobCreatureClass": "verscan §3 EntityCreature=ek（spawn \"mob\"=同 0327 语义层，非 0629 EntityMonster 漂移）",
     "jarSha1": "verscan §0 Get-FileHash 实测=索引 L317 对榫（897164B）"
   },
@@ -192,7 +192,7 @@
     "mobCreeper": "confirmed", "mobPig": "confirmed", "mobSheep": "confirmed",
     "mobCow": "confirmed", "mobChicken": "confirmed",
     "mobTnt": "confirmed", "mobTntCtor": "confirmed",
-    "mobGiant": "candidate", "mobCreatureClass": "confirmed",
+    "mobGiant": "confirmed", "mobCreatureClass": "confirmed",
     "jarSha1": "confirmed"
   },
   "tinyDiff": "a1.1.1 client.tiny 候选映射（§0：a1.1.2_01 无 tree 无 tiny）——已消费漂移：saveWorld tiny (I)Z→javap (Z)Z；setBlock tiny=a(IIII)Z 裸写 vs d(IIII)Z notify 候选；invCur tiny=c?→javap d；itemsList tiny=b→javap c"

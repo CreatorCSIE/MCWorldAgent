@@ -175,7 +175,9 @@ public class A2Table1121Test {
         ok("confirmed".equals(str(conf.get("setBlock"))), "setBlock confirmed");
         ok("candidate".equals(str(conf.get("setBlockNoNotify"))), "setBlockNoNotify candidate");
         ok("confirmed".equals(str(conf.get("spawnX"))), "spawnX confirmed");
-        ok("candidate".equals(str(conf.get("mobGiant"))), "mobGiant candidate");
+        // mobGiant 已在 2026-11-29 活体补测批（a1.1.2_01.md §13：spawn→Giant@…[h=200]）
+        // 升 candidate→confirmed，断言按仓内权威 JSON 现值对榫（setBlock/spawnX 先例同型）。
+        ok("confirmed".equals(str(conf.get("mobGiant"))), "mobGiant confirmed（活锤 §13）");
         ok("confirmed".equals(str(conf.get("setMetaSilent"))), "setMetaSilent confirmed");
         ok("confirmed".equals(str(conf.get("getLight"))), "getLight confirmed");
         ok("confirmed".equals(str(conf.get("difficulty"))), "difficulty confirmed");
