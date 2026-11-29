@@ -78,8 +78,8 @@
                 "worldTimeF":  "b",
                 "yawF":  "ai"
             },
-    "provenance":  "TinyAnchor batch L-21 Alpha a1.0x (2026-11-28): specA10=specA11+a1.0 aliases (setLocationAndAngles/options n2) +11 slots; tiny forward + real-jar ASM verify; WORLD_CTOR javap-pinned; no live window yet",
+    "provenance":  "TinyAnchor L-21 draft; live pilot 5/5 2026-11-29 PASS: 5 hooks HOOKED (cf/y/jl), playerListF=i tier-3 fallback (playerF unpinned), healthF=z, yawF=ai/pitchF=aj, getinfo OK difficultyF=j, spawnEntityM=a live Giant h=200, save a(Lla;)V. jar=a1.0.5-2149",
     "schema":  "mca-runtime-v1",
-    "status":  "draft",
+    "status":  "live",
     "versionId":  "a1.0.5"
 }
