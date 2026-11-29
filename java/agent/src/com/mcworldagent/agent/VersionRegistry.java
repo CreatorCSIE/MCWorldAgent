@@ -108,7 +108,7 @@ public final class VersionRegistry {
     // 结构匹配为准，禁借 pre5 字母。真结构断代两件 vs pre5：①iframesF=null
     // （Entity Z 位 heartsLife→String，invulnerable 消费门响亮拒绝）；②龙面换代
     // （nd→nh 且父链插 agc 中间层，nh(uy) ctor sipush 200→putfield aA:I=maxHealth
-    // 实锤——pre5 maxHealth=1 断代翻正，活体龙腿 [h=200] 判决待跑）。xpLevelF=
+    // 实锤——pre5 maxHealth=1 断代翻正，活体龙腿 EnderDragon[h=200] 实锤 2026-11-29）。xpLevelF=
     // null/clearEffectsM=null 断代延续。单源=锚库 b1.9-pre6.json。
     private static final VersionTable T_19pre6 = build19pre6();
 
@@ -2004,7 +2004,7 @@ public final class VersionRegistry {
      * 消费=require 响亮拒绝 UNSUPPORTED（xpLevelF 先例同路）；②**龙面换代**——
      * nh extends agc extends zw（pre5 nd extends afx extends zs 同深度异字母），
      * nh(uy) ctor @216 sipush 200→putfield aA:I=maxHealth 实锤（pre5 断代 1 翻正
-     * 预期，活体龙腿 [h=200] 判决）；mobClasses 九件全 (uy) 构造实锤（pf/cj/vs/
+     * 翻正，活体龙腿 EnderDragon[h=200] 实锤 2026-11-29）；mobClasses 九件全 (uy) 构造实锤（pf/cj/vs/
      * vj/afx/bq/adh/ji/nh），mob=null 抽象面延续。断代延续（pre5 定局随带）：
      * xpLevelF=null（setxp/getxp UNSUPPORTED）、clearEffectsM=null（removeeffect
      * 逐 id 不连坐）、entityTypeM/light6M/observersF/scatterClassG/idCrops/

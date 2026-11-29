@@ -512,7 +512,8 @@ public final class HookTargets {
      * 断代；双参实体 uy.a(ZLqi)V null 守卫 @14/@30 实锤=saveNullArgOk）。
      * LOAD_WORLD：Minecraft.a(Luy;Ljava/lang/String;Lwh;)V 3 参实体（EP wd→wh）。
      * RUN_TICK：Minecraft.k()V（历代稳）。HUD_RENDER：afq.a(FZII)V EXIT
-     * （GuiIngame afl→afq）。活体待验。
+     * （GuiIngame afl→afq）。活体四钩全 HOOKED 与表全等（2026-11-29 wpre6，
+     * 无 tiny 直建法活体首证）。
      */
     public static final Target[] TARGETS_19pre6 = {
         new Target("uy", "a", "(Lqi;)V",
