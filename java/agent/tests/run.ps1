@@ -220,8 +220,8 @@ Invoke-Test 'com.mcworldagent.agent.A2TableInfdevFamilyTest' `
 # 钉值+hooks 六元组+mobs 8 键+跨组隔离+基线不回退）
 Invoke-Test 'com.mcworldagent.agent.A2TableInfdevEarlyTest' `
   "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableInfdevEarlyTest' @()
-# L-34 A档entity批（0316-0325 四版实体面 JSON vs 钉值+三钩六/七元组+mobs 11 键+
-# 部分画像负判决+0321 runTick 漂移腿+0327 kind 正名）
+# L-34 A档entity批（0316-0325 四版实体面 JSON vs 钉值+三钩六/七元组+mobs 10 键+
+# 部分画像负判决+0321 runTick 漂移腿+0327 kind 正名 monster=a.c.a.e）
 Invoke-Test 'com.mcworldagent.agent.A2TableInfdevEntityTest' `
   "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableInfdevEntityTest' @()
 # Alpha a1.0.x 子带批（2026-11-28 L-21: TinyAnchor specA10 直建六版运行时 JSON）

@@ -25,7 +25,6 @@
             },
     "mobs":  {
                  "creeper":  "net.minecraft.a.c.a.d",
-                 "creature":  "net.minecraft.a.c.c",
                  "giant":  "net.minecraft.a.c.a.a",
                  "mob":  "net.minecraft.a.c.c",
                  "monster":  "net.minecraft.a.c.a.e",

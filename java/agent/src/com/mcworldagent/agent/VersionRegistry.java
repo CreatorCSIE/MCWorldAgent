@@ -330,10 +330,11 @@ public final class VersionRegistry {
         // spawn 白名单（六 mob 构造器全 (World)V；tnt=(World,FFF)V fuse=80 内置；
         // giant 运行时 jar 构造器被死代码剥离→transform NEW_CTOR 补全复活；
         // mob=EntityCreature 基类 a.c.c 构造器健在，渲染回退 ModelBiped 人形；
-        // kind 正名批 L-34：creature=a.c.c 与 mob 同值兼容别名，monster=a.c.a.e
-        // =EntityMonster（0327~0420 树名，RenderManager 未注册→隐形=时代保真，
-        // 案卷 inf-20100618.md §26 案 B，wiki 0607 锚"Monsters now use the player
-        // model and texture. Before this version, they were invisible."））
+        // kind 正名批 L-34：monster=a.c.a.e=EntityMonster（0327~0420 树名，
+        // RenderManager 未注册→回退停 a.c.c 未注册=null 隐形=时代保真，案卷
+        // inf-20100618.md §26 案 B，wiki 0607 锚"Monsters now use the player
+        // model and texture. Before this version, they were invisible."）；
+        // mob 保持 a.c.c=EntityCreature 可见（回退一层命中 a.c.e Living）不动。
         t.mobClasses.put("pig", "net.minecraft.a.c.b.c");
         t.mobClasses.put("sheep", "net.minecraft.a.c.b.b");
         t.mobClasses.put("creeper", "net.minecraft.a.c.a.d");
@@ -343,7 +344,6 @@ public final class VersionRegistry {
         t.mobClasses.put("tnt", "net.minecraft.a.c.c.a");
         t.mobClasses.put("giant", "net.minecraft.a.c.a.a");
         t.mobClasses.put("mob", "net.minecraft.a.c.c");
-        t.mobClasses.put("creature", "net.minecraft.a.c.c");
         t.mobClasses.put("monster", "net.minecraft.a.c.a.e");
 
         return t;

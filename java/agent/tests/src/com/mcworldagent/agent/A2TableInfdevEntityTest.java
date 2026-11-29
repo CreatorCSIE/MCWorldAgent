@@ -78,10 +78,9 @@ public class A2TableInfdevEntityTest {
                     t.hookSpecs.get("LOAD_WORLD"));
             eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a|<init>|" + wc + "|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                     t.hookSpecs.get("GIANT_CTOR"));
-            // mobs 11 键（8 叶 + mob/creature 兼容 + monster 正名）
-            eq(id + " mobs size", Integer.valueOf(11), Integer.valueOf(t.mobClasses.size()));
+            // mobs 10 键（8 叶 + mob 兼容 + monster 正名 a.c.a.e 隐形保真）
+            eq(id + " mobs size", Integer.valueOf(10), Integer.valueOf(t.mobClasses.size()));
             eq(id + " monster", "net.minecraft.a.c.a.e", t.mobClasses.get("monster"));
-            eq(id + " creature", "net.minecraft.a.c.c", t.mobClasses.get("creature"));
             eq(id + " mob compat", "net.minecraft.a.c.c", t.mobClasses.get("mob"));
             eq(id + " giant", "net.minecraft.a.c.a.a", t.mobClasses.get("giant"));
             eq(id + " tnt", "net.minecraft.a.c.c.a", t.mobClasses.get("tnt"));
@@ -118,12 +117,11 @@ public class A2TableInfdevEntityTest {
             }
         }
         ok(gHook, "0321 RUN_TICK=g()V hooked");
-        // 基线不回退：0327 硬编码优先 + kind 正名批 monster/creature 入册
+        // 基线不回退：0327 硬编码优先 + kind 正名批 monster 入册（a.c.a.e 隐形保真）
         VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
         ok(t327 != null, "0327 hardcoded present");
         eq("0327 setBlockM", "c", t327.setBlockM);
         eq("0327 monster", "net.minecraft.a.c.a.e", t327.mobClasses.get("monster"));
-        eq("0327 creature", "net.minecraft.a.c.c", t327.mobClasses.get("creature"));
         eq("0327 mob compat", "net.minecraft.a.c.c", t327.mobClasses.get("mob"));
         System.out.println("A2TableInfdevEntityTest PASS (" + checks + " checks)");
     }
