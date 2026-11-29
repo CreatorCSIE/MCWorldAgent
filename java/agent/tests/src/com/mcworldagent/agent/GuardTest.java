@@ -69,15 +69,15 @@ public final class GuardTest {
 
         // ---------- A. strict 装载入口 ----------
         List<VersionTable> strict = FingerprintLoader.loadAllStrict();
-        eq("strict size", Integer.valueOf(26), Integer.valueOf(strict.size()));
+        eq("strict size", Integer.valueOf(28), Integer.valueOf(strict.size()));
         Set<String> ids = new HashSet<String>();
         for (VersionTable t : strict) {
             ids.add(t.versionId);
         }
-        eq("strict ids", "[a1.0.14-2, a1.0.1_01, a1.0.3, a1.0.4, a1.0.5, a1.0.6_01, a1.0.6_03, inf-20100316, inf-20100320, inf-20100321, inf-20100325, inf-20100413, inf-20100414, inf-20100415, inf-20100420, inf-20100607, inf-20100608, inf-20100611, inf-20100615, inf-20100617-2, inf-20100624, inf-20100625-1, inf-20100625-2, inf-20100627, inf-20100630-1, inf-20100630-2]", String.valueOf(new TreeSet<String>(ids)));
+        eq("strict ids", "[a1.0.14-2, a1.0.1_01, a1.0.3, a1.0.4, a1.0.5, a1.0.6_01, a1.0.6_03, inf-20100227, inf-20100313, inf-20100316, inf-20100320, inf-20100321, inf-20100325, inf-20100413, inf-20100414, inf-20100415, inf-20100420, inf-20100607, inf-20100608, inf-20100611, inf-20100615, inf-20100617-2, inf-20100624, inf-20100625-1, inf-20100625-2, inf-20100627, inf-20100630-1, inf-20100630-2]", String.valueOf(new TreeSet<String>(ids)));
         // strict 与宽容路径同果（无静默差异）
         List<VersionTable> lenient = FingerprintLoader.loadAll();
-        eq("lenient size", Integer.valueOf(26), Integer.valueOf(lenient.size()));
+        eq("lenient size", Integer.valueOf(28), Integer.valueOf(lenient.size()));
 
         // ---------- B. 35 JSON 闸（扩版首波 +3 锚：b1.5_01/b1.9-pre2/b1.3_01；V-1 批 +1 锚：b1.4_01；V-6 批 +1 锚：b1.6；全覆盖批产 +6 锚：b1.6.1-1.6.6 SlotVerify 草稿；b1.7 带批 +3 锚：b1.7/b1.7_01/b1.7.2 SlotVerify v2.1 草稿；b1.8 带批 +1 锚：b1.8-pre2 SlotVerify v2.1 草稿——b1.8.json 系替换旧 F6 转写 draft 件数不变；b1.9-pre 带批 +4 锚：b1.9-pre1/b1.9-pre3-1402/b1.9-pre3-1350/b1.9-pre5 TinyAnchor 直建+SlotVerify 继承终账；b1.9-pre6 无 tiny 直建批 +1 锚：b1.9-pre6（pre5 锚+实 jar 结构匹配，整体重映射留案翻正）；b1.8-pre1 取证批 +2 锚：b1.8-pre1-1/b1.8-pre1-2 TinyAnchor 直建终账=L-14 留案翻正；Alpha a1.2 子带批 +5 锚：a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5 TinyAnchor 直建终账；Alpha a1.1 子带批 +3 锚：a1.1.0-1/a1.1.0-2/a1.1.2 TinyAnchor 直建终账；RC 带批 +4 锚：1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656 TinyAnchor 直建终账+同映射派生，pre6 锚本批 iframesF 翻案补钉件数不变；L-34 A档entity批 +4 锚：inf-20100316/0320/0321/0325 javap 逐槽实体面终账） ----------
         File[] all = fpDir.listFiles();
@@ -87,7 +87,7 @@ public final class GuardTest {
                 jsons.add(f);
             }
         }
-        eq("json count", Integer.valueOf(72), Integer.valueOf(jsons.size()));
+        eq("json count", Integer.valueOf(74), Integer.valueOf(jsons.size()));
         int marked = 0;
         for (File f : jsons) {
             String text = readUtf8(f);
@@ -102,7 +102,7 @@ public final class GuardTest {
                         new RunnableBuilder(f, text));
             }
         }
-        eq("runtime-marked count", Integer.valueOf(26), Integer.valueOf(marked));
+        eq("runtime-marked count", Integer.valueOf(28), Integer.valueOf(marked));
 
         // ---------- C. buildOrThrow 负例十四连 ----------
         String good = "{\"schema\":\"mca-runtime-v1\",\"versionId\":\"zz\",\"family\":\"G9\","

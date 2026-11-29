@@ -1,0 +1,107 @@
+// [L-35 画像批 2026-11-30] inf-20100227/0313 两件部分画像对榫
+// （B5 数据路线=registry/fingerprints/*.json mca-runtime-v1，status=draft 无活测；
+// 取证=sig/code-20100227/0313 转储+实 jar javap 逐槽复核，假绿纪律零抄邻版；
+// §25 三重死负判决：spawn/dead/entityList/save 全缺键=UNSUPPORTED 响亮）
+package com.mcworldagent.agent;
+
+/**
+ * 0227/0313 两件对榫：
+ * 1. 注册三态（BY_ID/BY_SHA1+activate，sha=在库 jar 实算对榫）；
+ * 2. ops entity 面钉值（两件同形：Entity=a.c.b pos g/h/i mot j/k/l yaw m/n
+ *    setPosRot=b(DDDFF)V healthF=W entityTypeM=o 死桩 playerF=b）；
+ * 3. 负腿响亮（spawnEntityM/setEntityDeadM/entityListM/saveWorldM/worldTimeF/
+ *    spawnXF 全 null=§25 三重死+§20 结构断代，get/setBlock 面不承载）；
+ * 4. hooks 双钩（RUN_TICK=client/d f()V access2 run@1397/1411 调用位实锤；
+ *    LOAD_WORLD=client/d a(World)V access 0x11，World 字母断代 e→f）；
+ * 5. mobs 10 键（8 叶+kind，串锚 bow/fuse/sheep/pig/smoke+spider a()Entity 定名；
+ *    giant a.c.a.a 无构造器=GIANT_CTOR 不挂，spawn 门缺位补构造器无意义）；
+ * 6. 跨组隔离+基线不回退（0327 硬编码优先）。
+ */
+public class A2TableInfdevProtoTest {
+    static int checks = 0;
+
+    static void ok(boolean c, String n) {
+        checks++;
+        if (!c) {
+            System.out.println("FAIL: " + n);
+            throw new RuntimeException("check failed: " + n);
+        }
+    }
+
+    static void eq(String n, Object a, Object b) {
+        ok(a == null ? b == null : a.equals(b), n + " expected=" + a + " actual=" + b);
+    }
+
+    /** {id, sha, World 字母, LOAD desc World 字母}。 */
+    static final String[][] TWO = {
+        {"inf-20100227", "78ba00379a9c55e692a55c9b9464a2c7f46281a9", "e", "e"},
+        {"inf-20100313", "65a00a10001978538ab8eef1a2533f47d4ecbe23", "f", "f"},
+    };
+
+    public static void main(String[] args) {
+        for (int i = 0; i < TWO.length; i++) {
+            String[] r = TWO[i];
+            String id = r[0];
+            VersionTable t = VersionRegistry.byVersionId(id);
+            ok(t != null, id + " BY_ID");
+            eq(id + " sha", r[1], t.jarSha1);
+            eq(id + " family", "G2", t.family);
+            ok(VersionRegistry.byJarSha1(r[1]) == t, id + " BY_SHA1 same-object");
+            ok(VersionRegistry.activate(id), id + " activate");
+            eq(id + " current", id, VersionRegistry.currentVersionId());
+            // ops entity 面（两件同形，逐件 javap 实锤）
+            eq(id + " entityClassG", "net.minecraft.a.c.b", t.entityClassG);
+            eq(id + " entityTypeM", "o", t.entityTypeM);
+            eq(id + " healthF", "W", t.healthF);
+            eq(id + " playerF", "b", t.playerF);
+            eq(id + " posX", "g", t.posXF);
+            eq(id + " posY", "h", t.posYF);
+            eq(id + " posZ", "i", t.posZF);
+            eq(id + " motX", "j", t.motXF);
+            eq(id + " motY", "k", t.motYF);
+            eq(id + " motZ", "l", t.motZF);
+            eq(id + " yaw", "m", t.yawF);
+            eq(id + " pitch", "n", t.pitchF);
+            eq(id + " setPosRotM", "b", t.setPosRotM);
+            eq(id + " setPosRotDesc", "(DDDFF)V", t.setPosRotDesc);
+            // 负腿响亮（§25 三重死+§20 结构断代：缺键=null=UNSUPPORTED）
+            ok(t.spawnEntityM == null, id + " spawnEntityM null");
+            ok(t.setEntityDeadM == null, id + " setEntityDeadM null");
+            ok(t.entityListM == null, id + " entityListM null");
+            ok(t.entityListClassG == null, id + " entityListClassG null");
+            ok(t.saveWorldM == null, id + " saveWorldM null");
+            ok(t.worldTimeF == null, id + " worldTimeF null");
+            ok(t.spawnXF == null, id + " spawnXF null");
+            ok(t.getBlockM == null && t.setBlockM == null, id + " block 面不承载");
+            // hooks 双钩（无 SAVE/HUD/GIANT_CTOR=判决缺位，§25/§27 同型）
+            eq(id + " hookSpecs size", Integer.valueOf(2), Integer.valueOf(t.hookSpecs.size()));
+            eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|2|1|ENTRY",
+                    t.hookSpecs.get("RUN_TICK"));
+            eq(id + " LOAD_WORLD", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/"
+                    + r[3] + ";)V|17|1|ENTRY", t.hookSpecs.get("LOAD_WORLD"));
+            // mobs 10 键（8 叶+kind；两件字母恒 0316 形，串锚自验）
+            eq(id + " mobs size", Integer.valueOf(10), Integer.valueOf(t.mobClasses.size()));
+            eq(id + " mob", "net.minecraft.a.c.c", t.mobClasses.get("mob"));
+            eq(id + " monster", "net.minecraft.a.c.a.e", t.mobClasses.get("monster"));
+            eq(id + " creeper", "net.minecraft.a.c.a.d", t.mobClasses.get("creeper"));
+            eq(id + " zombie", "net.minecraft.a.c.a.f", t.mobClasses.get("zombie"));
+            eq(id + " skeleton", "net.minecraft.a.c.a.c", t.mobClasses.get("skeleton"));
+            eq(id + " spider", "net.minecraft.a.c.a.b", t.mobClasses.get("spider"));
+            eq(id + " pig", "net.minecraft.a.c.b.c", t.mobClasses.get("pig"));
+            eq(id + " sheep", "net.minecraft.a.c.b.b", t.mobClasses.get("sheep"));
+            eq(id + " tnt", "net.minecraft.a.c.c.a", t.mobClasses.get("tnt"));
+            eq(id + " giant", "net.minecraft.a.c.a.a", t.mobClasses.get("giant"));
+        }
+        // 跨组隔离：激活 0227 后 client/d 命中、alpha cn 零钩
+        HookTargets.activate("inf-20100227");
+        ok(HookTargets.forClass("net/minecraft/client/d").length > 0, "0227 client/d hooked");
+        ok(HookTargets.forClass("cn").length == 0, "alpha cn zero-hook");
+        HookTargets.activate("inf-20100313");
+        ok(HookTargets.forClass("net/minecraft/client/d").length > 0, "0313 client/d hooked");
+        // 基线不回退：0327 硬编码优先
+        VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
+        ok(t327 != null, "0327 hardcoded present");
+        eq("0327 setBlockM", "c", t327.setBlockM);
+        System.out.println("A2TableInfdevProtoTest PASS (" + checks + " checks)");
+    }
+}

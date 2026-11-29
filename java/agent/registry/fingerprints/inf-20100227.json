@@ -1,0 +1,40 @@
+{
+    "schema":  "mca-runtime-v1",
+    "versionId":  "inf-20100227",
+    "family":  "G2",
+    "jarSha1":  "78ba00379a9c55e692a55c9b9464a2c7f46281a9",
+    "status":  "draft",
+    "ops":  {
+                "entityClassG":  "net.minecraft.a.c.b",
+                "entityTypeM":  "o",
+                "healthF":  "W",
+                "motXF":  "j",
+                "motYF":  "k",
+                "motZF":  "l",
+                "pitchF":  "n",
+                "playerF":  "b",
+                "posXF":  "g",
+                "posYF":  "h",
+                "posZF":  "i",
+                "setPosRotDesc":  "(DDDFF)V",
+                "setPosRotM":  "b",
+                "yawF":  "m"
+            },
+    "mobs":  {
+                 "creeper":  "net.minecraft.a.c.a.d",
+                 "giant":  "net.minecraft.a.c.a.a",
+                 "mob":  "net.minecraft.a.c.c",
+                 "monster":  "net.minecraft.a.c.a.e",
+                 "pig":  "net.minecraft.a.c.b.c",
+                 "sheep":  "net.minecraft.a.c.b.b",
+                 "skeleton":  "net.minecraft.a.c.a.c",
+                 "spider":  "net.minecraft.a.c.a.b",
+                 "tnt":  "net.minecraft.a.c.c.a",
+                 "zombie":  "net.minecraft.a.c.a.f"
+             },
+    "hooks":  {
+                  "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
+                  "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY"
+              },
+    "provenance":  "L-35 画像批 javap sig/code-20100227+实 jar 复核: World=a.a.e; playerF=b client.d@146/196 赋值; pos g/h/i mot j/k/l yaw m/n setPosRot b(DDDFF)V; healthF=W entityTypeM=o; RUN_TICK f()V run@1397; spawn/dead/list 零=§25 三重死; 叶串锚 bow/fuse/sheep/pig/smoke; giant 无构造"
+}
