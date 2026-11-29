@@ -133,6 +133,7 @@ if ($LASTEXITCODE -ne 0) { throw 'suite a10 javac failed' }
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
   "$T\src\com\mcworldagent\agent\B5LoaderTest.java" "$T\src\com\mcworldagent\agent\GuardTest.java" `
   "$T\src\com\mcworldagent\agent\D8GateTest.java" `
+  "$T\src\com\mcworldagent\agent\NbtCodecTest.java" `
   "$T\src\com\mcworldagent\agent\HookSnapshot.java"
 if ($LASTEXITCODE -ne 0) { throw 'b5 test javac failed' }
 Write-Host 'COMPILE OK'
@@ -263,6 +264,9 @@ Invoke-Test 'B5LoaderTest(dir)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcw
 Invoke-Test 'B5LoaderTest(jar)' "$O\b5out;$jar;libs\asm-9.7.jar" 'com.mcworldagent.agent.B5LoaderTest' @($jar)
 # guard batch (strict loader + 13-JSON gate + MiniJson edges + envelope fuzz)
 Invoke-Test 'GuardTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.GuardTest' @("$agent\registry\fingerprints")
+# L-34 codec batch: agent-side NbtCodec (all-TAG synthetic vectors + loud rejects +
+# real 0327 World3 level.dat/chunk payload-identity; absent fixture = skip-green leg)
+Invoke-Test 'NbtCodecTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.NbtCodecTest' @()
 # D8 gate: weather must UNSUPPORTED loudly on L0 lines (own JVMs, static T bind)
 Invoke-Test 'D8GateTest(0624)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('inf-20100624')
 Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('a1.0.3')
