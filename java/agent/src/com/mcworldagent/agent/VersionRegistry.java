@@ -520,8 +520,11 @@ public final class VersionRegistry {
 
         // spawn 白名单（构造器 (ez)V 逐个 javap 实锤；tnt=(ez,FFF)V 同 0327 配方；
         // giant=aa 构造健在——0327 NEW_CTOR 复活面在 G3 无需要，HookTargets 0629 组不挂 GIANT_CTOR；
-        // ⚠️ mob=gl(EntityMonster)：0629 无 EntityCreature 层（0327 mob=EntityCreature），
-        // 语义=敌对基类——档位三语义漂移，活体冒烟观察渲染/行为后定案卷）
+        // [L-35 kind 正名批 2026-11-30] 原「0629 无 EntityCreature 层」证伪——javap 实锤
+        // 链 em(Entity)←jv(Living，healthF=ab 声明位)←hh(Creature)←gl(Monster)，四层与
+        // 0627/0630 同形；EntityList=ht 注册 "Mob"→jv（Living 化石，§26 收编②同族）
+        // "Monster"→gl——正名 mob=hh(EntityCreature)、monster=gl(EntityMonster)。
+        // 原表 mob=gl 系名实错位（spawn kind=mob 行为 gl→hh，待活体窗冒烟复核））
         t.mobClasses.put("pig", "hx");
         t.mobClasses.put("sheep", "dk");
         t.mobClasses.put("creeper", "ft");
@@ -530,7 +533,8 @@ public final class VersionRegistry {
         t.mobClasses.put("spider", "cf");
         t.mobClasses.put("tnt", "cy");
         t.mobClasses.put("giant", "aa");
-        t.mobClasses.put("mob", "gl");
+        t.mobClasses.put("mob", "hh");
+        t.mobClasses.put("monster", "gl");
 
         return t;
     }

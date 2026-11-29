@@ -11,6 +11,8 @@
     "mobs":  {
                  "creeper":  "fs",
                  "giant":  "aa",
+                 "mob":  "hf",
+                 "monster":  "gj",
                  "pig":  "hv",
                  "sheep":  "dk",
                  "skeleton":  "fi",

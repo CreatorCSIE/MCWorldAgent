@@ -129,8 +129,16 @@ public class A2TableInfdevFamilyTest {
             } else {
                 eq(id + " hookSpecs size", Integer.valueOf(4), Integer.valueOf(t.hookSpecs.size()));
             }
-            // mobs 8 键在册
-            eq(id + " mobs size", Integer.valueOf(8), Integer.valueOf(t.mobClasses.size()));
+            // mobs 10 键在册（L-35 kind 正名批：G2 七件 mob/monster=a.c.c/a.c.a.e 逐件
+            // javap 链实锤；G3 三件单字母——0627=hf/gj、0630 两件=hn/gr，
+            // EntityList 注册 "Mob"→Living 化石层+"Monster"→Monster 层对榫）
+            eq(id + " mobs size", Integer.valueOf(10), Integer.valueOf(t.mobClasses.size()));
+            String mobExp = "inf-20100627".equals(id) ? "hf"
+                    : (id.startsWith("inf-20100630") ? "hn" : "net.minecraft.a.c.c");
+            String monExp = "inf-20100627".equals(id) ? "gj"
+                    : (id.startsWith("inf-20100630") ? "gr" : "net.minecraft.a.c.a.e");
+            eq(id + " mob", mobExp, t.mobClasses.get("mob"));
+            eq(id + " monster", monExp, t.mobClasses.get("monster"));
             ok(t.mobClasses.get("pig") != null && t.mobClasses.get("sheep") != null
                     && t.mobClasses.get("creeper") != null && t.mobClasses.get("zombie") != null
                     && t.mobClasses.get("giant") != null && t.mobClasses.get("tnt") != null,

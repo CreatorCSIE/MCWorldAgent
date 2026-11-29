@@ -151,7 +151,8 @@ public class FakeOps0629Test {
         ok(sp.startsWith("spawned sheep"), "spawn " + sp);
         List<?> pList = (List<?>) get(w, "p");
         ok(pList.size() == 4, "spawn 入列 p");
-        ok(WorldOps.spawn(w, "mob", 1, 64, 1).startsWith("spawned mob"), "spawn mob=gl");
+        ok(WorldOps.spawn(w, "mob", 1, 64, 1).startsWith("spawned mob"), "spawn mob=hh（L-35 正名，hh(ez) 实 jar 实锤）");
+        ok(WorldOps.spawn(w, "monster", 1, 64, 1).startsWith("spawned monster"), "spawn monster=gl");
         ok(WorldOps.spawn(w, "giant", 1, 64, 1).startsWith("spawned giant"), "spawn giant=aa 构造健在");
         ok(WorldOps.drop(w, 5, 1, 0, 1, 64, 1).startsWith("dropped"), "drop gt");
         Object item = pList.get(pList.size() - 1);

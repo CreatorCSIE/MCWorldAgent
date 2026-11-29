@@ -110,11 +110,12 @@ public final class B5LoaderTest {
         eq("0624 biome null", null, t24.biomeWcmM);
         eq("0624 idCrops null", null, t24.idCrops);
         eq("0624 hudXyzPaint null", null, t24.hudXyzPaint);
-        eq("0624 mobs size", Integer.valueOf(9), Integer.valueOf(t24.mobClasses.size()));
+        eq("0624 mobs size", Integer.valueOf(10), Integer.valueOf(t24.mobClasses.size()));
         eq("0624 mob pig", "net.minecraft.a.c.b.c", t24.mobClasses.get("pig"));
         eq("0624 mob giant", "net.minecraft.a.c.a.a", t24.mobClasses.get("giant"));
         eq("0624 mob tnt", "net.minecraft.a.c.c.a", t24.mobClasses.get("tnt"));
         eq("0624 mob mob", "net.minecraft.a.c.c", t24.mobClasses.get("mob"));
+        eq("0624 mob monster", "net.minecraft.a.c.a.e", t24.mobClasses.get("monster"));
 
         // 4. a1.0.3 slot sampling (40 slots incl. javap supplements)
         eq("103 setBlockM", "d", t03.setBlockM);

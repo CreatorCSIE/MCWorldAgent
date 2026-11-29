@@ -91,8 +91,12 @@ public class A2TableInfdevEarlyTest {
                         + "(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                         t.hookSpecs.get("GIANT_CTOR"));
             }
-            // mobs 8 键在册（tnt/giant=断代别名 EntityTNT/EntityGiant）
-            eq(id + " mobs size", Integer.valueOf(8), Integer.valueOf(t.mobClasses.size()));
+            // mobs 10 键在册（tnt/giant=断代别名 EntityTNT/EntityGiant；
+            // L-35 kind 正名：mob=a.c.c EntityCreature、monster=a.c.a.e EntityMob/Monster
+            // 层——逐件 javap 实锤 a.c.c extends a.c.f、a.c.a.e extends a.c.c）
+            eq(id + " mobs size", Integer.valueOf(10), Integer.valueOf(t.mobClasses.size()));
+            eq(id + " mob", "net.minecraft.a.c.c", t.mobClasses.get("mob"));
+            eq(id + " monster", "net.minecraft.a.c.a.e", t.mobClasses.get("monster"));
             ok(t.mobClasses.get("pig") != null && t.mobClasses.get("sheep") != null
                     && t.mobClasses.get("creeper") != null && t.mobClasses.get("zombie") != null
                     && t.mobClasses.get("giant") != null && t.mobClasses.get("tnt") != null,

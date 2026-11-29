@@ -139,19 +139,23 @@ public class A2Table0629Test {
         ok("candidate".equals(str(obj(j.get("confidence")).get("setBlockSilent"))),
                 "setBlockSilent candidate");
 
-        // spawn 白名单 9 件（mob=gl=EntityMonster——档位三语义漂移候选，活体定案）
+        // spawn 白名单 10 件（L-35 kind 正名批：原「0629 无 EntityCreature 层」证伪——
+        // javap 链 em←jv(Living，healthF=ab 声明位)←hh(Creature)←gl(Monster) 四层实锤；
+        // EntityList=ht 注册 "Mob"→jv 化石/"Monster"→gl。mob 改钉 hh，monster=gl 对榫
+        // 锚 mobMonsterClass；原表 mob=gl 名实错位随批修正，活体冒烟待窗）
         String[][] mobs = {
                 {"pig", "mobPig", "hx"}, {"sheep", "mobSheep", "dk"},
                 {"creeper", "mobCreeper", "ft"}, {"skeleton", "mobSkeleton", "fj"},
                 {"zombie", "mobZombie", "gr"}, {"spider", "mobSpider", "cf"},
                 {"tnt", "mobTnt", "cy"}, {"giant", "mobGiant", "aa"},
-                {"mob", "mobMonsterClass", "gl"},
+                {"monster", "mobMonsterClass", "gl"},
         };
-        ok(t.mobClasses.size() == 9, "mobClasses 9, got " + t.mobClasses.size());
+        ok(t.mobClasses.size() == 10, "mobClasses 10, got " + t.mobClasses.size());
         for (String[] m : mobs) {
             ok(m[2].equals(str(tgt(targets, m[1]).get("class"))), "anchor " + m[1]);
             ok(m[2].equals(t.mobClasses.get(m[0])), "mobClasses " + m[0]);
         }
+        ok("hh".equals(t.mobClasses.get("mob")), "mob=hh EntityCreature（L-35 正名，无锚 javap 链对榫）");
 
         // 档位一 null 槽 16 件
         String[] nullSlots = {"iframesF", "entityTypeM", "setMetaSilentM", "light6M",

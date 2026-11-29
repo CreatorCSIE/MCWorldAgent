@@ -12,6 +12,7 @@
   "creeper": "net.minecraft.a.c.a.d",
   "giant": "net.minecraft.a.c.a.a",
   "mob": "net.minecraft.a.c.c",
+  "monster": "net.minecraft.a.c.a.e",
   "pig": "net.minecraft.a.c.b.c",
   "sheep": "net.minecraft.a.c.b.b",
   "skeleton": "net.minecraft.a.c.a.c",
