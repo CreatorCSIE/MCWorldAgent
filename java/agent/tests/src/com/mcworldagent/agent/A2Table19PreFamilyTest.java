@@ -203,9 +203,11 @@ public class A2Table19PreFamilyTest {
                 "pre5 xpF=totalXP 别名命中 aX+playerLevel=aW");
         ok("f_".equals(pre5.invGetM) && "by".equals(pre5.healthF) && "F".equals(pre5.hudDebugGateF),
                 "pre5 f_/by/F 断代钉");
-        // pre6（无 tiny 直建批 2026-11-29）：整体重映射断代腿+两真结构断代
+        // pre6（无 tiny 直建批 2026-11-29）：整体重映射断代腿+真结构断代
         VersionTable pre6 = VersionRegistry.byVersionId("b1.9-pre6");
-        ok(pre6.iframesF == null, "pre6 iframesF=null（Entity Z 位=String，heartsLife 消失）");
+        // [RC 带批 2026-11-29 翻案] 原断代①「iframesF=null（Z 位=String）」系查 Z
+        // 漏 Y 误判——rc1/rc2 tiny mh.heartsLife=Y:I+pre6 实 jar 七活读写位交叉
+        ok("Y".equals(pre6.iframesF), "pre6 iframesF=Y（RC 批翻案：heartsLife 在 Y 位）");
         ok("bw".equals(pre6.healthF) && "bR".equals(pre6.effectsMapF)
                 && "m".equals(pre6.removeEffectM) && "ap".equals(pre6.invF),
                 "pre6 by→bw/bT→bR/l→m/ar→ap 漂移钉");

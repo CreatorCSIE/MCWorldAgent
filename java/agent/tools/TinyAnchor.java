@@ -55,13 +55,18 @@ public class TinyAnchor {
         String line;
         while ((line = r.readLine()) != null) {
             if (line.startsWith("c\t")) {
-                String[] p = line.split("\t");
+                // [RC 带修复 2026-11-29] split 保留尾空列（-1）——retromcp RC tiny
+                // 恒等类行形制=`c\t<真名>\t`（deobf 列空=类未混淆，Minecraft/
+                // MinecraftApplet 等主类真名直存）；默认 split 丢尾空串致 p.length<3
+                // 整行跳过、成员行错挂上一类块=锚面 Minecraft 宿主全 MISS。
+                String[] p = line.split("\t", -1);
                 if (p.length < 3) {
                     continue;
                 }
-                clsObf2Deobf.put(p[1], p[2]);
-                clsDeobf2Obf.put(p[2], p[1]);
-                curDeobfCls = p[2];
+                String deobf = p[2].isEmpty() ? p[1] : p[2];
+                clsObf2Deobf.put(p[1], deobf);
+                clsDeobf2Obf.put(deobf, p[1]);
+                curDeobfCls = deobf;
                 if (!fieldsByDeobfCls.containsKey(curDeobfCls)) {
                     fieldsByDeobfCls.put(curDeobfCls, new HashMap<String, List<TinyMember>>());
                     methodsByDeobfCls.put(curDeobfCls, new HashMap<String, List<TinyMember>>());
