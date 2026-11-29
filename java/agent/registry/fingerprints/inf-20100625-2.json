@@ -57,8 +57,8 @@
                 "yawF":  "p",
                 "blockClassG":  "net.minecraft.a.a.b.aa"
             },
-    "provenance":  "TinyAnchor batch L-19 Infdev (2026-11-28): spec from inf-20100618/0629 dump+genspec, per-version tiny forward + real-jar ASM verify; hooks javap-pinned; unattended batch, no live window yet",
+    "provenance":  "TinyAnchor L-19 draft; live pilot 3/5 2026-11-29 PASS: 5 hooks HOOKED incl WORLD_CTOR, playerF=f (healthF=ac, yawF=p/pitchF=q), spawnEntityM=a live Giant h=200, explodeM=a javap no-fire, getinfo difficultyF verdict, save a(La/b;)V. Doc s15",
     "schema":  "mca-runtime-v1",
-    "status":  "draft",
+    "status":  "live",
     "versionId":  "inf-20100625-2"
 }
