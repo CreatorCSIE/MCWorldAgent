@@ -62,8 +62,8 @@
                 "worldTimeF":  "b",
                 "yawF":  "p"
             },
-    "provenance":  "TinyAnchor batch L-19 Infdev (2026-11-28): spec from inf-20100618/0629 dump+genspec, per-version tiny forward + real-jar ASM verify; hooks javap-pinned; unattended batch, no live window yet",
+    "provenance":  "TinyAnchor L-19 draft; live pilot 4/5 2026-11-29 PASS: 5 hooks HOOKED (fe/aw/gl), playerF=f (healthF=au, yawF=p/pitchF=q), spawnEntityM=a live Giant h=200, explodeM=a javap no-fire, getinfo difficultyF verdict, save a(Ljd;)V. Doc s16",
     "schema":  "mca-runtime-v1",
-    "status":  "draft",
+    "status":  "live",
     "versionId":  "inf-20100630-2"
 }
