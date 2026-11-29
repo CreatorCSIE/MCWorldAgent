@@ -102,6 +102,16 @@ public final class VersionRegistry {
     private static final VersionTable T_19pre3_1350 = derive19pre3_1350();
     private static final VersionTable T_19pre5 = build19pre5();
 
+    // [b1.9-pre6 批 2026-11-29] pre6 留案翻正：**无 tiny**（姊妹仓树止 pre5、
+    // retromcp versions.json 无 pre6）=pre5 tiny 锚+实 jar javap 结构匹配直建。
+    // pre5→pre6 整体重映射（同字母 927/999 类内容全变）——一切槽以 pre6 实 jar
+    // 结构匹配为准，禁借 pre5 字母。真结构断代两件 vs pre5：①iframesF=null
+    // （Entity Z 位 heartsLife→String，invulnerable 消费门响亮拒绝）；②龙面换代
+    // （nd→nh 且父链插 agc 中间层，nh(uy) ctor sipush 200→putfield aA:I=maxHealth
+    // 实锤——pre5 maxHealth=1 断代翻正，活体龙腿 [h=200] 判决待跑）。xpLevelF=
+    // null/clearEffectsM=null 断代延续。单源=锚库 b1.9-pre6.json。
+    private static final VersionTable T_19pre6 = build19pre6();
+
     // [全覆盖批产 2026-11-28 b1.8-pre1 取证批 L-16] L-14 留案翻正：pre1 两件=
     // TinyAnchor 直建（spec18=b1.8.1 活体锚 genspec 63 槽+MCP 稳定名扩展 21 槽，
     // 回灌 181 校准逐槽全等=产线自证；两件 PASS=97 零 MISS+互查 99 键全同=
@@ -144,7 +154,7 @@ public final class VersionRegistry {
     static {
         VersionTable[] tables = { T_0327, T_0618, T_0629, T_1121, T_120, T_1202, T_173, T_181, T_19pre2, T_19pre3, T_1501, T_1401, T_16,
                 T_161, T_162, T_163, T_164, T_165, T_166, T_17, T_17_01, T_172, T_18, T_18pre2,
-                T_19pre1, T_19pre3_1350, T_19pre5, T_18pre1_1, T_18pre1_2,
+                T_19pre1, T_19pre3_1350, T_19pre5, T_19pre6, T_18pre1_1, T_18pre1_2,
                 T_123, T_123_01, T_123_02, T_123_04, T_125,
                 T_110_1, T_110_2, T_112 };
         for (VersionTable t : tables) {
@@ -1961,6 +1971,186 @@ public final class VersionRegistry {
         // **nd(uu) (World) 构造健在**=spawn kind=dragon 直通免 GIANT_CTOR。
         // pre4 无 tiny 留案（龙面=pre4 结构跳变根源），pre5 起龙入册。
         t.mobClasses.put("dragon", "nd");
+        return t;
+    }
+
+    /**
+     * b1.9-pre6 表（TinyAnchor 直建批产 2026-11-29，仿 build19pre5 体例）。值源=
+     * 锚库 java/agent/registry/fingerprints/b1.9-pre6.json；取证=%TEMP%\mcaut\
+     * exp\b19pre6\（javap 全量 dump 15104 行+classes 解包+pre5 tiny 锚结构匹配；
+     * 件 SHA1 f0983e65… 对榫 .betacraft/.minecraft 双位一致，launcher ID=b1.9-pre6
+     * 无尾号）。**本批方法判决：pre6 无 tiny**（姊妹仓树止 pre5、retromcp 无 pre6
+     * 件、pc-* 树=pre-classic 无关）——pre5 tiny 锚+pre6 实 jar javap 结构匹配直建；
+     * 且 **pre5→pre6 整体重映射**（同字母 927/999 类内容全变），一切槽禁借 pre5 表，
+     * 逐件实 jar 为准。身份面换代全表（pre5→pre6）：World uu→uy、Entity md→mh、
+     * EntityLiving zs→zw、EntityPlayer wd→wh、InventoryPlayer xp→xt、ItemStack
+     * xs→xw、Item vy→wc、EntityList xt→xx、GuiIngame afl→afq、WorldInfo ui→um、
+     * IProgressUpdate qe→qi、Potion xi→xm、PotionEffect ahn→ahs、EntityXPOrb
+     * bn→bo、EntityItem ey→fb、FoodStats lw→ma、Giant je→ji、Dragon nd→nh、
+     * TNT add→adh、Furnace ady→aed、Chest gf→gi、TileEntity js→jw、IInventory
+     * hq→hu、WCM qa→qe、Biome yq→yu、GameSettings gv→gy、FontRenderer mb→mf。
+     * 槽位漂移（vs pre5，全 ⚠ 逐件钉）：healthF by→bw、effectsMapF bT→bR、
+     * removeEffectM l→m、invF ar→ap、xpF aX→aV、playerLevelF aW→aU、scoreF
+     * ax→av、xpCooldownF aF→aD、addXpM h→i、increaseLevelM aS→aT、foodStatsM
+     * aC→aD、ingameGUI v→w、mcDataDir E→F。同位稳带（结构匹配+类型全等实证，非
+     * 借表）：Entity pos/mot/yaw/pitch/setPosRot=c(DDDFF)V、World 写读十三槽
+     * （a/e/g/c/n/b/z/q/a/a/b/a+v,o,i,q）、WorldInfo 全稳（a:J/b,c,d/e:J/p+
+     * wiSetRain=b/wiSetThunder=a）、sleep d/a/a、Inv a,b,c+ctor(wh)、ItemStack
+     * a,c,e、itemsF=e、lookupM=b、IInventory a/f_/a、Furnace a,c+d:[Lxw;、Chest
+     * p:[Lxw;、FoodStats a-e、PotionEffect (III)V+a,b,c、biome a/a/r、HUD
+     * a(FZII)V、Minecraft f/q/A+k()V、rainStr/thunderStr=o/q 且 **float 两代同型**
+     * （pre5 亦 float——"double 漂移"疑点 dump 对榫销案）。真结构断代：
+     * ①**iframesF=null**——pre6 Entity Z 位=String（heartsLife 消失），invulnerable
+     * 消费=require 响亮拒绝 UNSUPPORTED（xpLevelF 先例同路）；②**龙面换代**——
+     * nh extends agc extends zw（pre5 nd extends afx extends zs 同深度异字母），
+     * nh(uy) ctor @216 sipush 200→putfield aA:I=maxHealth 实锤（pre5 断代 1 翻正
+     * 预期，活体龙腿 [h=200] 判决）；mobClasses 九件全 (uy) 构造实锤（pf/cj/vs/
+     * vj/afx/bq/adh/ji/nh），mob=null 抽象面延续。断代延续（pre5 定局随带）：
+     * xpLevelF=null（setxp/getxp UNSUPPORTED）、clearEffectsM=null（removeeffect
+     * 逐 id 不连坐）、entityTypeM/light6M/observersF/scatterClassG/idCrops/
+     * idSapling/cropsRipeMeta=null（setmeta/grow/genscatter UNSUPPORTED）。
+     * pre6 新类六件（air/ais/ait/aiu/aiv/aiw=末地件，不在消费面）留 RC1 tiny
+     * 正名（tools\retromcp zip 有 1.0.0-rc tiny）。钩四项：SAVE_WORLD=uy.a(Lqi;)V
+     * 包装（null 守卫 @14/@30 实锤=saveNullArgOk TRUE）、LOAD_WORLD=Minecraft.a
+     * (Luy;String;Lwh;)V EXIT、RUN_TICK=k()V、HUD_RENDER=afq.a(FZII)V EXIT。
+     * EnumStatus 免钉（WorldOps sleep 面=isEnum() 动态门+sleepOkF=a 常量比对，
+     * 字母不入表）。
+     */
+    private static VersionTable build19pre6() {
+        VersionTable t = new VersionTable();
+        t.versionId = "b1.9-pre6";
+        t.family = "G3";
+        t.blockClassG = "ns";     // Block 类（static ns[] c 实 jar javap 核验；pre5=no 断代）
+        t.jarSha1 = "f0983e65cd1c0768b0d1fec471ce4f69173b8126"; // .betacraft/.minecraft 双位一致
+
+        // World 写读面（uy；pre5 uu→uy 重映射，同位稳带逐件结构匹配）
+        t.setBlockM = "g";
+        t.getBlockM = "a";
+        t.getMetaM = "e";
+        t.setMetaSilentM = "c";
+        t.getLightM = "n";
+        t.teGetM = "b";           // b(III)Ljw;（TileEntity js→jw）
+        t.getWorldInfoM = "z";    // z()Lum;（WorldInfo ui→um）
+        t.playSoundM = "a";       // a(DDDLjava/lang/String;FF)V
+        t.spawnEntityM = "a";     // a(Lmh;)Z
+        t.setEntityDeadM = "b";   // b(Lmh;)V
+        t.entityListM = "q";      // q()Ljava/util/List;
+        t.explodeM = "a";         // a(Lmh;DDDF)Ladg;
+        t.saveWorldM = "a";
+        t.saveWorldDesc = "(Lqi;)V"; // IProgressUpdate qe→qi 断代
+        t.difficultyF = "v";
+        t.rainStrF = "o";         // float 两代同型（"double 漂移"疑点销案）
+        t.thunderStrF = "q";
+        t.playerListF = "i";
+        // WorldInfo 面（um 全稳）
+        t.worldTimeF = "e";
+        t.randSeedF = "a";
+        t.spawnXF = "b";
+        t.spawnYF = "c";
+        t.spawnZF = "d";
+        t.gameTypeF = "p";
+        t.wiSetRainM = "b";
+        t.wiSetThunderM = "a";
+        // Entity 定位面（mh；pos/mot/yaw/pitch 同位稳）
+        t.entityClassG = "mh";
+        t.setPosRotM = "c";
+        t.setPosRotDesc = "(DDDFF)V";
+        t.posXF = "o";
+        t.posYF = "p";
+        t.posZF = "q";
+        t.motXF = "r";
+        t.motYF = "s";
+        t.motZF = "t";
+        t.yawF = "u";
+        t.pitchF = "v";
+        t.healthF = "bw";         // ⚠ pre5 by→bw 漂移（zw 面）
+        t.iframesF = null;        // 断代①：pre6 Entity Z 位=String（heartsLife 消失）
+        // →invulnerable UNSUPPORTED（require 响亮拒绝，xpLevelF 先例同路）
+        // sleep 面（wh）
+        t.sleepInBedM = "d";
+        t.wakeUpM = "a";          // a(ZZZ)V
+        t.capSleep = Boolean.TRUE;
+        t.sleepOkF = "a";
+        // HUD 面
+        t.hudPlayerF = "i";       // Minecraft.i=zw(EntityLiving，pos 面消费同 pre5)
+        t.hudFontF = "q";
+        t.hudSettingsF = "A";
+        t.hudDebugGateF = "F";
+        t.hudXyzPaint = Boolean.FALSE;
+        // 物品栏面（wh.ap→InventoryPlayer xt；ItemStack xw）
+        t.playerF = null;
+        t.invF = "ap";            // ⚠ pre5 ar→ap 漂移
+        t.invMainF = "a";
+        t.invArmorF = "b";
+        t.invCurF = "c";
+        t.isCountF = "a";
+        t.isIdF = "c";
+        t.isDmgF = "e";
+        t.addStackM = "a";        // a(Lxw;)Z 单 L 参返回 Z 实锤
+        t.itemClassG = "wc";
+        t.itemsF = "e";
+        t.itemEntityG = "fb";     // EntityItem ey→fb
+        t.entityListClassG = "xx";
+        t.entityListLookupM = "b";
+        t.entityTypeM = null;
+        // TE 容器面（hu=IInventory；aed=TileEntityFurnace；gi=TileEntityChest）
+        t.invSizeM = "a";
+        t.invGetM = "f_";
+        t.invSetM = "a";
+        t.teBurnF = "a";
+        t.teCookF = "c";          // aed.d:[Lxw; 实锤
+        // 群系链（qe=WCM qa→qe；yu=Biome yq→yu）
+        t.biomeWcmM = "a";
+        t.biomeAtM = "a";         // a(II)Lyu;
+        t.biomeNameF = "r";
+        // xp/效果/饥饿面（断代①②随带 pre5 定局）
+        t.xpF = "aV";             // ⚠ pre5 aX→aV
+        t.xpLevelF = null;        // 断代延续：setxp/getxp UNSUPPORTED
+        t.playerLevelF = "aU";    // ⚠ pre5 aW→aU
+        t.scoreF = "av";          // ⚠ pre5 ax→av
+        t.xpCooldownF = "aD";     // ⚠ pre5 aF→aD
+        t.addXpM = "i";           // ⚠ pre5 h→i
+        t.increaseLevelM = "aT";  // ⚠ pre5 aS→aT
+        t.addEffectM = "b";
+        t.addEffectDesc = "(Lahs;)V"; // PotionEffect ahn→ahs
+        t.removeEffectM = "m";    // ⚠ pre5 l→m
+        t.clearEffectsM = null;   // 断代延续（removeeffect 不连坐）
+        t.isActiveEffectM = "a";
+        t.getActiveEffectM = "b";
+        t.effectsMapF = "bR";     // ⚠ pre5 bT→bR
+        t.potionClassG = "xm";
+        t.potionEffectClassG = "ahs";
+        t.potionEffectCtorDesc = "(III)V";
+        t.xpOrbClassG = "bo";
+        t.foodStatsM = "aD";      // ⚠ pre5 aC→aD
+        t.foodStatsClassG = "ma";
+        t.foodLevelF = "a";
+        t.foodSatF = "b";
+        t.foodExhaustF = "c";
+        t.foodTimerF = "d";
+        t.light6M = null;
+        t.observersF = null;
+        t.scatterClassG = null;
+        t.idCrops = null;
+        t.idSapling = null;
+        t.cropsRipeMeta = null;
+        t.capXp = Boolean.TRUE;   // xp 面在；setxp/getxp 仍被 xpLevelF=null 拒绝
+        t.capEffect = Boolean.TRUE;
+        t.capHunger = Boolean.TRUE;
+        t.capWeather = Boolean.TRUE;
+        t.capGamemode = Boolean.TRUE;
+        t.saveNullArgOk = Boolean.TRUE; // uy.a(ZLqi)V 守卫 @14/@30 javap 实锤（本窗）
+        t.mobClasses.put("pig", "pf");
+        t.mobClasses.put("sheep", "cj");
+        t.mobClasses.put("creeper", "vs");
+        t.mobClasses.put("skeleton", "vj");
+        t.mobClasses.put("zombie", "afx");
+        t.mobClasses.put("spider", "bq");
+        t.mobClasses.put("tnt", "adh");   // extends mh(Entity)，双构造 (uy)/(uy,DDD)
+        t.mobClasses.put("giant", "ji");  // extends wj(Mob)
+        // 断代②：龙面换代——nd→nh 且父链插 agc 中间层（nh extends agc extends
+        // zw）；nh(uy) ctor @216 sipush 200→putfield aA:I=maxHealth 实锤。
+        t.mobClasses.put("dragon", "nh");
         return t;
     }
 

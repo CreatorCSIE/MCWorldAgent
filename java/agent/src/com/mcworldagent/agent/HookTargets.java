@@ -504,6 +504,28 @@ public final class HookTargets {
     };
 
     /**
+     * b1.9-pre6 钩组（TinyAnchor 直建批产 2026-11-29，b1.9-pre 带 L-15 续批）。
+     * 锚库 b1.9-pre6.json hooks 段对榫。**无 pre6 tiny**（姊妹仓树止 pre5、
+     * retromcp 无 pre6 件）=pre5 tiny 锚+实 jar javap 结构匹配直建；pre5→pre6
+     * 整体重映射（同字母 927/999 类内容全变）——钩字母逐件实 jar 重钉禁借表。
+     * SAVE_WORLD：uy.a(Lqi;)V public 包装（World uu→uy、IProgressUpdate qe→qi
+     * 断代；双参实体 uy.a(ZLqi)V null 守卫 @14/@30 实锤=saveNullArgOk）。
+     * LOAD_WORLD：Minecraft.a(Luy;Ljava/lang/String;Lwh;)V 3 参实体（EP wd→wh）。
+     * RUN_TICK：Minecraft.k()V（历代稳）。HUD_RENDER：afq.a(FZII)V EXIT
+     * （GuiIngame afl→afq）。活体待验。
+     */
+    public static final Target[] TARGETS_19pre6 = {
+        new Target("uy", "a", "(Lqi;)V",
+                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
+        new Target("net/minecraft/client/Minecraft", "a", "(Luy;Ljava/lang/String;Lwh;)V",
+                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,EntityPlayer)"),
+        new Target("net/minecraft/client/Minecraft", "k", "()V",
+                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
+        new Target("afq", "a", "(FZII)V",
+                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
+    };
+
+    /**
      * b1.5_01 钩组（Beta 1.5_01，活体批转正 2026-11-28）。
      * 锚库 java/agent/registry/fingerprints/b1.5_01.json hooks 段四节对榫
      * （A2Table1501Test 六元组断言在案）；取证=%TEMP%\mcaut\exp\b1501\。
@@ -608,6 +630,7 @@ public final class HookTargets {
         GROUPS.put("b1.9-pre1", TARGETS_19pre1);
         GROUPS.put("b1.9-pre3-1350", TARGETS_19pre3);
         GROUPS.put("b1.9-pre5", TARGETS_19pre5);
+        GROUPS.put("b1.9-pre6", TARGETS_19pre6);
         GROUPS.put("b1.5_01", TARGETS_1501);
         GROUPS.put("b1.4_01", TARGETS_1401);
         GROUPS.put("b1.6", TARGETS_16);

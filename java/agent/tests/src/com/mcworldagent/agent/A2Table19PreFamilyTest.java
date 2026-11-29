@@ -1,6 +1,7 @@
-// [全覆盖批产 b1.9-pre 带批 2026-11-28] b1.9-pre 带四版内建表对榫（仿
+// [全覆盖批产 b1.9-pre 带批 2026-11-28] b1.9-pre 带内建表对榫（仿
 // A2Table18FamilyTest 体例——本带=逐版独立混淆映射，TinyAnchor 直建+SlotVerify
-// 继承（仅 1350）双路产线；pre4/pre6 留案不收=表侧负判决）
+// 继承（仅 1350）双路产线；pre4 留案不收=表侧负判决；pre6=无 tiny 直建批
+// 2026-11-29 转正入 FOUR）
 package com.mcworldagent.agent;
 
 import java.io.File;
@@ -11,10 +12,11 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * b1.9-pre1/pre3-1402/pre3-1350/pre5 四版转正对榫：
+ * b1.9-pre1/pre3-1402/pre3-1350/pre5/pre6 五版转正对榫：
  * 1. 注册三态：BY_SHA1 反查+BY_ID 同表+activate（sha=锚 JSON 实算值=在库 jar
- *    Get-FileHash 双路一致）；pre4-1415/1434/pre6 负判决=无 tiny 无同映射邻件
- *    留案不收（BY_SHA1/BY_ID 必 null）；
+ *    Get-FileHash 双路一致）；pre4-1415/1434 负判决=无 tiny 无同映射邻件
+ *    留案不收（BY_SHA1/BY_ID 必 null）；pre6=无 tiny（pre5 锚+实 jar 结构
+ *    匹配直建，整体重映射禁借 pre5 表）2026-11-29 留案翻正；
  * 2. 100 ops 槽逐槽 vs registry/fingerprints/<id>.json（含 null 槽）+mobClasses
  *    8 键——TinyAnchor/继承转写零漂移实证；
  * 3. 带内关键钉值/断代腿：pre1 xp 双 level 互换面（aZ/aY vs 181 aY/aZ 禁抄）+
@@ -22,8 +24,8 @@ import org.objectweb.asm.Opcodes;
  *    钉值全等（TinyAnchor 独立路数交叉）+saveNullArgOk TRUE 撤账；pre3-1350
  *    单源派生=全槽等值 1402+独立实例；pre5 两真结构断代（xpLevelF=null/
  *    clearEffectsM=null）+xpF 别名面（totalXP→aX）；
- * 4. 钩组：pre1=TARGETS_19pre1、pre5=TARGETS_19pre5（直建组）、1350=
- *    TARGETS_19pre3 同数组对象（GROUPS 复用非 fromTable）；
+ * 4. 钩组：pre1=TARGETS_19pre1、pre5=TARGETS_19pre5、pre6=TARGETS_19pre6
+ *    （直建组）、1350=TARGETS_19pre3 同数组对象（GROUPS 复用非 fromTable）；
  * 5. 注入冒烟腿：逐版 ASM 合成实形（World 包装/GuiIngame/Minecraft 三件）
  *    transform 增长=四钩织入面可达实证（本带逐版字母不同，不复用他带 a2out）。
  */
@@ -46,6 +48,7 @@ public class A2Table19PreFamilyTest {
         {"b1.9-pre3-1402", "5b7fe76a602b7511c97740e36dc25040ccb6e76b", "uc", "pr", "vj", "aeo", "19pre3"},
         {"b1.9-pre3-1350", "21d02c8bbf3bc35e7dc7909808147f8a01126811", "uc", "pr", "vj", "aeo", "19pre3"},
         {"b1.9-pre5", "e109b297d2c4ee7a0bd6aed72f38f7e3185654cf", "uu", "qe", "wd", "afl", "19pre5"},
+        {"b1.9-pre6", "f0983e65cd1c0768b0d1fec471ce4f69173b8126", "uy", "qi", "wh", "afq", "19pre6"},
     };
 
     static byte[] synthWorld(String cls, String iprog) {
@@ -93,13 +96,10 @@ public class A2Table19PreFamilyTest {
 
     @SuppressWarnings("unchecked")
     public static void main(String[] a) throws Exception {
-        // ---- 0. 留案负判决：pre4/pre6 不收 ----
+        // ---- 0. 留案负判决：pre4 不收（pre6 已翻正入 FOUR） ----
         ok(VersionRegistry.byVersionId("b1.9-pre4") == null, "pre4 不收（无 tiny 无同映射邻件）");
-        ok(VersionRegistry.byVersionId("b1.9-pre6") == null, "pre6 不收");
         ok(VersionRegistry.byJarSha1("5c4831d9705f2e00e3cd993e89b822636492932a") == null,
                 "pre4/pre4-2 双目录单件 sha 不命中（留案，inventory L87-88 对榫）");
-        ok(VersionRegistry.byJarSha1("f0983e65cd1c0768b0d1fec471ce4f69173b8126") == null,
-                "pre6 sha 不命中（留案，inventory L90 对榫）");
 
         VersionTable t1402 = null;
         for (int i = 0; i < FOUR.length; i++) {
@@ -149,8 +149,9 @@ public class A2Table19PreFamilyTest {
                 mn++;
             }
             // [末影龙补测批 2026-11-29] pre5=tiny 有龙件+nd(uu) 构造健在实锤
-            // =dragon 第 9 键；其余 pre 系无 tiny/无龙面维持 8 键。
-            int mobExp = "b1.9-pre5".equals(id) ? 9 : 8;
+            // =dragon 第 9 键；pre6=无 tiny 直建+nh(uy) 构造实锤亦 9 键；
+            // 其余 pre 系无 tiny/无龙面维持 8 键。
+            int mobExp = ("b1.9-pre5".equals(id) || "b1.9-pre6".equals(id)) ? 9 : 8;
             ok(mn == mobExp && t.mobClasses.size() == mobExp,
                     id + " mobClasses " + mobExp + "（mob 槽不登记）");
             // ---- 3. saveNullArgOk 守卫取证腿（本窗 javap @14/@30 三版实锤） ----
@@ -202,6 +203,19 @@ public class A2Table19PreFamilyTest {
                 "pre5 xpF=totalXP 别名命中 aX+playerLevel=aW");
         ok("f_".equals(pre5.invGetM) && "by".equals(pre5.healthF) && "F".equals(pre5.hudDebugGateF),
                 "pre5 f_/by/F 断代钉");
+        // pre6（无 tiny 直建批 2026-11-29）：整体重映射断代腿+两真结构断代
+        VersionTable pre6 = VersionRegistry.byVersionId("b1.9-pre6");
+        ok(pre6.iframesF == null, "pre6 iframesF=null（Entity Z 位=String，heartsLife 消失）");
+        ok("bw".equals(pre6.healthF) && "bR".equals(pre6.effectsMapF)
+                && "m".equals(pre6.removeEffectM) && "ap".equals(pre6.invF),
+                "pre6 by→bw/bT→bR/l→m/ar→ap 漂移钉");
+        ok("aV".equals(pre6.xpF) && "aU".equals(pre6.playerLevelF)
+                && "i".equals(pre6.addXpM) && "aT".equals(pre6.increaseLevelM)
+                && "aD".equals(pre6.foodStatsM),
+                "pre6 xp/饥饿五槽漂移钉（aV/aU/i/aT/aD vs pre5 aX/aW/h/aS/aC）");
+        ok(pre6.xpLevelF == null && pre6.clearEffectsM == null,
+                "pre6 断代延续（xpLevelF/clearEffectsM 双 null）");
+        ok("nh".equals(pre6.mobClasses.get("dragon")), "pre6 dragon=nd→nh 换代");
         System.out.println("A2Table19PreFamilyTest PASS (" + checks + " checks)");
     }
 }
