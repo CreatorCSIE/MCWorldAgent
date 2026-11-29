@@ -32,49 +32,58 @@ public class A2TableInfdevFamilyTest {
         ok(a == null ? b == null : a.equals(b), n + " expected=" + a + " actual=" + b);
     }
 
+    /** 空串=未钉（null 合法），非空=钉值必等。 */
+    static void eqOrPinned(String n, String expect, String actual) {
+        if (expect.length() == 0) {
+            ok(actual == null, n + " expected-unpinned actual=" + actual);
+        } else {
+            eq(n, expect, actual);
+        }
+    }
+
     /** {id, sha, family, setB, getM, teGet, health, saveD, rand, listM,
-     *  SAVE, LOAD, RUNm, HUD, ctor(空=四钩)}。 */
+     *  SAVE, LOAD, RUNm, HUD, ctor(空=四钩), playerF, spawnEntityM, explodeM(空=未钉)}。 */
     static final String[][] TEN = {
         {"inf-20100607", "7bbf38d53dd47753af266be4e1c5865342a26974", "G2", "a", "d", "i", "Y",
             "(Z)V", "y", "j",
             "net/minecraft/a/a/g|a|(Z)V", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V", "h",
-            "net/minecraft/client/c/m|a|(F)V", ""},
+            "net/minecraft/client/c/m|a|(F)V", "", "c", "a", "a"},
         {"inf-20100608", "a9efb36c142bf835d3d410150856dc9ceeaae81b", "G2", "a", "d", "i", "Y",
             "(Z)V", "y", "j",
             "net/minecraft/a/a/g|a|(Z)V", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V", "h",
-            "net/minecraft/client/c/m|a|(F)V", ""},
+            "net/minecraft/client/c/m|a|(F)V", "", "c", "", ""},
         {"inf-20100611", "421318a554f17463a56a271d08e9597941d066d9", "G2", "a", "d", "i", "Y",
             "(Z)V", "y", "j",
             "net/minecraft/a/a/g|a|(Z)V", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V", "l",
-            "net/minecraft/client/c/m|a|(F)V", ""},
+            "net/minecraft/client/c/m|a|(F)V", "", "c", "", ""},
         {"inf-20100615", "47518a623da068728b50b4b53436dea4621b7bf8", "G2", "d", "d", "i", "Y",
             "(Z)V", "y", "j",
             "net/minecraft/a/a/g|a|(Z)V", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V", "l",
-            "net/minecraft/client/c/m|a|(F)V", ""},
+            "net/minecraft/client/c/m|a|(F)V", "", "c", "", ""},
         {"inf-20100617-2", "06641eca013fe5032a5f1a9d1289599f0970a735", "G2", "d", "d", "i", "Y",
             "(Z)V", "l", "j",
             "net/minecraft/a/a/g|a|(Z)V", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V", "l",
-            "net/minecraft/client/c/m|a|(F)V", ""},
+            "net/minecraft/client/c/m|a|(F)V", "", "d", "", ""},
         {"inf-20100625-1", "990b531a26ae8e475032915938763c12cdb2dcf9", "G2", "c", "d", "b", "ab",
             "(La.b;)V", "m", "h",
             "net/minecraft/a/a/h|a|(La/b;)V", "net/minecraft/client/f|a|(Lnet/minecraft/a/a/h;Ljava/lang/String;)V", "m",
-            "net/minecraft/client/c/m|a|(F)V", "net/minecraft/a/a/h|<init>|(Ljava/io/File;Ljava/lang/String;)V"},
+            "net/minecraft/client/c/m|a|(F)V", "net/minecraft/a/a/h|<init>|(Ljava/io/File;Ljava/lang/String;)V", "f", "", ""},
         {"inf-20100625-2", "d9fc6416186e1454945ab135f37c730c7d2c1adc", "G2", "c", "d", "b", "ac",
             "(La.b;)V", "m", "h",
             "net/minecraft/a/a/h|a|(La/b;)V", "net/minecraft/client/f|a|(Lnet/minecraft/a/a/h;Ljava/lang/String;)V", "m",
-            "net/minecraft/client/c/m|a|(F)V", "net/minecraft/a/a/h|<init>|(Ljava/io/File;Ljava/lang/String;)V"},
+            "net/minecraft/client/c/m|a|(F)V", "net/minecraft/a/a/h|<init>|(Ljava/io/File;Ljava/lang/String;)V", "f", "a", "a"},
         {"inf-20100627", "4d31259a71c5886b987b9eca6034ca5552079eed", "G3", "c", "d", "b", "ac",
             "(Liu;)V", "m", "h",
             "ey|a|(Liu;)V", "at|a|(Ley;Ljava/lang/String;)V", "m",
-            "gd|a|(F)V", "ey|<init>|(Ljava/io/File;Ljava/lang/String;)V"},
+            "gd|a|(F)V", "ey|<init>|(Ljava/io/File;Ljava/lang/String;)V", "f", "a", "a"},
         {"inf-20100630-1", "121fff417950ad72005ca4d882ca6269e874547b", "G3", "d", "e", "b", "au",
             "(Ljd;)V", "n", "j",
             "fe|a|(Ljd;)V", "aw|a|(Lfe;Ljava/lang/String;)V", "i",
-            "gl|a|(FZII)V", "fe|<init>|(Ljava/io/File;Ljava/lang/String;)V"},
+            "gl|a|(FZII)V", "fe|<init>|(Ljava/io/File;Ljava/lang/String;)V", "f", "a", "a"},
         {"inf-20100630-2", "88c1931650b0e5be349017e124a7785a745111e9", "G3", "d", "e", "b", "au",
             "(Ljd;)V", "n", "j",
             "fe|a|(Ljd;)V", "aw|a|(Lfe;Ljava/lang/String;)V", "i",
-            "gl|a|(FZII)V", "fe|<init>|(Ljava/io/File;Ljava/lang/String;)V"},
+            "gl|a|(FZII)V", "fe|<init>|(Ljava/io/File;Ljava/lang/String;)V", "f", "a", "a"},
     };
 
     static String hook3(String flat) {
@@ -105,6 +114,10 @@ public class A2TableInfdevFamilyTest {
             eq(id + " getBlockM", "a", t.getBlockM);
             eq(id + " worldTimeF", "b", t.worldTimeF);
             eq(id + " saveWorldM", "a", t.saveWorldM);
+            // [试点 2/5 0607 活体+探针批 2026-11-29] 玩家/实体面三槽（空=未钉 null）
+            eq(id + " playerF", r[15], t.playerF);
+            eqOrPinned(id + " spawnEntityM", r[16], t.spawnEntityM);
+            eqOrPinned(id + " explodeM", r[17], t.explodeM);
             // hooks 六元组前三段
             eq(id + " SAVE", r[10], hook3(t.hookSpecs.get("SAVE_WORLD")));
             eq(id + " LOAD", r[11], hook3(t.hookSpecs.get("LOAD_WORLD")));

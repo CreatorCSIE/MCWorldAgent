@@ -19,6 +19,7 @@
                  "zombie":  "gp"
              },
     "ops":  {
+                "playerF":  "f",
                 "addStackM":  "a",
                 "capSleep":  false,
                 "entityListClassG":  "hr",

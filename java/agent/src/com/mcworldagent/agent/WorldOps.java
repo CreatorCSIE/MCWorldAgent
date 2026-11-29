@@ -1015,9 +1015,14 @@ public final class WorldOps {
         return "health " + old + " -> " + health;
     }
 
-    /** 实体面惰性解析（物品栏面同模式）：Entity 基类=player 字段声明类型，零硬编码 FQCN。 */
+    /** 实体面惰性解析（物品栏面同模式）：Entity 基类=player 字段声明类型，零硬编码 FQCN。
+     *  A2 档位一（spec §3）：explodeM/spawnEntityM 两槽独立可空——null 槽逐槽跳过不连坐
+     *  （0607 活体实锤：仅钉 spawnEntityM 时 getMethod(null) 裸 NPE 堵死 spawn）。
+     *  调用方各自 require 本槽后解引用。 */
     private static void resolveEntity(Object world) throws UnsupportedOp {
-        if (spawnEntity != null) {
+        boolean needExplode = M_EXPLODE != null && explode == null;
+        boolean needSpawn = M_SPAWN_ENTITY != null && spawnEntity == null;
+        if (!needExplode && !needSpawn) {
             return;
         }
         try {
@@ -1026,9 +1031,13 @@ public final class WorldOps {
             if (ec == null) {
                 throw new UnsupportedOp("entity class not resolved for " + T.versionId);
             }
-            explode = wc.getMethod(M_EXPLODE, ec,
-                    double.class, double.class, double.class, float.class);
-            spawnEntity = wc.getMethod(M_SPAWN_ENTITY, ec);
+            if (needExplode) {
+                explode = wc.getMethod(M_EXPLODE, ec,
+                        double.class, double.class, double.class, float.class);
+            }
+            if (needSpawn) {
+                spawnEntity = wc.getMethod(M_SPAWN_ENTITY, ec);
+            }
         } catch (NoSuchMethodException e) {
             throw new UnsupportedOp("entity surface: " + e);
         }

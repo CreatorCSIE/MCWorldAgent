@@ -18,10 +18,13 @@
                  "zombie":  "net.minecraft.a.c.a.f"
              },
     "ops":  {
+                "playerF":  "c",
+                "spawnEntityM":  "a",
                 "capSleep":  false,
                 "entityListClassG":  "net.minecraft.a.c.e",
                 "entityListLookupM":  "a",
                 "entityListM":  "j",
+                "explodeM":  "a",
                 "getBlockM":  "a",
                 "getMetaM":  "d",
                 "healthF":  "Y",
@@ -53,8 +56,8 @@
                 "yawF":  "n",
                 "blockClassG":  "net.minecraft.a.a.b.aa"
             },
-    "provenance":  "TinyAnchor batch L-19 Infdev (2026-11-28): spec from inf-20100618/0629 dump+genspec, per-version tiny forward + real-jar ASM verify; hooks javap-pinned; unattended batch, no live window yet",
+    "provenance":  "TinyAnchor L-19 draft; live pilot 2/5 2026-11-29 PASS: 4 hooks HOOKED, playerF=c chain (healthF=Y, yawF=n/pitchF=o), spawnEntityM=a live (Giant h=200), explodeM=a javap no-fire, difficultyF UNSUPPORTED verdict, save a(Z)V. Ledger inf-20100618.md s14",
     "schema":  "mca-runtime-v1",
-    "status":  "draft",
+    "status":  "live",
     "versionId":  "inf-20100607"
 }

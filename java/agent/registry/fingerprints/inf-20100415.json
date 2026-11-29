@@ -18,6 +18,7 @@
                  "zombie":  "net.minecraft.a.c.a.f"
              },
     "ops":  {
+                "playerF":  "c",
                 "capSleep":  false,
                 "entityListClassG":  "net.minecraft.a.c.e",
                 "entityListLookupM":  "a",

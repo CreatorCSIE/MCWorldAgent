@@ -19,10 +19,12 @@
                  "zombie":  "net.minecraft.a.c.a.f"
              },
     "ops":  {
+                "playerF":  "f",
                 "capSleep":  false,
                 "entityListClassG":  "net.minecraft.a.c.e",
                 "entityListLookupM":  "a",
                 "entityListM":  "h",
+                "explodeM":  "a",
                 "getBlockM":  "a",
                 "getMetaM":  "d",
                 "healthF":  "ac",
@@ -46,6 +48,7 @@
                 "setBlockM":  "c",
                 "setPosRotDesc":  "(DDDFF)V",
                 "setPosRotM":  "b",
+                "spawnEntityM":  "a",
                 "spawnXF":  "i",
                 "spawnYF":  "j",
                 "spawnZF":  "k",
