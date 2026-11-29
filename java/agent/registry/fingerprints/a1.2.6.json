@@ -67,6 +67,7 @@
     "grow": "fingerprint-unconfirmed", "clear": "fingerprint-unconfirmed"
   },
   "provenance": {
+    "L35-audit": "2026-11-30 L-35 转正批：saveWorld/getChunk/explode/setPosRot/invArmor/invCur/addStack/guiIngame 八槽升 confirmed——javap 实 jar sha1 对榫，cy/lw/fo/nl 签名全存在+形制吻合，无活测；账 §28",
     "worldClass": "verscan a1.2.6.md §2 World=cy implements pk（level.dat+Dimension NBT 锚）",
     "worldCtor": "verscan §2 <init>(File,String)V 0x0001 ✓（另有三维构造=维度面）",
     "getBlockId": "verscan §2 a(III)I",
@@ -119,18 +120,18 @@
   },
   "confidence": {
     "worldClass": "confirmed", "worldCtor": "confirmed", "getBlockId": "confirmed", "setBlock": "confirmed",
-    "setBlockSilent": "confirmed", "saveWorld": "candidate", "spawnEntity": "confirmed", "teGet": "confirmed",
-    "teSet": "confirmed", "getChunk": "candidate", "entityList": "confirmed", "playSound": "confirmed",
-    "explode": "candidate", "minecraftClass": "confirmed", "theWorldField": "confirmed", "thePlayerField": "confirmed",
-    "runTick": "confirmed", "entityClass": "confirmed", "setPosRot": "candidate", "posX": "confirmed",
+    "setBlockSilent": "confirmed", "saveWorld": "confirmed", "spawnEntity": "confirmed", "teGet": "confirmed",
+    "teSet": "confirmed", "getChunk": "confirmed", "entityList": "confirmed", "playSound": "confirmed",
+    "explode": "confirmed", "minecraftClass": "confirmed", "theWorldField": "confirmed", "thePlayerField": "confirmed",
+    "runTick": "confirmed", "entityClass": "confirmed", "setPosRot": "confirmed", "posX": "confirmed",
     "posY": "confirmed", "posZ": "confirmed", "entityLivingClass": "confirmed", "entityHumanClass": "confirmed",
     "playerClientClass": "confirmed", "invField": "confirmed", "inventoryPlayerClass": "confirmed",
-    "invMain": "confirmed", "invArmor": "candidate", "invCur": "candidate", "addStack": "candidate",
+    "invMain": "confirmed", "invArmor": "confirmed", "invCur": "confirmed", "addStack": "confirmed",
     "itemStackClass": "confirmed", "isCount": "confirmed", "isId": "confirmed", "isDmg": "confirmed",
     "itemClass": "confirmed", "itemRegistry": "confirmed", "blockClass": "confirmed", "blockRegistry": "confirmed",
     "tileEntityClass": "confirmed", "furnaceClass": "confirmed", "chestClass": "confirmed", "signClass": "confirmed",
     "mobSpawnerClass": "confirmed", "iInventoryClass": "confirmed", "itemEntityClass": "confirmed",
-    "guiIngame": "candidate", "fontRendererClass": "confirmed"
+    "guiIngame": "confirmed", "fontRendererClass": "confirmed"
   },
   "tinyDiff": null
 }

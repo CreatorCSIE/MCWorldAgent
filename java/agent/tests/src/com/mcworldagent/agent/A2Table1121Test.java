@@ -168,12 +168,12 @@ public class A2Table1121Test {
         ok("(Lcn;DDDLev;)V".equals(str(tgt(targets, "itemEntityCtor").get("descriptor"))),
                 "itemEntityCtor desc");
 
-        // candidate 判决面（表消费但 confidence 留档 candidate）
+        // candidate 判决面（L-35 转正批：setBlockNoNotify javap cn.a(IIII)Z 对榫升 confirmed）
         Map<String, Object> conf = obj(j.get("confidence"));
         // 注：setBlock/spawnX 已在 ee92e39「活体闭环(el1121-1/2)」提交升为 confirmed，
         // 本测试件（%TEMP 产物）原断言系升档前旧态，按仓内权威 JSON 现值对榫。
         ok("confirmed".equals(str(conf.get("setBlock"))), "setBlock confirmed");
-        ok("candidate".equals(str(conf.get("setBlockNoNotify"))), "setBlockNoNotify candidate");
+        ok("confirmed".equals(str(conf.get("setBlockNoNotify"))), "setBlockNoNotify confirmed（L-35 javap）");
         ok("confirmed".equals(str(conf.get("spawnX"))), "spawnX confirmed");
         // mobGiant 已在 2026-11-29 活体补测批（a1.1.2_01.md §13：spawn→Giant@…[h=200]）
         // 升 candidate→confirmed，断言按仓内权威 JSON 现值对榫（setBlock/spawnX 先例同型）。

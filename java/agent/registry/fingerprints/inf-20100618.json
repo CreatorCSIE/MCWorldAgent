@@ -79,6 +79,7 @@
     "clear": "fingerprint-unconfirmed"
   },
   "provenance": {
+    "L35-audit": "2026-11-30 L-35 转正批：saveWorld/setPosRot/invArmor/itemClass 四槽升 confirmed——javap 实 jar sha1 对榫，a.a.g.b(Z)V core(F1 消费面)/a.c.b.b(DDDFF)V/a.c.e.b.b 数组/a.b.k Item 全存在；itemClass 仍不消费（addStackM 连坐）；账 §28",
     "worldClass": "verscan inf-20100618.md §1 javap（a.a.g；⚠️ a.a.f 在本版=光照队列条目，同字母异义陷阱）",
     "getBlockId": "verscan §1 a(III)I 边界→chunk→块链钉",
     "setBlock": "verscan §1 c(IIII)Z=setBlockWithNotify 等价=a(IIII)Z+h(IIII)V 通知",
@@ -136,18 +137,18 @@
   },
   "confidence": {
     "worldClass": "confirmed", "getBlockId": "confirmed", "setBlock": "confirmed", "setBlockSilent": "confirmed",
-    "getMeta": "confirmed", "saveWorld": "candidate", "teGet": "confirmed", "worldTime": "confirmed",
+    "getMeta": "confirmed", "saveWorld": "confirmed", "teGet": "confirmed", "worldTime": "confirmed",
     "randSeed": "confirmed", "spawnX": "confirmed", "spawnY": "confirmed", "spawnZ": "confirmed",
-    "playerField": "confirmed", "entityClass": "confirmed", "setPosRot": "candidate", "posX": "confirmed",
+    "playerField": "confirmed", "entityClass": "confirmed", "setPosRot": "confirmed", "posX": "confirmed",
     "posY": "confirmed", "posZ": "confirmed", "motX": "confirmed", "motY": "confirmed",
     "motZ": "confirmed", "yaw": "confirmed", "pitch": "confirmed",
     "entityList": "confirmed", "entityType": "rejected", "entityListClass": "confirmed",
     "entityListLookup": "confirmed", "health": "confirmed",
     "entityLivingClass": "confirmed",
     "entityHumanClass": "confirmed", "invField": "confirmed", "inventoryPlayerClass": "confirmed",
-    "invMain": "confirmed", "invArmor": "candidate", "invCur": "confirmed", "itemStackClass": "confirmed",
+    "invMain": "confirmed", "invArmor": "confirmed", "invCur": "confirmed", "itemStackClass": "confirmed",
     "isCount": "confirmed", "isId": "confirmed", "isDmg": "confirmed", "blockClass": "confirmed",
-    "blockRegistry": "confirmed", "itemClass": "candidate", "tileEntityClass": "confirmed", "furnaceClass": "confirmed",
+    "blockRegistry": "confirmed", "itemClass": "confirmed", "tileEntityClass": "confirmed", "furnaceClass": "confirmed",
     "chestClass": "confirmed", "signClass": "confirmed", "itemEntityClass": "confirmed", "minecraftClass": "confirmed",
     "theWorldField": "confirmed", "thePlayerField": "confirmed", "runTick": "confirmed", "guiIngame": "confirmed",
     "fontRendererClass": "confirmed"

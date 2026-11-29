@@ -221,12 +221,13 @@ public class A2TableTest {
                 && "I".equals(str(obj(targets.get("health")).get("descriptor")))
                 && "Z".equals(slot(t, "healthF")), "health 对榫+槽已钉");
 
-        // candidate 三件入表消费（判决：严格签名匹配即保底）——confidence 节独立
+        // L-35 candidate 转正批：四槽 javap 实 jar 对榫升 confirmed（saveWorld/setPosRot/
+        // invArmor 入表消费；itemClass 仍不消费=addStackM null 连坐）
         Map<String, Object> conf = obj(j.get("confidence"));
-        ok("candidate".equals(str(conf.get("saveWorld"))), "saveWorld candidate");
-        ok("candidate".equals(str(conf.get("setPosRot"))), "setPosRot candidate");
-        ok("candidate".equals(str(conf.get("invArmor"))), "invArmor candidate");
-        ok("candidate".equals(str(conf.get("itemClass"))), "itemClass candidate");
+        ok("confirmed".equals(str(conf.get("saveWorld"))), "saveWorld confirmed");
+        ok("confirmed".equals(str(conf.get("setPosRot"))), "setPosRot confirmed");
+        ok("confirmed".equals(str(conf.get("invArmor"))), "invArmor confirmed");
+        ok("confirmed".equals(str(conf.get("itemClass"))), "itemClass confirmed");
 
         // 档位一 null 槽
         String[] nullSlots = {"iframesF", "addStackM", "itemClassG", "itemsF",

@@ -100,6 +100,7 @@
     "getchest": "fingerprint-unconfirmed", "setchest": "fingerprint-unconfirmed", "getfurnace": "fingerprint-unconfirmed"
   },
   "provenance": {
+    "L35-audit": "2026-11-30 L-35 candidate 转正批：setBlockNoNotify 升 confirmed——javap 实 jar（sha1 对榫锚）cn.a(IIII)Z 存在+形制吻合，语义=tiny 正查留档，无活测；账 inf-20100618.md §28",
     "worldClass": "verscan §1 类名定榫（a1.1.1 tiny 候选+javap 对榫）：World=cn implements nm；串面 SnowCovered 在（§0 三 jar diff）",
     "getBlockId": "verscan §2 a(III)I ✓tiny getBlockId，同 0327 形",
     "setBlock": "verscan §2 d(IIII)Z 候选=setBlockWithNotify（⚠️a(IIII)Z=tiny 裸 setBlock 留档 setBlockNoNotify——0327 主写面 c(IIII)Z 同形优先；el1121-2 活体定夺=d（marker(-34,70,169) 退出重进 getblock id=1 持久化））",
@@ -164,7 +165,7 @@
   },
   "confidence": {
     "worldClass": "confirmed", "getBlockId": "confirmed", "setBlock": "confirmed",
-    "setBlockNoNotify": "candidate", "getMeta": "confirmed", "setMetaSilent": "confirmed",
+    "setBlockNoNotify": "confirmed", "getMeta": "confirmed", "setMetaSilent": "confirmed",
     "getLight": "confirmed", "saveWorld": "confirmed", "teGet": "confirmed",
     "worldTime": "confirmed", "randSeed": "confirmed",
     "spawnX": "confirmed", "spawnY": "confirmed", "spawnZ": "confirmed",

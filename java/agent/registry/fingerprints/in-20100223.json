@@ -63,6 +63,7 @@
     "setmeta": "fingerprint-unconfirmed", "grow": "fingerprint-unconfirmed", "clear": "fingerprint-unconfirmed"
   },
   "provenance": {
+    "L35-audit": "2026-11-30 L-35 candidate 转正批：setMetaSilent/saveWorld/invArmor 三槽升 confirmed——javap 实 jar（sha1 对榫锚）a.a.g.f(IIII)V(final)/a.a.a.a(a.a.g,OutputStream)V(final)/a.c.e.b.b=[La.b.k; 全存在+形制吻合，无活测；账 inf-20100618.md §28",
     "worldClass": "verscan in-20100223.md §1 javap（a.a.g public final；⚠️ a.a.f 在本版=实体空间哈希，同字母异义陷阱）",
     "getBlockId": "verscan §1 int 版 a(III)I 钉；byte 版见 getBlockIdByte",
     "getBlockIdByte": "verscan §1 d(III)B 读 d[] 越界钳制（byte id 形态）",
@@ -112,13 +113,13 @@
   },
   "confidence": {
     "worldClass": "confirmed", "getBlockId": "confirmed", "getBlockIdByte": "confirmed", "setBlock": "confirmed",
-    "setBlockSilent": "confirmed", "getMeta": "confirmed", "setMetaSilent": "candidate", "teGet": "confirmed",
+    "setBlockSilent": "confirmed", "getMeta": "confirmed", "setMetaSilent": "confirmed", "teGet": "confirmed",
     "randSeed": "confirmed", "spawnX": "confirmed", "spawnY": "confirmed", "spawnZ": "confirmed",
-    "playerField": "confirmed", "saveWorld": "candidate", "entityClass": "confirmed", "posX": "confirmed",
+    "playerField": "confirmed", "saveWorld": "confirmed", "entityClass": "confirmed", "posX": "confirmed",
     "posY": "confirmed", "posZ": "confirmed", "motX": "confirmed", "motY": "confirmed",
     "motZ": "confirmed", "yaw": "confirmed", "pitch": "confirmed", "entityLivingClass": "confirmed",
     "entityHumanClass": "confirmed", "invField": "confirmed", "inventoryPlayerClass": "confirmed",
-    "invMain": "confirmed", "invArmor": "candidate", "invCur": "confirmed", "itemStackClass": "confirmed",
+    "invMain": "confirmed", "invArmor": "confirmed", "invCur": "confirmed", "itemStackClass": "confirmed",
     "isCount": "confirmed", "isId": "confirmed", "isDmg": "confirmed", "blockClass": "confirmed",
     "blockRegistry": "confirmed", "tileEntityClass": "confirmed", "chestClass": "confirmed",
     "furnaceClass": "confirmed", "itemEntityClass": "confirmed", "minecraftClass": "confirmed",

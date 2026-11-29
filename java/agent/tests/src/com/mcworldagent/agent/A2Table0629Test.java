@@ -135,9 +135,9 @@ public class A2Table0629Test {
         ok("rejected".equals(str(obj(j.get("confidence")).get("entityType"))),
                 "entityType confidence rejected");
 
-        // setBlockSilent candidate 不消费（表无对应槽）
-        ok("candidate".equals(str(obj(j.get("confidence")).get("setBlockSilent"))),
-                "setBlockSilent candidate");
+        // setBlockSilent 不消费（表无对应槽）——L-35 转正批 javap ez.b(IIII)V 升 confirmed
+        ok("confirmed".equals(str(obj(j.get("confidence")).get("setBlockSilent"))),
+                "setBlockSilent confirmed（L-35 javap）");
 
         // spawn 白名单 10 件（L-35 kind 正名批：原「0629 无 EntityCreature 层」证伪——
         // javap 链 em←jv(Living，healthF=ab 声明位)←hh(Creature)←gl(Monster) 四层实锤；

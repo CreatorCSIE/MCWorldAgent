@@ -55,6 +55,7 @@
     "clearinv": "fingerprint-unconfirmed"
   },
   "provenance": {
+    "L35-audit": "2026-11-30 L-35 转正批：entityList/setPosRot/setEntityDead/runTick/guiIngame 五槽升 confirmed——javap 实 jar sha1 对榫，Level.findEntities/Entity.moveTo/remove/l.run/e.m.a 签名全存在（classic 零混淆面），无活测；账 §28",
     "worldClass": "verscan c0.30-c.md §1 javap（com/mojang/minecraft/level/Level，public implements Serializable）",
     "getBlockId": "verscan §1 getTile(III)I 越界返 0 字节码钉死；byte id 形态差异",
     "setBlock": "verscan §1 setTile(IIII)Z——networkMode=true 直返 false，联机面须用 setBlockNet",
@@ -98,13 +99,13 @@
     "worldClass": "confirmed", "getBlockId": "confirmed", "setBlock": "confirmed", "setBlockNet": "confirmed",
     "setBlockSilent": "confirmed", "updateNeighbors": "confirmed", "saveWorld": "confirmed", "playerField": "confirmed",
     "spawnX": "confirmed", "spawnY": "confirmed", "spawnZ": "confirmed", "setSpawnPos": "confirmed",
-    "spawnEntity": "confirmed", "entityList": "candidate", "entityClass": "confirmed", "setPosRot": "candidate",
-    "setEntityDead": "candidate", "posX": "confirmed", "posY": "confirmed", "posZ": "confirmed",
+    "spawnEntity": "confirmed", "entityList": "confirmed", "entityClass": "confirmed", "setPosRot": "confirmed",
+    "setEntityDead": "confirmed", "posX": "confirmed", "posY": "confirmed", "posZ": "confirmed",
     "motX": "confirmed", "motY": "confirmed", "motZ": "confirmed", "yaw": "confirmed",
     "pitch": "confirmed", "health": "confirmed", "entityHumanClass": "confirmed", "inventoryPlayerClass": "confirmed",
     "invMain": "confirmed", "invCount": "confirmed", "invCur": "confirmed", "addStack": "confirmed",
-    "blockClass": "confirmed", "blockRegistry": "confirmed", "minecraftClass": "confirmed", "runTick": "candidate",
-    "guiIngame": "candidate"
+    "blockClass": "confirmed", "blockRegistry": "confirmed", "minecraftClass": "confirmed", "runTick": "confirmed",
+    "guiIngame": "confirmed"
   },
   "tinyDiff": null
 }
