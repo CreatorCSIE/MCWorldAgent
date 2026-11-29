@@ -1,0 +1,45 @@
+{
+    "schema":  "mca-runtime-v1",
+    "versionId":  "inf-20100325",
+    "family":  "G2",
+    "jarSha1":  "99da3b55b4db292faca59824e3ec76bf53a7eae6",
+    "status":  "fingerprint",
+    "ops":  {
+                "entityClassG":  "net.minecraft.a.c.b",
+                "entityListM":  "g",
+                "entityTypeM":  "p",
+                "healthF":  "W",
+                "motXF":  "j",
+                "motYF":  "k",
+                "motZF":  "l",
+                "pitchF":  "n",
+                "playerF":  "b",
+                "posXF":  "g",
+                "posYF":  "h",
+                "posZF":  "i",
+                "setEntityDeadM":  "b",
+                "setPosRotDesc":  "(DDDFF)V",
+                "setPosRotM":  "b",
+                "spawnEntityM":  "a",
+                "yawF":  "m"
+            },
+    "mobs":  {
+                 "creeper":  "net.minecraft.a.c.a.d",
+                 "creature":  "net.minecraft.a.c.c",
+                 "giant":  "net.minecraft.a.c.a.a",
+                 "mob":  "net.minecraft.a.c.c",
+                 "monster":  "net.minecraft.a.c.a.e",
+                 "pig":  "net.minecraft.a.c.b.c",
+                 "sheep":  "net.minecraft.a.c.b.b",
+                 "skeleton":  "net.minecraft.a.c.a.c",
+                 "spider":  "net.minecraft.a.c.a.b",
+                 "tnt":  "net.minecraft.a.c.c.a",
+                 "zombie":  "net.minecraft.a.c.a.f"
+             },
+    "hooks":  {
+                  "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
+                  "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;)V|17|1|ENTRY",
+                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
+              },
+    "provenance":  "L-34 A档entity批 javap sig/code-20100325 逐槽: World=a.a.g; playerF=b(EP构造器putfield实锤); entityListM=g返j=spawn入列; pos=g/h/i mot=j/k/l yaw/pitch=m/n healthF=W; 无EntityList类→entityTypeM=p落simpleName; Giant无构造器; RUN_TICK=f()V run()@1397; onUpdate=b_"
+}

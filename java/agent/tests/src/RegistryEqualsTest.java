@@ -87,7 +87,11 @@ public class RegistryEqualsTest {
         eq("mob.tnt", t.mobClasses.get("tnt"), "net.minecraft.a.c.c.a");
         eq("mob.giant", t.mobClasses.get("giant"), "net.minecraft.a.c.a.a");
         eq("mob.mob", t.mobClasses.get("mob"), "net.minecraft.a.c.c");
-        if (t.mobClasses.size() != 9) { fails++; System.out.println("FAIL mobClasses.size=" + t.mobClasses.size()); }
+        // L-34 kind 正名批：creature=mob 同值兼容别名，monster=a.c.a.e=EntityMonster
+        //（0327 隐形=时代保真，案卷 §26 案 B）
+        eq("mob.creature", t.mobClasses.get("creature"), "net.minecraft.a.c.c");
+        eq("mob.monster", t.mobClasses.get("monster"), "net.minecraft.a.c.a.e");
+        if (t.mobClasses.size() != 11) { fails++; System.out.println("FAIL mobClasses.size=" + t.mobClasses.size()); }
 
         // WorldOps private 常量反射读值（表引用映射防手滑——每个常量==迁移前原值）
         eq("WO.M_SET_BLOCK", wo("M_SET_BLOCK"), "c");
@@ -147,7 +151,8 @@ public class RegistryEqualsTest {
         eq("WO.G_SCATTER_CLASS", wo("G_SCATTER_CLASS"), "net.minecraft.a.a.c.b.b");
         eq("WO.MOB.pig", String.valueOf(((java.util.Map) woMap("MOB_CLASSES")).get("pig")), "net.minecraft.a.c.b.c");
         eq("WO.MOB.mob", String.valueOf(((java.util.Map) woMap("MOB_CLASSES")).get("mob")), "net.minecraft.a.c.c");
-        if (((java.util.Map) woMap("MOB_CLASSES")).size() != 9) { fails++; System.out.println("FAIL WO.MOB_CLASSES.size"); }
+        eq("WO.MOB.monster", String.valueOf(((java.util.Map) woMap("MOB_CLASSES")).get("monster")), "net.minecraft.a.c.a.e");
+        if (((java.util.Map) woMap("MOB_CLASSES")).size() != 11) { fails++; System.out.println("FAIL WO.MOB_CLASSES.size"); }
 
         System.out.println(fails == 0 ? "REGISTRY-EQUALS OK (registry 66 + worldops 57)" : "REGISTRY-EQUALS FAILS=" + fails);
         if (fails != 0) System.exit(1);

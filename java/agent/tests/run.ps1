@@ -115,10 +115,12 @@ if ($LASTEXITCODE -ne 0) { throw 'suite 11a javac failed' }
 
 # [Infdev 带批 2026-11-28 L-19] 十版运行时 JSON 家族对榫（B5 数据路线零 Java 表）
 # [Infdev 早期段批 2026-11-28 L-20] 0413-0420 四版家族对榫（同路线）
+# [L-34 A档entity批 2026-11-30] 0316-0325 四版实体面 JSON 对榫（同路线）
 New-Item -ItemType Directory -Force "$O\a2outinf" | Out-Null
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\a2outinf" `
   "$T\src\com\mcworldagent\agent\A2TableInfdevFamilyTest.java" `
-  "$T\src\com\mcworldagent\agent\A2TableInfdevEarlyTest.java"
+  "$T\src\com\mcworldagent\agent\A2TableInfdevEarlyTest.java" `
+  "$T\src\com\mcworldagent\agent\A2TableInfdevEntityTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite inf javac failed' }
 
 # [Alpha a1.0.x 子带批 2026-11-28 L-21] 六版运行时 JSON 家族对榫（同 B5 路线）
@@ -217,6 +219,10 @@ Invoke-Test 'com.mcworldagent.agent.A2TableInfdevFamilyTest' `
 # 钉值+hooks 六元组+mobs 8 键+跨组隔离+基线不回退）
 Invoke-Test 'com.mcworldagent.agent.A2TableInfdevEarlyTest' `
   "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableInfdevEarlyTest' @()
+# L-34 A档entity批（0316-0325 四版实体面 JSON vs 钉值+三钩六/七元组+mobs 11 键+
+# 部分画像负判决+0321 runTick 漂移腿+0327 kind 正名）
+Invoke-Test 'com.mcworldagent.agent.A2TableInfdevEntityTest' `
+  "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableInfdevEntityTest' @()
 # Alpha a1.0.x 子带批（2026-11-28 L-21: TinyAnchor specA10 直建六版运行时 JSON）
 Invoke-Test 'com.mcworldagent.agent.A2TableA10FamilyTest' `
   "$O\a2outa10;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableA10FamilyTest' @()
