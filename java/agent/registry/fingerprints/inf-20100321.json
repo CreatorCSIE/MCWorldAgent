@@ -3,7 +3,7 @@
     "versionId":  "inf-20100321",
     "family":  "G2",
     "jarSha1":  "2c89471a81858d37ab0b01e042131878b6853b38",
-    "status":  "fingerprint",
+    "status":  "live",
     "ops":  {
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityListM":  "f",
@@ -43,5 +43,5 @@
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "SESSION_PING":  "net/minecraft/client/d|b|(Lnet/minecraft/client/d;)V|4104|1|ENTRY"
               },
-    "provenance":  "L-34 A档entity批 javap 逐槽: World=a.a.f; pos=g/h/i; mot=j/k/l; healthF=W; entityListM=f返i; setEntityDead=b(Entity)static→j(); entityTypeM=p=纹理getter(§30); Giant无构造器合成腿; RUN_TICK=g()V(e()V挤位f→g漂移); onUpdate=b_; L-38 SESSION_PING模块 b(d)V@4104 E=K续租(§31)"
+    "provenance":  "L-34 A档entity批 javap 逐槽: World=a.a.f; pos=g/h/i; mot=j/k/l; healthF=W; entityListM=f返i; setEntityDead=b(Entity)static→j(); entityTypeM=p=纹理(§30); Giant无构造器合成腿; RUN_TICK=g()V(e()V挤位漂移); onUpdate=b_; L-38 SESSION_PING b(d)V@4104 续租活体无弹t12513(§31)"
 }
