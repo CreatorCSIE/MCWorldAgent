@@ -3,7 +3,7 @@
     "versionId":  "inf-20100316",
     "family":  "G2",
     "jarSha1":  "ad7b3cd706098ac05c7dba61dacb40bafcd47db6",
-    "status":  "fingerprint",
+    "status":  "live",
     "ops":  {
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityListM":  "f",
@@ -40,5 +40,5 @@
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY",
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
               },
-    "provenance":  "L-34 A档entity批 javap sig/code-20100316 逐槽: World=a.a.e(账本待定位钉死); pos=g/h/i setPosRot体实锤(§22③h/i/j证伪); mot=j/k/l; healthF=W; entityListM=f返i=spawn入列; 无EntityList类→entityTypeM=p落simpleName; Giant a.c.a.a无构造器; RUN_TICK=f()V run()@1397"
+    "provenance":  "L-34 A档entity批 javap sig/code-20100316 逐槽: World=a.a.e; pos=g/h/i setPosRot实锤; mot=j/k/l; healthF=W; entityListM=f返i=spawn入列; 无EntityList类→entityTypeM=p=纹理getter(§30活体改判); Giant无构造器合成腿h=20锚; RUN_TICK=f()V; L-37五腿PASS 2026-11-30 详账§30"
 }
