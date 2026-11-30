@@ -89,9 +89,9 @@ public class A2TableInfdevEntityTest {
             // getBlockM null 判决上移至 [L-43] 条件块（0316 已钉 a/b/d，余三件维持 null）
             eq(id + " worldTimeF null", null, t.worldTimeF);
             eq(id + " iframesF null", null, t.iframesF);
-            // hooks：三钩（RUN_TICK+LOAD_WORLD+GIANT_CTOR）；0321=四钩
+            // hooks：四钩（RUN_TICK+LOAD_WORLD+GIANT_CTOR+HUD_RENDER）；0321=五钩
             // （+SESSION_PING=L-38 模块，姊妹案卷窗口=0321 单版）
-            eq(id + " hookSpecs size", Integer.valueOf(id.equals("inf-20100321") ? 4 : 3),
+            eq(id + " hookSpecs size", Integer.valueOf(id.equals("inf-20100321") ? 5 : 4),
                     Integer.valueOf(t.hookSpecs.size()));
             if (id.equals("inf-20100321")) {
                 eq(id + " SESSION_PING",
@@ -108,6 +108,14 @@ public class A2TableInfdevEntityTest {
                     t.hookSpecs.get("LOAD_WORLD"));
             eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a|<init>|" + wc + "|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                     t.hookSpecs.get("GIANT_CTOR"));
+            // [L-44] HUD 全链 era 字母（四件同形，逐件实 jar javap -c：门读 d:Z@
+            // c.l a(F)V@1035；0321 settings 类字母=q 但字段 w 同形（表只钉字段）；
+            // 原版无坐标面=null=绘制 0327 形制，字母漂移须显式钉勿抄 0327 m/u）
+            eq(id + " hud chain", "f/n/w/d", t.hudPlayerF + "/" + t.hudFontF + "/"
+                    + t.hudSettingsF + "/" + t.hudDebugGateF);
+            ok(t.hudXyzPaint == null, id + " hudXyzPaint null=draw");
+            eq(id + " HUD_RENDER", "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
+                    t.hookSpecs.get("HUD_RENDER"));
             // mobs 10 键（8 叶 + mob 兼容 + monster 正名 a.c.a.e 隐形保真）
             eq(id + " mobs size", Integer.valueOf(10), Integer.valueOf(t.mobClasses.size()));
             eq(id + " monster", "net.minecraft.a.c.a.e", t.mobClasses.get("monster"));
@@ -137,6 +145,13 @@ public class A2TableInfdevEntityTest {
                 && "net/minecraft/a/c/a/e".equals(gc[0].superOwner),
                 "0316 GIANT_CTOR parsed superOwner=a.c.a.e");
         ok(HookTargets.forClass("cn").length == 0, "alpha cn zero-hook");
+        // [L-44] HUD 织入腿：c/l 单目标 EXIT 对榫+0327 组 c/m 隔离零
+        HookTargets.Target[] hud16 = HookTargets.forClass("net/minecraft/client/c/l");
+        ok(hud16.length == 1 && HookTargets.HUD_RENDER.equals(hud16[0].hookId)
+                && "a".equals(hud16[0].methodName) && "(F)V".equals(hud16[0].desc)
+                && hud16[0].access == 0x0011 && hud16[0].injectMode == HookTargets.EXIT,
+                "0316 c/l HUD_RENDER EXIT woven");
+        ok(HookTargets.forClass("net/minecraft/client/c/m").length == 0, "0316 no 0327 c/m leak");
         // 0321 漂移腿：RUN_TICK=g()V（f 被新 e()V 挤位，勿抄邻版）
         HookTargets.activate("inf-20100321");
         HookTargets.Target[] mc21 = HookTargets.forClass("net/minecraft/client/d");

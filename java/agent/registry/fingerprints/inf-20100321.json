@@ -9,6 +9,10 @@
                 "entityListM":  "f",
                 "entityTypeM":  "p",
                 "healthF":  "W",
+                "hudDebugGateF":  "d",
+                "hudFontF":  "n",
+                "hudPlayerF":  "f",
+                "hudSettingsF":  "w",
                 "motXF":  "j",
                 "motYF":  "k",
                 "motZF":  "l",
@@ -41,7 +45,8 @@
                   "RUN_TICK":  "net/minecraft/client/d|g|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|ENTRY",
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
-                  "SESSION_PING":  "net/minecraft/client/d|b|(Lnet/minecraft/client/d;)V|4104|1|ENTRY"
+                  "SESSION_PING":  "net/minecraft/client/d|b|(Lnet/minecraft/client/d;)V|4104|1|ENTRY",
+                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT"
               },
-    "provenance":  "L-34 A档entity批 javap 逐槽: World=a.a.f; pos=g/h/i; mot=j/k/l; healthF=W; entityListM=f返i; setEntityDead=b(Entity)static→j(); entityTypeM=p=纹理(§30); Giant无构造器合成腿; RUN_TICK=g()V(e()V挤位漂移); onUpdate=b_; L-38 SESSION_PING b(d)V@4104 续租活体无弹t12513(§31)"
+    "provenance":  "L-34 A档entity批 逐槽: World=a.a.f; pos=g/h/i; mot=j/k/l; healthF=W; entityListM=f返i; setEntityDead=b(Entity)static→j(); entityTypeM=p=纹理(§30); Giant无构造器合成腿; RUN_TICK=g()V(e挤位漂移); onUpdate=b_; L-38 SESSION_PING@4104 续租活体无弹(§31); L-44 HUD f/n/w/d+hook c.l"
 }

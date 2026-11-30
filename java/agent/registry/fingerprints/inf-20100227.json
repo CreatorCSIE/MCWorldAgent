@@ -8,6 +8,10 @@
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityTypeM":  "o",
                 "healthF":  "W",
+                "hudDebugGateF":  "d",
+                "hudFontF":  "n",
+                "hudPlayerF":  "f",
+                "hudSettingsF":  "w",
                 "motXF":  "j",
                 "motYF":  "k",
                 "motZF":  "l",
@@ -34,7 +38,8 @@
              },
     "hooks":  {
                   "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
-                  "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY"
+                  "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY",
+                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT"
               },
-    "provenance":  "L-35 画像批 javap 逐槽复核: World=a.a.e; playerF=b; pos g/h/i mot j/k/l yaw m/n setPosRot b(DDDFF)V; healthF=W entityTypeM=o; RUN_TICK f()V run@1397; spawn/dead/list 零=§25 三重死; 叶串锚 bow/fuse/sheep/pig/smoke; L-40 活体双钩+gp/tp/look+闸腿全绿 a.a.e@6eea"
+    "provenance":  "L-35 画像批逐槽复核: World=a.a.e; playerF=b; pos g/h/i mot j/k/l yaw m/n setPosRot b(DDDFF)V; healthF=W entityTypeM=o; RUN_TICK f@1397; spawn/dead/list 零=§25 三重死; 叶串锚 bow/fuse/sheep/pig/smoke; L-40 活体双钩+gp/tp/look+闸腿全绿 a.a.e@6eea; L-44 HUD f/n/w/d+hook c.l"
 }

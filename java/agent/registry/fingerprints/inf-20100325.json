@@ -9,6 +9,10 @@
                 "entityListM":  "g",
                 "entityTypeM":  "p",
                 "healthF":  "W",
+                "hudDebugGateF":  "d",
+                "hudFontF":  "n",
+                "hudPlayerF":  "f",
+                "hudSettingsF":  "w",
                 "motXF":  "j",
                 "motYF":  "k",
                 "motZF":  "l",
@@ -38,7 +42,8 @@
     "hooks":  {
                   "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;)V|17|1|ENTRY",
-                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
+                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT"
               },
-    "provenance":  "L-34 A档entity批 javap sig/code-20100325 逐槽: World=a.a.g; playerF=b(EP构造器putfield实锤); entityListM=g返j=spawn入列; pos=g/h/i mot=j/k/l yaw/pitch=m/n healthF=W; 无EntityList类→entityTypeM=p落simpleName; Giant无构造器; RUN_TICK=f()V run()@1397; onUpdate=b_"
+    "provenance":  "L-34 A档entity批 sig/code: World=a.a.g; playerF=b(EP构造器putfield实锤); entityListM=g返j=spawn入列; pos=g/h/i mot=j/k/l yaw/pitch=m/n healthF=W; 无EntityList类→entityTypeM=p落simpleName; Giant无构造器; RUN_TICK=f()V run()@1397; onUpdate=b_; L-44 HUD f/n/w/d+hook c.l"
 }

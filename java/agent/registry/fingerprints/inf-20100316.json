@@ -11,6 +11,10 @@
                 "getBlockM":  "a",
                 "getMetaM":  "d",
                 "healthF":  "W",
+                "hudDebugGateF":  "d",
+                "hudFontF":  "n",
+                "hudPlayerF":  "f",
+                "hudSettingsF":  "w",
                 "motXF":  "j",
                 "motYF":  "k",
                 "motZF":  "l",
@@ -42,7 +46,8 @@
     "hooks":  {
                   "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY",
-                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
+                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT"
               },
-    "provenance":  "L-34 A档entity批 javap sig/code-20100316 逐槽: World=a.a.e; pos=g/h/i setPosRot实锤; mot=j/k/l; healthF=W; entityListM=f返i=spawn入列; 无EntityList类→entityTypeM=p=纹理getter(§30活体改判); Giant无构造器合成腿h=20锚; RUN_TICK=f()V; L-37五腿PASS 详账§30; L-42 闸 126; L-43 方块面 a/b/d 自通知"
+    "provenance":  "L-34 A档entity批 sig/code: World=a.a.e; pos=g/h/i setPosRot实锤; mot=j/k/l; healthF=W; entityListM=f返i=spawn入列; 无EntityList类→entityTypeM=p=纹理getter(§30活体改判); Giant无构造器腿h=20锚; RUN_TICK=f()V; L-37五腿PASS §30; L-42 闸 126; L-43 方块面 a/b/d; L-44 HUD f/n/w/d+hook c.l"
 }

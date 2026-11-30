@@ -106,8 +106,18 @@ public class A2TableInfdevProtoTest {
             // 0227 无光照系统=无冻结链不钉（null=不闸）
             eq(id + " writeYMax", "inf-20100313".equals(id)
                     ? Integer.valueOf(126) : null, t.writeYMax);
-            // hooks 双钩（无 SAVE/HUD/GIANT_CTOR=判决缺位，§25/§27 同型）
-            eq(id + " hookSpecs size", Integer.valueOf(2), Integer.valueOf(t.hookSpecs.size()));
+            // [L-44] HUD 全链 era 字母（六件同形，逐件实 jar javap -c 实锤：
+            // GuiIngame=c.l a(F)V 0x0011 单参 ctor；门读 d:Z@a(F)V@1035；
+            // f=thePlayer(client.g.a)/n=fontRenderer(client.c.j)/w=settings(client.p，
+            // 0321 类=q)——GuiIngame 体 getfield 读点锚定；原版无坐标面=null=绘制
+            // （0327 形制）。⚠️ 与 0327/0624 默认 f/m/u/d 字母漂移，必须显式钉）
+            eq(id + " hud chain", "f/n/w/d", t.hudPlayerF + "/" + t.hudFontF + "/"
+                    + t.hudSettingsF + "/" + t.hudDebugGateF);
+            ok(t.hudXyzPaint == null, id + " hudXyzPaint null=draw");
+            // hooks 三钩（RUN_TICK+LOAD_WORLD+HUD_RENDER；无 SAVE/GIANT_CTOR=判决缺位，§25/§27 同型）
+            eq(id + " hookSpecs size", Integer.valueOf(3), Integer.valueOf(t.hookSpecs.size()));
+            eq(id + " HUD_RENDER", "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
+                    t.hookSpecs.get("HUD_RENDER"));
             eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|2|1|ENTRY",
                     t.hookSpecs.get("RUN_TICK"));
             eq(id + " LOAD_WORLD", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/"
@@ -178,8 +188,16 @@ public class A2TableInfdevProtoTest {
         HookTargets.activate("inf-20100227");
         ok(HookTargets.forClass("net/minecraft/client/d").length > 0, "0227 client/d hooked");
         ok(HookTargets.forClass("cn").length == 0, "alpha cn zero-hook");
+        // [L-44] HUD 织入腿：c/l 单目标 EXIT 全字段对榫+0327 组 c/m 隔离零
+        HookTargets.Target[] hud227 = HookTargets.forClass("net/minecraft/client/c/l");
+        ok(hud227.length == 1 && HookTargets.HUD_RENDER.equals(hud227[0].hookId)
+                && "a".equals(hud227[0].methodName) && "(F)V".equals(hud227[0].desc)
+                && hud227[0].access == 0x0011 && hud227[0].injectMode == HookTargets.EXIT,
+                "0227 c/l HUD_RENDER EXIT woven");
+        ok(HookTargets.forClass("net/minecraft/client/c/m").length == 0, "0227 no 0327 c/m leak");
         HookTargets.activate("inf-20100313");
         ok(HookTargets.forClass("net/minecraft/client/d").length > 0, "0313 client/d hooked");
+        ok(HookTargets.forClass("net/minecraft/client/c/l").length == 1, "0313 c/l HUD woven");
         // 基线不回退：0327 硬编码优先
         VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
         ok(t327 != null, "0327 hardcoded present");
