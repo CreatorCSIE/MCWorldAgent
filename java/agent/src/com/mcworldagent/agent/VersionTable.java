@@ -95,6 +95,12 @@ public final class VersionTable {
     public String entityListLookupM;// EntityList 静态 a(Entity)String（未注册实体返 null→entityTypeM fallback）
     public String playSoundM;       // playSoundEffect (DDD,String,F,F)V
 
+    // [L-38] 0321 Session Conflict 屏蔽模块两面（仅 0321 钉，其余件 null=模块不挂）：
+    // sessionLeaseF=Minecraft static long 租约截止（E）、sessionTicksF=实例 int
+    // ticksRan（K）；SESSION_PING 钩 ENTRY 注入 E=ticksRan 本地续租。
+    public String sessionLeaseF;
+    public String sessionTicksF;
+
     // 方块 meta/光面
     public String getMetaM;         // getBlockMetadata (III)I
     public String setMetaSilentM;   // setBlockMetadata 静默写 (IIII)V

@@ -187,6 +187,8 @@ public final class MCAHooks {
     private static volatile java.lang.reflect.Method hudDrawM;
     private static volatile boolean hudBroken;
     private static long hudPaints; // 诊断计数（渲染线程单线程访问）
+    private static volatile boolean sessionPingBroken; // [L-38] 心跳线程单点降级门
+    private static long sessionPings;                  // 诊断计数（心跳线程独占）
 
     /** javaagent 列表（纯 JDK，JVM 无 agent 注册表 API——启动参数即真相）。 */
     static java.util.List<String> agentArgs() {
@@ -339,6 +341,36 @@ public final class MCAHooks {
         } catch (Throwable t) {
             hudBroken = true;
             log("HUD_HOOK_DISABLED " + t);
+        }
+    }
+
+    /** [L-38 0321 Session Conflict 屏蔽模块] 心跳 worker b(Minecraft)V ENTRY 注入腿：
+     *  本地续租 E=ticksRan（姊妹仓案卷：jar 模式 session 恒 null→b() 拼 URL 处 NPE
+     *  被吞→E 冻结→载入整 5 分钟必弹+渲染停摆）。注入在 NPE 之前执行，每 30s 心跳
+     *  一次=窗口 ticksRan-E∈[0,600] 恒过 6000 双闸门；不新增网络行为、不碰 session。
+     *  任何异常=响亮一次+永久静默降级（绝不打崩心跳线程）。 */
+    public static void onSessionPing(Object mc) {
+        if (sessionPingBroken || mc == null) {
+            return;
+        }
+        try {
+            VersionTable t = VersionRegistry.current();
+            if (t == null || t.sessionLeaseF == null || t.sessionTicksF == null) {
+                return;
+            }
+            Class<?> c = mc.getClass();
+            java.lang.reflect.Field lease = c.getDeclaredField(t.sessionLeaseF);
+            java.lang.reflect.Field ticks = c.getDeclaredField(t.sessionTicksF);
+            lease.setAccessible(Boolean.TRUE);
+            ticks.setAccessible(Boolean.TRUE);
+            lease.setLong(null, Long.valueOf(ticks.getInt(mc)));
+            long n = ++sessionPings;
+            if (n == 1) {
+                log("SESSION_PING first E=" + ticks.getInt(mc));
+            }
+        } catch (Throwable bad) {
+            sessionPingBroken = true;
+            log("SESSION_PING_DISABLED " + bad);
         }
     }
 

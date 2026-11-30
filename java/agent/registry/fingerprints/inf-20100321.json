@@ -18,6 +18,8 @@
                 "posYF":  "h",
                 "posZF":  "i",
                 "setEntityDeadM":  "b",
+                "sessionLeaseF":  "E",
+                "sessionTicksF":  "K",
                 "setPosRotDesc":  "(DDDFF)V",
                 "setPosRotM":  "b",
                 "spawnEntityM":  "a",
@@ -38,7 +40,8 @@
     "hooks":  {
                   "RUN_TICK":  "net/minecraft/client/d|g|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|ENTRY",
-                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
+                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "SESSION_PING":  "net/minecraft/client/d|b|(Lnet/minecraft/client/d;)V|4104|1|ENTRY"
               },
-    "provenance":  "L-34 A档entity批 javap sig-20100321+实jar -c 逐槽: World=a.a.f; pos=g/h/i; mot=j/k/l; healthF=W; entityListM=f返i; setEntityDead=b(Entity)static→j(); 无EntityList类→entityTypeM=p落simpleName; Giant无构造器; RUN_TICK=g()V(run()@1464→g, 0321新增e()致f→g漂移勿抄邻版); onUpdate=b_"
+    "provenance":  "L-34 A档entity批 javap 逐槽: World=a.a.f; pos=g/h/i; mot=j/k/l; healthF=W; entityListM=f返i; setEntityDead=b(Entity)static→j(); entityTypeM=p=纹理getter(§30); Giant无构造器合成腿; RUN_TICK=g()V(e()V挤位f→g漂移); onUpdate=b_; L-38 SESSION_PING模块 b(d)V@4104 E=K续租(§31)"
 }

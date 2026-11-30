@@ -194,6 +194,12 @@ public final class Transformers implements ClassFileTransformer {
                     case HookTargets.RUN_TICK: // ()V
                         mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onTick", "()V", false);
                         break;
+                    case HookTargets.SESSION_PING: // [L-38] 0321 心跳 worker static b(Minecraft)V：
+                        // slot0=mc 实参直传（E=ticksRan 本地续租，案卷 §31）
+                        mv.visitVarInsn(Opcodes.ALOAD, 0);
+                        mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onSessionPing",
+                                "(Ljava/lang/Object;)V", false);
+                        break;
                     case HookTargets.LOAD_CHUNK: // (II)LChunk;: slot1=x slot2=z
                         mv.visitVarInsn(Opcodes.ILOAD, 1);
                         mv.visitVarInsn(Opcodes.ILOAD, 2);

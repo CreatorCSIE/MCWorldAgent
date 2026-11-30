@@ -45,6 +45,10 @@ public final class HookTargets {
     public static final String GEN_HEIGHT = "gen-height";
     public static final String GIANT_CTOR = "giant-ctor";
     public static final String HUD_RENDER = "hud-render";
+    // [L-38 0321 Session Conflict 屏蔽模块] 心跳 worker ENTRY：注入体把租约 E 拨回
+    // ticksRan（本地续租），6000 tick 双闸门永不越线=冲突屏/停心跳/渲染停摆全灭活。
+    // 窗口=0321 单版（0320 无、0325 已拆，姊妹仓串面扫描），详见案卷 §31。
+    public static final String SESSION_PING = "session-ping";
 
     public static final class Target {
         public final String className;  // internal name
@@ -801,6 +805,7 @@ public final class HookTargets {
         if ("GEN_HEIGHT".equals(key)) return GEN_HEIGHT;
         if ("GIANT_CTOR".equals(key)) return GIANT_CTOR;
         if ("HUD_RENDER".equals(key)) return HUD_RENDER;
+        if ("SESSION_PING".equals(key)) return SESSION_PING;
         return null;
     }
 

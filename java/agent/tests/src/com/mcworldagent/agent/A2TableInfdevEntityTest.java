@@ -6,7 +6,10 @@
 // 翻案腿：§22③"pos=h/i/j 六件全同"对 0316~0325 不成立——setPosRot 体实锤 g/h/i；
 // 0321 runTick=f→g 漂移（新增 e()V 挤位，勿抄 0316/0320）；0316 World=a.a.e
 // （账本"0313-0325 a.a.f"对 0316 证伪）；四件均无 EntityList 类（姊妹仓"0316
-// EntityList 注册串"被实 jar 证伪）→entityTypeM=p 基类返 null 落 simpleName。）
+// EntityList 注册串"被实 jar 证伪）→entityTypeM=p；L-37 活体改判=p=纹理 getter
+// （pig=/mob/pig.png 实锤，§30，键保留）。）
+// [L-38 0321 Session Conflict 屏蔽模块批] SESSION_PING 四元断言+假 client.d 织入
+// 端到端（b(d)V@0x1008 ENTRY 注入 E=ticksRan 本地续租，案卷 §31）。
 package com.mcworldagent.agent;
 
 public class A2TableInfdevEntityTest {
@@ -32,7 +35,7 @@ public class A2TableInfdevEntityTest {
         {"inf-20100325", "99da3b55b4db292faca59824e3ec76bf53a7eae6", "g", "b", "g", "f"},
     };
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         for (int i = 0; i < FOUR.length; i++) {
             String[] r = FOUR[i];
             String id = r[0];
@@ -70,8 +73,19 @@ public class A2TableInfdevEntityTest {
             eq(id + " getBlockM null", null, t.getBlockM);
             eq(id + " worldTimeF null", null, t.worldTimeF);
             eq(id + " iframesF null", null, t.iframesF);
-            // hooks 三钩（RUN_TICK+LOAD_WORLD+GIANT_CTOR；无 SAVE/HUD=本批判决）
-            eq(id + " hookSpecs size", Integer.valueOf(3), Integer.valueOf(t.hookSpecs.size()));
+            // hooks：三钩（RUN_TICK+LOAD_WORLD+GIANT_CTOR）；0321=四钩
+            // （+SESSION_PING=L-38 模块，姊妹案卷窗口=0321 单版）
+            eq(id + " hookSpecs size", Integer.valueOf(id.equals("inf-20100321") ? 4 : 3),
+                    Integer.valueOf(t.hookSpecs.size()));
+            if (id.equals("inf-20100321")) {
+                eq(id + " SESSION_PING",
+                        "net/minecraft/client/d|b|(Lnet/minecraft/client/d;)V|4104|1|ENTRY",
+                        t.hookSpecs.get("SESSION_PING"));
+                eq(id + " sessionLeaseF", "E", t.sessionLeaseF);
+                eq(id + " sessionTicksF", "K", t.sessionTicksF);
+            } else {
+                eq(id + " sessionLeaseF null", null, t.sessionLeaseF);
+            }
             eq(id + " RUN_TICK", "net/minecraft/client/d|" + r[5] + "|()V|2|1|ENTRY",
                     t.hookSpecs.get("RUN_TICK"));
             eq(id + " LOAD_WORLD", "net/minecraft/client/d|a|" + wc + "|17|1|ENTRY",
@@ -117,6 +131,28 @@ public class A2TableInfdevEntityTest {
             }
         }
         ok(gHook, "0321 RUN_TICK=g()V hooked");
+        // [L-38] Session Conflict 屏蔽模块端到端：假 client.d（0321 三钩形制，
+        // b(d)V flags=0x1008 STATIC|SYNTHETIC 实 jar 形制）过真 Transformers 织入
+        // →define→b(mc)→static E 应=实例 K（本地续租）。strict-match 不破=织入
+        // null 返回，本腿响亮失败。
+        VersionRegistry.activate("inf-20100321");
+        byte[] fake = makeFakeClientD();
+        byte[] woven = new Transformers().transform(null, "net/minecraft/client/d",
+                null, null, fake);
+        ok(woven != null, "0321 fake client.d woven (SESSION_PING strict-match)");
+        FakeLoader fl = new FakeLoader(A2TableInfdevEntityTest.class.getClassLoader());
+        fl.def("net.minecraft.a.a.f", makeFakeEmpty("net/minecraft/a/a/f"));
+        Class<?> fc = fl.def("net.minecraft.client.d", woven);
+        Object mcInst = fc.newInstance();
+        java.lang.reflect.Field kf = fc.getDeclaredField("K");
+        kf.setAccessible(Boolean.TRUE);
+        kf.setInt(mcInst, 777);
+        java.lang.reflect.Method bm = fc.getDeclaredMethod("b", fc);
+        bm.setAccessible(Boolean.TRUE); // 包私有 static（0x1008 无 PUBLIC 位）
+        bm.invoke(null, mcInst);
+        java.lang.reflect.Field ef = fc.getDeclaredField("E");
+        ef.setAccessible(Boolean.TRUE);
+        eq("0321 lease E=ticksRan K", Long.valueOf(777), ef.get(null));
         // 基线不回退：0327 硬编码优先 + kind 正名批 monster 入册（a.c.a.e 隐形保真）
         VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
         ok(t327 != null, "0327 hardcoded present");
@@ -124,5 +160,60 @@ public class A2TableInfdevEntityTest {
         eq("0327 monster", "net.minecraft.a.c.a.e", t327.mobClasses.get("monster"));
         eq("0327 mob compat", "net.minecraft.a.c.c", t327.mobClasses.get("mob"));
         System.out.println("A2TableInfdevEntityTest PASS (" + checks + " checks)");
+    }
+
+    /** 假 client.d：0321 织入面所需四成员（<init>/g()V@2/a(a.a.f)V@17/b(d)V@0x1008）
+     *  + E:J static + K:I 实例。body 全空，注入体是唯一行为来源。 */
+    static byte[] makeFakeClientD() {
+        org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(0);
+        cw.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "net/minecraft/client/d", null, "java/lang/Object", null);
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PRIVATE | org.objectweb.asm.Opcodes.ACC_STATIC,
+                "E", "J", null, null).visitEnd();
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PRIVATE, "K", "I", null, null).visitEnd();
+        org.objectweb.asm.MethodVisitor mv = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "<init>", "()V", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        mv.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/lang/Object",
+                "<init>", "()V", false);
+        mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mv.visitMaxs(1, 1);
+        mv.visitEnd();
+        mv = cw.visitMethod(0x0002, "g", "()V", null, null);
+        mv.visitCode();
+        mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mv.visitMaxs(1, 0);
+        mv.visitEnd();
+        mv = cw.visitMethod(0x0011, "a", "(Lnet/minecraft/a/a/f;)V", null, null);
+        mv.visitCode();
+        mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mv.visitMaxs(1, 2);
+        mv.visitEnd();
+        mv = cw.visitMethod(0x1008, "b", "(Lnet/minecraft/client/d;)V", null, null);
+        mv.visitCode();
+        mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mv.visitMaxs(1, 1);
+        mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+
+    /** 空假类（World 占位=解 a(a.a.f)V 描述符类加载）。 */
+    static byte[] makeFakeEmpty(String internalName) {
+        org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(0);
+        cw.visit(org.objectweb.asm.Opcodes.V1_6, org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                internalName, null, "java/lang/Object", null);
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+
+    static final class FakeLoader extends ClassLoader {
+        FakeLoader(ClassLoader parent) {
+            super(parent);
+        }
+        Class<?> def(String binaryName, byte[] b) {
+            return defineClass(binaryName, b, 0, b.length);
+        }
     }
 }
