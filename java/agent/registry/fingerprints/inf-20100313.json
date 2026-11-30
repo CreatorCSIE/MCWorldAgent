@@ -7,6 +7,8 @@
     "ops":  {
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityTypeM":  "o",
+                "getBlockM":  "a",
+                "getMetaM":  "d",
                 "healthF":  "W",
                 "motXF":  "j",
                 "motYF":  "k",
@@ -18,6 +20,7 @@
                 "posZF":  "i",
                 "setPosRotDesc":  "(DDDFF)V",
                 "setPosRotM":  "b",
+                "setBlockM":  "b",
                 "writeYMax":  126,
                 "yawF":  "m"
             },
@@ -37,5 +40,5 @@
                   "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|ENTRY"
               },
-    "provenance":  "L-35 画像批 javap 逐槽复核: World=a.a.f; playerF=b; pos g/h/i mot j/k/l yaw m/n setPosRot b(DDDFF)V; healthF=W entityTypeM=o; RUN_TICK f()V run@1411; spawn/dead/list 零=§25 三重死; 叶串锚同 0227; L-40 活体双钩+gp/tp/look+闸腿全绿 a.a.f@b4dad; L-42 冻结闸 writeYMax=126"
+    "provenance":  "L-35 画像批 javap 逐槽复核: World=a.a.f; playerF=b; pos g/h/i mot j/k/l yaw m/n setPosRot b(DDDFF)V; healthF=W entityTypeM=o; RUN_TICK f()V run@1411; spawn/dead/list 零=§25 三重死; 叶串锚同 0227; L-40 活体双钩+gp/tp/look+闸腿全绿 a.a.f@b4dad; L-42 冻结闸 126; L-43 方块面 a/b/d 自通知"
 }

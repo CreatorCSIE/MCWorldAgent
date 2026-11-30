@@ -3,7 +3,9 @@
 // 取证=sig/code-20100227/0313 转储+实 jar javap 逐槽复核，假绿纪律零抄邻版；
 // §25 三重死负判决：spawn/dead/entityList/save 全缺键=UNSUPPORTED 响亮；
 // L-40 活体：双钩 HOOKED+WORLD_CREATED 字母实锤（0227=a.a.e/0313=a.a.f）
-// +gp/tp/look 正腿+负腿五连响亮（含 L-39 补闸 getblock/getmeta 复验））
+// +gp/tp/look 正腿+负腿五连响亮（含 L-39 补闸 getblock/getmeta 复验）；
+// L-43 0313 方块面转正 a/b/d——jar -c 实锤 b(IIII)Z 自通知（§20 六参 notify
+// 案翻正：a(IIIIII)V=纯广播不写块），0227 维持 block 面不承载）
 package com.mcworldagent.agent;
 
 /**
@@ -88,7 +90,18 @@ public class A2TableInfdevProtoTest {
             ok(t.saveWorldM == null, id + " saveWorldM null");
             ok(t.worldTimeF == null, id + " worldTimeF null");
             ok(t.spawnXF == null, id + " spawnXF null");
-            ok(t.getBlockM == null && t.setBlockM == null, id + " block 面不承载");
+            if ("inf-20100313".equals(id)) {
+                // [L-43] 方块面转正（0313 实 jar javap -c 双证=b(IIII)Z 自通知：
+                // chunk.setBlockID 写+p 观察者循环 a/a.b.a(III)V+布尔返回；
+                // §20 六腿表"六参 a(IIIIII)V notify setter/0316 静默"系树名误读，
+                // 该案体=纯广播不写块，本案卷翻正）
+                eq(id + " getBlockM", "a", t.getBlockM);
+                eq(id + " setBlockM", "b", t.setBlockM);
+                eq(id + " getMetaM", "d", t.getMetaM);
+            } else {
+                ok(t.getBlockM == null && t.setBlockM == null, id + " block 面不承载");
+                ok(t.getMetaM == null, id + " getMetaM null");
+            }
             // [L-42] 冻结写闸表面对榫（案卷窗=0313~0316）：0313 钉 126、
             // 0227 无光照系统=无冻结链不钉（null=不闸）
             eq(id + " writeYMax", "inf-20100313".equals(id)

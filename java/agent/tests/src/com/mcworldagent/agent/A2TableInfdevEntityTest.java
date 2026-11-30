@@ -10,6 +10,8 @@
 // （pig=/mob/pig.png 实锤，§30，键保留）。）
 // [L-38 0321 Session Conflict 屏蔽模块批] SESSION_PING 四元断言+假 client.d 织入
 // 端到端（b(d)V@0x1008 ENTRY 注入 E=ticksRan 本地续租，案卷 §31）。
+// [L-43] 0316 方块面转正 a/b/d（jar -c=b(IIII)Z 自通知，§20"静默+缺 notify"翻正；
+// 0320+ 三件维持 null）+L-42 冻结闸行为腿翻面（y=126 过闸直抵 invoke）。
 package com.mcworldagent.agent;
 
 public class A2TableInfdevEntityTest {
@@ -63,6 +65,16 @@ public class A2TableInfdevEntityTest {
             // 仅 0316 钉 126，其余 null=不闸
             eq(id + " writeYMax", "inf-20100316".equals(id)
                     ? Integer.valueOf(126) : null, t.writeYMax);
+            // [L-43] 方块面仅 0316 转正（a/b/d，jar -c=b(IIII)Z 自通知）；
+            // 0320+ 三件 c(IIII)Z 腿=另批不钉（null=UNSUPPORTED 响亮维持）
+            if ("inf-20100316".equals(id)) {
+                eq(id + " getBlockM", "a", t.getBlockM);
+                eq(id + " setBlockM", "b", t.setBlockM);
+                eq(id + " getMetaM", "d", t.getMetaM);
+            } else {
+                ok(t.getBlockM == null && t.setBlockM == null && t.getMetaM == null,
+                        id + " block 面本批不承载");
+            }
             eq(id + " healthF", "W", t.healthF);
             eq(id + " spawnEntityM", "a", t.spawnEntityM);
             eq(id + " setEntityDeadM", "b", t.setEntityDeadM);
@@ -74,7 +86,7 @@ public class A2TableInfdevEntityTest {
             eq(id + " saveWorldM null", null, t.saveWorldM);
             eq(id + " entityListClassG null", null, t.entityListClassG);
             eq(id + " entityListLookupM null", null, t.entityListLookupM);
-            eq(id + " getBlockM null", null, t.getBlockM);
+            // getBlockM null 判决上移至 [L-43] 条件块（0316 已钉 a/b/d，余三件维持 null）
             eq(id + " worldTimeF null", null, t.worldTimeF);
             eq(id + " iframesF null", null, t.iframesF);
             // hooks：三钩（RUN_TICK+LOAD_WORLD+GIANT_CTOR）；0321=四钩
@@ -175,13 +187,15 @@ public class A2TableInfdevEntityTest {
         } catch (Throwable other) {
             ok(false, "0316 y=127 wrong throwable: " + other);
         }
+        // [L-43 翻面] 0316 setBlockM=b 已钉=y=126 过闸直抵 invoke（无头无 resolve
+        // =NPE 触达证明；若得 Rejected=闸误伤 FAIL）
         try {
             WorldOps.setBlock(null, 0, 126, 0, 1);
-            ok(false, "0316 y=126 must UNSUPPORTED by require");
-        } catch (WorldOps.UnsupportedOp loud) {
-            ok(loud.getMessage().indexOf("setBlockM") >= 0, "0316 y=126 require UNSUPPORTED");
-        } catch (Throwable other) {
-            ok(false, "0316 y=126 wrong throwable: " + other);
+            ok(false, "0316 y=126 must not silently pass");
+        } catch (WorldOps.Rejected gate) {
+            ok(false, "0316 y=126 must pass gate: " + gate.getMessage());
+        } catch (Throwable reach) {
+            ok(true, "0316 y=126 passes gate reaches invoke");
         }
         System.out.println("A2TableInfdevEntityTest PASS (" + checks + " checks)");
     }
