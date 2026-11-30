@@ -129,6 +129,13 @@ public final class VersionTable {
     public Integer idSapling;
     public Integer cropsRipeMeta;
 
+    // [L-42] 光照冻结写闸上限（姊妹仓光照冻结案 §0：0313/0316 于 y=127 方块 ID 变更
+    // →Block 光对虚拟层（y≥128 读恒 15/写被钳位）永真失配→无限再入队
+    // →updatingLighting（主循环第一句）永不退出=无异常永挂；0320 双闸修复、
+    // 0321/0325 守势维持、0227 无光照=无链）。Integer null=不闸（其余版本零行为
+    // 变化）；消费点=WorldOps.setBlock 单刀（place/dig/fill/replace 全汇流）。
+    public Integer writeYMax;
+
     // D8 门控能力槽（案卷 §6.1 逐版权益候选表；Boolean null=未宣告=op 响亮
     // UNSUPPORTED，TRUE=已取证放行；JSON ops 段 Boolean 分支 B5 schema 原生支持）
     public Boolean capWeather;      // b1.5+（verscan b1.7.3：World 浮值面+WorldInfo 布尔键两层）

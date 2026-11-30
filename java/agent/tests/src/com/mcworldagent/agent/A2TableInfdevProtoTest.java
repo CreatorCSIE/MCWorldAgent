@@ -89,6 +89,10 @@ public class A2TableInfdevProtoTest {
             ok(t.worldTimeF == null, id + " worldTimeF null");
             ok(t.spawnXF == null, id + " spawnXF null");
             ok(t.getBlockM == null && t.setBlockM == null, id + " block 面不承载");
+            // [L-42] 冻结写闸表面对榫（案卷窗=0313~0316）：0313 钉 126、
+            // 0227 无光照系统=无冻结链不钉（null=不闸）
+            eq(id + " writeYMax", "inf-20100313".equals(id)
+                    ? Integer.valueOf(126) : null, t.writeYMax);
             // hooks 双钩（无 SAVE/HUD/GIANT_CTOR=判决缺位，§25/§27 同型）
             eq(id + " hookSpecs size", Integer.valueOf(2), Integer.valueOf(t.hookSpecs.size()));
             eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|2|1|ENTRY",
@@ -137,6 +141,19 @@ public class A2TableInfdevProtoTest {
             public void run() {
                 try {
                     WorldOps.getMeta(null, 0, 64, 0);
+                } catch (WorldOps.UnsupportedOp loud) {
+                    throw new IllegalStateException("loud", loud);
+                } catch (Exception other) {
+                    throw new RuntimeException(other);
+                }
+            }
+        });
+        // [L-42] 0227 无闸负腿：writeYMax=null 版 y=127 仍走 require UNSUPPORTED
+        // （若闸误挂必得 Rejected=wrong throwable FAIL）
+        gateLoud("setBlock y127 no-gate", new Runnable() {
+            public void run() {
+                try {
+                    WorldOps.setBlock(null, 0, 127, 0, 1);
                 } catch (WorldOps.UnsupportedOp loud) {
                     throw new IllegalStateException("loud", loud);
                 } catch (Exception other) {

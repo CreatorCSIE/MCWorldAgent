@@ -59,6 +59,10 @@ public class A2TableInfdevEntityTest {
             eq(id + " motZF", "l", t.motZF);
             eq(id + " yawF", "m", t.yawF);
             eq(id + " pitchF", "n", t.pitchF);
+            // [L-42] 冻结写闸表面对榫（案卷窗=0313~0316，0320 修复/0321+0325 守势）：
+            // 仅 0316 钉 126，其余 null=不闸
+            eq(id + " writeYMax", "inf-20100316".equals(id)
+                    ? Integer.valueOf(126) : null, t.writeYMax);
             eq(id + " healthF", "W", t.healthF);
             eq(id + " spawnEntityM", "a", t.spawnEntityM);
             eq(id + " setEntityDeadM", "b", t.setEntityDeadM);
@@ -159,6 +163,26 @@ public class A2TableInfdevEntityTest {
         eq("0327 setBlockM", "c", t327.setBlockM);
         eq("0327 monster", "net.minecraft.a.c.a.e", t327.mobClasses.get("monster"));
         eq("0327 mob compat", "net.minecraft.a.c.c", t327.mobClasses.get("mob"));
+        // [L-42] y≤126 写闸行为腿（0316 光照冻结雷，姊妹案 §0/§3）：闸先于 require
+        // =安全否决优先；y=126 过闸后到 require（0316 setBlockM null=UNSUPPORTED，
+        // 闸不误伤不连坐）。WorldOps 静态 T 本 JVM 首触绑 0316（此前各腿零触 WorldOps）。
+        VersionRegistry.activate("inf-20100316");
+        try {
+            WorldOps.setBlock(null, 0, 127, 0, 1);
+            ok(false, "0316 y=127 must REJECTED by gate");
+        } catch (WorldOps.Rejected gate) {
+            ok(gate.getMessage().indexOf("lighting-freeze") >= 0, "0316 y=127 gate REJECTED");
+        } catch (Throwable other) {
+            ok(false, "0316 y=127 wrong throwable: " + other);
+        }
+        try {
+            WorldOps.setBlock(null, 0, 126, 0, 1);
+            ok(false, "0316 y=126 must UNSUPPORTED by require");
+        } catch (WorldOps.UnsupportedOp loud) {
+            ok(loud.getMessage().indexOf("setBlockM") >= 0, "0316 y=126 require UNSUPPORTED");
+        } catch (Throwable other) {
+            ok(false, "0316 y=126 wrong throwable: " + other);
+        }
         System.out.println("A2TableInfdevEntityTest PASS (" + checks + " checks)");
     }
 

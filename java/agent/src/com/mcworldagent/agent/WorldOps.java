@@ -52,6 +52,8 @@ public final class WorldOps {
 
     private static final String M_SET_BLOCK = T.setBlockM;    // setBlockWithNotify (IIII)Z
     private static final String M_GET_BLOCK = T.getBlockM;    // getBlockId (III)I
+    // [L-42] 光照冻结写闸（0313/0316=126，姊妹案 §0/§3，账本 §34；null=不闸）
+    private static final Integer WRITE_Y_MAX = T.writeYMax;
     private static final String M_SAVE_WORLD = T.saveWorldM;  // saveWorld (Z)V private
     private static final String F_WORLD_TIME = T.worldTimeF;  // NBT "Time"
     private static final String F_RAND_SEED = T.randSeedF;    // NBT "RandomSeed"
@@ -423,6 +425,19 @@ public final class WorldOps {
     private static void require(String slot, Object pinned) throws UnsupportedOp {
         if (pinned == null) {
             throw new UnsupportedOp("slot " + slot + " not pinned for " + T.versionId);
+        }
+    }
+
+    /** [L-42] 光照冻结写闸：钉了 writeYMax 的版本（0313/0316=126）拒绝 y>上限 的
+     *  方块 ID 写。机理=Chunk.setBlockID 对每次变更无条件入队 Sky+Block 两条，
+     *  Block 光 y≥128 虚拟层（读恒 15/写钳位跳）永真失配→无限再入队，
+     *  updatingLighting 在主循环第一句=无异常永挂（姊妹案 §0-3；放置与破坏
+     *  皆触发域 §0-5）。读面不闸=界外读走虚拟层安全。写腿全汇 setBlock
+     *  helper（place/dig/fill/replace/getblocks）=单刀全覆盖。 */
+    private static void gateWriteY(int y) throws Rejected {
+        if (WRITE_Y_MAX != null && y > WRITE_Y_MAX.intValue()) {
+            throw new Rejected("y=" + y + " write refused: lighting-freeze gate writeYMax="
+                    + WRITE_Y_MAX + " (" + T.versionId + ")");
         }
     }
 
@@ -2586,6 +2601,7 @@ public final class WorldOps {
      *  Block 类唯一 static self[]（length>64）字段=blocksList；
      *  id=0 空气 blocksList[0]=null 为常态特判合法；blockClassG 未钉代=不守卫维持原行为。 */
     public static boolean setBlock(Object world, int x, int y, int z, int blockId) throws Exception {
+        gateWriteY(y); // [L-42] 冻结雷安全否决先于能力否决
         require("setBlockM", M_SET_BLOCK); // [L-39] 同上：place/dig/fill/replace 共用写腿
         requireRegisteredBlock(blockId);
         return ((Boolean) setBlock.invoke(world, x, y, z, blockId)).booleanValue();

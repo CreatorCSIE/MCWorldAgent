@@ -21,6 +21,7 @@
                 "setPosRotDesc":  "(DDDFF)V",
                 "setPosRotM":  "b",
                 "spawnEntityM":  "a",
+                "writeYMax":  126,
                 "yawF":  "m"
             },
     "mobs":  {
@@ -40,5 +41,5 @@
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY",
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
               },
-    "provenance":  "L-34 A档entity批 javap sig/code-20100316 逐槽: World=a.a.e; pos=g/h/i setPosRot实锤; mot=j/k/l; healthF=W; entityListM=f返i=spawn入列; 无EntityList类→entityTypeM=p=纹理getter(§30活体改判); Giant无构造器合成腿h=20锚; RUN_TICK=f()V; L-37五腿PASS 2026-11-30 详账§30"
+    "provenance":  "L-34 A档entity批 javap sig/code-20100316 逐槽: World=a.a.e; pos=g/h/i setPosRot实锤; mot=j/k/l; healthF=W; entityListM=f返i=spawn入列; 无EntityList类→entityTypeM=p=纹理getter(§30活体改判); Giant无构造器合成腿h=20锚; RUN_TICK=f()V; L-37五腿PASS 详账§30; L-42 冻结闸 writeYMax=126"
 }
