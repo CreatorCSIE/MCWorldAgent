@@ -1,7 +1,9 @@
-// [L-35 画像批 2026-11-30] inf-20100227/0313 两件部分画像对榫
-// （B5 数据路线=registry/fingerprints/*.json mca-runtime-v1，status=draft 无活测；
+// [L-35 画像批 2026-11-30 / L-40 活体定谳 2026-11-30] inf-20100227/0313 两件部分画像对榫
+// （B5 数据路线=registry/fingerprints/*.json mca-runtime-v1，两件已 draft→live；
 // 取证=sig/code-20100227/0313 转储+实 jar javap 逐槽复核，假绿纪律零抄邻版；
-// §25 三重死负判决：spawn/dead/entityList/save 全缺键=UNSUPPORTED 响亮）
+// §25 三重死负判决：spawn/dead/entityList/save 全缺键=UNSUPPORTED 响亮；
+// L-40 活体：双钩 HOOKED+WORLD_CREATED 字母实锤（0227=a.a.e/0313=a.a.f）
+// +gp/tp/look 正腿+负腿五连响亮（含 L-39 补闸 getblock/getmeta 复验））
 package com.mcworldagent.agent;
 
 /**

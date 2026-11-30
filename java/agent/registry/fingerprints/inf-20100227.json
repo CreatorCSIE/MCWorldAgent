@@ -3,7 +3,7 @@
     "versionId":  "inf-20100227",
     "family":  "G2",
     "jarSha1":  "78ba00379a9c55e692a55c9b9464a2c7f46281a9",
-    "status":  "draft",
+    "status":  "live",
     "ops":  {
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityTypeM":  "o",
@@ -36,5 +36,5 @@
                   "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY"
               },
-    "provenance":  "L-35 画像批 javap sig/code-20100227+实 jar 复核: World=a.a.e; playerF=b client.d@146/196 赋值; pos g/h/i mot j/k/l yaw m/n setPosRot b(DDDFF)V; healthF=W entityTypeM=o; RUN_TICK f()V run@1397; spawn/dead/list 零=§25 三重死; 叶串锚 bow/fuse/sheep/pig/smoke; giant 无构造"
+    "provenance":  "L-35 画像批 javap 逐槽复核: World=a.a.e; playerF=b; pos g/h/i mot j/k/l yaw m/n setPosRot b(DDDFF)V; healthF=W entityTypeM=o; RUN_TICK f()V run@1397; spawn/dead/list 零=§25 三重死; 叶串锚 bow/fuse/sheep/pig/smoke; L-40 活体双钩+gp/tp/look+闸腿全绿 a.a.e@6eea"
 }
