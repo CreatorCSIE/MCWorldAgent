@@ -2451,6 +2451,7 @@ public final class WorldOps {
     /** 方块元数据读（op=getmeta）。World.d(III)I=getBlockMetadata（Chunk nibble g，纯读）。 */
     public static int getMeta(Object world, int x, int y, int z) throws Exception {
         validateCoords(x, y, z);
+        require("getMetaM", M_GET_META); // [L-39] draft 画像件未钉→响亮（同 getblock 补闸族）
         return ((Integer) getMeta.invoke(world, x, y, z)).intValue();
     }
 
@@ -2573,6 +2574,7 @@ public final class WorldOps {
     }
 
     public static int getBlockId(Object world, int x, int y, int z) throws Exception {
+        require("getBlockM", M_GET_BLOCK); // [L-39] draft 画像件未钉→响亮（0227 活体 NPE 补闸）
         return ((Integer) getBlock.invoke(world, x, y, z)).intValue();
     }
 
@@ -2584,6 +2586,7 @@ public final class WorldOps {
      *  Block 类唯一 static self[]（length>64）字段=blocksList；
      *  id=0 空气 blocksList[0]=null 为常态特判合法；blockClassG 未钉代=不守卫维持原行为。 */
     public static boolean setBlock(Object world, int x, int y, int z, int blockId) throws Exception {
+        require("setBlockM", M_SET_BLOCK); // [L-39] 同上：place/dig/fill/replace 共用写腿
         requireRegisteredBlock(blockId);
         return ((Boolean) setBlock.invoke(world, x, y, z, blockId)).booleanValue();
     }

@@ -32,6 +32,20 @@ public class A2TableInfdevProtoTest {
         ok(a == null ? b == null : a.equals(b), n + " expected=" + a + " actual=" + b);
     }
 
+    /** 补闸判据：Runnable 内 UnsupportedOp→IllegalStateException("loud") 标记=PASS；
+     *  NPE/其他=FAIL（0227 活体原案=getblock NPE）。 */
+    static void gateLoud(String name, Runnable r) {
+        checks++;
+        try {
+            r.run();
+            ok(false, name + " should throw");
+        } catch (IllegalStateException loud) {
+            ok("loud".equals(loud.getMessage()), name + " UNSUPPORTED loud");
+        } catch (Throwable t) {
+            ok(false, name + " wrong throwable: " + t);
+        }
+    }
+
     /** {id, sha, World 字母, LOAD desc World 字母}。 */
     static final String[][] TWO = {
         {"inf-20100227", "78ba00379a9c55e692a55c9b9464a2c7f46281a9", "e", "e"},
@@ -92,6 +106,42 @@ public class A2TableInfdevProtoTest {
             eq(id + " tnt", "net.minecraft.a.c.c.a", t.mobClasses.get("tnt"));
             eq(id + " giant", "net.minecraft.a.c.a.a", t.mobClasses.get("giant"));
         }
+        // [L-39 补闸腿] draft 画像件方块面三 helper 必响亮 UnsupportedOp 非 NPE
+        // （0227 活体抓获 getblock NPE=静态预解名 null 直通 invoke 的 op 层缺闸）。
+        VersionRegistry.activate("inf-20100227");
+        gateLoud("getBlockId", new Runnable() {
+            public void run() {
+                try {
+                    WorldOps.getBlockId(null, 0, 64, 0);
+                } catch (WorldOps.UnsupportedOp loud) {
+                    throw new IllegalStateException("loud", loud);
+                } catch (Exception other) {
+                    throw new RuntimeException(other);
+                }
+            }
+        });
+        gateLoud("setBlock", new Runnable() {
+            public void run() {
+                try {
+                    WorldOps.setBlock(null, 0, 64, 0, 1);
+                } catch (WorldOps.UnsupportedOp loud) {
+                    throw new IllegalStateException("loud", loud);
+                } catch (Exception other) {
+                    throw new RuntimeException(other);
+                }
+            }
+        });
+        gateLoud("getMeta", new Runnable() {
+            public void run() {
+                try {
+                    WorldOps.getMeta(null, 0, 64, 0);
+                } catch (WorldOps.UnsupportedOp loud) {
+                    throw new IllegalStateException("loud", loud);
+                } catch (Exception other) {
+                    throw new RuntimeException(other);
+                }
+            }
+        });
         // 跨组隔离：激活 0227 后 client/d 命中、alpha cn 零钩
         HookTargets.activate("inf-20100227");
         ok(HookTargets.forClass("net/minecraft/client/d").length > 0, "0227 client/d hooked");
