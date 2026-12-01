@@ -145,10 +145,13 @@ public class StorageTest {
     }
 
     void testB36Path() {
+        // 0327 字节码锤（§38/L-45）：目录=b36(x&63)/b36(z&63)，文件名=全 b36。
         File f = ChunkExport.chunkFile(new File("/w"), 10, -28);
-        ok(f.getPath().replace('\\', '/').endsWith("/w/a/-s/c.a.-s.dat"), "b36 negative path: " + f);
+        ok(f.getPath().replace('\\', '/').endsWith("/w/a/10/c.a.-s.dat"), "b36 mask path: " + f);
         File f0 = ChunkExport.chunkFile(new File("/w"), 0, 0);
         ok(f0.getPath().replace('\\', '/').endsWith("/w/0/0/c.0.0.dat"), "b36 zero path");
+        File f64 = ChunkExport.chunkFile(new File("/w"), 64, 67);
+        ok(f64.getPath().replace('\\', '/').endsWith("/w/0/3/c.1s.1v.dat"), "b36 wrap>=32: " + f64);
     }
 
     void testPresentFalse() throws Exception {
@@ -199,7 +202,7 @@ public class StorageTest {
         w(0); // end Level
         w(0); // end root
         byte[] gz = gzip(bo.toByteArray());
-        File dir = new File(System.getProperty("java.io.tmpdir"), "mcastor_chunk/a/-s");
+        File dir = new File(System.getProperty("java.io.tmpdir"), "mcastor_chunk/a/10");
         dir.mkdirs();
         File dat = new File(dir, "c.a.-s.dat");
         java.nio.file.Files.write(dat.toPath(), gz);

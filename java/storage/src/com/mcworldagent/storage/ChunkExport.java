@@ -37,11 +37,14 @@ public final class ChunkExport {
         return (idx & 1) == 0 ? b & 0x0F : (b >> 4) & 0x0F;
     }
 
-    /** b36 存档路径（负数=Integer.toString 原生 `-` 前缀，实盘 c.0.-s.dat 对榫）。 */
+    /** b36 存档路径（0327 a.a.e.c.c(II)LFile 字节码锤：目录=b36(x&63)/b36(z&63)，
+     *  文件名=全 b36 负数带 `-` 前缀，实盘 c.0.-s.dat 对榫）。 */
     public static File chunkFile(File worldDir, int x, int z) {
+        String dx = Integer.toString(x & 63, 36);
+        String dz = Integer.toString(z & 63, 36);
         String sx = Integer.toString(x, 36);
         String sz = Integer.toString(z, 36);
-        return new File(new File(new File(worldDir, sx), sz), "c." + sx + "." + sz + ".dat");
+        return new File(new File(new File(worldDir, dx), dz), "c." + sx + "." + sz + ".dat");
     }
 
     /** RLE：值数组 → `val:count|val:count`（getblocks 编码先例；count 十进制）。 */
