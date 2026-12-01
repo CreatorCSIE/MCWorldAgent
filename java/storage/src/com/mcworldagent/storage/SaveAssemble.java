@@ -17,8 +17,10 @@ import java.util.Map;
  * GZIP=DataOutputStream(GZIPOutputStream) 同构=NbtWriter.writeGz，root 名恒 ''）。
  *
  * 模板锤（§38/§39）：
- *   level.dat: root→Data{RandomSeed(J),SpawnX/Y/Z(I),Time(J),SizeOnDisk(J),LastPlayed(J)}
- *     ——Player 可缺；RandomSeed 勿填任意（§38 腿 Perlin 枚举/派生制主种子）⇒ seed 必传，缺=响亮拒。
+ *   level.dat: root→Data{RandomSeed(J),SpawnX/Y/Z(I),Time(J),SizeOnDisk(J),LastPlayed(J),Player(C)}
+ *     ——Player 必写（[L-46 勘误] 0327 读侧缺=进界 Entity.readFromNBT 空 Pos get(0) IOOBE 崩，
+ *     §38"可缺"仅写侧成立）；RandomSeed 勿填任意（§38 腿 Perlin 枚举/派生制主种子）
+ *     ⇒ seed 必传，缺=响亮拒。
  *   散件: root→Level{xPos(I),zPos(I),LastUpdate(J=worldTime tick),Blocks([B),Data([B),
  *     SkyLight([B),BlockLight([B),HeightMap([B),TileEntities(List)} 零附加键。
  *   0227 件（export 无 data/sky/block/height 键）：只写四键 xPos/zPos/LastUpdate/Blocks——
@@ -41,6 +43,8 @@ public final class SaveAssemble {
         data.put("Time", Long.valueOf(time));
         data.put("SizeOnDisk", Long.valueOf(0L));
         data.put("LastPlayed", Long.valueOf(System.currentTimeMillis()));
+        data.put("Player", synthPlayer((int) reqLong(export, "spawnX"),
+                (int) reqLong(export, "spawnY"), (int) reqLong(export, "spawnZ")));
         Map<String, Object> lvlRoot = new LinkedHashMap<String, Object>();
         lvlRoot.put("Data", data);
         worldDir.mkdirs();
@@ -77,6 +81,44 @@ public final class SaveAssemble {
             n++;
         }
         return n;
+    }
+
+    /**
+     * [L-46 勘误] 0327 读侧 Player 不可缺（§38"可缺"判决仅写侧成立——活体实锤：缺 Player
+     * 进界=Entity.readFromNBT 空 Pos 列表 get(0) IOOBE 崩）。合成 13 键 Player 真件形制
+     * （World2 深 dump 对榫）：Pos=List(**Double**)x3——0327 已迁 double 坐标，Float 元素
+     * =进界 ClassCastException（NBTTagFloat→NBTTagDouble，活体两崩锤实）、Motion=
+     * List(Double)x3、Rotation=List(Float)x2、Inventory=空 List、短整件=Health/Air/
+     * Fire/HurtTime/DeathTime/AttackTime(Short)、Score(Integer)、FallDistance(Float)、
+     * id="LocalPlayer"。出生位=spawn+0.5/64 脚位。
+     */
+    static Map<String, Object> synthPlayer(int spawnX, int spawnY, int spawnZ) {
+        List<Object> pos = new ArrayList<Object>();
+        pos.add(Double.valueOf(spawnX + 0.5));
+        pos.add(Double.valueOf(spawnY + 0.1));
+        pos.add(Double.valueOf(spawnZ + 0.5));
+        List<Object> mot = new ArrayList<Object>();
+        mot.add(Double.valueOf(0));
+        mot.add(Double.valueOf(0));
+        mot.add(Double.valueOf(0));
+        List<Object> rot = new ArrayList<Object>();
+        rot.add(Float.valueOf(0));
+        rot.add(Float.valueOf(0));
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("Motion", mot);
+        p.put("Health", Short.valueOf((short) 20));
+        p.put("Air", Short.valueOf((short) 300));
+        p.put("Rotation", rot);
+        p.put("FallDistance", Float.valueOf(0));
+        p.put("Score", Integer.valueOf(0));
+        p.put("Pos", pos);
+        p.put("DeathTime", Short.valueOf((short) 0));
+        p.put("Fire", Short.valueOf((short) 0));
+        p.put("id", "LocalPlayer");
+        p.put("HurtTime", Short.valueOf((short) 0));
+        p.put("AttackTime", Short.valueOf((short) 0));
+        p.put("Inventory", new ArrayList<Object>());
+        return p;
     }
 
     // ---- RLE 解码（ChunkExport.rle 逆腿：`val:count|val:count`） ----

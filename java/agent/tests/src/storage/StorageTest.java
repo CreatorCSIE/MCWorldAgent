@@ -494,7 +494,13 @@ public class StorageTest {
         ok(((Long) d.get("Time")) == 777L, "Time=export time");
         ok(((Long) d.get("SizeOnDisk")) == 0L, "SizeOnDisk=0");
         ok(((Long) d.get("LastPlayed")) > 0L, "LastPlayed>0");
-        ok(!d.containsKey("Player"), "Player 省略（可缺）");
+        // [L-46 勘误] Player 必写腿（读侧缺=进界 IOOBE，活体实锤）：13 键+Pos/Motion/Rotation 形制
+        Map<?, ?> pl = (Map<?, ?>) d.get("Player");
+        ok(pl != null && pl.size() == 13 && "LocalPlayer".equals(pl.get("id")), "Player 13 键 id");
+        ok(((List<?>) pl.get("Pos")).size() == 3 && ((List<?>) pl.get("Pos")).get(0) instanceof Double
+                && ((List<?>) pl.get("Motion")).get(0) instanceof Double
+                && ((List<?>) pl.get("Rotation")).get(0) instanceof Float, "Pos/Motion/Rotation 型（Pos=Double 活体 CCE 锤）");
+        ok(((Short) pl.get("Health")) == 20 && ((List<?>) pl.get("Inventory")).isEmpty(), "Health/Inventory");
         // ChunkExport 读回：编码同形⇒RLE 串逐键全等
         String back = ChunkExport.export(dir, 10, -28);
         ok(back.contains("\"present\":true"), "readback present");
