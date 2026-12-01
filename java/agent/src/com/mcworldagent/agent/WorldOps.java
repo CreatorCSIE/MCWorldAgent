@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
@@ -273,6 +274,19 @@ public final class WorldOps {
     // （pack=x<<32|z&0xffffffffL，key=x>>4/z>>4）；仅游戏线程读写（op 全在 tick 边界），
     // TreeSet=导出序确定性。saveFace=反射面惰性缓存（provider/Chunk/NibbleArray 字母）。
     private static final Set<Long> DIRTY_CHUNKS = new TreeSet<Long>();
+    // [L-48a] 脏件保留腿（账本 §22⑤ 高危点收口）：LOSG 环数组 slot=x&31|(z&31)<<5
+    // 覆盖=旧件脱钩永失。Proxy miss 路径在委托前抓"即将被覆盖槽位"的旧件——
+    // 脏且未缓存者五数组引用接管入 RETAINED（旧件脱钩后无人再引用，零拷贝零新钩；
+    // 未改件不抓=驱逐无损，靠 48b 噪声种子腿再生）。saveExport 枚举=环∪cache∪RETAINED。
+    // TreeMap=导出序确定（pack 升序）。仅游戏线程访问（ProviderHandler 与 op 同线程）。
+    private static final Map<Long, Retained> RETAINED = new TreeMap<Long, Retained>();
+
+    /** [L-48a] 被驱逐脏件的数组快照（引用接管，非拷贝）。 */
+    static final class Retained {
+        int x, z;
+        byte[] blocks, data, sky, light, height; // data/sky/light=nibble 展开 byte[16384]
+    }
+
     private static volatile SaveFace saveFace;
     // [L-47] saveimport 会话（§22⑤ LOAD 腿兑现，0313+ 五件）：provider 换 Proxy 后
     // 原 provider（LOSG）与注入缓存的唯一账。仅游戏线程访问（op drain+provider 调用同线程）。
@@ -309,6 +323,7 @@ public final class WorldOps {
         cachedBlockList = null; // 跨代激活防缓存污染（守卫的 Block[] 属当前代 JVM）
         saveFace = null;        // [L-46] 同上：save-export 反射面属当前代
         DIRTY_CHUNKS.clear();   // [L-46] 脏集随世界会话走（换世界=新账）
+        RETAINED.clear();      // [L-48a] 保留账同上（跨代数组引用必须脱手）
         importSession = null;   // [L-47] Proxy 会话随世界走（新世界=原生 provider）
         try {
             if (M_SET_BLOCK != null) {
@@ -2739,8 +2754,9 @@ public final class WorldOps {
      * Map<ChunkPosition,Chunk>）→逐 chunk slot↔坐标+isAtLocation 双校验→
      * 五数组（0227 仅 blocks）RLE 出 JSON detail。agent 零碰盘——落盘=storage 侧
      * SaveAssemble 离线组装 0327 格式（§38 写侧模板）。
-     * dirtyOnly=true 只导脏集；否则全 loaded+dirtyMissing 交叉账（脏件被环数组
-     * 驱逐=改动永失，§38 硬约束，纪律"改完即存勿攒批"）。
+     * dirtyOnly=true 只导脏集；否则全 loaded+dirtyMissing 交叉账。[L-48a] 起脏件被
+     * 环数组驱逐不再永失——Proxy miss 路径先抓入 RETAINED 并随枚举导出，
+     * dirtyMissing 只剩"保留腿装闸前的历史驱逐"（纪律"改完即存勿攒批"仍适用）。
      * 编码与 ChunkExport 读侧逐键同形：blocks/data/skyLight/blockLight RLE
      * `val:count|`（nibble 偶低奇高展开）、heightMap=无符号 byte 数组——
      * 往返对榫腿（StorageTest 组装→ChunkExport 读回）。
@@ -2769,6 +2785,7 @@ public final class WorldOps {
         }
         Set<Long> emitted = new HashSet<Long>();
         int conflicts = 0;
+        int retained = 0; // [L-48a] 本批导出中来自 RETAINED 的件数
         sb.append(",\"chunks\":[");
         boolean first = true;
         if (f.mapMode) {
@@ -2868,11 +2885,40 @@ public final class WorldOps {
                     emitted.add(Long.valueOf(pk));
                 }
             }
+            // [L-48a] 驱逐保留补集：miss 路径抓下的脏件（已脱环，数组引用接管）。
+            // RETAINED 成员按构造皆脏，dirtyOnly 过滤天然通过，不再入 dirtyMissing。
+            for (Map.Entry<Long, Retained> e : RETAINED.entrySet()) {
+                long pk = e.getKey().longValue();
+                if (emitted.contains(Long.valueOf(pk))) {
+                    continue;
+                }
+                Retained r = e.getValue();
+                if (!first) {
+                    sb.append(',');
+                }
+                first = false;
+                sb.append("{\"x\":").append(r.x).append(",\"z\":").append(r.z);
+                appendRleBytes(sb, "blocks", r.blocks);
+                if (r.data != null) {
+                    appendRleNibble(sb, "data", r.data);
+                    appendRleNibble(sb, "skyLight", r.sky);
+                    appendRleNibble(sb, "blockLight", r.light);
+                }
+                if (r.height != null) {
+                    appendByteArray(sb, "heightMap", r.height);
+                }
+                sb.append('}');
+                emitted.add(Long.valueOf(pk));
+                retained++;
+            }
         }
         sb.append(']');
         sb.append(",\"loaded\":").append(emitted.size());
         if (conflicts > 0) {
             sb.append(",\"slotConflicts\":").append(conflicts);
+        }
+        if (retained > 0) {
+            sb.append(",\"retained\":").append(retained);
         }
         sb.append(",\"dirtyMissing\":[");
         boolean fmiss = true;
@@ -2929,6 +2975,41 @@ public final class WorldOps {
         return ((long) x << 32) | (z & 0xFFFFFFFFL);
     }
 
+    /** [L-48a] 脏件快照（引用接管，非拷贝）入 RETAINED。仅游戏线程。 */
+    private static void retainSnapshot(SaveFace f, Object c, int x, int z) throws Exception {
+        Retained r = new Retained();
+        r.x = x;
+        r.z = z;
+        r.blocks = (byte[]) f.blocks.get(c);
+        if (f.nibble != null) {
+            r.data = (byte[]) f.nibble.get(f.data.get(c));
+            r.sky = (byte[]) f.nibble.get(f.sky.get(c));
+            r.light = (byte[]) f.nibble.get(f.blockLight.get(c));
+        }
+        if (f.height != null) {
+            r.height = (byte[]) f.height.get(c);
+        }
+        RETAINED.put(Long.valueOf(packChunk(x, z)), r);
+    }
+
+    /** [L-48a] 装闸时刻环数组全扫：已在环上、属脏集、未入 RETAINED 的件先接管理。
+     *  与 cache 重叠无害（saveExport 判序=cache 先、RETAINED 补集去重）。 */
+    private static void retainRingDirty(Object[] arr, SaveFace f) throws Exception {
+        for (int slot = 0; slot < arr.length; slot++) {
+            Object c = arr[slot];
+            if (c == null) {
+                continue;
+            }
+            int x = f.posX.getInt(c);
+            int z = f.posZ.getInt(c);
+            Long key = Long.valueOf(packChunk(x, z));
+            if (RETAINED.containsKey(key) || !DIRTY_CHUNKS.contains(key)) {
+                continue;
+            }
+            retainSnapshot(f, c, x, z);
+        }
+    }
+
     private static int unpackX(Long p) {
         return (int) (p.longValue() >> 32);
     }
@@ -2960,6 +3041,12 @@ public final class WorldOps {
         ImportSession is = importSession;
         boolean installed = is != null && prov == is.proxy;
         Object delegate = installed ? is.delegate : prov;
+        // [L-48a] 装闸前先扫一遍环数组：本会话已在环上、但不在导入集内的脏件
+        // （典型=先 place 后 saveimport 的时序）此刻还没经过 miss 腿，
+        // 不补这一刀就要等驱逐才入 RETAINED，中途换世界即永失。
+        if (!installed && T.chunkArrayF != null) {
+            retainRingDirty((Object[]) f.chunkArray.get(delegate), f);
+        }
         if (!installed) {
             is = new ImportSession();
             is.delegate = delegate;
@@ -3073,7 +3160,7 @@ public final class WorldOps {
                 }
             }
             is.proxy = Proxy.newProxyInstance(iface.getClassLoader(),
-                    new Class<?>[]{iface}, new ProviderHandler(delegate, is.cache, cc));
+                    new Class<?>[]{iface}, new ProviderHandler(delegate, is.cache, cc, f));
             f.provider.set(world, is.proxy);
             importSession = is;
         }
@@ -3138,16 +3225,19 @@ public final class WorldOps {
         return false;
     }
 
-    /** [L-47] Proxy(ICPI) handler：b(II) 缓存优先，a(II)Z 命中或委托，余腿纯委托。 */
+    /** [L-47] Proxy(ICPI) handler：b(II) 缓存优先，a(II)Z 命中或委托，余腿纯委托。
+     *  [L-48a] miss 委托前加驱逐保留腿（retainEvicted），环数组账面见 SaveFace。 */
     private static final class ProviderHandler implements InvocationHandler {
         private final Object delegate;
         private final Map<Long, Object> cache;
         private final Class<?> chunkCls;
+        private final SaveFace face; // [L-48a] 驱逐保留所需反射面（chunkArray/posX/posZ/五数组）
 
-        ProviderHandler(Object delegate, Map<Long, Object> cache, Class<?> chunkCls) {
+        ProviderHandler(Object delegate, Map<Long, Object> cache, Class<?> chunkCls, SaveFace face) {
             this.delegate = delegate;
             this.cache = cache;
             this.chunkCls = chunkCls;
+            this.face = face;
         }
 
         public Object invoke(Object proxy, Method m, Object[] args) throws Throwable {
@@ -3161,6 +3251,7 @@ public final class WorldOps {
                     if (c != null) {
                         return c;
                     }
+                    retainEvicted(x, z); // [L-48a] 委托=LOSG 就地覆盖 slot，先抓旧脏件
                     Object r = call(m, args);
                     if (r != null) {
                         cache.put(pk, r);
@@ -3175,6 +3266,37 @@ public final class WorldOps {
                 }
             }
             return call(m, args);
+        }
+
+        /** [L-48a] 驱逐保留：委托生成/加载会覆盖 slot=(x&31)|((z&31)<<5) 的旧件。
+         *  旧件≠本次目标 且 ∈DIRTY_CHUNKS 且未缓存未保留 → 五数组引用接管入 RETAINED
+         *  （旧件脱钩后唯一持有者=本快照，零拷贝）。反射异常响亮外溢=宁可 op ERROR
+         *  不静默丢件（此腿在 op 执行期同线程，无 tick 内新异常面扩大：委托本就抛）。 */
+        private void retainEvicted(int x, int z) throws Exception {
+            SaveFace f = face;
+            if (f == null || f.chunkArray == null) {
+                return; // 0227 map 腿=另批（saveimport 已 require chunkArrayF）
+            }
+            Object[] arr = (Object[]) f.chunkArray.get(delegate);
+            int slot = (x & 31) | ((z & 31) << 5);
+            if (arr == null || slot < 0 || slot >= arr.length) {
+                return;
+            }
+            Object old = arr[slot];
+            if (old == null) {
+                return;
+            }
+            int ox = f.posX.getInt(old);
+            int oz = f.posZ.getInt(old);
+            long opk = packChunk(ox, oz);
+            Long key = Long.valueOf(opk);
+            if (opk == packChunk(x, z) || cache.containsKey(key) || RETAINED.containsKey(key)) {
+                return; // 同件重取/已缓存/已保留=无损
+            }
+            if (!DIRTY_CHUNKS.contains(key)) {
+                return; // 未改件=48b 噪声腿再生，不占内存
+            }
+            retainSnapshot(f, old, ox, oz);
         }
 
         /** 委托腿：era ICPI 可能包私有（l47si1 教训=public 成员≠类可访问），
