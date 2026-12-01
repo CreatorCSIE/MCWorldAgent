@@ -89,3 +89,15 @@ agent 运行时表消费约 30 个混淆字母槽（saveWorldM/getWorldInfoM/pos
 
 本清单纯无头广度勘测。每版**深度**仍欠活体账（钩命中 expectedHits、op 语义行为、存盘往返），
 见 `arrival-pack-v1.md`。广度转正与深度活体是两条正交轴。
+
+## 8. 勘误（2026-12-01，对榫 plan 纪律 14 用户重申版）
+
+**本卷 §0/§2/§6 的"14 高仿排除"口径已过期**：plan L941 纪律 14 明定 **Coverage scope =
+original + high-fidelity**——高仿件=正式覆盖目标，仅加两条硬纪律（三态标注永不放松+逐件指纹钉，
+源 `nasko222/the-minecraft-recreation-project` per-stage 分支 jar 对榫 index 行）。
+现行口径修正：**可转正候选=102 原始 + 14 高仿=116 版**；§5 优先级表未含高仿带，缺口批立项时
+须并入排序（高仿多布在 a1.0.1x/b1.0.2 等原始件丢失邻带，覆盖它们才算铺满）。
+§6"除非用户点名探究"措辞作废，以本勘误为准。
+**高仿重区注（用户 2026-12-01 口头账）**：14 高仿的**重心在 Indev 带**（重建项目主战场）——Indev
+回扩批=高仿流程（nasko222 per-stage 分支取 jar→对榫 index→MD5/SHA1 钉→三态标注）的主工作面，
+非 Alpha/Beta 邻带。

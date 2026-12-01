@@ -62,6 +62,8 @@
 
 命令通道（文件队列细则待拍板）→ B 路线 HUD 尾注入试点（0327）→ Classic 0.0.17a 绕闸配方（自唤起+发信阀）→ Infdev ConsoleScreen 类生成 → Alpha/Beta `sendChatMessage` 数据层钩推广。
 
+**排期更新（2026-12-01，用户令）**：Chat 恢复整体**排在 Classic、Indev 两带回扩完成之后**（广度线先行，输入腿随带取证顺路销 §7 实名腿）；B 路线 HUD 输出腿已随 L-44 落地，余腿不动。Indev 带另一身份注：**高仿件重区**（nasko222 重建件集中营，见 version-coverage-survey §8 勘误）——回扩 Indev 时高仿三态标注+逐件钉为工作面主体。
+
 ## 7. 待实勘修订清单（按版本索引逐代过）
 
 - [ ] 0327 applet 失焦/Alt+Tab 是否触发 `stop()`→暂停（§2）
