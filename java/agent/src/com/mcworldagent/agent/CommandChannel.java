@@ -65,7 +65,9 @@ public final class CommandChannel {
                     // 药水活体落地批（2026-11-28，b1.9-pre2/pre3 门控 capPotionTest）
                     "potiontest",
                     // L-46 B 档外挂 save（era 六件专用，账本 §39）
-                    "saveexport"));
+                    "saveexport",
+                    // L-47 saveimport（§22⑤ LOAD 腿，0313+ 五件；0227 响亮负腿）
+                    "saveimport"));
 
     /** op 自表面（op=listops，agent 侧零游戏调用）：与 runOp 分支同步维护。包内可见=守卫批一致性直测面。 */
     static final String LISTOPS =
@@ -105,6 +107,7 @@ public final class CommandChannel {
           + "sleep(on bool,x,y,z)w[b1.5+ gated capSleep;on=sleepInBedAt(bed coords,night+dist+provider gates),off=wakeUpPlayer];"
           + "potiontest(damage0..32767)r[b1.9-pre2/pre3 gated capPotionTest;predicted=dd_d,applied=onFoodEaten,readback=activePotionsMap,reqTableSize];"
           + "saveexport([dirty bool])r[era six-piece external save: provider enum+isAtLocation verify, RLE JSON detail, storage SaveAssemble writes disk];"
+          + "saveimport(dir)r[0313+ era self-read-self-write: read 0327-format world dir (level.dat+c.*.dat), inject Chunks via public ctor+NibbleArray reflection, swap provider to Proxy(ICPI) cache (cures regen amnesia), backfill time/spawn; 0227=UNSUPPORTED map-leg next batch];"
           + "getbiome(x,z)r[a1.2.0+;beta 前版本 UNSUPPORTED]";
 
     private static String cmdDirArg;
@@ -337,6 +340,18 @@ public final class CommandChannel {
                 return WorldOps.saveExport(world, dirty);
             } finally {
                 MCAHooks.log("SAVEEXPORT_MS id=" + c.id + " dirty=" + dirty + " ms="
+                        + ((System.nanoTime() - t0) / 1000000L));
+            }
+        }
+        // [L-47] saveimport（§22⑤ 兑现；dir=世界目录绝对路径，MAX_FILE=4096 命令只装路径，
+        // 散件走磁盘读=唯一路线；读侧语义忽略 save）。
+        if ("saveimport".equals(c.op)) {
+            String dir = stringArg(a, "dir");
+            long t0 = System.nanoTime();
+            try {
+                return WorldOps.saveImport(world, new File(dir));
+            } finally {
+                MCAHooks.log("SAVEIMPORT_MS id=" + c.id + " dir=" + dir + " ms="
                         + ((System.nanoTime() - t0) / 1000000L));
             }
         }

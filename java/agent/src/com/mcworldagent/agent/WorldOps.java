@@ -1,10 +1,13 @@
 package com.mcworldagent.agent;
 
+import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -271,6 +274,15 @@ public final class WorldOps {
     // TreeSet=导出序确定性。saveFace=反射面惰性缓存（provider/Chunk/NibbleArray 字母）。
     private static final Set<Long> DIRTY_CHUNKS = new TreeSet<Long>();
     private static volatile SaveFace saveFace;
+    // [L-47] saveimport 会话（§22⑤ LOAD 腿兑现，0313+ 五件）：provider 换 Proxy 后
+    // 原 provider（LOSG）与注入缓存的唯一账。仅游戏线程访问（op drain+provider 调用同线程）。
+    private static volatile ImportSession importSession;
+
+    static final class ImportSession {
+        Object delegate;          // 原 provider（LOSG 实例，Proxy 的下游）
+        Object proxy;             // 装在 World.providerF 上的 Proxy(ICPI)
+        final Map<Long, Object> cache = new HashMap<Long, Object>(); // pack(x,z)→Chunk
+    }
 
     private static final class SaveFace {
         Field provider;     // World 字段
@@ -297,6 +309,7 @@ public final class WorldOps {
         cachedBlockList = null; // 跨代激活防缓存污染（守卫的 Block[] 属当前代 JVM）
         saveFace = null;        // [L-46] 同上：save-export 反射面属当前代
         DIRTY_CHUNKS.clear();   // [L-46] 脏集随世界会话走（换世界=新账）
+        importSession = null;   // [L-47] Proxy 会话随世界走（新世界=原生 provider）
         try {
             if (M_SET_BLOCK != null) {
                 setBlock = wc.getMethod(M_SET_BLOCK, int.class, int.class, int.class, int.class);
@@ -2737,6 +2750,13 @@ public final class WorldOps {
         require("chunkBlocksF", T.chunkBlocksF);
         SaveFace f = saveFace(world);
         Object prov = f.provider.get(world);
+        // [L-47] saveimport 装闸后 provider=Proxy：环数组账在 delegate（LOSG）上读，
+        // 注入缓存件在环数组段后补集枚举（自读自写对账腿）。
+        ImportSession is = importSession;
+        boolean proxyActive = is != null && prov == is.proxy;
+        if (proxyActive) {
+            prov = is.delegate;
+        }
         StringBuilder sb = new StringBuilder(65536);
         sb.append("{\"versionId\":\"").append(T.versionId).append('"');
         if (worldTime != null) {
@@ -2776,6 +2796,8 @@ public final class WorldOps {
                 emitted.add(pk);
             }
         } else {
+            // [L-47] Proxy 装闸时游戏真值=缓存优先（注入件覆盖环上旧件；环件被
+            // provider 路遮蔽不再可达），环数组只补缓存外坐标。
             Object[] arr = (Object[]) f.chunkArray.get(prov);
             for (int slot = 0; slot < arr.length; slot++) {
                 Object c = arr[slot];
@@ -2784,6 +2806,10 @@ public final class WorldOps {
                 }
                 int x = f.posX.getInt(c);
                 int z = f.posZ.getInt(c);
+                long pkRing = packChunk(x, z);
+                if (proxyActive && is.cache.containsKey(Long.valueOf(pkRing))) {
+                    continue; // 缓存件为准，环上同坐标=被遮蔽旧件
+                }
                 if ((((x & 31) | ((z & 31) << 5)) != slot)
                         || !((Boolean) f.isAt.invoke(c, Integer.valueOf(x), Integer.valueOf(z)))
                                 .booleanValue()) {
@@ -2810,6 +2836,37 @@ public final class WorldOps {
                 }
                 sb.append('}');
                 emitted.add(pk);
+            }
+            // [L-47] Proxy 注入缓存补集（环外/被覆盖件——自读自写闭环账）
+            if (proxyActive) {
+                for (Map.Entry<Long, Object> e : is.cache.entrySet()) {
+                    long pk = e.getKey().longValue();
+                    if (emitted.contains(Long.valueOf(pk))) {
+                        continue;
+                    }
+                    Object c = e.getValue();
+                    if (dirtyOnly && !DIRTY_CHUNKS.contains(Long.valueOf(pk))) {
+                        continue;
+                    }
+                    int x = f.posX.getInt(c);
+                    int z = f.posZ.getInt(c);
+                    if (!first) {
+                        sb.append(',');
+                    }
+                    first = false;
+                    sb.append("{\"x\":").append(x).append(",\"z\":").append(z);
+                    appendRleBytes(sb, "blocks", (byte[]) f.blocks.get(c));
+                    if (f.nibble != null) {
+                        appendRleNibble(sb, "data", (byte[]) f.nibble.get(f.data.get(c)));
+                        appendRleNibble(sb, "skyLight", (byte[]) f.nibble.get(f.sky.get(c)));
+                        appendRleNibble(sb, "blockLight", (byte[]) f.nibble.get(f.blockLight.get(c)));
+                    }
+                    if (f.height != null) {
+                        appendByteArray(sb, "heightMap", (byte[]) f.height.get(c));
+                    }
+                    sb.append('}');
+                    emitted.add(Long.valueOf(pk));
+                }
             }
         }
         sb.append(']');
@@ -2878,6 +2935,274 @@ public final class WorldOps {
 
     private static int unpackZ(Long p) {
         return (int) p.longValue();
+    }
+
+    /**
+     * [L-47] saveimport（§22⑤ LOAD 腿兑现，era 自读自写=给无存档版本接入存档功能）：
+     * 读 0327 格式世界目录（level.dat + 散件 c.&lt;b36&gt;/&lt;b36&gt;/c.*.dat，SaveAssemble 输出
+     * 同形；命令通道 MAX_FILE=4096 装不下单件 17KB，磁盘读路线=唯一解）→
+     * Chunk public 构造器 (World,byte[],II)（§22① 六件全在位）+ NibbleArray(int) 构造器
+     * + 反射写 private byte[]（六件无 (byte[]) 构造器=0327 独有腿）→ q/u 字段换
+     * Proxy(ICPI)：b(II) 命中回缓存、miss 调原 provider 入缓存（顺带治好原版失忆=
+     * §22⑤）；a(II)Z 命中或委托；第三腿（0313 a()V／0320+ a(ICPI,II)V）纯委托——
+     * 方法按 (II)+返回型分派（接口仅 2~3 法，字母 a/b 五件恒定，零新表槽）。
+     * 回灌腿=setTime/setSpawn（L-22 类型自适应复用）。0227=CPG.h map 直塞另批
+     * （本腿 require chunkArrayF 响亮 UNSUPPORTED）；噪声种子腿（Perlin 2²² 枚举，
+     * 跨会话未落盘区块地形复现）另批——RandomSeed 只记账回显。
+     * 覆写纪律（12-01 会话）：Proxy 缓存命中先于 LOSG 环数组=注入件天然等生成完成。
+     * 仅游戏线程（op drain 与 provider 调用同线程，缓存 HashMap 无锁）。
+     */
+    public static String saveImport(Object world, File dir) throws Exception {
+        require("providerF", T.providerF);
+        require("chunkArrayF", T.chunkArrayF); // 0227 map 直塞腿=另批
+        SaveFace f = saveFace(world);
+        Object prov = f.provider.get(world);
+        ImportSession is = importSession;
+        boolean installed = is != null && prov == is.proxy;
+        Object delegate = installed ? is.delegate : prov;
+        if (!installed) {
+            is = new ImportSession();
+            is.delegate = delegate;
+        }
+        Class<?> cc = f.chunkArray.getType().getComponentType();
+        Constructor<?> chunkCtor = cc.getConstructor(world.getClass(), byte[].class,
+                int.class, int.class); // §22① public (World,byte[],II)V 六件全同形
+        chunkCtor.setAccessible(true); // era 混淆类=包私有（public 成员≠类可访问，l47si1 实锤）
+        Constructor<?> nibCtor = f.data.getType().getConstructor(int.class); // e.c(int)size
+        nibCtor.setAccessible(true);
+        // ---- 散件读入（递归扫 c.*.dat，坐标以 NBT xPos/zPos 为真，文件名仅导航） ----
+        int imported = 0;
+        int skipped = 0;
+        java.util.List<String> bad = new java.util.ArrayList<String>();
+        File[] sub = dir.listFiles();
+        if (sub == null) {
+            throw new Rejected("saveimport: dir not readable: " + dir.getPath());
+        }
+        for (File d : sub) {
+            if (!d.isDirectory()) {
+                continue;
+            }
+            File[] deep = d.listFiles();
+            if (deep == null) {
+                continue;
+            }
+            for (File dd : deep) {
+                if (!dd.isDirectory()) {
+                    continue;
+                }
+                File[] files = dd.listFiles();
+                if (files == null) {
+                    continue;
+                }
+                for (File cf : files) {
+                    String nm = cf.getName();
+                    if (!nm.startsWith("c.") || !nm.endsWith(".dat")) {
+                        continue;
+                    }
+                    Map<String, Object> lvl = readChunkDat(cf);
+                    if (lvl == null) {
+                        skipped++;
+                        bad.add(nm);
+                        continue;
+                    }
+                    int x = (int) ((Number) lvl.get("xPos")).intValue();
+                    int z = (int) ((Number) lvl.get("zPos")).intValue();
+                    byte[] blocks = (byte[]) lvl.get("Blocks");
+                    if (blocks == null || blocks.length != 32768) {
+                        skipped++;
+                        bad.add(nm + " blocks");
+                        continue;
+                    }
+                    Object ch = chunkCtor.newInstance(world, blocks, Integer.valueOf(x),
+                            Integer.valueOf(z));
+                    byte[] data = (byte[]) lvl.get("Data");
+                    byte[] sky = (byte[]) lvl.get("SkyLight");
+                    byte[] light = (byte[]) lvl.get("BlockLight");
+                    byte[] height = (byte[]) lvl.get("HeightMap");
+                    if (data != null && sky != null && light != null) {
+                        f.data.set(ch, nibFrom(nibCtor, f, data, nm, "Data"));
+                        f.sky.set(ch, nibFrom(nibCtor, f, sky, nm, "SkyLight"));
+                        f.blockLight.set(ch, nibFrom(nibCtor, f, light, nm, "BlockLight"));
+                    }
+                    if (height != null && height.length == 256) {
+                        f.height.set(ch, height);
+                    }
+                    is.cache.put(Long.valueOf(packChunk(x, z)), ch);
+                    imported++;
+                }
+            }
+        }
+        // ---- level.dat 回灌（Time/spawn；RandomSeed 记账回显，噪声腿另批） ----
+        long time = -1;
+        int sx = 0, sy = 0, sz = 0;
+        long seed = 0;
+        File ld = new File(dir, "level.dat");
+        if (ld.isFile()) {
+            NbtCodec.Root r = NbtCodec.readGz(readAll(ld));
+            Map<?, ?> root = (Map<?, ?>) r.value;
+            Map<?, ?> data = (Map<?, ?>) root.get("Data");
+            if (data != null) {
+                if (data.get("RandomSeed") != null) {
+                    seed = ((Number) data.get("RandomSeed")).longValue();
+                }
+                if (worldTime != null && data.get("Time") != null) {
+                    time = ((Number) data.get("Time")).longValue();
+                    setTime(world, time);
+                }
+                if (spawnX != null && data.get("SpawnX") != null) {
+                    sx = ((Number) data.get("SpawnX")).intValue();
+                    sy = ((Number) data.get("SpawnY")).intValue();
+                    sz = ((Number) data.get("SpawnZ")).intValue();
+                    setSpawn(world, sx, sy, sz);
+                }
+            }
+        }
+        // ---- Proxy 装闸（仅首次） ----
+        if (!installed) {
+            Class<?> iface = f.provider.getType();
+            if (!iface.isInterface()) {
+                iface = null;
+                for (Class<?> c : delegate.getClass().getInterfaces()) {
+                    if (hasProvideMethod(c, cc)) {
+                        iface = c;
+                        break;
+                    }
+                }
+                if (iface == null) {
+                    throw new UnsupportedOp("saveimport: ICPI interface not found on provider");
+                }
+            }
+            is.proxy = Proxy.newProxyInstance(iface.getClassLoader(),
+                    new Class<?>[]{iface}, new ProviderHandler(delegate, is.cache, cc));
+            f.provider.set(world, is.proxy);
+            importSession = is;
+        }
+        StringBuilder sb = new StringBuilder(256);
+        sb.append("{\"versionId\":\"").append(T.versionId).append('"')
+                .append(",\"imported\":").append(imported)
+                .append(",\"skipped\":").append(skipped)
+                .append(",\"cacheSize\":").append(is.cache.size())
+                .append(",\"time\":").append(time)
+                .append(",\"spawnX\":").append(sx)
+                .append(",\"spawnY\":").append(sy)
+                .append(",\"spawnZ\":").append(sz)
+                .append(",\"randomSeed\":").append(seed)
+                .append(",\"proxy\":\"").append(installed ? "already" : "installed").append('"');
+        if (!bad.isEmpty()) {
+            sb.append(",\"bad\":[");
+            for (int i = 0; i < bad.size(); i++) {
+                if (i > 0) {
+                    sb.append(',');
+                }
+                sb.append('"').append(bad.get(i)).append('"');
+            }
+            sb.append(']');
+        }
+        sb.append('}');
+        return sb.toString();
+    }
+
+    /** 散件 .dat → Level compound（结构错位/缺 Level=返回 null 响亮计数，不炸会话）。 */
+    private static Map<String, Object> readChunkDat(File cf) {
+        try {
+            NbtCodec.Root r = NbtCodec.readGz(readAll(cf));
+            Object v = r.value;
+            if (!(v instanceof Map)) {
+                return null;
+            }
+            Object lvl = ((Map<?, ?>) v).get("Level");
+            return lvl instanceof Map ? (Map<String, Object>) lvl : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static Object nibFrom(Constructor<?> nibCtor, SaveFace f, byte[] src,
+            String nm, String key) throws Exception {
+        if (src.length != 16384) {
+            throw new Rejected("saveimport: " + nm + " " + key + " len " + src.length + " != 16384");
+        }
+        Object nib = nibCtor.newInstance(Integer.valueOf(32768)); // e.c(int size)，内部 byte[size/2]
+        f.nibble.set(nib, src);
+        return nib;
+    }
+
+    /** 接口含 (II)→Chunk 法=ICPI 判据（provider 字段类型非接口时的回退定位）。 */
+    private static boolean hasProvideMethod(Class<?> iface, Class<?> chunkCls) {
+        for (Method m : iface.getMethods()) {
+            Class<?>[] p = m.getParameterTypes();
+            if (p.length == 2 && p[0] == int.class && p[1] == int.class && m.getReturnType() == chunkCls) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** [L-47] Proxy(ICPI) handler：b(II) 缓存优先，a(II)Z 命中或委托，余腿纯委托。 */
+    private static final class ProviderHandler implements InvocationHandler {
+        private final Object delegate;
+        private final Map<Long, Object> cache;
+        private final Class<?> chunkCls;
+
+        ProviderHandler(Object delegate, Map<Long, Object> cache, Class<?> chunkCls) {
+            this.delegate = delegate;
+            this.cache = cache;
+            this.chunkCls = chunkCls;
+        }
+
+        public Object invoke(Object proxy, Method m, Object[] args) throws Throwable {
+            Class<?>[] p = m.getParameterTypes();
+            if (p.length == 2 && p[0] == int.class && p[1] == int.class) {
+                int x = ((Integer) args[0]).intValue();
+                int z = ((Integer) args[1]).intValue();
+                Long pk = Long.valueOf(packChunk(x, z));
+                if (m.getReturnType() == chunkCls) {
+                    Object c = cache.get(pk);
+                    if (c != null) {
+                        return c;
+                    }
+                    Object r = call(m, args);
+                    if (r != null) {
+                        cache.put(pk, r);
+                    }
+                    return r;
+                }
+                if (m.getReturnType() == boolean.class) {
+                    if (cache.containsKey(pk)) {
+                        return Boolean.TRUE;
+                    }
+                    return call(m, args);
+                }
+            }
+            return call(m, args);
+        }
+
+        /** 委托腿：era ICPI 可能包私有（l47si1 教训=public 成员≠类可访问），
+         *  按实现类解析 public 法+setAccessible 再调。 */
+        private Object call(Method m, Object[] args) throws Throwable {
+            Method dm = delegate.getClass().getMethod(m.getName(), m.getParameterTypes());
+            dm.setAccessible(true);
+            try {
+                return dm.invoke(delegate, args);
+            } catch (InvocationTargetException e) {
+                throw e.getCause();
+            }
+        }
+    }
+
+    private static byte[] readAll(File f) throws java.io.IOException {
+        java.io.InputStream in = new java.io.FileInputStream(f);
+        try {
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream((int) f.length());
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                bo.write(buf, 0, n);
+            }
+            return bo.toByteArray();
+        } finally {
+            in.close();
+        }
     }
 
     /** [L-46] byte[] → RLE `val:count|`（无符号值，ChunkExport.rle 同形）。 */
