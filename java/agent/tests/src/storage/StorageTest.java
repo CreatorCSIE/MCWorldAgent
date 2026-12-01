@@ -5,6 +5,7 @@ import com.mcworldagent.storage.ChunkExport;
 import com.mcworldagent.storage.NbtReader;
 import com.mcworldagent.storage.NbtWriter;
 import com.mcworldagent.storage.RegionStore;
+import com.mcworldagent.storage.SaveAssemble;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -456,6 +457,90 @@ public class StorageTest {
         f.delete();
     }
 
+    // ---- [L-46] SaveAssemble 组装→ChunkExport 读回往返（era 六件外挂 save 腿，账本 §39） ----
+
+    void testSaveAssembleRoundtrip() throws Exception {
+        File dir = new File(System.getProperty("java.io.tmpdir"),
+                "mcaut\\saveasm-" + System.currentTimeMillis());
+        // 合成 saveexport detail（0313+ 全数组腿）：blocks 全零+(1,64,2)=4、data nibble 2、
+        // sky nibble 5、block nibble 3、heightMap[0]=70；坐标走 mask 目录腿 (10,−28)。
+        int idx = ChunkExport.blockIndex(1, 64, 2);
+        String blocksRle = "0:" + idx + "|4:1|0:" + (ChunkExport.BLOCKS_LEN - idx - 1);
+        String dataRle = "0:" + idx + "|2:1|0:" + (ChunkExport.BLOCKS_LEN - idx - 1);
+        String skyRle = "0:5|5:1|0:" + (ChunkExport.BLOCKS_LEN - 6);
+        String blRle = "3:1|0:" + (ChunkExport.BLOCKS_LEN - 1);
+        StringBuilder hm = new StringBuilder();
+        for (int i = 0; i < 256; i++) {
+            if (i > 0) {
+                hm.append(',');
+            }
+            hm.append(i == 0 ? 70 : 12);
+        }
+        String export = "{\"versionId\":\"inf-20100313\",\"time\":777,\"spawnX\":8,\"spawnY\":64,"
+                + "\"spawnZ\":8,\"chunks\":[{\"x\":10,\"z\":-28,\"blocks\":\"" + blocksRle
+                + "\",\"data\":\"" + dataRle + "\",\"skyLight\":\"" + skyRle + "\",\"blockLight\":\""
+                + blRle + "\",\"heightMap\":[" + hm + "]}],\"loaded\":1,\"dirtyMissing\":[]}";
+        int n = SaveAssemble.assemble(dir, SaveAssemble.parse(export), 12345L);
+        ok(n == 1, "assemble chunks=1");
+        ok(new File(dir, "level.dat").isFile(), "level.dat written");
+        ok(new File(dir, "a/10/c.a.-s.dat").isFile(), "chunk mask path a/10/c.a.-s.dat");
+        // level.dat 对榫（§38 键集+Player 可缺）
+        Map<String, Object> lvl = (Map<String, Object>) NbtReader.readGz(
+                java.nio.file.Files.readAllBytes(new File(dir, "level.dat").toPath()));
+        Map<?, ?> d = (Map<?, ?>) lvl.get("Data");
+        ok(d != null && ((Long) d.get("RandomSeed")) == 12345L, "RandomSeed=seed");
+        ok(((Integer) d.get("SpawnX")) == 8 && ((Integer) d.get("SpawnY")) == 64
+                && ((Integer) d.get("SpawnZ")) == 8, "spawn I 三件");
+        ok(((Long) d.get("Time")) == 777L, "Time=export time");
+        ok(((Long) d.get("SizeOnDisk")) == 0L, "SizeOnDisk=0");
+        ok(((Long) d.get("LastPlayed")) > 0L, "LastPlayed>0");
+        ok(!d.containsKey("Player"), "Player 省略（可缺）");
+        // ChunkExport 读回：编码同形⇒RLE 串逐键全等
+        String back = ChunkExport.export(dir, 10, -28);
+        ok(back.contains("\"present\":true"), "readback present");
+        ok(back.contains("\"xPos\":10") && back.contains("\"zPos\":-28"), "readback coords");
+        ok(back.contains("\"lastUpdate\":777"), "readback LastUpdate");
+        ok(back.contains("\"terrainGenerated\":null"), "零附加键（无 TerrainGenerated）");
+        ok(back.substring(back.indexOf("\"blocks\":\"") + 10, back.indexOf("\",\"data\""))
+                .equals(blocksRle), "blocks RLE 往返全等");
+        ok(back.substring(back.indexOf("\"data\":\"") + 8, back.indexOf("\",\"skyLight\""))
+                .equals(dataRle), "data nibble 往返全等");
+        ok(back.substring(back.indexOf("\"skyLight\":\"") + 12, back.indexOf("\",\"blockLight\""))
+                .equals(skyRle), "skyLight 往返全等");
+        ok(back.substring(back.indexOf("\"blockLight\":\"") + 14, back.indexOf("\",\"heightMap\""))
+                .equals(blRle), "blockLight 往返全等");
+        ok(back.contains("\"heightMap\":[" + hm + "]"), "heightMap 往返全等");
+        ok(back.contains("\"tileEntities\":[]"), "TileEntities 空表");
+        // 0227 腿：export 无四键 → 散件只写四键（0327 读侧 isEmpty/ifnull 兜底再生成，§39）
+        File dir2 = new File(System.getProperty("java.io.tmpdir"),
+                "mcaut\\saveasm227-" + System.currentTimeMillis());
+        String export227 = "{\"versionId\":\"inf-20100227\",\"time\":42,\"spawnX\":0,\"spawnY\":64,"
+                + "\"spawnZ\":0,\"chunks\":[{\"x\":1,\"z\":2,\"blocks\":\"0:" + ChunkExport.BLOCKS_LEN
+                + "\"}],\"loaded\":1,\"dirtyMissing\":[]}";
+        SaveAssemble.assemble(dir2, SaveAssemble.parse(export227), 7L);
+        Map<String, Object> root227 = NbtReader.readGz(java.nio.file.Files.readAllBytes(
+                new File(dir2, "1/2/c.1.2.dat").toPath()));
+        Map<?, ?> lv227 = (Map<?, ?>) root227.get("Level");
+        ok(lv227 != null && lv227.size() == 4 && lv227.containsKey("Blocks")
+                && lv227.containsKey("xPos") && lv227.containsKey("zPos")
+                && lv227.containsKey("LastUpdate")
+                && !lv227.containsKey("Data") && !lv227.containsKey("SkyLight")
+                && !lv227.containsKey("BlockLight") && !lv227.containsKey("HeightMap")
+                && !lv227.containsKey("TileEntities"), "0227 四键模板");
+        // 响亮拒绝腿：seed 缺=CLI 闸；rle 总长不符=IOException
+        boolean threw = false;
+        try {
+            SaveAssemble.assemble(new File(dir2, "x"),
+                    SaveAssemble.parse("{\"time\":0,\"spawnX\":0,\"spawnY\":0,\"spawnZ\":0,"
+                            + "\"chunks\":[{\"x\":0,\"z\":0,\"blocks\":\"0:10\"}]}"), 1L);
+        } catch (IOException e) {
+            threw = true;
+        }
+        ok(threw, "rle 总长 10≠32768 响亮拒");
+        deleteTree(dir);
+        deleteTree(dir2);
+    }
+
     public static void main(String[] args) throws Exception {
         StorageTest t = new StorageTest();
         t.testAllTagTypes();
@@ -469,6 +554,7 @@ public class StorageTest {
         t.testWriterLoudRejects();
         t.testWriterRealLevelDat();
         t.testRegionWriterRoundtrip();
+        t.testSaveAssembleRoundtrip();
         System.out.println("TOTAL pass=" + pass + " fail=" + fail);
         if (fail > 0) {
             System.exit(1);

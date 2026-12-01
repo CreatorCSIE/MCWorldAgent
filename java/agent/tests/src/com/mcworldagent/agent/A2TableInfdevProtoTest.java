@@ -88,8 +88,12 @@ public class A2TableInfdevProtoTest {
             ok(t.entityListM == null, id + " entityListM null");
             ok(t.entityListClassG == null, id + " entityListClassG null");
             ok(t.saveWorldM == null, id + " saveWorldM null");
-            ok(t.worldTimeF == null, id + " worldTimeF null");
-            ok(t.spawnXF == null, id + " spawnXF null");
+            // [L-46] saveexport 面转正（§39 钉表）：worldTimeF=0227 c/0313 j（private int，
+            // resolve 改声明链解析）；spawnXF=f 两件同形（float）——旧 null 负腿退役
+            eq(id + " worldTimeF", "inf-20100227".equals(id) ? "c" : "j", t.worldTimeF);
+            eq(id + " spawnXF", "f", t.spawnXF);
+            eq(id + " providerF", "inf-20100227".equals(id) ? "k" : "q", t.providerF);
+            eq(id + " chunkBlocksF", "a", t.chunkBlocksF);
             if ("inf-20100313".equals(id)) {
                 // [L-43] 方块面转正（0313 实 jar javap -c 双证=b(IIII)Z 自通知：
                 // chunk.setBlockID 写+p 观察者循环 a/a.b.a(III)V+布尔返回；

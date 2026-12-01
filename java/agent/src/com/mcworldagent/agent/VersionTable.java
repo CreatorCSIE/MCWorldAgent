@@ -136,6 +136,23 @@ public final class VersionTable {
     // 变化）；消费点=WorldOps.setBlock 单刀（place/dig/fill/replace 全汇流）。
     public Integer writeYMax;
 
+    // B 档外挂 save 面（L-46，era 六件 0227~0325 专用；账本 §39 钉表=逐件 javap 双证）。
+    // 游戏内 save 链零（IChunkProvider 无 saveChunks、Chunk 无 NBT 腿），本面只做
+    // 内存导出（op=saveexport），落盘=storage 侧 SaveAssemble 离线组装 0327 格式。
+    // 非 era 件全槽 null=saveexport 响亮 UNSUPPORTED。
+    public String providerF;        // World 持 provider 字段（0227=k、0313/0316/0320/0321=q、0325=u）
+    public String chunkArrayF;      // provider 实现 Chunk[1024] 环数组字段（era 0313+=b；0227 null）
+    public String chunkMapF;        // provider Map<ChunkPosition,Chunk> 字段（0227=h；0313+ null）
+    public String chunkBlocksF;     // Chunk blocks byte[32768]（0227=a、0313=a、0316+=b）
+    public String chunkDataF;       // Chunk data NibbleArray（0313=c、0316+=d；0227 null）
+    public String chunkSkyF;        // Chunk skyLight NibbleArray（0313=d、0316+=e）
+    public String chunkBlockLightF; // Chunk blockLight NibbleArray（0313=e、0316+=f）
+    public String chunkHeightF;     // Chunk heightMap byte[256]（0313=f、0316+=g）
+    public String chunkNibbleF;     // NibbleArray 内 byte[] 字段（era=e.c.a；0227 null）
+    public String chunkPosXF;       // Chunk xPosition（0313=h、0316+=i；0227=Map 键 a.a.g.a）
+    public String chunkPosZF;       // Chunk zPosition（0313=i、0316+=j；0227=键 b）
+    public String chunkIsAtM;       // Chunk isAtLocation (II)Z（era 0313+=a；0227 null）
+
     // D8 门控能力槽（案卷 §6.1 逐版权益候选表；Boolean null=未宣告=op 响亮
     // UNSUPPORTED，TRUE=已取证放行；JSON ops 段 Boolean 分支 B5 schema 原生支持）
     public Boolean capWeather;      // b1.5+（verscan b1.7.3：World 浮值面+WorldInfo 布尔键两层）

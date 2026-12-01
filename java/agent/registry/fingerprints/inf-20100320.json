@@ -8,6 +8,21 @@
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityListM":  "f",
                 "entityTypeM":  "p",
+                "chunkArrayF":  "b",
+                "chunkBlockLightF":  "f",
+                "chunkBlocksF":  "b",
+                "chunkDataF":  "d",
+                "chunkHeightF":  "g",
+                "chunkIsAtM":  "a",
+                "chunkNibbleF":  "a",
+                "chunkPosXF":  "i",
+                "chunkPosZF":  "j",
+                "chunkSkyF":  "e",
+                "providerF":  "q",
+                "spawnXF":  "e",
+                "spawnYF":  "f",
+                "spawnZF":  "g",
+                "worldTimeF":  "j",
                 "healthF":  "W",
                 "hudDebugGateF":  "d",
                 "hudFontF":  "n",
@@ -45,5 +60,5 @@
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT"
               },
-    "provenance":  "L-34 A档entity批 sig+jar -c: World=a.a.f; pos=g/h/i setPosRot实锤; mot=j/k/l; healthF=W; entityListM=f返i=spawn入列; setEntityDead=b(E)static→j(); entityTypeM=p=纹理getter(§30改判); Giant无构造器腿h=20锚; RUN_TICK=f()V onUpdate=b_; L-37五腿PASS §30; L-44 HUD f/n/w/d+hook c.l"
+    "provenance":  "L-34 entity: World=a.a.f pos g/h/i mot j/k/l healthF=W entityListM=f entityTypeM=p texture(§30); Giant no-ctor h=20; RUN_TICK f onUpdate=b_; L-37 five-leg PASS §30; L-44 HUD f/n/w/d+hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a"
 }

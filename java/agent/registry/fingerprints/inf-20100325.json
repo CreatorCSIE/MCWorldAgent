@@ -8,6 +8,21 @@
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityListM":  "g",
                 "entityTypeM":  "p",
+                "chunkArrayF":  "b",
+                "chunkBlockLightF":  "f",
+                "chunkBlocksF":  "b",
+                "chunkDataF":  "d",
+                "chunkHeightF":  "g",
+                "chunkIsAtM":  "a",
+                "chunkNibbleF":  "a",
+                "chunkPosXF":  "i",
+                "chunkPosZF":  "j",
+                "chunkSkyF":  "e",
+                "providerF":  "u",
+                "spawnXF":  "f",
+                "spawnYF":  "g",
+                "spawnZF":  "h",
+                "worldTimeF":  "l",
                 "healthF":  "W",
                 "hudDebugGateF":  "d",
                 "hudFontF":  "n",
@@ -45,5 +60,5 @@
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT"
               },
-    "provenance":  "L-34 A档entity批 sig/code: World=a.a.g; playerF=b(EP构造器putfield实锤); entityListM=g返j=spawn入列; pos=g/h/i mot=j/k/l yaw/pitch=m/n healthF=W; 无EntityList类→entityTypeM=p落simpleName; Giant无构造器; RUN_TICK=f()V run()@1397; onUpdate=b_; L-44 HUD f/n/w/d+hook c.l"
+    "provenance":  "L-34 entity: World=a.a.g playerF=b(EP ctor putfield) entityListM=g entityTypeM=p; pos g/h/i mot j/k/l yaw m/n healthF=W; Giant no-ctor; RUN_TICK f run@1397 onUpdate=b_; L-44 HUD f/n/w/d+hook c.l; L-46 saveexp u/l fgh ch b def g ij isAt nib a"
 }

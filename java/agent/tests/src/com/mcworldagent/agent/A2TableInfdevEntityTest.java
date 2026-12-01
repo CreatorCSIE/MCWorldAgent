@@ -87,7 +87,12 @@ public class A2TableInfdevEntityTest {
             eq(id + " entityListClassG null", null, t.entityListClassG);
             eq(id + " entityListLookupM null", null, t.entityListLookupM);
             // getBlockM null 判决上移至 [L-43] 条件块（0316 已钉 a/b/d，余三件维持 null）
-            eq(id + " worldTimeF null", null, t.worldTimeF);
+            // [L-46] saveexport 面转正（§39 钉表）：worldTimeF=0316/0320/0321 j、0325 l；
+            // spawnXF=0325 f/余 e；providerF=0325 u/余 q；chunk 面四件同形 blocks=b
+            eq(id + " worldTimeF", id.equals("inf-20100325") ? "l" : "j", t.worldTimeF);
+            eq(id + " spawnXF", id.equals("inf-20100325") ? "f" : "e", t.spawnXF);
+            eq(id + " providerF", id.equals("inf-20100325") ? "u" : "q", t.providerF);
+            eq(id + " chunkBlocksF", "b", t.chunkBlocksF);
             eq(id + " iframesF null", null, t.iframesF);
             // hooks：四钩（RUN_TICK+LOAD_WORLD+GIANT_CTOR+HUD_RENDER）；0321=五钩
             // （+SESSION_PING=L-38 模块，姊妹案卷窗口=0321 单版）

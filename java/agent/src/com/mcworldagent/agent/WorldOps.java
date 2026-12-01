@@ -6,9 +6,12 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * 命令操作面的反射执行体（案卷 agent-command-channel §6）。
@@ -263,6 +266,24 @@ public final class WorldOps {
     private static volatile Field foodLevelField, foodSatField;
     // D13 游戏模式面惰性缓存（WorldInfo.gameType private int）
     private static volatile Field gameTypeField;
+    // [L-46] B 档外挂 save 面（era 六件，账本 §39）：setBlock 单刀记脏 chunk 坐标
+    // （pack=x<<32|z&0xffffffffL，key=x>>4/z>>4）；仅游戏线程读写（op 全在 tick 边界），
+    // TreeSet=导出序确定性。saveFace=反射面惰性缓存（provider/Chunk/NibbleArray 字母）。
+    private static final Set<Long> DIRTY_CHUNKS = new TreeSet<Long>();
+    private static volatile SaveFace saveFace;
+
+    private static final class SaveFace {
+        Field provider;     // World 字段
+        Field chunkArray;   // provider Chunk[]（0313+）
+        Field chunkMap;     // provider Map（0227）
+        Field blocks;       // Chunk byte[32768]
+        Field data, sky, blockLight;   // Chunk NibbleArray 字段（0227 null）
+        Field height;       // Chunk heightMap byte[256]（0227 null）
+        Field nibble;       // NibbleArray 内 byte[]（0227 null）
+        Field posX, posZ;   // 0313+=Chunk 坐标字段；0227=Map 键字段（按 key 实例解析）
+        Method isAt;        // Chunk isAtLocation (II)Z（0227 null）
+        boolean mapMode;    // true=0227（Map<ChunkPosition,Chunk>）
+    }
     /** A2 档位一：resolve 逐槽跳 null 后，缓存判据不能再用单槽非空（用完成标志）。 */
     private static volatile boolean resolved;
 
@@ -274,6 +295,8 @@ public final class WorldOps {
             return;
         }
         cachedBlockList = null; // 跨代激活防缓存污染（守卫的 Block[] 属当前代 JVM）
+        saveFace = null;        // [L-46] 同上：save-export 反射面属当前代
+        DIRTY_CHUNKS.clear();   // [L-46] 脏集随世界会话走（换世界=新账）
         try {
             if (M_SET_BLOCK != null) {
                 setBlock = wc.getMethod(M_SET_BLOCK, int.class, int.class, int.class, int.class);
@@ -325,21 +348,24 @@ public final class WorldOps {
                     spawnZ.setAccessible(true);
                 }
             } else {
+                // [L-46] era 件 worldTime=private int（0313/0316/0320/0321=j、0325=l、0227=c）——
+                // 旧 getField 只认 public，钉 era 槽即 NoSuchField 连坐整块 resolve；
+                // 改声明链解析（0327 public 腿等价，行为零变化）。
                 if (F_WORLD_TIME != null) {
-                    worldTime = wc.getField(F_WORLD_TIME);
+                    worldTime = declaredField(wc, F_WORLD_TIME);
                 }
                 if (F_RAND_SEED != null) {
                     randSeed = wc.getDeclaredField(F_RAND_SEED);
                     randSeed.setAccessible(true);
                 }
                 if (F_SPAWN_X != null) {
-                    spawnX = wc.getField(F_SPAWN_X);
+                    spawnX = declaredField(wc, F_SPAWN_X);
                 }
                 if (F_SPAWN_Y != null) {
-                    spawnY = wc.getField(F_SPAWN_Y);
+                    spawnY = declaredField(wc, F_SPAWN_Y);
                 }
                 if (F_SPAWN_Z != null) {
-                    spawnZ = wc.getField(F_SPAWN_Z);
+                    spawnZ = declaredField(wc, F_SPAWN_Z);
                 }
             }
             // tp 面：World.c 的类型即 Entity 基类，公开成员 getField/getMethod 直取。
@@ -426,6 +452,21 @@ public final class WorldOps {
         if (pinned == null) {
             throw new UnsupportedOp("slot " + slot + " not pinned for " + T.versionId);
         }
+    }
+
+    /** [L-46] 声明类链字段解析（era worldTime=private int；对 public 腿等价+setAccessible
+     *  no-op，覆盖继承面）。 */
+    private static Field declaredField(Class<?> c, String name) throws NoSuchFieldException {
+        for (Class<?> k = c; k != null; k = k.getSuperclass()) {
+            try {
+                Field f = k.getDeclaredField(name);
+                f.setAccessible(true);
+                return f;
+            } catch (NoSuchFieldException e) {
+                // 继续爬父链
+            }
+        }
+        throw new NoSuchFieldException(name + " on " + c.getName());
     }
 
     /** [L-42] 光照冻结写闸：钉了 writeYMax 的版本（0313/0316=126）拒绝 y>上限 的
@@ -2604,7 +2645,11 @@ public final class WorldOps {
         gateWriteY(y); // [L-42] 冻结雷安全否决先于能力否决
         require("setBlockM", M_SET_BLOCK); // [L-39] 同上：place/dig/fill/replace 共用写腿
         requireRegisteredBlock(blockId);
-        return ((Boolean) setBlock.invoke(world, x, y, z, blockId)).booleanValue();
+        boolean ok = ((Boolean) setBlock.invoke(world, x, y, z, blockId)).booleanValue();
+        if (ok) { // [L-46] 脏集单刀（外挂 save 增量账）：仅游戏线程，返回 true=确有变更
+            DIRTY_CHUNKS.add(Long.valueOf(((long) (x >> 4) << 32) | (z >> 4 & 0xFFFFFFFFL)));
+        }
+        return ok;
     }
 
     private static volatile Object[] cachedBlockList;
@@ -2673,6 +2718,240 @@ public final class WorldOps {
             }
             saveWorld.invoke(world, (Object) null);
         }
+    }
+
+    /**
+     * [L-46] 外挂 save 导出（op=saveexport，era 六件专用，账本 §39 钉表）：
+     * 枚举 provider 容器（0313+=Chunk[1024] 环数组 slot=x&31|(z&31)<<5；0227=
+     * Map<ChunkPosition,Chunk>）→逐 chunk slot↔坐标+isAtLocation 双校验→
+     * 五数组（0227 仅 blocks）RLE 出 JSON detail。agent 零碰盘——落盘=storage 侧
+     * SaveAssemble 离线组装 0327 格式（§38 写侧模板）。
+     * dirtyOnly=true 只导脏集；否则全 loaded+dirtyMissing 交叉账（脏件被环数组
+     * 驱逐=改动永失，§38 硬约束，纪律"改完即存勿攒批"）。
+     * 编码与 ChunkExport 读侧逐键同形：blocks/data/skyLight/blockLight RLE
+     * `val:count|`（nibble 偶低奇高展开）、heightMap=无符号 byte 数组——
+     * 往返对榫腿（StorageTest 组装→ChunkExport 读回）。
+     */
+    public static String saveExport(Object world, boolean dirtyOnly) throws Exception {
+        require("providerF", T.providerF);
+        require("chunkBlocksF", T.chunkBlocksF);
+        SaveFace f = saveFace(world);
+        Object prov = f.provider.get(world);
+        StringBuilder sb = new StringBuilder(65536);
+        sb.append("{\"versionId\":\"").append(T.versionId).append('"');
+        if (worldTime != null) {
+            sb.append(",\"time\":").append(getLongV(worldTime, world));
+        }
+        if (spawnX != null && spawnY != null && spawnZ != null) {
+            sb.append(",\"spawnX\":").append(getIntV(spawnX, world))
+                    .append(",\"spawnY\":").append(getIntV(spawnY, world))
+                    .append(",\"spawnZ\":").append(getIntV(spawnZ, world));
+        }
+        Set<Long> emitted = new HashSet<Long>();
+        int conflicts = 0;
+        sb.append(",\"chunks\":[");
+        boolean first = true;
+        if (f.mapMode) {
+            Map<?, ?> m = (Map<?, ?>) f.chunkMap.get(prov);
+            for (Map.Entry<?, ?> e : m.entrySet()) {
+                Object key = e.getKey();
+                if (f.blocks == null) { // 键/块类首件惰性解析（零硬编码类名）
+                    f.blocks = declaredField(e.getValue().getClass(), T.chunkBlocksF);
+                    f.posX = declaredField(key.getClass(), T.chunkPosXF);
+                    f.posZ = declaredField(key.getClass(), T.chunkPosZF);
+                }
+                int x = f.posX.getInt(key);
+                int z = f.posZ.getInt(key);
+                long pk = packChunk(x, z);
+                if (dirtyOnly && !DIRTY_CHUNKS.contains(pk)) {
+                    continue;
+                }
+                if (!first) {
+                    sb.append(',');
+                }
+                first = false;
+                sb.append("{\"x\":").append(x).append(",\"z\":").append(z);
+                appendRleBytes(sb, "blocks", (byte[]) f.blocks.get(e.getValue()));
+                sb.append('}');
+                emitted.add(pk);
+            }
+        } else {
+            Object[] arr = (Object[]) f.chunkArray.get(prov);
+            for (int slot = 0; slot < arr.length; slot++) {
+                Object c = arr[slot];
+                if (c == null) {
+                    continue;
+                }
+                int x = f.posX.getInt(c);
+                int z = f.posZ.getInt(c);
+                if ((((x & 31) | ((z & 31) << 5)) != slot)
+                        || !((Boolean) f.isAt.invoke(c, Integer.valueOf(x), Integer.valueOf(z)))
+                                .booleanValue()) {
+                    conflicts++; // 槽位冲突/错位件=环数组覆盖现场，跳过不入账
+                    continue;
+                }
+                long pk = packChunk(x, z);
+                if (dirtyOnly && !DIRTY_CHUNKS.contains(pk)) {
+                    continue;
+                }
+                if (!first) {
+                    sb.append(',');
+                }
+                first = false;
+                sb.append("{\"x\":").append(x).append(",\"z\":").append(z);
+                appendRleBytes(sb, "blocks", (byte[]) f.blocks.get(c));
+                if (f.nibble != null) {
+                    appendRleNibble(sb, "data", (byte[]) f.nibble.get(f.data.get(c)));
+                    appendRleNibble(sb, "skyLight", (byte[]) f.nibble.get(f.sky.get(c)));
+                    appendRleNibble(sb, "blockLight", (byte[]) f.nibble.get(f.blockLight.get(c)));
+                }
+                if (f.height != null) {
+                    appendByteArray(sb, "heightMap", (byte[]) f.height.get(c));
+                }
+                sb.append('}');
+                emitted.add(pk);
+            }
+        }
+        sb.append(']');
+        sb.append(",\"loaded\":").append(emitted.size());
+        if (conflicts > 0) {
+            sb.append(",\"slotConflicts\":").append(conflicts);
+        }
+        sb.append(",\"dirtyMissing\":[");
+        boolean fmiss = true;
+        for (Long d : DIRTY_CHUNKS) {
+            if (!emitted.contains(d)) {
+                if (!fmiss) {
+                    sb.append(',');
+                }
+                fmiss = false;
+                sb.append(unpackX(d)).append(',').append(unpackZ(d));
+            }
+        }
+        sb.append("]}");
+        return sb.toString();
+    }
+
+    /** [L-46] save-export 反射面惰性解析（仅游戏线程；缓存=当前代，跨代防污染同
+     *  cachedBlockList 纪律——resolve 首行清 saveFace）。 */
+    private static SaveFace saveFace(Object world) throws Exception {
+        SaveFace f = saveFace;
+        if (f != null) {
+            return f;
+        }
+        f = new SaveFace();
+        f.provider = declaredField(world.getClass(), T.providerF);
+        Object prov = f.provider.get(world);
+        Class<?> pc = prov.getClass();
+        if (T.chunkArrayF != null) {
+            f.chunkArray = declaredField(pc, T.chunkArrayF);
+            Class<?> cc = f.chunkArray.getType().getComponentType();
+            f.blocks = declaredField(cc, T.chunkBlocksF);
+            if (T.chunkDataF != null) {
+                f.data = declaredField(cc, T.chunkDataF);
+                f.sky = declaredField(cc, T.chunkSkyF);
+                f.blockLight = declaredField(cc, T.chunkBlockLightF);
+                f.nibble = declaredField(f.data.getType(), T.chunkNibbleF);
+            }
+            if (T.chunkHeightF != null) {
+                f.height = declaredField(cc, T.chunkHeightF);
+            }
+            f.posX = declaredField(cc, T.chunkPosXF);
+            f.posZ = declaredField(cc, T.chunkPosZF);
+            f.isAt = cc.getDeclaredMethod(T.chunkIsAtM, int.class, int.class);
+            f.isAt.setAccessible(true);
+        } else {
+            f.mapMode = true; // 0227：Map<ChunkPosition,Chunk>，键 public a/b=x/z
+            f.chunkMap = declaredField(pc, T.chunkMapF);
+        }
+        saveFace = f;
+        return f;
+    }
+
+    private static long packChunk(int x, int z) {
+        return ((long) x << 32) | (z & 0xFFFFFFFFL);
+    }
+
+    private static int unpackX(Long p) {
+        return (int) (p.longValue() >> 32);
+    }
+
+    private static int unpackZ(Long p) {
+        return (int) p.longValue();
+    }
+
+    /** [L-46] byte[] → RLE `val:count|`（无符号值，ChunkExport.rle 同形）。 */
+    private static void appendRleBytes(StringBuilder sb, String key, byte[] arr) {
+        sb.append(",\"").append(key).append("\":\"");
+        int run = -1, len = 0;
+        boolean started = false;
+        for (int i = 0; i < arr.length; i++) {
+            int v = arr[i] & 0xFF;
+            if (v == run) {
+                len++;
+            } else {
+                if (len > 0) {
+                    if (started) {
+                        sb.append('|');
+                    }
+                    sb.append(run).append(':').append(len);
+                    started = true;
+                }
+                run = v;
+                len = 1;
+            }
+        }
+        if (len > 0) {
+            if (started) {
+                sb.append('|');
+            }
+            sb.append(run).append(':').append(len);
+        }
+        sb.append('"');
+    }
+
+    /** [L-46] NibbleArray 内 byte[] → 展开 RLE（idx 偶低奇高，ChunkExport.nibble 同公式）。 */
+    private static void appendRleNibble(StringBuilder sb, String key, byte[] arr) {
+        sb.append(",\"").append(key).append("\":\"");
+        int total = arr.length << 1;
+        int run = -1, len = 0;
+        boolean started = false;
+        for (int i = 0; i < total; i++) {
+            int b = arr[i >> 1] & 0xFF;
+            int v = (i & 1) == 0 ? b & 0x0F : (b >> 4) & 0x0F;
+            if (v == run) {
+                len++;
+            } else {
+                if (len > 0) {
+                    if (started) {
+                        sb.append('|');
+                    }
+                    sb.append(run).append(':').append(len);
+                    started = true;
+                }
+                run = v;
+                len = 1;
+            }
+        }
+        if (len > 0) {
+            if (started) {
+                sb.append('|');
+            }
+            sb.append(run).append(':').append(len);
+        }
+        sb.append('"');
+    }
+
+    /** [L-46] byte[] → 无符号整数数组（ChunkExport heightMap 同形）。 */
+    private static void appendByteArray(StringBuilder sb, String key, byte[] arr) {
+        sb.append(",\"").append(key).append("\":[");
+        for (int i = 0; i < arr.length; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append(arr[i] & 0xFF);
+        }
+        sb.append(']');
     }
 
     /** 参数校验（案卷 §7 戒律：世界边界 y∈[1,127]，x/z ±32000000）。 */

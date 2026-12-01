@@ -63,7 +63,9 @@ public final class CommandChannel {
                     // T2 sleep 面（无头窗 2026-11-26，b1.5+ 门控，pre2 首钉）
                     "sleep",
                     // 药水活体落地批（2026-11-28，b1.9-pre2/pre3 门控 capPotionTest）
-                    "potiontest"));
+                    "potiontest",
+                    // L-46 B 档外挂 save（era 六件专用，账本 §39）
+                    "saveexport"));
 
     /** op 自表面（op=listops，agent 侧零游戏调用）：与 runOp 分支同步维护。包内可见=守卫批一致性直测面。 */
     static final String LISTOPS =
@@ -102,6 +104,7 @@ public final class CommandChannel {
           + "gethunger r[b1.8+ gated capHunger;food/sat];"
           + "sleep(on bool,x,y,z)w[b1.5+ gated capSleep;on=sleepInBedAt(bed coords,night+dist+provider gates),off=wakeUpPlayer];"
           + "potiontest(damage0..32767)r[b1.9-pre2/pre3 gated capPotionTest;predicted=dd_d,applied=onFoodEaten,readback=activePotionsMap,reqTableSize];"
+          + "saveexport([dirty bool])r[era six-piece external save: provider enum+isAtLocation verify, RLE JSON detail, storage SaveAssemble writes disk];"
           + "getbiome(x,z)r[a1.2.0+;beta 前版本 UNSUPPORTED]";
 
     private static String cmdDirArg;
@@ -324,6 +327,18 @@ public final class CommandChannel {
         if ("save".equals(c.op)) {
             WorldOps.saveWorld(world);
             return "saveWorld(false) called";
+        }
+        // [L-46] 外挂 save 导出（era 六件；槽未钉代=resolve 期 require 响亮 UNSUPPORTED）。
+        // 读侧语义忽略 save；detail=大 JSON（outbox 无尺寸闸，单 chunk 全数组 RLE）。
+        if ("saveexport".equals(c.op)) {
+            boolean dirty = optionalBoolArg(a, "dirty", false);
+            long t0 = System.nanoTime();
+            try {
+                return WorldOps.saveExport(world, dirty);
+            } finally {
+                MCAHooks.log("SAVEEXPORT_MS id=" + c.id + " dirty=" + dirty + " ms="
+                        + ((System.nanoTime() - t0) / 1000000L));
+            }
         }
         if ("getinfo".equals(c.op)) {
             return WorldOps.getInfo(world); // Query 只读快照，无坐标校验无存盘
