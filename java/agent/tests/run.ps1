@@ -1,4 +1,4 @@
-﻿﻿# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no &&)
+﻿# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no chained separators)
 # Archived 2026-11-22 from %TEMP%\mcaut (B5 test-infra archival batch). Suites:
 #   old 11 (A2 0618/0629/1121 + F1 RegistryEquals + VersionResolver)
 #   a1.2.0 trio, b1.2_02 trio, b1.7.3 trio, b1.8.1 trio
@@ -24,7 +24,9 @@ foreach ($d in @('', 'a2out', 'a2out120', 'a2out1202', 'a2out1401', 'a2out1501',
 }
 
 # ---- agent classes + fingerprint resources (dir-branch loader needs them) ----
+# [L-48c] storage 源并入（与 build.ps1 同步：GuiHijack→SaveAssemble 游戏内盘写腿）
 $srcs = Get-ChildItem -Recurse -Filter *.java src | ForEach-Object { $_.FullName }
+$srcs += Get-ChildItem -Recurse -Filter *.java (Join-Path $PSScriptRoot '..\..\storage\src') | ForEach-Object { $_.FullName }
 & "$J\javac.exe" -encoding UTF-8 -cp libs\asm-9.7.jar -d out\classes $srcs
 if ($LASTEXITCODE -ne 0) { throw 'agent javac failed' }
 $fpDst = 'out\classes\fingerprints'
@@ -139,6 +141,16 @@ if ($LASTEXITCODE -ne 0) { throw 'suite a10 javac failed' }
   "$T\src\com\mcworldagent\agent\HookSnapshot.java"
 if ($LASTEXITCODE -ne 0) { throw 'b5 test javac failed' }
 Write-Host 'COMPILE OK'
+
+# [L-48c GUI hijack legs] fake 0313 GUI classes (rootgui) + feed/inject tests
+New-Item -ItemType Directory -Force "$O\gui_cls" | Out-Null
+$guiSrc = Get-ChildItem "$T\src\rootgui" -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+& "$J\javac.exe" -encoding UTF-8 -d "$O\gui_cls" $guiSrc
+if ($LASTEXITCODE -ne 0) { throw 'rootgui fake javac failed' }
+& "$J\javac.exe" -encoding UTF-8 -cp "out\classes;$O\gui_cls;libs\asm-9.7.jar" -d "$O\b5out" `
+  "$T\src\com\mcworldagent\agent\GuiHijackFeedTest.java" `
+  "$T\src\com\mcworldagent\agent\GuiHijackInjectTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'GuiHijack tests javac failed' }
 
 # ---- agent jar (jar-branch + resource assertions) ----
 & powershell -File (Join-Path $agent 'build.ps1')
@@ -275,6 +287,9 @@ Invoke-Test 'GuardTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagen
 Invoke-Test 'NbtCodecTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.NbtCodecTest' @()
 # L-48b noise-seed leg: recoverSeed roundtrip + fake-tree capture/replay + loud rejects
 Invoke-Test 'NoiseSeedTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.NoiseSeedTest' @()
+# L-48c GUI hijack: feed/action direct-drive on fake 0313 screens + transform smoke
+Invoke-Test 'GuiHijackFeedTest' "$O\b5out;out\classes;$O\gui_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.GuiHijackFeedTest' @()
+Invoke-Test 'GuiHijackInjectTest' "$O\b5out;out\classes;$O\gui_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.GuiHijackInjectTest' @()
 # D8 gate: weather must UNSUPPORTED loudly on L0 lines (own JVMs, static T bind)
 Invoke-Test 'D8GateTest(0624)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('inf-20100624')
 Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('a1.0.3')

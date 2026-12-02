@@ -95,8 +95,20 @@ public class A2TableInfdevEntityTest {
             eq(id + " chunkBlocksF", "b", t.chunkBlocksF);
             eq(id + " iframesF null", null, t.iframesF);
             // hooks：四钩（RUN_TICK+LOAD_WORLD+GIANT_CTOR+HUD_RENDER）；0321=五钩
-            // （+SESSION_PING=L-38 模块，姊妹案卷窗口=0321 单版）
-            eq(id + " hookSpecs size", Integer.valueOf(id.equals("inf-20100321") ? 5 : 4),
+            // （+SESSION_PING=L-38 模块，姊妹案卷窗口=0321 单版）；
+            // [L-48c] +GUI_SCREEN+GUI_ACTION 双钩（0316 updateScreen 字母=d_ 实锤；
+            // 0325 不钉=jar 不在本地、setLevels 码形未验，挂账）
+            int hooks = id.equals("inf-20100321") ? 5 : 4;
+            if (!id.equals("inf-20100325")) {
+                hooks += 2;
+                eq(id + " GUI_SCREEN", "net/minecraft/client/c/e|"
+                        + (id.equals("inf-20100316") ? "d_" : "e_") + "|()V|17|1|ENTRY",
+                        t.hookSpecs.get("GUI_SCREEN"));
+                eq(id + " GUI_ACTION", "net/minecraft/client/c/e|a|"
+                        + "(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
+                        t.hookSpecs.get("GUI_ACTION"));
+            }
+            eq(id + " hookSpecs size", Integer.valueOf(hooks),
                     Integer.valueOf(t.hookSpecs.size()));
             if (id.equals("inf-20100321")) {
                 eq(id + " SESSION_PING",

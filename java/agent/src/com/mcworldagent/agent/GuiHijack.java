@@ -1,0 +1,585 @@
+package com.mcworldagent.agent;
+
+import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+
+import com.mcworldagent.storage.SaveAssemble;
+
+/**
+ * [L-48c] GUI 存盘劫持腿（账本 §24 v3 定稿兑现，era 六件专属=0327 起整套删除）。
+ * 第四通道：独立于命令信封的 GUI 触发面，与 §22 共用落盘核心
+ * （save=saveExport→SaveAssemble 直写 saves/WorldN，load=saveImport 换 provider）。
+ *
+ * 劫持点两刀（全在 c.e=GuiLoadLevel 本屏，c.p GuiNameLevel 随 REPLACE 弃体死亡）：
+ *   1. GUI_SCREEN=c.e.e_()V（updateScreen）ENTRY → onScreenTick：首帧一次性
+ *      喂五槽假数据（setLevels 假数据腿，§24 v3①——原网络线程竞态改游戏线程喂）、
+ *      空槽文案="- empty -"（用户判决=0327 GuiSelectWorld 语义；喂 "-" 借基类
+ *      setLevels 自带 enabled=false 腿，喂完覆写文本）、button[5] FileDialog 腿
+ *      隐藏（v3③，EDT 问题全链消失）。
+ *   2. GUI_ACTION=c.e.a(c.r)V（actionPerformed）REPLACE → onAction：槽 0-4 分接
+ *      save/load（save 屏=GuiSaveLevel 子类同钩，c.o 不覆写 actionPerformed 实锤；
+ *      k 门/死服务器逻辑/n 一次性全随原方法体弃——本 handler 自持门禁）；
+ *      Cancel=回父屏；button[5] 永不可达。
+ *
+ * 槽语义（FIXED NAME 判决，§24 LOAD 侧）：World1~5 固定名，占用探测=
+ * saves/WorldN/level.dat 可读 + Data.MCA.Origin==本代（T.versionId）。
+ * save 槽=冲突永不覆盖（Origin 他代/无 Origin 0327 原生件=预警改题不写）；
+ * load 槽=占用即可读（无 MCA 段=静默跳过重放，L-48b 先例；他代件=撕裂预警照读）。
+ *
+ * 形制对齐（§24 进度屏判决）：save="Saving level"+"Writing.."（Indev 串史回魂，
+ * client.a 两腿=a=displayProgressMessage(title)/b=displayLoadingString 自绘，
+ * 0313 字节码实锤）；单次 drain 内跑完（立即模式，多 tick 分批=闪烁弃）。
+ * 条腿=九查/十查终审挂起（无宿主），不承诺。
+ *
+ * 结构发现零新表槽（§39⑩ 先例）：屏类字母已在 hookSpecs（GUI_SCREEN/GUI_ACTION
+ * 目标类名），其余全实例形状——mc 字段=类型含 displayGuiScreen 形状方法的引用字段、
+ * controlList=唯一 List 字段、title=名序首个 String 字段（"Save level" 判屏别）、
+ * 按钮 id=名序首 int、visible=button[5] 假/Cancel 真的布尔判别（initGui 后天然形制）。
+ * 形状不符一律响亮停用（GUI_HIJACK_DISABLED，屏回原死 UI=与改前无差）。
+ */
+public final class GuiHijack {
+
+    private GuiHijack() {
+    }
+
+    /** 停用门：任何一次异常=永久惰性（屏回退原死 UI，绝不打崩渲染循环=HUD 先例）。 */
+    private static volatile boolean broken;
+    /** 已喂过的屏实例（每实例一次，防 updateScreen 每帧重喂）。 */
+    private static volatile Object lastFed;
+
+    // ---- 形状缓存（era 单会话单屏类，首喂解析一次） ----
+    private static volatile Shape shape;
+
+    private static final class Shape {
+        Field mcF;              // c.i.b (Minecraft)
+        Method showScreen;      // Minecraft.a(GuiScreen)V displayGuiScreen
+        Field ctrlF;            // c.i.e controlList (List)
+        Field titleF;           // c.e.a (String 屏题)
+        Field parentF;          // c.e.i (父屏)
+        Method setLevels;       // c.e.a(String[])V
+        Field btnIdF;           // c.r.b
+        Field btnTextF;         // c.r.a
+        Field btnVisibleF;      // c.r.d
+        Field loadingScreenF;   // Minecraft.p (client.a)
+        Method lsrTitle;        // client.a.a(String)V displayProgressMessage
+        Method lsrLine;         // client.a.b(String)V displayLoadingString
+        Field mcDataDirF;       // Minecraft.z (File)
+    }
+
+    private static final String SAVE_TITLE = "Save level";    private static final String EMPTY_TEXT = "- empty -";
+    private static final int SLOTS = 5;
+
+    // ---------------- 钩入口（游戏线程） ----------------
+
+    /** GUI_SCREEN 注入腿：updateScreen 首帧喂五槽。 */
+    public static void onScreenTick(Object screen) {
+        if (broken || screen == null || screen == lastFed) {
+            return;
+        }
+        try {
+            feed(screen);
+        } catch (Throwable t) {
+            disabled(t);
+        }
+        lastFed = screen; // 成功/响亮失败都只试一次（防每帧风暴）
+    }
+
+    /** GUI_ACTION 注入腿（REPLACE 全权）：槽点击分接 + Cancel 回父屏。 */
+    public static void onAction(Object screen, Object button) {
+        if (broken || screen == null || button == null) {
+            return;
+        }
+        try {
+            act(screen, button);
+        } catch (Throwable t) {
+            disabled(t);
+        }
+    }
+
+    private static void disabled(Throwable t) {
+        broken = true;
+        MCAHooks.log("GUI_HIJACK_DISABLED " + t);
+    }
+
+    // ---------------- 喂屏腿 ----------------
+
+    private static void feed(Object screen) throws Exception {
+        Shape s = shape;
+        if (s == null) {
+            s = discover(screen);
+            shape = s;
+        }
+        Object mc = s.mcF.get(screen);
+        List<?> btns = (List<?>) s.ctrlF.get(screen);
+        if (s.btnIdF == null) {
+            // 按钮字段名序钉（喂前判别=initGui 天然形制：[5] 隐、Cancel 显）
+            resolveButtonFields(s, btns);
+        }
+        boolean isSave = isSaveScreen(s, screen);
+        File saves = new File((File) s.mcDataDirF.get(mc), "saves");
+        boolean[] exists = new boolean[SLOTS];
+        boolean[] ours = new boolean[SLOTS];
+        for (int i = 0; i < SLOTS; i++) {
+            String[] probe = probeSlot(new File(saves, "World" + (i + 1)));
+            exists[i] = probe != null;
+            ours[i] = probe != null && VersionRegistry.current().versionId.equals(probe[0]);
+        }
+        // 喂 setLevels 假数据腿：占用="WorldN"，空="-"（基类 setLevels 对 "-"
+        // 置 enabled=false——load 屏空槽天然不可点；save 屏 c.o.setLevels 不动
+        // enabled=构造默认全可点，写空槽=建世界 ✓）。
+        String[] names = new String[SLOTS];
+        for (int i = 0; i < SLOTS; i++) {
+            names[i] = exists[i] ? "World" + (i + 1) : "-";
+        }
+        s.setLevels.invoke(screen, (Object) names);
+        // 空槽文本覆写="- empty -"（用户判决：0327 GuiSelectWorld 语义）。
+        for (int i = 0; i < SLOTS; i++) {
+            if (!exists[i]) {
+                s.btnTextF.set(btnAt(btns, i), EMPTY_TEXT);
+            }
+        }
+        // button[5] FileDialog 腿隐藏（v3③；基类 setLevels 尾把它置 visible，
+        // 喂完必须回手压掉）。Cancel(id6) 保留。
+        s.btnVisibleF.set(btnAt(btns, SLOTS), Boolean.FALSE);
+        MCAHooks.log("GUI_FEED save=" + isSave + " slots=" + bits(exists) + " ours=" + bits(ours)
+                + " saves=" + saves.getAbsolutePath());
+        // 探测结果挂实例（onAction 用，防点击期再盘 IO）。
+        slotState.put(screen, new boolean[][] { exists, ours });
+        savesDir.put(screen, saves);
+        if (savesDir.size() > 8) {
+            savesDir.clear();
+            slotState.clear();
+        }
+    }
+
+    private static final java.util.IdentityHashMap<Object, boolean[][]> slotState =
+            new java.util.IdentityHashMap<Object, boolean[][]>();
+    private static final java.util.IdentityHashMap<Object, File> savesDir =
+            new java.util.IdentityHashMap<Object, File>();
+
+    private static Object btnAt(List<?> btns, int i) throws Exception {
+        return btns.get(i);
+    }
+
+    /** level.dat 探针：可读+Data 在 → {Origin 或 ""}；不可读/缺 → null。 */
+    private static String[] probeSlot(File dir) {
+        File ld = new File(dir, "level.dat");
+        if (!ld.isFile()) {
+            return null;
+        }
+        try {
+            byte[] gz = readAll(ld);
+            NbtCodec.Root r = NbtCodec.readGz(gz);
+            Object root = r.value;
+            if (!(root instanceof Map)) {
+                return null;
+            }
+            Object data = ((Map<?, ?>) root).get("Data");
+            if (!(data instanceof Map)) {
+                return null;
+            }
+            Object mca = ((Map<?, ?>) data).get("MCA");
+            String origin = mca instanceof Map ? str(((Map<?, ?>) mca).get("Origin")) : "";
+            return new String[] { origin };
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    // ---------------- 点击腿 ----------------
+
+    private static void act(Object screen, Object button) throws Exception {
+        Shape s = shape;
+        if (s == null) {
+            return; // 未喂过=未劫持，静默（REPLACE 已弃原腿，宁可不响应）
+        }
+        int id = s.btnIdF.getInt(button);
+        Object mc = s.mcF.get(screen);
+        if (id >= SLOTS) {
+            if (id == SLOTS + 1) { // Cancel：回父屏（原腿语义复刻）
+                Object parent = s.parentF.get(screen);
+                s.showScreen.invoke(mc, new Object[] { parent });
+            }
+            return; // button[5] 已隐藏，理论不可达
+        }
+        boolean isSave = isSaveScreen(s, screen);
+        boolean[][] st = slotState.get(screen);
+        File dir = new File(savesDir.get(screen), "World" + (id + 1));
+        if (isSave) {
+            if (st != null && st[0][id] && !st[1][id]) {
+                // 冲突永不覆盖（§24 v3②）：预警改屏题，屏留开。
+                s.titleF.set(screen, SAVE_TITLE + " - World" + (id + 1) + " foreign, kept");
+                MCAHooks.log("GUI_SAVE_REJECT dir=" + dir.getName() + " foreign origin");
+                return;
+            }
+            s.showScreen.invoke(mc, new Object[] { null }); // 关屏回游戏（v3 补正：save 执行期刷进度屏）
+            final Object mcRef = mc;
+            final File dirRef = dir;
+            final int slot = id;
+            MCAHooks.submit(new Runnable() {
+                public void run() {
+                    doSave(mcRef, dirRef, slot);
+                }
+            });
+        } else {
+            if (st == null || !st[0][id]) {
+                return; // 空槽（enabled=false 理论不可达，双保险）
+            }
+            s.showScreen.invoke(mc, new Object[] { null });
+            final Object mcRef = mc;
+            final File dirRef = dir;
+            final boolean foreign = !st[1][id];
+            MCAHooks.submit(new Runnable() {
+                public void run() {
+                    doLoad(mcRef, dirRef, foreign);
+                }
+            });
+        }
+    }
+
+    /** save 盘写腿（§24 节奏判决=单次 drain 跑完，Writing 屏立即模式自绘）。 */
+    private static void doSave(Object mc, File dir, int slot) {
+        long t0 = System.currentTimeMillis();
+        try {
+            Shape s = shape;
+            Object world = MCAHooks.capturedWorld;
+            if (world == null) {
+                MCAHooks.log("GUI_SAVE_ERROR no world captured");
+                return;
+            }
+            progress(s, mc, "Saving level", "Writing..");
+            String json = WorldOps.saveExport(world, false);
+            Map<String, Object> export = MiniJson.parse(json);
+            long seed = liveSeed(world);
+            int n = SaveAssemble.assemble(dir, export, seed);
+            MCAHooks.log("GUI_SAVE_OK dir=" + dir.getAbsolutePath() + " chunks=" + n
+                    + " seed=" + seed + " ms=" + (System.currentTimeMillis() - t0));
+        } catch (Throwable t) {
+            MCAHooks.log("GUI_SAVE_ERROR dir=" + dir.getName() + " " + t);
+        }
+    }
+
+    /** load 注入腿（saveImport 换 provider，§22⑤）。 */
+    private static void doLoad(Object mc, File dir, boolean foreign) {
+        long t0 = System.currentTimeMillis();
+        try {
+            Shape s = shape;
+            Object world = MCAHooks.capturedWorld;
+            if (world == null) {
+                MCAHooks.log("GUI_LOAD_ERROR no world captured");
+                return;
+            }
+            progress(s, mc, "Loading level", foreign ? "Reading chunks (foreign!)"
+                    : "Reading chunks");
+            WorldOps.saveImport(world, dir);
+            MCAHooks.log("GUI_LOAD_OK dir=" + dir.getAbsolutePath()
+                    + (foreign ? " foreign-origin warned" : "")
+                    + " ms=" + (System.currentTimeMillis() - t0));
+        } catch (Throwable t) {
+            MCAHooks.log("GUI_LOAD_ERROR dir=" + dir.getName() + " " + t);
+        }
+    }
+
+    private static void progress(Shape s, Object mc, String title, String line) {
+        if (s == null || s.lsrTitle == null || mc == null) {
+            return;
+        }
+        try {
+            Object lsr = s.loadingScreenF.get(mc);
+            s.lsrTitle.invoke(lsr, title);
+            s.lsrLine.invoke(lsr, line);
+        } catch (Throwable t) {
+            MCAHooks.log("GUI_PROGRESS_SKIPPED " + t); // 渲染未就绪=串死机制活但 A 门未开，非致命
+        }
+    }
+
+    /** 活体世界主种子（SaveAssemble seed 必传腿）：World 的 java.util.Random 字段
+     *  → Random.seed 直读（存的是 initialScramble 后状态，^MULT 还原 user seed 低
+     *  48 位；era 主种子恒 48 位内 ✓）；不符=0L 记账（MCA Streams 才是逐位复现
+     *  真身，L-48b；此值仅 level.dat 记账位）。 */
+    static long liveSeed(Object world) {
+        try {
+            for (Class<?> k = world.getClass(); k != null && k != Object.class; k = k.getSuperclass()) {
+                for (Field f : k.getDeclaredFields()) {
+                    if (!Modifier.isStatic(f.getModifiers()) && f.getType() == java.util.Random.class) {
+                        f.setAccessible(true);
+                        Object rand = f.get(world);
+                        if (rand != null) {
+                            Field sd = java.util.Random.class.getDeclaredField("seed");
+                            sd.setAccessible(true);
+                            // JDK8=AtomicLong 载体，JDK9+=long：Number 通吃
+                            Object v = sd.get(rand);
+                            if (!(v instanceof Number)) {
+                                break;
+                            }
+                            return (((Number) v).longValue() ^ NoiseSeed.MULT) & NoiseSeed.MASK48;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            MCAHooks.log("GUI_SEED_MISS " + t);
+        }
+        return 0L;
+    }
+
+    // ---------------- 结构发现 ----------------
+
+    private static Shape discover(Object screen) throws WorldOps.Rejected {
+        Shape s = new Shape();
+        Class<?> sc = screen.getClass();
+        // mc 字段：类型声明「void m(X)V，X 为屏类祖先且 X!=该类型本身」=displayGuiScreen 形状。
+        for (Class<?> k = sc; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Field f : sortedFields(k)) {
+                if (f.getType().isPrimitive() || f.getType().getName().startsWith("java.")
+                        || s.mcF != null) {
+                    continue;
+                }
+                Method m = showScreenShape(f.getType(), sc);
+                if (m != null) {
+                    s.mcF = f;
+                    s.showScreen = m;
+                }
+            }
+        }
+        if (s.mcF == null) {
+            throw new WorldOps.Rejected("GuiHijack: mc field not found on " + sc.getName());
+        }
+        s.ctrlF = firstTyped(sc, List.class);
+        if (s.ctrlF == null) {
+            throw new WorldOps.Rejected("GuiHijack: controlList field not found");
+        }
+        s.titleF = firstStringByName(sc);
+        if (s.titleF == null) {
+            throw new WorldOps.Rejected("GuiHijack: title field not found");
+        }
+        // 父屏字段：屏类（c.e）声明的、类型=屏类祖先的引用字段。
+        for (Class<?> k = sc; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Field f : k.getDeclaredFields()) {
+                if (!Modifier.isStatic(f.getModifiers()) && !f.getType().isPrimitive()
+                        && f.getType().isAssignableFrom(sc) && !f.getType().equals(sc)) {
+                    f.setAccessible(true);
+                    s.parentF = f;
+                }
+            }
+        }
+        if (s.parentF == null) {
+            throw new WorldOps.Rejected("GuiHijack: parent field not found");
+        }
+        s.setLevels = firstMethod(sc, String[].class);
+        if (s.setLevels == null) {
+            throw new WorldOps.Rejected("GuiHijack: setLevels method not found");
+        }
+        s.mcDataDirF = firstTyped(s.mcF.getType(), File.class);
+        if (s.mcDataDirF == null) {
+            throw new WorldOps.Rejected("GuiHijack: mcDataDir field not found");
+        }
+        // 进度屏：Minecraft 字段中类型恰含两个 void(String) 方法者（client.a 形状，
+        // 0313 字节码实锤 a=title/b=自绘行——名序即语义序）。
+        for (Class<?> k = s.mcF.getType(); k != null && k != Object.class && s.loadingScreenF == null;
+                k = k.getSuperclass()) {
+            for (Field f : k.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) {
+                    continue;
+                }
+                List<Method> vs = new ArrayList<Method>();
+                for (Method m : f.getType().getDeclaredMethods()) {
+                    if (!Modifier.isStatic(m.getModifiers()) && m.getReturnType() == void.class
+                            && m.getParameterTypes().length == 1
+                            && m.getParameterTypes()[0] == String.class) {
+                        vs.add(m);
+                    }
+                }
+                if (vs.size() == 2) {
+                    vs.sort(new Comparator<Method>() {
+                        public int compare(Method a, Method b) {
+                            return a.getName().compareTo(b.getName());
+                        }
+                    });
+                    vs.get(0).setAccessible(true);
+                    vs.get(1).setAccessible(true);
+                    f.setAccessible(true);
+                    s.loadingScreenF = f;
+                    s.lsrTitle = vs.get(0);
+                    s.lsrLine = vs.get(1);
+                }
+            }
+        }
+        if (s.loadingScreenF == null) {
+            throw new WorldOps.Rejected("GuiHijack: loadingScreen field not found");
+        }
+        return s;
+    }
+
+    /** displayGuiScreen 形状：void m(X)V，X 是屏类祖先（c.i）且非自身。 */
+    private static Method showScreenShape(Class<?> mcType, Class<?> screenCls) {
+        for (Class<?> k = mcType; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Method m : k.getDeclaredMethods()) {
+                if (Modifier.isStatic(m.getModifiers()) || m.getReturnType() != void.class
+                        || m.getParameterTypes().length != 1) {
+                    continue;
+                }
+                Class<?> p = m.getParameterTypes()[0];
+                if (p.isAssignableFrom(screenCls) && !p.equals(screenCls)
+                        && !p.equals(mcType) && !p.getName().startsWith("java.")) {
+                    m.setAccessible(true);
+                    return m;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Field firstTyped(Class<?> start, Class<?> type) {
+        for (Class<?> k = start; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Field f : sortedFields(k)) {
+                if (type.isAssignableFrom(f.getType())) {
+                    return f;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Field firstStringByName(Class<?> start) {
+        List<Field> all = new ArrayList<Field>();
+        for (Class<?> k = start; k != null && k != Object.class; k = k.getSuperclass()) {
+            all.addAll(Arrays.asList(sortedFields(k)));
+        }
+        all.sort(new Comparator<Field>() {
+            public int compare(Field a, Field b) {
+                return a.getName().compareTo(b.getName());
+            }
+        });
+        for (Field f : all) {
+            if (f.getType() == String.class) {
+                return f;
+            }
+        }
+        return null;
+    }
+
+    private static Method firstMethod(Class<?> start, Class<?> paramType) {
+        for (Class<?> k = start; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Method m : k.getDeclaredMethods()) {
+                if (!Modifier.isStatic(m.getModifiers()) && m.getReturnType() == void.class
+                        && m.getParameterTypes().length == 1
+                        && m.getParameterTypes()[0] == paramType) {
+                    m.setAccessible(true);
+                    return m;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Field[] sortedFields(Class<?> k) {
+        List<Field> fs = new ArrayList<Field>();
+        for (Field f : k.getDeclaredFields()) {
+            if (!Modifier.isStatic(f.getModifiers()) && !f.getType().isPrimitive()) {
+                f.setAccessible(true);
+                fs.add(f);
+            }
+        }
+        fs.sort(new Comparator<Field>() {
+            public int compare(Field a, Field b) {
+                return a.getName().compareTo(b.getName());
+            }
+        });
+        return fs.toArray(new Field[0]);
+    }
+
+    /** 按钮字段名序钉（首喂 setLevels 前调一次）：id=名序首 int；text=唯一 String；
+     *  visible=槽0 假/Cancel 真的布尔判别（0313 initGui 实锤：仅槽按钮 d=0，
+     *  button[5]/Cancel 皆构造默认 true/true——首版误设 [5] 隐，活体响亮拒 ✓）。 */
+    static void resolveButtonFields(Shape s, List<?> btns) throws Exception {
+        Object slot0 = btns.get(0);
+        Object cancel = btns.size() > SLOTS + 1 ? btns.get(SLOTS + 1) : null;
+        Class<?> bc = slot0.getClass();
+        List<Field> ints = new ArrayList<Field>();
+        List<Field> strs = new ArrayList<Field>();
+        List<Field> bools = new ArrayList<Field>();
+        for (Class<?> k = bc; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Field f : k.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers())) {
+                    continue;
+                }
+                f.setAccessible(true);
+                if (f.getType() == int.class) {
+                    ints.add(f);
+                } else if (f.getType() == String.class) {
+                    strs.add(f);
+                } else if (f.getType() == boolean.class) {
+                    bools.add(f);
+                }
+            }
+        }
+        Comparator<Field> byName = new Comparator<Field>() {
+            public int compare(Field a, Field b) {
+                return a.getName().compareTo(b.getName());
+            }
+        };
+        ints.sort(byName);
+        strs.sort(byName);
+        bools.sort(byName);
+        if (ints.isEmpty() || strs.size() != 1 || bools.size() != 2 || cancel == null) {
+            throw new WorldOps.Rejected("GuiHijack: button shape ints=" + ints.size()
+                    + " strs=" + strs.size() + " bools=" + bools.size());
+        }
+        s.btnIdF = ints.get(0);
+        s.btnTextF = strs.get(0);
+        // 槽0：visible=false/enabled=true；Cancel：皆 true → 假/真分界=visible
+        Field vis = null;
+        for (Field f : bools) {
+            if (!f.getBoolean(slot0) && f.getBoolean(cancel)) {
+                vis = f;
+            }
+        }
+        if (vis == null) {
+            throw new WorldOps.Rejected("GuiHijack: visible field not discriminable");
+        }
+        s.btnVisibleF = vis;
+    }
+
+    private static byte[] readAll(File f) throws java.io.IOException {
+        return java.nio.file.Files.readAllBytes(f.toPath());
+    }
+
+    /** 屏别判据=标题串前缀（"Save level" 构造期钉死；reject 改题保留前缀 ✓）。 */
+    private static boolean isSaveScreen(Shape s, Object screen) throws Exception {
+        Object title = s.titleF.get(screen);
+        return title != null && String.valueOf(title).startsWith(SAVE_TITLE);
+    }
+
+    private static String bits(boolean[] bs) {
+        StringBuilder sb = new StringBuilder();
+        for (boolean b : bs) {
+            sb.append(b ? '1' : '0');
+        }
+        return sb.toString();
+    }
+
+    private static String str(Object o) {
+        return o == null ? "" : o.toString();
+    }
+
+    // 测试缝（无头假类注入形状+驱动喂屏/点击，run.ps1 GuiHijackTest）
+    static Shape shapeForTest() {
+        return shape;
+    }
+
+    static void resetForTest() {
+        broken = false;
+        lastFed = null;
+        shape = null;
+        slotState.clear();
+        savesDir.clear();
+    }
+}

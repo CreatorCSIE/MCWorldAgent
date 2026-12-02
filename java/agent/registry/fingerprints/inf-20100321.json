@@ -61,7 +61,9 @@
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|ENTRY",
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "SESSION_PING":  "net/minecraft/client/d|b|(Lnet/minecraft/client/d;)V|4104|1|ENTRY",
-                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT"
+                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
+                  "GUI_SCREEN":  "net/minecraft/client/c/e|e_|()V|17|1|ENTRY",
+                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE"
               },
-    "provenance":  "L-34 entity: World=a.a.f pos g/h/i mot j/k/l healthF=W entityListM=f entityTypeM=p texture(§30); Giant no-ctor; RUN_TICK g e-drift; L-38 PING@4104 §31; L-44 HUD f/n/w/d hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a"
+    "provenance":  "L-34 entity: World=a.a.f pos g/h/i mot j/k/l healthF=W entityListM=f entityTypeM=p texture(§30); Giant no-ctor; RUN_TICK g e-drift; L-38 PING@4104 §31; L-44 HUD f/n/w/d hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui e_/a(r)R"
 }

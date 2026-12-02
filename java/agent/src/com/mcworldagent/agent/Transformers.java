@@ -20,6 +20,7 @@ import java.security.ProtectionDomain;
 public final class Transformers implements ClassFileTransformer {
 
     private static final String HOOKS = "com/mcworldagent/agent/MCAHooks";
+    private static final String GUIHIJACK = "com/mcworldagent/agent/GuiHijack";
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,
@@ -101,6 +102,11 @@ public final class Transformers implements ClassFileTransformer {
                 MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
                 for (HookTargets.Target t : targets) {
                     if (t.methodName.equals(name) && t.desc.equals(desc)) {
+                        if (t.injectMode == HookTargets.REPLACE) {
+                            // [L-48c] 方法体整体替换（§24 v3：GuiNameLevel 死腿随原体弃）——
+                            // 原指令不转发=全弃；无分支无异常表=old verifier 合法。
+                            return new ReplaceMV(mv, t);
+                        }
                         return new InjectMV(mv, t);
                     }
                 }
@@ -112,7 +118,8 @@ public final class Transformers implements ClassFileTransformer {
             if (t.injectMode == HookTargets.NEW_CTOR) {
                 continue; // 下面单独建方法，日志 CTOR-INJECTED
             }
-            MCWorldAgent.logTransform("HOOKED " + t.label + " @ " + className
+            MCWorldAgent.logTransform((t.injectMode == HookTargets.REPLACE ? "REPLACED " : "HOOKED ")
+                    + t.label + " @ " + className
                     + " [" + t.methodName + t.desc + "]");
         }
 
@@ -151,6 +158,47 @@ public final class Transformers implements ClassFileTransformer {
             }
         }
         return out;
+    }
+
+    /**
+     * [L-48c] REPLACE 注入器：方法体=handler(this, arg1) 后直返，原指令全弃。
+     * 发射直写 writer（基类无 delegate 时 visitXxx 空转，不能自发射）；
+     * 原体后续 visit（指令/异常表/标签）落基类空转=天然不落 writer。
+     */
+    private static final class ReplaceMV extends MethodVisitor {
+        private final MethodVisitor out;
+        private final HookTargets.Target target;
+
+        ReplaceMV(MethodVisitor out, HookTargets.Target target) {
+            super(Opcodes.ASM9);
+            this.out = out;
+            this.target = target;
+        }
+
+        @Override
+        public void visitCode() {
+            out.visitCode();
+            if (HookTargets.GUI_ACTION.equals(target.hookId)) {
+                // actionPerformed(c.r)V: slot0=this slot1=button
+                out.visitVarInsn(Opcodes.ALOAD, 0);
+                out.visitVarInsn(Opcodes.ALOAD, 1);
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, GUIHIJACK, "onAction",
+                        "(Ljava/lang/Object;Ljava/lang/Object;)V", false);
+                out.visitInsn(Opcodes.RETURN);
+            } else {
+                throw new IllegalStateException("unknown replace hook " + target.hookId);
+            }
+        }
+
+        @Override
+        public void visitMaxs(int maxStack, int maxLocals) {
+            out.visitMaxs(2, 2); // COMPUTE_MAXS 重算，占位合法
+        }
+
+        @Override
+        public void visitEnd() {
+            out.visitEnd();
+        }
     }
 
     /** 单方法注入器：按 hookId dispatch。 */
@@ -204,6 +252,11 @@ public final class Transformers implements ClassFileTransformer {
                         mv.visitVarInsn(Opcodes.ILOAD, 1);
                         mv.visitVarInsn(Opcodes.ILOAD, 2);
                         mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onLoadChunkEnter", "(II)V", false);
+                        break;
+                    case HookTargets.GUI_SCREEN: // GuiLoadLevel.updateScreen()V：首帧喂五槽
+                        mv.visitVarInsn(Opcodes.ALOAD, 0);
+                        mv.visitMethodInsn(Opcodes.INVOKESTATIC, GUIHIJACK, "onScreenTick",
+                                "(Ljava/lang/Object;)V", false);
                         break;
                     case HookTargets.GEN_HEIGHT: // ()V
                         mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onGenerateHeightMap", "()V", false);

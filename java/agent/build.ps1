@@ -23,9 +23,13 @@ $asmSha = (Get-FileHash $asm -Algorithm SHA1).Hash.ToLower()
 if ($asmSha -ne '073d7b3086e14beb604ced229c302feff6449723') { throw "asm-9.7.jar SHA1 mismatch: $asmSha" }
 
 # --- compile ---
+# [L-48c] storage 源并入 agent jar（GUI save 盘写腿=GuiHijack→SaveAssemble 游戏内
+# 直写 saves/WorldN；CLI 时代 storage 只在 java\storage 侧，现两模块共 jar）。
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $classes | Out-Null
-$files = Get-ChildItem -Recurse -Filter *.java $src | ForEach-Object { $_.FullName }
+$srcStorage = Join-Path (Split-Path -Parent $root) 'storage\src'
+$files = @(Get-ChildItem -Recurse -Filter *.java $src | ForEach-Object { $_.FullName })
+$files += @(Get-ChildItem -Recurse -Filter *.java $srcStorage | ForEach-Object { $_.FullName })
 & (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp $asm -d $classes $files
 if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
 

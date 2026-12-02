@@ -48,7 +48,9 @@
     "hooks":  {
                   "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY",
-                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT"
+                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
+                  "GUI_SCREEN":  "net/minecraft/client/c/e|e_|()V|17|1|ENTRY",
+                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE"
               },
-    "provenance":  "L-35 image: World=a.a.e pos g/h/i mot j/k/l yaw m/n healthF=W entityTypeM=o RUN_TICK f@1397; triple-dead zero=§25; leaf anchors bow/fuse/sheep/pig/smoke; L-40 live @6eea; L-44 HUD f/n/w/d hook c.l; L-46 saveexp map k/h ch a key a/b time c spawn fgh"
+    "provenance":  "L-35 img: World=a.a.e pos g/h/i mot j/k/l yaw m/n healthF=W entityTypeM=o RUN_TICK f@1397; triple-dead zero=§25; leaf anchors bow/fuse/sheep/pig; L-40 @6eea; L-44 HUD f/n/w/d hook c.l; L-46 saveexp map k/h ch a key a/b time c spawn fgh; L-48c gui e_/a(r)R"
 }

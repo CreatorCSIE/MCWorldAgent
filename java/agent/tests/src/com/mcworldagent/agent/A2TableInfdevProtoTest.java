@@ -119,7 +119,13 @@ public class A2TableInfdevProtoTest {
                     + t.hudSettingsF + "/" + t.hudDebugGateF);
             ok(t.hudXyzPaint == null, id + " hudXyzPaint null=draw");
             // hooks 三钩（RUN_TICK+LOAD_WORLD+HUD_RENDER；无 SAVE/GIANT_CTOR=判决缺位，§25/§27 同型）
-            eq(id + " hookSpecs size", Integer.valueOf(3), Integer.valueOf(t.hookSpecs.size()));
+            // [L-48c] +GUI_SCREEN+GUI_ACTION（0227 c.e 形制实锤 jar 在盘）
+            eq(id + " hookSpecs size", Integer.valueOf(5), Integer.valueOf(t.hookSpecs.size()));
+            eq(id + " GUI_SCREEN", "net/minecraft/client/c/e|e_|()V|17|1|ENTRY",
+                    t.hookSpecs.get("GUI_SCREEN"));
+            eq(id + " GUI_ACTION", "net/minecraft/client/c/e|a|"
+                    + "(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
+                    t.hookSpecs.get("GUI_ACTION"));
             eq(id + " HUD_RENDER", "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                     t.hookSpecs.get("HUD_RENDER"));
             eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|2|1|ENTRY",

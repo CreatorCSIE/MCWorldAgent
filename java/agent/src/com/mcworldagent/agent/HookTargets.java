@@ -35,6 +35,14 @@ public final class HookTargets {
      * 方法有多个 RETURN 时逐个注入=HUD 重复绘制同文本（幂等，视觉无差）。
      */
     public static final int EXIT = 4;
+    /**
+     * 方法体整体替换（L-48c GUI 劫持专用，账本 §24 v3 定稿兑现）：注入体
+     * =ALOAD 0/ALOAD 1/INVOKESTATIC handler(Object,Object)V/RETURN，原方法体
+     * 全弃（GuiNameLevel 死腿、k 门、FileDialog EDT 腿一并拆除）。
+     * 戒律"命令执行面零注入"不适用=GUI 第四通道非 ops 命令面（§24 价值定位）；
+     * 无分支无异常表=old verifier 合法；指纹五项全中纪律同 ENTRY 不变。
+     */
+    public static final int REPLACE = 5;
 
     /** 钩 id（注入 dispatch 用）。 */
     public static final String WORLD_CTOR = "world-ctor";
@@ -49,6 +57,12 @@ public final class HookTargets {
     // ticksRan（本地续租），6000 tick 双闸门永不越线=冲突屏/停心跳/渲染停摆全灭活。
     // 窗口=0321 单版（0320 无、0325 已拆，姊妹仓串面扫描），详见案卷 §31。
     public static final String SESSION_PING = "session-ping";
+    // [L-48c GUI 劫持腿（账本 §24 v3 兑现，era 六件专属=0327 起整套删除）]
+    // GUI_SCREEN=GuiLoadLevel.updateScreen ENTRY（首帧喂五槽假数据+隐 button[5]）；
+    // GUI_ACTION=GuiLoadLevel.actionPerformed REPLACE（槽点击分接 save/load，
+    // c.p GuiNameLevel 死腿随原方法体一并弃）。
+    public static final String GUI_SCREEN = "gui-screen";
+    public static final String GUI_ACTION = "gui-action";
 
     public static final class Target {
         public final String className;  // internal name
@@ -776,7 +790,8 @@ public final class HookTargets {
                     throw new IllegalArgumentException("bad key/arity");
                 }
                 mode = modeOf(p[5]);
-                if (mode < 0 || (mode == NEW_CTOR && p.length != 7)) {
+                if (mode < 0 || (mode == NEW_CTOR && p.length != 7)
+                        || (mode == REPLACE && !"GUI_ACTION".equals(key))) {
                     throw new IllegalArgumentException("mode '" + p[5] + "' unsupported from JSON");
                 }
                 if (p.length == 7) {
@@ -806,6 +821,8 @@ public final class HookTargets {
         if ("GIANT_CTOR".equals(key)) return GIANT_CTOR;
         if ("HUD_RENDER".equals(key)) return HUD_RENDER;
         if ("SESSION_PING".equals(key)) return SESSION_PING;
+        if ("GUI_SCREEN".equals(key)) return GUI_SCREEN;
+        if ("GUI_ACTION".equals(key)) return GUI_ACTION;
         return null;
     }
 
@@ -819,12 +836,19 @@ public final class HookTargets {
         if ("ENTRY_AND_RESULT".equals(mode)) return ENTRY_AND_RESULT;
         if ("NEW_CTOR".equals(mode)) return NEW_CTOR;
         if ("EXIT".equals(mode)) return EXIT;
+        if ("REPLACE".equals(mode)) return REPLACE;
         return -1;
     }
 
     public static Target[] forClass(String internalName) {
         List<Target> list = BY_CLASS.get(internalName);
         return list == null ? new Target[0] : list.toArray(new Target[0]);
+    }
+
+    /** 测试缝（先例=CommandChannel.LISTOPS 包内可见）：直灌钩组绕 GROUPS/JSON，
+     *  仅无头织入冒烟用；生产路径零调用。 */
+    static void activateForTest(Target[] group) {
+        BY_CLASS = index(group);
     }
 
     private HookTargets() {

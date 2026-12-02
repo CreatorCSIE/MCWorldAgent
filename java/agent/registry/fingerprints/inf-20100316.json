@@ -62,7 +62,9 @@
                   "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY",
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
-                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT"
+                  "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
+                  "GUI_SCREEN":  "net/minecraft/client/c/e|d_|()V|17|1|ENTRY",
+                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE"
               },
-    "provenance":  "L-34 entity: World=a.a.e pos g/h/i mot j/k/l healthF=W entityListM=f entityTypeM=p texture(§30); Giant no-ctor h=20; RUN_TICK f; L-37 five-leg §30; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a"
+    "provenance":  "L-34 ent: World=a.a.e pos g/h/i mot j/k/l healthF=W elM=f etM=p tex(§30); Giant noctor h=20; RUN_TICK f; L-37 five-leg §30; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui d_/a(r)R"
 }
