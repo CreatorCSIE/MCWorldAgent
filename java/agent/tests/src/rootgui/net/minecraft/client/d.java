@@ -14,9 +14,15 @@ public final class d {
     public a p;
     public File z;
     public i shown;
+    public int carrier; // [L-48i] a(IIII) carrier-entry invocations (real jar: void(IIII) empty-world stub)
 
     public final void a(i screen) {
         this.shown = screen;
         this.o = screen;
+    }
+
+    // real jar: a(IIII)V = a(null)->gc->new NullSource+new World()->a(World) (Generate new level)
+    public final void a(int a, int b, int c, int d) {
+        this.carrier++;
     }
 }

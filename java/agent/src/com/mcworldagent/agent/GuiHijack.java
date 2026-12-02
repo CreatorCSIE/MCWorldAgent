@@ -78,6 +78,7 @@ public final class GuiHijack {
         Method lsrTitle;        // client.a.a(String)V displayProgressMessage
         Method lsrLine;         // client.a.b(String)V displayLoadingString
         Field mcDataDirF;       // Minecraft.z (File)
+        Method createWorld;     // [L-48i] Minecraft.a(IIII)V 空界 stub=载体进界腿
     }
 
     private static final String SAVE_TITLE = "Save level";    private static final String EMPTY_TEXT = "- empty -";
@@ -335,9 +336,19 @@ public final class GuiHijack {
         long t0 = System.currentTimeMillis();
         try {
             Shape s = shape;
+            // [L-48i 载体进界腿] 用户活体实锤=旧界内直接换 provider 时渲染器
+            // display list 不重建=旧世界地形残留画面。正解=先走原版 Generate
+            // new level 链 a(IIII) 同步进瞬时空界（渲染器全量重建+玩家重建，
+            // LOAD_WORLD 钩即更 capturedWorld），再把 WorldN 注入**新世界**。
+            if (s == null || s.createWorld == null) {
+                MCAHooks.log("GUI_LOAD_ERROR no carrier");
+                return;
+            }
+            Integer zero = Integer.valueOf(0);
+            s.createWorld.invoke(mc, new Object[] { zero, zero, zero, zero });
             Object world = MCAHooks.capturedWorld;
             if (world == null) {
-                MCAHooks.log("GUI_LOAD_ERROR no world captured");
+                MCAHooks.log("GUI_LOAD_ERROR carrier world not captured");
                 return;
             }
             WorldOps.resolve(world.getClass()); // 同 doSave：time 回灌 Field 依赖
@@ -445,6 +456,32 @@ public final class GuiHijack {
         s.mcDataDirF = firstTyped(s.mcF.getType(), File.class);
         if (s.mcDataDirF == null) {
             throw new WorldOps.Rejected("GuiHijack: mcDataDir field not found");
+        }
+        // 载体进界腿（L-48i，用户活体实锤=旧界内换 provider 渲染器不重建）：
+        // Minecraft 的 void m(int,int,int,int)（a(IIII) 空界 stub，五件码实锤
+        // =Generate new level 同链，渲染器全量重建+玩家重建随原版腿走）。
+        for (Class<?> k = s.mcF.getType(); k != null && k != Object.class
+                && s.createWorld == null; k = k.getSuperclass()) {
+            for (Method m : k.getDeclaredMethods()) {
+                if (!Modifier.isStatic(m.getModifiers()) && m.getReturnType() == void.class
+                        && m.getParameterTypes().length == 4) {
+                    boolean allInt = true;
+                    for (Class<?> p : m.getParameterTypes()) {
+                        if (p != int.class) {
+                            allInt = false;
+                            break;
+                        }
+                    }
+                    if (allInt) {
+                        m.setAccessible(true);
+                        s.createWorld = m;
+                    }
+                }
+            }
+        }
+        if (s.createWorld == null) {
+            throw new WorldOps.Rejected("GuiHijack: carrier void(IIII) not found on "
+                    + s.mcF.getType().getName());
         }
         // 进度屏：Minecraft 字段中类型恰含两个 void(String) 方法者（client.a 形状，
         // 0313 字节码实锤 a=title/b=自绘行——名序即语义序）。

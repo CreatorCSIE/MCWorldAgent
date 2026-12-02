@@ -202,12 +202,15 @@ public final class GuiHijackFeedTest {
         GuiHijack.onAction(scr, b6);
         ok(mc.shown == parent, "cancel shows parent");
 
-        // load 占用槽 → 关屏+提交（无活体世界=响亮 GUI_LOAD_ERROR 记账腿）
+        // load 占用槽 → 关屏+提交（[L-48i] 载体进界腿：drain 内 a(IIII) 同步建
+        // 空界→capturedWorld 更→注入新世界；无头=钩不跑 capturedWorld 恒 null
+        // =响亮 GUI_LOAD_ERROR，但 carrier 必须已被调用=旧界内换 provider 弃证）
         GuiHijack.onAction(scr, b0);
         ok(mc.shown == null, "load closes screen");
         ok(sw.toString().contains("SUBMIT"), "load task queued");
         MCAHooks.onTick();
         ok(sw.toString().contains("GUI_LOAD_ERROR"), "load leg executes on tick");
+        ok(mc.carrier == 1, "carrier a(IIII) invoked (no in-place provider swap)");
 
         // load 空槽（enabled=false 双保险=静默无提交）
         int submits = countSubmits(sw);
