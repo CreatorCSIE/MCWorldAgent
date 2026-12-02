@@ -163,6 +163,30 @@ public final class GuiHijackFeedTest {
         int submits = countSubmits(sw);
         GuiHijack.onAction(scr, b3);
         ok(countSubmits(sw) == submits, "empty slot action queues nothing");
+
+        // [L-48f] setLevels 竞态退化腿（活体 sidecar 复活=listmaps 回包先喂=槽全显
+        // →visible 不可判别）：feed 必须降级不 DISABLED，[5] 走改文标记腿。
+        GuiHijack.resetForTest();
+        net.minecraft.client.d mc2 = mkMc(tmp);
+        net.minecraft.client.c.e scr2 = new net.minecraft.client.c.e(parent);
+        scr2.b = mc2;
+        scr2.c = 854;
+        scr2.d = 480;
+        scr2.e = new ArrayList<Object>();
+        scr2.initGuiFake();
+        for (Object bo : scr2.e) {
+            ((r) bo).d = true; // 网络线程先喂=全置显
+        }
+        GuiHijack.onScreenTick(scr2);
+        ok(!sw.toString().contains("GUI_HIJACK_DISABLED"), "race fallback survives");
+        ok(sw.toString().contains("GUI_VISIBLE_UNDISCRIMINABLE"), "fallback logged");
+        ok(String.valueOf(((r) scr2.e.get(5)).a).contains("(off)"), "dead-leg text mark");
+        ok("- empty -".equals(((r) scr2.e.get(3)).a) && !((r) scr2.e.get(3)).c,
+                "feed legs intact under race");
+        // [L-48f] 每帧压制腿：网络线程晚回包再喂垃圾名 → 下一帧必须盖回五槽。
+        scr2.setLevelsFake(new String[] { "zzz-online-1", "zzz-online-2", "zzz-online-3", "zzz-online-4", "zzz-online-5" });
+        GuiHijack.onScreenTick(scr2); // 同屏第二帧
+        ok("World1".equals(((r) scr2.e.get(0)).a), "per-frame suppress overwrites late packet");
     }
 
     private static void saveLeg(File tmp, StringWriter sw) throws Exception {

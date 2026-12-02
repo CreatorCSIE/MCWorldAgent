@@ -33,6 +33,11 @@ public class e extends i implements Runnable {
     public void run() {
     }
 
+    // test entry: network-thread leg calls setLevels from outside the package
+    public void setLevelsFake(String[] names) {
+        a(names);
+    }
+
     // setLevels — base semantics: "-" disables, all slots visible, [5] visible
     protected void a(String[] names) {
         for (int t = 0; t < 5; t++) {
@@ -55,6 +60,7 @@ public class e extends i implements Runnable {
             this.e.add(btn);
         }
         r file = new r(this.c / 2 - 100, this.d / 6 + 132, 5, "Load file...");
+        file.d = false; // 真身实锤：initGui 尾 get(5).d=0（@165-181）
         this.e.add(file);
         this.e.add(new r(this.c / 2 - 100, this.d / 6 + 168, 6, "Cancel"));
     }

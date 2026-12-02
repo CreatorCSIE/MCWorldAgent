@@ -51,7 +51,7 @@ public final class GuiHijack {
 
     /** 停用门：任何一次异常=永久惰性（屏回退原死 UI，绝不打崩渲染循环=HUD 先例）。 */
     private static volatile boolean broken;
-    /** 已喂过的屏实例（每实例一次，防 updateScreen 每帧重喂）。 */
+    /** 已喂过的屏实例（同屏每帧仅 apply，新屏全量）。 */
     private static volatile Object lastFed;
 
     // ---- 形状缓存（era 单会话单屏类，首喂解析一次） ----
@@ -78,17 +78,16 @@ public final class GuiHijack {
 
     // ---------------- 钩入口（游戏线程） ----------------
 
-    /** GUI_SCREEN 注入腿：updateScreen 首帧喂五槽。 */
+    /** GUI_SCREEN 注入腿：updateScreen 每帧压制喂（sidecar 回包盖不赢=时序免疫）。 */
     public static void onScreenTick(Object screen) {
-        if (broken || screen == null || screen == lastFed) {
+        if (broken || screen == null) {
             return;
         }
         try {
-            feed(screen);
+            tick(screen);
         } catch (Throwable t) {
             disabled(t);
         }
-        lastFed = screen; // 成功/响亮失败都只试一次（防每帧风暴）
     }
 
     /** GUI_ACTION 注入腿（REPLACE 全权）：槽点击分接 + Cancel 回父屏。 */
@@ -109,6 +108,10 @@ public final class GuiHijack {
     }
 
     // ---------------- 喂屏腿 ----------------
+    //
+    // [L-48f 每帧压制] legacyfix-attic sidecar 复活 listmaps.jsp=网络线程回包
+    // 随时调 setLevels 覆盖五槽（活体 "not discriminable" 竞态实锤）。劫持面不抢
+    // 时序=持续压制：apply 每帧重喂（纯反射零 IO），probe 1s 节流刷盘态。
 
     private static void feed(Object screen) throws Exception {
         Shape s = shape;
@@ -116,21 +119,66 @@ public final class GuiHijack {
             s = discover(screen);
             shape = s;
         }
-        Object mc = s.mcF.get(screen);
         List<?> btns = (List<?>) s.ctrlF.get(screen);
         if (s.btnIdF == null) {
-            // 按钮字段名序钉（喂前判别=initGui 天然形制：[5] 隐、Cancel 显）
             resolveButtonFields(s, btns);
         }
-        boolean isSave = isSaveScreen(s, screen);
+        Object mc = s.mcF.get(screen);
         File saves = new File((File) s.mcDataDirF.get(mc), "saves");
-        boolean[] exists = new boolean[SLOTS];
-        boolean[] ours = new boolean[SLOTS];
-        for (int i = 0; i < SLOTS; i++) {
-            String[] probe = probeSlot(new File(saves, "World" + (i + 1)));
-            exists[i] = probe != null;
-            ours[i] = probe != null && VersionRegistry.current().versionId.equals(probe[0]);
+        savesDir.put(screen, saves);
+        probeAndApply(screen, s, true);
+        if (savesDir.size() > 8) {
+            savesDir.clear();
+            slotState.clear();
         }
+    }
+
+    /** 每帧腿：新屏=立即 probe+apply；同屏=1s 节流重 probe，否则仅重 apply。 */
+    private static void tick(Object screen) throws Exception {
+        Shape s = shape;
+        if (s == null || screen != lastFed) {
+            feed(screen);
+            lastFed = screen;
+            return;
+        }
+        long now = System.currentTimeMillis();
+        boolean reprobe = now - lastProbeMs >= 1000L;
+        if (reprobe) {
+            lastProbeMs = now;
+        }
+        probeAndApply(screen, s, reprobe);
+    }
+
+    private static volatile long lastProbeMs;
+
+    private static void probeAndApply(Object screen, Shape s, boolean reprobe) throws Exception {
+        boolean[][] st = slotState.get(screen);
+        if (st == null || reprobe) {
+            Object mc = s.mcF.get(screen);
+            File saves = new File((File) s.mcDataDirF.get(mc), "saves");
+            boolean[] exists = new boolean[SLOTS];
+            boolean[] ours = new boolean[SLOTS];
+            for (int i = 0; i < SLOTS; i++) {
+                String[] probe = probeSlot(new File(saves, "World" + (i + 1)));
+                exists[i] = probe != null;
+                ours[i] = probe != null && VersionRegistry.current().versionId.equals(probe[0]);
+            }
+            st = new boolean[][] { exists, ours };
+            slotState.put(screen, st);
+            if (reprobe || savesDir.size() > 8) {
+                MCAHooks.log("GUI_FEED save=" + isSaveScreen(s, screen) + " slots="
+                        + bits(exists) + " ours=" + bits(ours) + " saves="
+                        + saves.getAbsolutePath());
+            }
+        }
+        apply(screen, s, st);
+    }
+
+    /** 压制腿（每帧）：setLevels 假数据+空槽文本+[5] 处置，盖掉网络线程任何回包。 */
+    private static void apply(Object screen, Shape s, boolean[][] st) throws Exception {
+        boolean[] exists = st[0];
+        boolean isSave = isSaveScreen(s, screen);
+        List<?> btns = (List<?>) s.ctrlF.get(screen);
         // 喂 setLevels 假数据腿：占用="WorldN"，空="-"（基类 setLevels 对 "-"
         // 置 enabled=false——load 屏空槽天然不可点；save 屏 c.o.setLevels 不动
         // enabled=构造默认全可点，写空槽=建世界 ✓）。
@@ -145,17 +193,13 @@ public final class GuiHijack {
                 s.btnTextF.set(btnAt(btns, i), EMPTY_TEXT);
             }
         }
-        // button[5] FileDialog 腿隐藏（v3③；基类 setLevels 尾把它置 visible，
-        // 喂完必须回手压掉）。Cancel(id6) 保留。
-        s.btnVisibleF.set(btnAt(btns, SLOTS), Boolean.FALSE);
-        MCAHooks.log("GUI_FEED save=" + isSave + " slots=" + bits(exists) + " ours=" + bits(ours)
-                + " saves=" + saves.getAbsolutePath());
-        // 探测结果挂实例（onAction 用，防点击期再盘 IO）。
-        slotState.put(screen, new boolean[][] { exists, ours });
-        savesDir.put(screen, saves);
-        if (savesDir.size() > 8) {
-            savesDir.clear();
-            slotState.clear();
+        // button[5] FileDialog 腿处置（L-48f 三级稳健，活体 "not discriminable" 翻案）：
+        // REPLACE onAction 已让 id=5 永不路由=EDT 危害根除，隐藏仅 UX。有 visible
+        // 判别=压隐；判别失败=退化为改文本标死（绝不再整屏 DISABLED）。
+        if (s.btnVisibleF != null) {
+            s.btnVisibleF.set(btnAt(btns, SLOTS), Boolean.FALSE);
+        } else {
+            s.btnTextF.set(btnAt(btns, SLOTS), (isSave ? "Save file" : "Load file") + "... (off)");
         }
     }
 
@@ -539,17 +583,19 @@ public final class GuiHijack {
         }
         s.btnIdF = ints.get(0);
         s.btnTextF = strs.get(0);
-        // 槽0：visible=false/enabled=true；Cancel：皆 true → 假/真分界=visible
-        Field vis = null;
+        // visible=槽0 假/Cancel 真的布尔判别；判别失败不响亮（L-48f）——btnVisibleF
+        // 留 null=feed 走改文本退化腿（危害已被 REPLACE 根除，绝不因 UX 层停整个劫持）。
         for (Field f : bools) {
             if (!f.getBoolean(slot0) && f.getBoolean(cancel)) {
-                vis = f;
+                s.btnVisibleF = f;
+                break;
             }
         }
-        if (vis == null) {
-            throw new WorldOps.Rejected("GuiHijack: visible field not discriminable");
+        if (s.btnVisibleF == null) {
+            MCAHooks.log("GUI_VISIBLE_UNDISCRIMINABLE fallback=text-mark"
+                    + " slot0=" + bools.get(0).getBoolean(slot0) + "," + bools.get(1).getBoolean(slot0)
+                    + " cancel=" + bools.get(0).getBoolean(cancel) + "," + bools.get(1).getBoolean(cancel));
         }
-        s.btnVisibleF = vis;
     }
 
     private static byte[] readAll(File f) throws java.io.IOException {
@@ -582,6 +628,7 @@ public final class GuiHijack {
     static void resetForTest() {
         broken = false;
         lastFed = null;
+        lastProbeMs = 0L;
         shape = null;
         slotState.clear();
         savesDir.clear();
