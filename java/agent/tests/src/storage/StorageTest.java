@@ -479,7 +479,9 @@ public class StorageTest {
         String export = "{\"versionId\":\"inf-20100313\",\"time\":777,\"spawnX\":8,\"spawnY\":64,"
                 + "\"spawnZ\":8,\"chunks\":[{\"x\":10,\"z\":-28,\"blocks\":\"" + blocksRle
                 + "\",\"data\":\"" + dataRle + "\",\"skyLight\":\"" + skyRle + "\",\"blockLight\":\""
-                + blRle + "\",\"heightMap\":[" + hm + "]}],\"loaded\":1,\"dirtyMissing\":[]}";
+                + blRle + "\",\"heightMap\":[" + hm + "]}],\"loaded\":1,"
+                + "\"streams\":[1152921504606846976,-9223372036854775808,20261201],"
+                + "\"streamOrigin\":\"net.minecraft.a.a.c.a.a\",\"dirtyMissing\":[]}";
         int n = SaveAssemble.assemble(dir, SaveAssemble.parse(export), 12345L);
         ok(n == 1, "assemble chunks=1");
         ok(new File(dir, "level.dat").isFile(), "level.dat written");
@@ -494,6 +496,15 @@ public class StorageTest {
         ok(((Long) d.get("Time")) == 777L, "Time=export time");
         ok(((Long) d.get("SizeOnDisk")) == 0L, "SizeOnDisk=0");
         ok(((Long) d.get("LastPlayed")) > 0L, "LastPlayed>0");
+        // [L-48b] MCA 扩展段往返（§39⑩：Origin(S)/Mode(S=captured)/Streams(List<Long>)）
+        Map<?, ?> mca = (Map<?, ?>) d.get("MCA");
+        ok(mca != null && "net.minecraft.a.a.c.a.a".equals(mca.get("Origin"))
+                && "captured".equals(mca.get("Mode")), "MCA Origin/Mode");
+        List<?> st = (List<?>) mca.get("Streams");
+        ok(st != null && st.size() == 3 && st.get(0) instanceof Long
+                && ((Long) st.get(0)) == 1152921504606846976L
+                && ((Long) st.get(1)) == Long.MIN_VALUE
+                && ((Long) st.get(2)) == 20261201L, "MCA Streams List<Long> 极值往返");
         // [L-46 勘误] Player 必写腿（读侧缺=进界 IOOBE，活体实锤）：13 键+Pos/Motion/Rotation 形制
         Map<?, ?> pl = (Map<?, ?>) d.get("Player");
         ok(pl != null && pl.size() == 13 && "LocalPlayer".equals(pl.get("id")), "Player 13 键 id");
@@ -533,6 +544,11 @@ public class StorageTest {
                 && !lv227.containsKey("Data") && !lv227.containsKey("SkyLight")
                 && !lv227.containsKey("BlockLight") && !lv227.containsKey("HeightMap")
                 && !lv227.containsKey("TileEntities"), "0227 四键模板");
+        // [L-48b] 负腿：export 无 streams → level.dat 不写 MCA（L-46/47 组装件零变化）
+        Map<String, Object> lvl227 = (Map<String, Object>) NbtReader.readGz(
+                java.nio.file.Files.readAllBytes(new File(dir2, "level.dat").toPath()));
+        Map<?, ?> d227 = (Map<?, ?>) lvl227.get("Data");
+        ok(d227 != null && !d227.containsKey("MCA"), "无 streams=不写 MCA");
         // 响亮拒绝腿：seed 缺=CLI 闸；rle 总长不符=IOException
         boolean threw = false;
         try {

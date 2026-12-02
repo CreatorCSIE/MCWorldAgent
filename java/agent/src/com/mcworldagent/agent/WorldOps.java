@@ -2920,6 +2920,20 @@ public final class WorldOps {
         if (retained > 0) {
             sb.append(",\"retained\":").append(retained);
         }
+        // [L-48b] 噪声种子腿：Perlin 构造流 2²² 枚举还原（账本 §39⑩）。
+        // capture 对象=裸 LOSG（proxyActive 时 prov 已解回 delegate）；
+        // 0227 mapMode=噪声腿未取证另批（与 saveimport 0227 腿同纪律），跳过不炸账。
+        if (!f.mapMode) {
+            NoiseSeed.Captured ns = NoiseSeed.capture(prov);
+            sb.append(",\"streams\":[");
+            for (int i = 0; i < ns.seeds.length; i++) {
+                if (i > 0) {
+                    sb.append(',');
+                }
+                sb.append(ns.seeds[i]);
+            }
+            sb.append(']').append(",\"streamOrigin\":\"").append(ns.origin).append('"');
+        }
         sb.append(",\"dirtyMissing\":[");
         boolean fmiss = true;
         for (Long d : DIRTY_CHUNKS) {
@@ -3028,8 +3042,9 @@ public final class WorldOps {
      * §22⑤）；a(II)Z 命中或委托；第三腿（0313 a()V／0320+ a(ICPI,II)V）纯委托——
      * 方法按 (II)+返回型分派（接口仅 2~3 法，字母 a/b 五件恒定，零新表槽）。
      * 回灌腿=setTime/setSpawn（L-22 类型自适应复用）。0227=CPG.h map 直塞另批
-     * （本腿 require chunkArrayF 响亮 UNSUPPORTED）；噪声种子腿（Perlin 2²² 枚举，
-     * 跨会话未落盘区块地形复现）另批——RandomSeed 只记账回显。
+     * （本腿 require chunkArrayF 响亮 UNSUPPORTED）；[L-48b] 噪声种子腿已兑现：
+     * level.dat Data.MCA{Origin,Mode=captured,Streams} 装闸前对裸 LOSG 重放
+     * Perlin 数组（账本 §39⑩），未落盘区块再生=旧会话逐位；RandomSeed 记账回显照旧。
      * 覆写纪律（12-01 会话）：Proxy 缓存命中先于 LOSG 环数组=注入件天然等生成完成。
      * 仅游戏线程（op drain 与 provider 调用同线程，缓存 HashMap 无锁）。
      */
@@ -3119,10 +3134,11 @@ public final class WorldOps {
                 }
             }
         }
-        // ---- level.dat 回灌（Time/spawn；RandomSeed 记账回显，噪声腿另批） ----
+        // ---- level.dat 回灌（Time/spawn；RandomSeed 记账回显） ----
         long time = -1;
         int sx = 0, sy = 0, sz = 0;
         long seed = 0;
+        int streamsReplayed = 0;
         File ld = new File(dir, "level.dat");
         if (ld.isFile()) {
             NbtCodec.Root r = NbtCodec.readGz(readAll(ld));
@@ -3141,6 +3157,33 @@ public final class WorldOps {
                     sy = ((Number) data.get("SpawnY")).intValue();
                     sz = ((Number) data.get("SpawnZ")).intValue();
                     setSpawn(world, sx, sy, sz);
+                }
+                // [L-48b] 噪声种子腿：MCA 扩展段重放（账本 §39⑩ 实施设计）——
+                // 装闸前对裸 LOSG 换 Perlin 数组元素，未落盘区块再生=旧会话逐位。
+                // 无 MCA 段（L-46/47 时代组装件/手工档）=静默跳过，只保记账回显。
+                Object mca = data.get("MCA");
+                if (mca instanceof Map) {
+                    Map<?, ?> mm = (Map<?, ?>) mca;
+                    Object mode = mm.get("Mode");
+                    if (!"captured".equals(mode)) {
+                        throw new Rejected("saveimport: MCA.Mode unsupported: " + mode);
+                    }
+                    Object st = mm.get("Streams");
+                    if (!(st instanceof java.util.List)) {
+                        throw new Rejected("saveimport: MCA.Streams missing/not a list");
+                    }
+                    java.util.List<?> sl = (java.util.List<?>) st;
+                    long[] seeds = new long[sl.size()];
+                    for (int i = 0; i < seeds.length; i++) {
+                        Object e = sl.get(i);
+                        if (!(e instanceof Number)) {
+                            throw new Rejected("saveimport: MCA.Streams[" + i + "] not a number");
+                        }
+                        seeds[i] = ((Number) e).longValue();
+                    }
+                    Object org = mm.get("Origin");
+                    streamsReplayed = NoiseSeed.replay(delegate, seeds,
+                            org instanceof String ? (String) org : null);
                 }
             }
         }
@@ -3174,6 +3217,7 @@ public final class WorldOps {
                 .append(",\"spawnY\":").append(sy)
                 .append(",\"spawnZ\":").append(sz)
                 .append(",\"randomSeed\":").append(seed)
+                .append(",\"streams\":").append(streamsReplayed)
                 .append(",\"proxy\":\"").append(installed ? "already" : "installed").append('"');
         if (!bad.isEmpty()) {
             sb.append(",\"bad\":[");

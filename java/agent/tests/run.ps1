@@ -1,4 +1,4 @@
-﻿# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no &&)
+﻿﻿# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no &&)
 # Archived 2026-11-22 from %TEMP%\mcaut (B5 test-infra archival batch). Suites:
 #   old 11 (A2 0618/0629/1121 + F1 RegistryEquals + VersionResolver)
 #   a1.2.0 trio, b1.2_02 trio, b1.7.3 trio, b1.8.1 trio
@@ -135,6 +135,7 @@ if ($LASTEXITCODE -ne 0) { throw 'suite a10 javac failed' }
   "$T\src\com\mcworldagent\agent\B5LoaderTest.java" "$T\src\com\mcworldagent\agent\GuardTest.java" `
   "$T\src\com\mcworldagent\agent\D8GateTest.java" `
   "$T\src\com\mcworldagent\agent\NbtCodecTest.java" `
+  "$T\src\com\mcworldagent\agent\NoiseSeedTest.java" `
   "$T\src\com\mcworldagent\agent\HookSnapshot.java"
 if ($LASTEXITCODE -ne 0) { throw 'b5 test javac failed' }
 Write-Host 'COMPILE OK'
@@ -272,6 +273,8 @@ Invoke-Test 'GuardTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagen
 # L-34 codec batch: agent-side NbtCodec (all-TAG synthetic vectors + loud rejects +
 # real 0327 World3 level.dat/chunk payload-identity; absent fixture = skip-green leg)
 Invoke-Test 'NbtCodecTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.NbtCodecTest' @()
+# L-48b noise-seed leg: recoverSeed roundtrip + fake-tree capture/replay + loud rejects
+Invoke-Test 'NoiseSeedTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.NoiseSeedTest' @()
 # D8 gate: weather must UNSUPPORTED loudly on L0 lines (own JVMs, static T bind)
 Invoke-Test 'D8GateTest(0624)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('inf-20100624')
 Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('a1.0.3')

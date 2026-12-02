@@ -45,6 +45,28 @@ public final class SaveAssemble {
         data.put("LastPlayed", Long.valueOf(System.currentTimeMillis()));
         data.put("Player", synthPlayer((int) reqLong(export, "spawnX"),
                 (int) reqLong(export, "spawnY"), (int) reqLong(export, "spawnZ")));
+        // [L-48b] 噪声种子扩展段（账本 §39⑩）：export 带 streams/streamOrigin 才写
+        // （L-46/47 时代 export 无键=不写，saveimport 静默跳过）。0327 读侧对未知
+        // Data 键=跳过不炸；saveimport 读回 MCA 重放 Perlin 流。
+        Object streams = export.get("streams");
+        Object streamOrigin = export.get("streamOrigin");
+        if (streams != null || streamOrigin != null) {
+            if (!(streams instanceof List) || !(streamOrigin instanceof String)) {
+                throw new IOException("export streams/streamOrigin malformed");
+            }
+            List<Object> sl = new ArrayList<Object>();
+            for (Object o : (List<?>) streams) {
+                if (!(o instanceof Number)) {
+                    throw new IOException("export streams element not a number: " + o);
+                }
+                sl.add(Long.valueOf(((Number) o).longValue()));
+            }
+            Map<String, Object> mca = new LinkedHashMap<String, Object>();
+            mca.put("Origin", streamOrigin);
+            mca.put("Mode", "captured");
+            mca.put("Streams", sl);
+            data.put("MCA", mca);
+        }
         Map<String, Object> lvlRoot = new LinkedHashMap<String, Object>();
         lvlRoot.put("Data", data);
         worldDir.mkdirs();
