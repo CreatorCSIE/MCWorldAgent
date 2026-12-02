@@ -215,6 +215,10 @@ public final class GuiHijack {
                 s.btnTextF.set(btnAt(btns, SLOTS), "Save file... (off)");
             }
         } else {
+            // [L-48k 0327 确认屏移植，用户判决] 选靶后进**确认态**（非再点同槽）：
+            // 屏题 "Are you sure you want to delete WorldN?" + [5]=Yes! Delete +
+            // Cancel=No（0327 GuiConfirmWorldDelete 的 Yes/No 双按钮体验，同屏
+            // 状态机零新对象兑现）。No=解除回 idle（屏留开）；Yes=执行。
             Integer arm = armState.get(screen);
             String dt;
             if (arm == null) {
@@ -222,9 +226,14 @@ public final class GuiHijack {
             } else if (arm.intValue() < 0) {
                 dt = "Delete: pick a slot";
             } else {
-                dt = "Delete World" + (arm.intValue() + 1) + "?? again!";
+                dt = "Yes! Delete World" + (arm.intValue() + 1);
             }
             s.btnTextF.set(btnAt(btns, SLOTS), dt);
+            if (arm != null && arm.intValue() >= 0) {
+                s.btnTextF.set(btnAt(btns, SLOTS + 1), "No");
+            } else {
+                s.btnTextF.set(btnAt(btns, SLOTS + 1), "Cancel");
+            }
         }
     }
 
@@ -285,21 +294,37 @@ public final class GuiHijack {
         boolean isSave = isSaveScreen(s, screen);
         boolean[][] st = slotState.get(screen);
         if (id > SLOTS) {
-            if (id == SLOTS + 1) { // Cancel：解除 Delete 态+回父屏（原腿语义复刻）
+            if (id == SLOTS + 1) { // Cancel/No：确认态=解除回 idle（屏留开，
+                // 0327 No 语义）；选靶态=解除；idle=回父屏（原腿语义复刻）。
+                Integer armc = armState.get(screen);
                 disarm(s, screen);
+                if (armc != null) {
+                    MCAHooks.log("GUI_DELETE_NO");
+                    return;
+                }
                 Object parent = s.parentF.get(screen);
                 s.showScreen.invoke(mc, new Object[] { parent });
             }
             return; // save 屏 button[5] 已弃用，理论不可达
         }
         if (id == SLOTS) {
-            // [L-48j] load 屏 [5]=Delete 入口（save 屏不可达=已压隐，双保险）：
-            // 再点 [5]=解除回 idle（第四击语义=取消）。
+            // [L-48k] load 屏 [5] 状态机路由（save 屏不可达=已压隐，双保险）：
+            // idle→选靶 ARM；选靶→解除（取消）；**确认态=Yes! 执行**。
             if (isSave) {
                 return;
             }
             Integer arm = armState.get(screen);
-            if (arm != null) {
+            if (arm != null && arm.intValue() >= 0) {
+                disarm(s, screen);
+                slotState.remove(screen); // 下帧 reprobe 刷盘态
+                final File dirRef = new File(savesDir.get(screen),
+                        "World" + (arm.intValue() + 1));
+                MCAHooks.submit(new Runnable() {
+                    public void run() {
+                        doDelete(dirRef);
+                    }
+                });
+            } else if (arm != null) {
                 disarm(s, screen);
                 MCAHooks.log("GUI_DELETE_DISARM");
             } else {
@@ -313,22 +338,12 @@ public final class GuiHijack {
         File dir = new File(savesDir.get(screen), "World" + (id + 1));
         Integer arm = armState.get(screen);
         if (arm != null && !isSave) {
-            // Delete 状态机槽点击：-1 选靶→0..4 CONFIRM→同槽再点=执行。
-            if (arm.intValue() == id) {
-                disarm(s, screen);
-                slotState.remove(screen); // 下帧 reprobe 刷盘态
-                final File dirRef = dir;
-                MCAHooks.submit(new Runnable() {
-                    public void run() {
-                        doDelete(dirRef);
-                    }
-                });
-                return;
-            }
+            // Delete 态槽点击（[L-48k]）：选靶→进 0327 确认屏态；确认态点槽=换靶
+            // （重新进确认，执行只认 Yes）。空槽/忽略态不变。
             if (st != null && st[0][id]) {
                 armState.put(screen, Integer.valueOf(id));
-                s.titleF.set(screen, "Load level - delete World" + (id + 1)
-                        + "? click again to confirm");
+                s.titleF.set(screen, "Are you sure you want to delete World"
+                        + (id + 1) + "?");
                 MCAHooks.log("GUI_DELETE_TARGET slot=" + (id + 1));
             }
             return; // 空槽点击在 ARM 态=忽略（target 不变）

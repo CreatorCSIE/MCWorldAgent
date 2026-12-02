@@ -158,27 +158,45 @@ public final class GuiHijackFeedTest {
             GuiHijack.onScreenTick(scrz);
             r b5 = (r) scrz.e.get(5);
             r b1 = (r) scrz.e.get(1); // World2（foreign 占用）
+            r b6 = (r) scrz.e.get(6); // Cancel/No
             ok("Delete World".equals(b5.a), "load screen btn5 = Delete World entry");
             GuiHijack.onAction(scrz, b5); // 第一击=ARM 选靶
             ok(String.valueOf(scrz.a).contains("pick a slot"), "arm title prompt");
-            GuiHijack.onAction(scrz, b1); // 第二击=选 World2
-            ok(String.valueOf(scrz.a).contains("World2? click again"), "confirm title prompt");
-            GuiHijack.onAction(scrz, b1); // 第三击=执行
+            GuiHijack.onScreenTick(scrz); // 按钮文本=每帧 apply 刷（推进一帧）
+            ok("Delete: pick a slot".equals(b5.a), "arm btn5 prompt text");
+            GuiHijack.onAction(scrz, b1); // 第二击=选 World2 → 0327 确认屏态
+            ok(String.valueOf(scrz.a).contains("Are you sure you want to delete World2?"),
+                    "0327 confirm title");
+            GuiHijack.onScreenTick(scrz);
+            ok("Yes! Delete World2".equals(b5.a), "confirm btn5 = Yes text");
+            ok("No".equals(b6.a), "confirm Cancel = No text");
+            GuiHijack.onAction(scrz, b1); // 确认态点槽=换靶非执行（执行只认 Yes）
             MCAHooks.onTick();
-            ok(sw.toString().contains("GUI_DELETE_OK"), "delete executed on tick");
+            ok(!sw.toString().contains("GUI_DELETE_OK"), "slot click in confirm = no execute");
+            GuiHijack.onAction(scrz, b5); // Yes! = 执行
+            MCAHooks.onTick();
+            ok(sw.toString().contains("GUI_DELETE_OK"), "Yes deletes on tick");
             ok(!new File(saves, "World2").exists(), "World2 dir gone");
             mark = sw.toString().length();
             GuiHijack.onScreenTick(scrz); // 下帧 reprobe
             ok(sw.toString().substring(mark).contains("slots=10100"), "reprobe after delete");
-            // 保护腿：删当前加载界=拒（capturedWorld 注入 fake world 对象——
-            // 无 File 字段类=check failed 保守拒删路径同钉）
+            ok("Delete World".equals(b5.a) && "Cancel".equals(b6.a),
+                    "texts restored after delete (idle)");
+            // No 腿+保护腿：重建 World2，capturedWorld 注入（无 File 字段=保守拒删）
             writeLevel(new File(saves, "World2"), "b1.7.3", "x", true);
             MCAHooks.capturedWorld = new Object();
             GuiHijack.resetForTest(); // 等价 1s probe 节流过期=重探见 World2
             GuiHijack.onScreenTick(scrz);
-            GuiHijack.onAction(scrz, b5);
-            GuiHijack.onAction(scrz, b1);
-            GuiHijack.onAction(scrz, b1);
+            GuiHijack.onAction(scrz, b5); // ARM
+            GuiHijack.onAction(scrz, b1); // 确认态
+            int submitsBefore = countSubmits(sw);
+            GuiHijack.onAction(scrz, b6); // No=解除（屏留开、目录存活）
+            ok(countSubmits(sw) == submitsBefore, "No queues nothing");
+            GuiHijack.onScreenTick(scrz);
+            ok("Delete World".equals(b5.a) && "Cancel".equals(b6.a), "idle texts after No");
+            GuiHijack.onAction(scrz, b5); // 重新 ARM
+            GuiHijack.onAction(scrz, b1); // 确认态
+            GuiHijack.onAction(scrz, b5); // Yes=执行
             MCAHooks.onTick();
             ok(sw.toString().contains("GUI_DELETE_REJECT"), "current-world delete rejected");
             ok(new File(saves, "World2").exists(), "protected dir survives");
