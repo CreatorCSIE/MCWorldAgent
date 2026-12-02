@@ -1,4 +1,4 @@
-﻿# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no chained separators)
+﻿﻿# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no chained separators)
 # Archived 2026-11-22 from %TEMP%\mcaut (B5 test-infra archival batch). Suites:
 #   old 11 (A2 0618/0629/1121 + F1 RegistryEquals + VersionResolver)
 #   a1.2.0 trio, b1.2_02 trio, b1.7.3 trio, b1.8.1 trio
@@ -311,8 +311,13 @@ if ($diff.Count -eq 0) {
 }
 
 # storage module regression (conditional)
+# [L-48f] 先重编 storage 源入 out\classes——旧批编译件不刷新=新 assemble 行为
+# 假红（Version 键腿实锤），与 agent 源同纪律。
 $stg = 'E:\4k\github-projects\MCWorldAgent\java\storage\out\classes'
 if (Test-Path $stg) {
+  $stgSrcs = Get-ChildItem -Recurse -Filter *.java 'E:\4k\github-projects\MCWorldAgent\java\storage\src' | ForEach-Object { $_.FullName }
+  & "$J\javac.exe" -encoding UTF-8 -d $stg $stgSrcs
+  if ($LASTEXITCODE -ne 0) { throw 'storage src javac failed' }
   & "$J\javac.exe" -encoding UTF-8 -cp $stg -d "$O\storage_cls" "$T\src\storage\StorageTest.java"
   if ($LASTEXITCODE -ne 0) { throw 'StorageTest javac failed' }
   Invoke-Test 'storage.StorageTest' "$O\storage_cls;$stg" 'storage.StorageTest' @()

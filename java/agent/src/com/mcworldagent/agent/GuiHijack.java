@@ -29,7 +29,8 @@ import com.mcworldagent.storage.SaveAssemble;
  *      Cancel=回父屏；button[5] 永不可达。
  *
  * 槽语义（FIXED NAME 判决，§24 LOAD 侧）：World1~5 固定名，占用探测=
- * saves/WorldN/level.dat 可读 + Data.MCA.Origin==本代（T.versionId）。
+ * saves/WorldN/level.dat 可读 + Data.MCA.Version==本代（T.versionId；
+ * [L-48f 翻案] Origin=噪声流来源非代际，判别键改 Version）。
  * save 槽=冲突永不覆盖（Origin 他代/无 Origin 0327 原生件=预警改题不写）；
  * load 槽=占用即可读（无 MCA 段=静默跳过重放，L-48b 先例；他代件=撕裂预警照读）。
  *
@@ -54,8 +55,14 @@ public final class GuiHijack {
     /** 已喂过的屏实例（同屏每帧仅 apply，新屏全量）。 */
     private static volatile Object lastFed;
 
-    // ---- 形状缓存（era 单会话单屏类，首喂解析一次） ----
+    // ---- 形状缓存 ----
+    // [L-48f CCE 实锤 138478ms] 必须**按屏类**缓存：save 屏 c.o 解析出的 setLevels
+    // 覆写体（Method declaring=c.o）invoke 在 c.e 实例=IllegalArgumentException
+    // (ClassCastException) 整屏 DISABLED。era 两屏类父子各解一份；shape=最近喂屏的
+    // （仅 doSave/doLoad 进度屏腿用，loadingScreenF 解自 Minecraft 类与屏类无关）。
     private static volatile Shape shape;
+    private static final java.util.IdentityHashMap<Class<?>, Shape> shapes =
+            new java.util.IdentityHashMap<Class<?>, Shape>();
 
     private static final class Shape {
         Field mcF;              // c.i.b (Minecraft)
@@ -114,11 +121,12 @@ public final class GuiHijack {
     // 时序=持续压制：apply 每帧重喂（纯反射零 IO），probe 1s 节流刷盘态。
 
     private static void feed(Object screen) throws Exception {
-        Shape s = shape;
+        Shape s = shapes.get(screen.getClass());
         if (s == null) {
             s = discover(screen);
-            shape = s;
+            shapes.put(screen.getClass(), s);
         }
+        shape = s;
         List<?> btns = (List<?>) s.ctrlF.get(screen);
         if (s.btnIdF == null) {
             resolveButtonFields(s, btns);
@@ -135,7 +143,7 @@ public final class GuiHijack {
 
     /** 每帧腿：新屏=立即 probe+apply；同屏=1s 节流重 probe，否则仅重 apply。 */
     private static void tick(Object screen) throws Exception {
-        Shape s = shape;
+        Shape s = shapes.get(screen.getClass());
         if (s == null || screen != lastFed) {
             feed(screen);
             lastFed = screen;
@@ -229,9 +237,13 @@ public final class GuiHijack {
             if (!(data instanceof Map)) {
                 return null;
             }
+            // [L-48f ours 判别翻案] MCA.Origin=噪声流来源（streamOrigin=Perlin 类名，
+            // L-48b 语义）≠代际 ID——旧版拿它比 versionId 恒 false=自己刚存的槽在 save
+            // 屏被当 foreign 永拒（活体 ours=00000 实锤）。代际键=Version（SaveAssemble
+            // 新写）；无 Version=旧 MCA 件/他生态件=foreign 保守预警。
             Object mca = ((Map<?, ?>) data).get("MCA");
-            String origin = mca instanceof Map ? str(((Map<?, ?>) mca).get("Origin")) : "";
-            return new String[] { origin };
+            String version = mca instanceof Map ? str(((Map<?, ?>) mca).get("Version")) : "";
+            return new String[] { version };
         } catch (Throwable t) {
             return null;
         }
@@ -240,7 +252,7 @@ public final class GuiHijack {
     // ---------------- 点击腿 ----------------
 
     private static void act(Object screen, Object button) throws Exception {
-        Shape s = shape;
+        Shape s = shapes.get(screen.getClass());
         if (s == null) {
             return; // 未喂过=未劫持，静默（REPLACE 已弃原腿，宁可不响应）
         }
@@ -635,6 +647,7 @@ public final class GuiHijack {
         lastFed = null;
         lastProbeMs = 0L;
         shape = null;
+        shapes.clear();
         slotState.clear();
         savesDir.clear();
     }

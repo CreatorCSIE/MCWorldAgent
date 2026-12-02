@@ -505,6 +505,8 @@ public class StorageTest {
                 && ((Long) st.get(0)) == 1152921504606846976L
                 && ((Long) st.get(1)) == Long.MIN_VALUE
                 && ((Long) st.get(2)) == 20261201L, "MCA Streams List<Long> 极值往返");
+        // [L-48f] 代际键 Version（GUI ours 判别源；Origin=噪声来源不再误比=存盘自锁案）
+        ok("inf-20100313".equals(mca.get("Version")), "MCA Version=export versionId");
         // [L-46 勘误] Player 必写腿（读侧缺=进界 IOOBE，活体实锤）：13 键+Pos/Motion/Rotation 形制
         Map<?, ?> pl = (Map<?, ?>) d.get("Player");
         ok(pl != null && pl.size() == 13 && "LocalPlayer".equals(pl.get("id")), "Player 13 键 id");

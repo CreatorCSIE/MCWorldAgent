@@ -63,6 +63,12 @@ public final class SaveAssemble {
             }
             Map<String, Object> mca = new LinkedHashMap<String, Object>();
             mca.put("Origin", streamOrigin);
+            // [L-48f] 代际 ID 独立键（Origin=噪声流来源类名，非代际——GUI ours
+            // 判别旧版误比 Origin 恒 false=存盘自锁）。saveExport 顶层恒带 versionId。
+            Object vid = export.get("versionId");
+            if (vid instanceof String) {
+                mca.put("Version", vid);
+            }
             mca.put("Mode", "captured");
             mca.put("Streams", sl);
             data.put("MCA", mca);

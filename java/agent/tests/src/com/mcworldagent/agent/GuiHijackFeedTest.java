@@ -38,13 +38,14 @@ public final class GuiHijackFeedTest {
         final Random rand = new Random(12345L);
     }
 
-    private static void writeLevel(File dir, String origin, boolean withMca) throws Exception {
+    private static void writeLevel(File dir, String version, String origin, boolean withMca) throws Exception {
         dir.mkdirs();
         Map<String, Object> data = new LinkedHashMap<String, Object>();
         data.put("RandomSeed", Long.valueOf(7L));
         if (withMca) {
             Map<String, Object> mca = new LinkedHashMap<String, Object>();
             mca.put("Origin", origin);
+            mca.put("Version", version);
             mca.put("Mode", "captured");
             List<Object> streams = new ArrayList<Object>();
             streams.add(Long.valueOf(1L));
@@ -60,9 +61,9 @@ public final class GuiHijackFeedTest {
         File tmp = java.nio.file.Files.createTempDirectory("mcagui").toFile();
         File saves = new File(tmp, "saves");
         String mine = VersionRegistry.current().versionId;
-        writeLevel(new File(saves, "World1"), mine, true);   // ours
-        writeLevel(new File(saves, "World2"), "b1.7.3", true); // foreign origin
-        writeLevel(new File(saves, "World3"), null, false);  // native (no MCA)
+        writeLevel(new File(saves, "World1"), mine, "net.minecraft.a.a.c.a.a", true); // ours
+        writeLevel(new File(saves, "World2"), "b1.7.3", "x", true); // foreign version
+        writeLevel(new File(saves, "World3"), null, null, false);  // native (no MCA)
         // World4/5 absent
 
         StringWriter sw = new StringWriter();
@@ -91,6 +92,34 @@ public final class GuiHijackFeedTest {
                 miniBlew = true;
             }
             ok(miniBlew, "MiniJson size-gate = old bug proof");
+
+            // [L-48f CCE 回归腿] shape 必须按屏类缓存：先喂 save 屏（c.o，其
+            // setLevels 覆写体 declaring=c.o）再喂 load 屏（c.e）——全局单 shape
+            // 时 c.o.a(String[]) invoke c.e 实例=IAE(ClassCastException) 整屏
+            // DISABLED（活体 138478ms 实锤）。
+            GuiHijack.resetForTest();
+            net.minecraft.client.d mcx = mkMc(tmp);
+            net.minecraft.client.c.i par = new net.minecraft.client.c.i();
+            o scrS = new o(par);
+            scrS.b = mcx;
+            scrS.c = 854;
+            scrS.d = 480;
+            scrS.e = new ArrayList<Object>();
+            scrS.initGuiFake();
+            GuiHijack.onScreenTick(scrS);
+            int mark = sw.toString().length();
+            net.minecraft.client.c.e scrL = new net.minecraft.client.c.e(par);
+            scrL.b = mcx;
+            scrL.c = 854;
+            scrL.d = 480;
+            scrL.e = new ArrayList<Object>();
+            scrL.initGuiFake();
+            GuiHijack.onScreenTick(scrL);
+            String tail = sw.toString().substring(mark);
+            ok(tail.contains("GUI_FEED save=false"), "load screen fed after save screen");
+            ok(!tail.contains("GUI_HIJACK_DISABLED"), "o->e switch survives (per-class shape)");
+            // ours 判别键=Version（Origin=噪声来源类名不再误比）：World1 ours ✓
+            ok(tail.contains("ours=10000"), "ours via MCA.Version");
         } finally {
             MCAHooks.out = prev;
         }
