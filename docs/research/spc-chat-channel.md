@@ -106,3 +106,15 @@ downgrade 命令表与 a1.2.6 **逐字节相同**（19 条全量）→"仅 /tele
 2. **era 段成本已量化**：0227~0325 原版连 chat 都没有（无 GuiChat/HUD chat 行/NBT 族），SPC downgrade 适配层 9~21 类=era 自建 T 键 chat 的真实成本参照（含 GuiIngame 注入 addChatMessage 腿，与既有 GUI 劫持面/每帧压制直接交叠）。
 3. ~~hiddengui 变体先例~~（2026-12-03 作废）：-fix/-hiddengui=用户自写叠加 mod（hiddengui=最小化 F1），非第三方 SPC 产物——不产生任何第三方参照结论；MCA GUI 劫持面路线维持独立判决不变。
 4. **挂账**：era downgrade 件运行期断腿范围活体验证（哪些指令真能用）=可选后续腿；MCA 自建 T 键 chat 开工设计另批。
+
+## I. SPC 对 MCA 实现的启示批（2026-12-03，用户判决"MCA 实现=echo+命令两者都保留，与 SPC 纯命令控制台不同"后的工程启示，七条）
+
+1. **分发层=薄前端接既有总线，不抄 SPC 平行实现**：SPC `processCommand` 是类内 19 条 equalsIgnoreCase 长链=与游戏逻辑平行的第二套命令实现（help 串写死常量池，改指令须整件重编译）。MCA 已有命令通道 v1/v2（ACCEPTED→终态、游戏线程执行、WorldOps 信封）——第五输入面正确形制=T 键采集→一行解析（`/` 前缀判命令）→直接入既有执行队列，零新分发链。
+2. **"两者都保留"自带诊断性**（H2 直接教训）：SPC 静默吞非命令文本，连用户都把"被吞"误判成"链路断"。MCA 默认回显分支=用户态活性探针：任意输入必有 HUD 反馈，链路断环表现为"无反馈"而非"错误反馈"，故障域从语义层压缩到渲染层；未知指令亦应 echo 提示（SPC 常量池零 Unknown 串=反面设计）。
+3. **注入形态=状态放自家类+原版方法只 append**：SPC downgrade 两大事故（tick 改名断线、fix 映射错位）皆整类重编译产物。MCA 运行时织人切分=chat 列表/时间戳/回显状态入 agent 自有 `ChatBus` 类（不碰原版 ChatLine——era 原版该字段本就被 ProGuard 剥离）；GuiIngame 仅 `a(F)V` 尾部 append 一处 `invokestatic ChatBus.draw(...)`，原方法体其余零改动=HookSnapshot 字节恒等纪律可守。
+4. **淡出计时零 tick 耦合**：SPC updateCounter 挂游戏 tick 腿，改名事故直接断线。MCA ChatBus 用墙钟（currentTimeMillis 差值算 alpha）或 RUN_TICK 钩自增自家计数器——对原版方法名零依赖，era 六版字母漂移碰不到。
+5. **真成本增量在 T 键挂点不在 chat 本身**：era 原版无 keyBindChat 亦无 sendChatMessage（a1.2.6 才有双锚）——SPC 适配层 9~21 类大头耗于此。MCA 对应腿= Minecraft 主类键盘事件泵（Keyboard.next() 循环所在方法）新钩（GUI_ACTION 同款注入模式）；VersionTable 新槽清单=键盘泵法/GuiIngame 类字母/fontRenderer 字段（L-44 已钉 n）/GuiScreen 基类形状，六版漂移 provenance 先量后写。
+6. **包私有约束会再撞一次**：era 混淆类包私有（SPC 把 GuiChat 塞进 `client/c/` 同包即为此）；MCA agent 类不同 classloader 域，同包定义不通→输入屏全反射操作原版 GuiScreen 形状，或复用 L-47 已验证 Proxy/setAccessible 腿。
+7. **输入件简单形制已被证明够用**：SPC 自维护 String（键码 1/28/14 三键+100 字符上限+白名单）era 零故障——不必发明更重输入件；上下键历史召回 SPC 未做（原版 b1.4+ 才有），MCA ChatBus 顺手增量。
+
+**总括**：SPC 证明了链路可行性并标出全部断点位置；MCA 路线（薄前端+状态自有类+最小 append）在形态上即绕开其 90% 移植事故。开工设计仍=另批（挂账不变）。
