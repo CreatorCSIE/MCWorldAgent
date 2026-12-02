@@ -334,8 +334,8 @@ public final class GuiHijack {
     /** load 注入腿（saveImport 换 provider，§22⑤）。 */
     private static void doLoad(Object mc, File dir, boolean foreign) {
         long t0 = System.currentTimeMillis();
+        Shape s = shape;
         try {
-            Shape s = shape;
             // [L-48i 载体进界腿] 用户活体实锤=旧界内直接换 provider 时渲染器
             // display list 不重建=旧世界地形残留画面。正解=先走原版 Generate
             // new level 链 a(IIII) 同步进瞬时空界（渲染器全量重建+玩家重建，
@@ -360,6 +360,21 @@ public final class GuiHijack {
                     + " ms=" + (System.currentTimeMillis() - t0));
         } catch (Throwable t) {
             MCAHooks.log("GUI_LOAD_ERROR dir=" + dir.getName() + " " + t);
+        } finally {
+            // [L-48i2 标题界面回弹修复，用户截图+猜测双双实锤] run() 主循环顶部
+            // 守卫字节码：`if (screen==null && theWorld==null) displayGuiScreen(
+            // new c.d())`——标题期 theWorld 恒 null，act 关屏→drain 执行的间隙
+            // 守卫趁虚立标题界面；且 a(World)V 自身**从不关屏**（字节码无
+            // displayGuiScreen，原版 Create! 链=actionPerformed 同帧同步调 a(IIII)
+            // 故无隙可乘）。drain 路线必须自收尾：注入完成（成败皆）同帧压
+            // displayGuiScreen(null)——此后 theWorld!=null 守卫永不再触发。
+            if (s != null) {
+                try {
+                    s.showScreen.invoke(mc, new Object[] { null });
+                } catch (Throwable t) {
+                    MCAHooks.log("GUI_LOAD_CLOSE_SKIPPED " + t);
+                }
+            }
         }
     }
 

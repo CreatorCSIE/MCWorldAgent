@@ -208,9 +208,13 @@ public final class GuiHijackFeedTest {
         GuiHijack.onAction(scr, b0);
         ok(mc.shown == null, "load closes screen");
         ok(sw.toString().contains("SUBMIT"), "load task queued");
+        // [L-48i2] 模拟 run() 守卫在关屏→drain 间隙立标题界面（theWorld==null
+        // 期）——doLoad finally 必须同帧压回 null=不回弹。
+        mc.shown = parent;
         MCAHooks.onTick();
         ok(sw.toString().contains("GUI_LOAD_ERROR"), "load leg executes on tick");
         ok(mc.carrier == 1, "carrier a(IIII) invoked (no in-place provider swap)");
+        ok(mc.shown == null, "guard-raised main menu closed after load");
 
         // load 空槽（enabled=false 双保险=静默无提交）
         int submits = countSubmits(sw);
