@@ -298,6 +298,10 @@ public final class GuiHijack {
                 MCAHooks.log("GUI_SAVE_ERROR no world captured");
                 return;
             }
+            // [L-48f 活体实锤 GUI_SAVE_ERROR "export missing/invalid time"] GUI 腿
+            // 绕过 CommandChannel=WorldOps.resolve 从未跑（time/spawn Field 只在
+            // resolve 内赋值，saveExport 静默跳键）——首用自触发（resolved 幂等短路）。
+            WorldOps.resolve(world.getClass());
             progress(s, mc, "Saving level", "Writing..");
             String json = WorldOps.saveExport(world, false);
             // [L-48e bugfix 活体实锤 GUI_SAVE_ERROR IAE:"size"] MiniJson=信封协议
@@ -324,6 +328,7 @@ public final class GuiHijack {
                 MCAHooks.log("GUI_LOAD_ERROR no world captured");
                 return;
             }
+            WorldOps.resolve(world.getClass()); // 同 doSave：time 回灌 Field 依赖
             progress(s, mc, "Loading level", foreign ? "Reading chunks (foreign!)"
                     : "Reading chunks");
             WorldOps.saveImport(world, dir);
