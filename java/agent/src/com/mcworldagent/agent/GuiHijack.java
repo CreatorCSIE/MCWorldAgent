@@ -162,6 +162,7 @@ public final class GuiHijack {
 
     private static void probeAndApply(Object screen, Shape s, boolean reprobe) throws Exception {
         boolean[][] st = slotState.get(screen);
+        boolean forced = st == null; // [L-48j] delete 后强制重 probe 标记
         if (st == null || reprobe) {
             Object mc = s.mcF.get(screen);
             File saves = new File((File) s.mcDataDirF.get(mc), "saves");
@@ -174,7 +175,7 @@ public final class GuiHijack {
             }
             st = new boolean[][] { exists, ours };
             slotState.put(screen, st);
-            if (reprobe || savesDir.size() > 8) {
+            if (reprobe || forced) { // 强制重 probe（delete 后）也须记账=盘态可复盘
                 MCAHooks.log("GUI_FEED save=" + isSaveScreen(s, screen) + " slots="
                         + bits(exists) + " ours=" + bits(ours) + " saves="
                         + saves.getAbsolutePath());
@@ -202,15 +203,37 @@ public final class GuiHijack {
                 s.btnTextF.set(btnAt(btns, i), EMPTY_TEXT);
             }
         }
-        // button[5] FileDialog 腿处置（L-48f 三级稳健，活体 "not discriminable" 翻案）：
-        // REPLACE onAction 已让 id=5 永不路由=EDT 危害根除，隐藏仅 UX。有 visible
-        // 判别=压隐；判别失败=退化为改文本标死（绝不再整屏 DISABLED）。
-        if (s.btnVisibleF != null) {
-            s.btnVisibleF.set(btnAt(btns, SLOTS), Boolean.FALSE);
+        // button[5] 处置（L-48f 三级稳健 + [L-48j] Delete World 改挂）：
+        // REPLACE onAction 已让 FileDialog/EDT 腿死亡=零危害。save 屏维持弃用
+        // （压隐/改文 "(off)"）；load 屏 [5]=**Delete World 入口**（用户判决
+        // §41=0327 语义+零新对象）——文本随三击状态机：idle "Delete World" →
+        // 选靶 "pick a slot" → CONFIRM "WorldN? again!"。
+        if (isSave) {
+            if (s.btnVisibleF != null) {
+                s.btnVisibleF.set(btnAt(btns, SLOTS), Boolean.FALSE);
+            } else {
+                s.btnTextF.set(btnAt(btns, SLOTS), "Save file... (off)");
+            }
         } else {
-            s.btnTextF.set(btnAt(btns, SLOTS), (isSave ? "Save file" : "Load file") + "... (off)");
+            Integer arm = armState.get(screen);
+            String dt;
+            if (arm == null) {
+                dt = "Delete World";
+            } else if (arm.intValue() < 0) {
+                dt = "Delete: pick a slot";
+            } else {
+                dt = "Delete World" + (arm.intValue() + 1) + "?? again!";
+            }
+            s.btnTextF.set(btnAt(btns, SLOTS), dt);
         }
     }
+
+    // [L-48j] Delete 三击状态机（判决=同屏状态机零新屏零新对象）：屏→null=idle /
+    // -1=选靶 ARM / 0..4=CONFIRM 待再点同槽执行。原屏题暂存供解除还原。
+    private static final java.util.IdentityHashMap<Object, Integer> armState =
+            new java.util.IdentityHashMap<Object, Integer>();
+    private static final java.util.IdentityHashMap<Object, String> armTitle =
+            new java.util.IdentityHashMap<Object, String>();
 
     private static final java.util.IdentityHashMap<Object, boolean[][]> slotState =
             new java.util.IdentityHashMap<Object, boolean[][]>();
@@ -259,16 +282,57 @@ public final class GuiHijack {
         }
         int id = s.btnIdF.getInt(button);
         Object mc = s.mcF.get(screen);
-        if (id >= SLOTS) {
-            if (id == SLOTS + 1) { // Cancel：回父屏（原腿语义复刻）
+        boolean isSave = isSaveScreen(s, screen);
+        boolean[][] st = slotState.get(screen);
+        if (id > SLOTS) {
+            if (id == SLOTS + 1) { // Cancel：解除 Delete 态+回父屏（原腿语义复刻）
+                disarm(s, screen);
                 Object parent = s.parentF.get(screen);
                 s.showScreen.invoke(mc, new Object[] { parent });
             }
-            return; // button[5] 已隐藏，理论不可达
+            return; // save 屏 button[5] 已弃用，理论不可达
         }
-        boolean isSave = isSaveScreen(s, screen);
-        boolean[][] st = slotState.get(screen);
+        if (id == SLOTS) {
+            // [L-48j] load 屏 [5]=Delete 入口（save 屏不可达=已压隐，双保险）：
+            // 再点 [5]=解除回 idle（第四击语义=取消）。
+            if (isSave) {
+                return;
+            }
+            Integer arm = armState.get(screen);
+            if (arm != null) {
+                disarm(s, screen);
+                MCAHooks.log("GUI_DELETE_DISARM");
+            } else {
+                armTitle.put(screen, str(s.titleF.get(screen)));
+                armState.put(screen, Integer.valueOf(-1));
+                s.titleF.set(screen, "Load level - delete: pick a slot");
+                MCAHooks.log("GUI_DELETE_ARM");
+            }
+            return;
+        }
         File dir = new File(savesDir.get(screen), "World" + (id + 1));
+        Integer arm = armState.get(screen);
+        if (arm != null && !isSave) {
+            // Delete 状态机槽点击：-1 选靶→0..4 CONFIRM→同槽再点=执行。
+            if (arm.intValue() == id) {
+                disarm(s, screen);
+                slotState.remove(screen); // 下帧 reprobe 刷盘态
+                final File dirRef = dir;
+                MCAHooks.submit(new Runnable() {
+                    public void run() {
+                        doDelete(dirRef);
+                    }
+                });
+                return;
+            }
+            if (st != null && st[0][id]) {
+                armState.put(screen, Integer.valueOf(id));
+                s.titleF.set(screen, "Load level - delete World" + (id + 1)
+                        + "? click again to confirm");
+                MCAHooks.log("GUI_DELETE_TARGET slot=" + (id + 1));
+            }
+            return; // 空槽点击在 ARM 态=忽略（target 不变）
+        }
         if (isSave) {
             if (st != null && st[0][id] && !st[1][id]) {
                 // 冲突永不覆盖（§24 v3②）：预警改屏题，屏留开。
@@ -298,6 +362,68 @@ public final class GuiHijack {
                     doLoad(mcRef, dirRef, foreign);
                 }
             });
+        }
+    }
+
+    private static void disarm(Shape s, Object screen) throws Exception {
+        armState.remove(screen);
+        String t = armTitle.remove(screen);
+        if (t != null) {
+            s.titleF.set(screen, t);
+        }
+    }
+
+    /** [L-48j] Delete 执行腿（drain 游戏线程）：保护=**仅拒删当前加载界**
+     *  （World 类 File 字段=世界目录比对，0618 §1 形制 A=File；删他槽合法=
+     *  0327 语义，防 provider 悬空只钉当前）；执行=递归删 saves/WorldN
+     *  （foreign 件照删=用户对自己盘的自由，三击已确认）。 */
+    private static void doDelete(File dir) {
+        try {
+            Object w = MCAHooks.capturedWorld;
+            if (w != null) {
+                Field df = firstTyped(w.getClass(), File.class);
+                if (df == null) {
+                    // 无 File 字段=形制异常，读不到当前界目录=宁可不删不可删错
+                    MCAHooks.log("GUI_DELETE_REJECT dir=" + dir.getName()
+                            + " current-world check failed");
+                    return;
+                }
+                {
+                    try {
+                        df.setAccessible(true);
+                        File cur = (File) df.get(w);
+                        if (cur != null && cur.getCanonicalFile()
+                                .equals(dir.getCanonicalFile())) {
+                            MCAHooks.log("GUI_DELETE_REJECT dir=" + dir.getName()
+                                    + " is current world");
+                            return;
+                        }
+                    } catch (Throwable ignore) {
+                        // 目录字段读不到=保守拒删（宁可不删不可删错）
+                        MCAHooks.log("GUI_DELETE_REJECT dir=" + dir.getName()
+                                + " current-world check failed");
+                        return;
+                    }
+                }
+            }
+            deleteTree(dir);
+            MCAHooks.log("GUI_DELETE_OK dir=" + dir.getAbsolutePath());
+        } catch (Throwable t) {
+            MCAHooks.log("GUI_DELETE_ERROR dir=" + dir.getName() + " " + t);
+        }
+    }
+
+    private static void deleteTree(File f) {
+        if (f.isDirectory()) {
+            File[] kids = f.listFiles();
+            if (kids != null) {
+                for (int i = 0; i < kids.length; i++) {
+                    deleteTree(kids[i]);
+                }
+            }
+        }
+        if (!f.delete() && f.exists()) {
+            throw new RuntimeException("cannot delete " + f.getAbsolutePath());
         }
     }
 
@@ -708,5 +834,7 @@ public final class GuiHijack {
         shapes.clear();
         slotState.clear();
         savesDir.clear();
+        armState.clear();
+        armTitle.clear();
     }
 }

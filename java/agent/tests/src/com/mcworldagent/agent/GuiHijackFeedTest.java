@@ -139,8 +139,50 @@ public final class GuiHijackFeedTest {
             GuiHijack.onScreenTick(scry);
             r by5 = (r) scry.e.get(5);
             ok(by5.c, "btn5 stays enabled under dash packet");
-            ok(String.valueOf(by5.a).contains("(off)"), "dash packet falls back to text-mark");
+            // [L-48j] load 屏 [5]=Delete 入口（visible+enabled 常开，文本每帧写）
+            ok("Delete World".equals(by5.a), "load btn5 = Delete entry under dash packet");
             ok(!sw.toString().substring(mark).contains("GUI_HIJACK_DISABLED"), "dash packet no crash");
+
+            // [L-48j Delete World 回归腿] 三击状态机+执行+保护（判决=复用[5]
+            // 零新对象；save 屏 [5] 维持弃用）。fixture：World2=foreign 占用。
+            GuiHijack.resetForTest();
+            MCAHooks.capturedWorld = null;
+            net.minecraft.client.d mcz = mkMc(tmp);
+            net.minecraft.client.c.i parz = new net.minecraft.client.c.i();
+            net.minecraft.client.c.e scrz = new net.minecraft.client.c.e(parz);
+            scrz.b = mcz;
+            scrz.c = 854;
+            scrz.d = 480;
+            scrz.e = new ArrayList<Object>();
+            scrz.initGuiFake();
+            GuiHijack.onScreenTick(scrz);
+            r b5 = (r) scrz.e.get(5);
+            r b1 = (r) scrz.e.get(1); // World2（foreign 占用）
+            ok("Delete World".equals(b5.a), "load screen btn5 = Delete World entry");
+            GuiHijack.onAction(scrz, b5); // 第一击=ARM 选靶
+            ok(String.valueOf(scrz.a).contains("pick a slot"), "arm title prompt");
+            GuiHijack.onAction(scrz, b1); // 第二击=选 World2
+            ok(String.valueOf(scrz.a).contains("World2? click again"), "confirm title prompt");
+            GuiHijack.onAction(scrz, b1); // 第三击=执行
+            MCAHooks.onTick();
+            ok(sw.toString().contains("GUI_DELETE_OK"), "delete executed on tick");
+            ok(!new File(saves, "World2").exists(), "World2 dir gone");
+            mark = sw.toString().length();
+            GuiHijack.onScreenTick(scrz); // 下帧 reprobe
+            ok(sw.toString().substring(mark).contains("slots=10100"), "reprobe after delete");
+            // 保护腿：删当前加载界=拒（capturedWorld 注入 fake world 对象——
+            // 无 File 字段类=check failed 保守拒删路径同钉）
+            writeLevel(new File(saves, "World2"), "b1.7.3", "x", true);
+            MCAHooks.capturedWorld = new Object();
+            GuiHijack.resetForTest(); // 等价 1s probe 节流过期=重探见 World2
+            GuiHijack.onScreenTick(scrz);
+            GuiHijack.onAction(scrz, b5);
+            GuiHijack.onAction(scrz, b1);
+            GuiHijack.onAction(scrz, b1);
+            MCAHooks.onTick();
+            ok(sw.toString().contains("GUI_DELETE_REJECT"), "current-world delete rejected");
+            ok(new File(saves, "World2").exists(), "protected dir survives");
+            MCAHooks.capturedWorld = null;
         } finally {
             MCAHooks.out = prev;
         }
@@ -195,7 +237,9 @@ public final class GuiHijackFeedTest {
         ok("World2".equals(b1.a) && b1.c, "slot1 foreign named+enabled(read ok)");
         ok("World3".equals(b2.a), "slot2 native named");
         ok("- empty -".equals(b3.a) && !b3.c, "slot3 '- empty -' disabled (0327 semantics)");
-        ok(!b5.d, "button[5] FileDialog hidden");
+        // [L-48j] load 屏 [5]=Delete World 入口（visible 常开，FileDialog 腿已死）
+        ok(b5.d, "button[5] Delete entry stays visible");
+        ok("Delete World".equals(b5.a), "button[5] Delete text");
         ok(b6.d && b6.c && "Cancel".equals(b6.a), "Cancel kept");
 
         // Cancel → 回父屏
@@ -237,7 +281,8 @@ public final class GuiHijackFeedTest {
         GuiHijack.onScreenTick(scr2);
         ok(!sw.toString().contains("GUI_HIJACK_DISABLED"), "race fallback survives");
         ok(sw.toString().contains("GUI_VISIBLE_UNDISCRIMINABLE"), "fallback logged");
-        ok(String.valueOf(((r) scr2.e.get(5)).a).contains("(off)"), "dead-leg text mark");
+        // [L-48j] load 屏 [5]=Delete 入口（visible 字段不参与=判别失败也常显可点）
+        ok("Delete World".equals(((r) scr2.e.get(5)).a), "load btn5 Delete entry under race");
         ok("- empty -".equals(((r) scr2.e.get(3)).a) && !((r) scr2.e.get(3)).c,
                 "feed legs intact under race");
         // [L-48f] 每帧压制腿：网络线程晚回包再喂垃圾名 → 下一帧必须盖回五槽。
