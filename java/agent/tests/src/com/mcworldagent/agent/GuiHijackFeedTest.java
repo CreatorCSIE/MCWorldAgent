@@ -120,6 +120,27 @@ public final class GuiHijackFeedTest {
             ok(!tail.contains("GUI_HIJACK_DISABLED"), "o->e switch survives (per-class shape)");
             // ours 判别键=Version（Origin=噪声来源类名不再误比）：World1 ours ✓
             ok(tail.contains("ours=10000"), "ours via MCA.Version");
+
+            // [L-48f8 幽灵按钮回归腿] sidecar "-" 回包伪装：基类 setLevels 对
+            // names="-" 置 slot.enabled=false+visible=true=[5].d=true——enabled
+            // 恰满足旧双约束（槽0假+Cancel真）=误钉→压隐变禁用=disabled 样式幽灵。
+            // 三约束（+[5] 假）必须拒误钉：[5] 保持 enabled、走 fallback 改文腿。
+            GuiHijack.resetForTest();
+            net.minecraft.client.d mcy = mkMc(tmp);
+            net.minecraft.client.c.i pary = new net.minecraft.client.c.i();
+            net.minecraft.client.c.e scry = new net.minecraft.client.c.e(pary);
+            scry.b = mcy;
+            scry.c = 854;
+            scry.d = 480;
+            scry.e = new ArrayList<Object>();
+            scry.initGuiFake();
+            scry.setLevelsFake(new String[] { "-", "-", "-", "-", "-" });
+            mark = sw.toString().length();
+            GuiHijack.onScreenTick(scry);
+            r by5 = (r) scry.e.get(5);
+            ok(by5.c, "btn5 stays enabled under dash packet");
+            ok(String.valueOf(by5.a).contains("(off)"), "dash packet falls back to text-mark");
+            ok(!sw.toString().substring(mark).contains("GUI_HIJACK_DISABLED"), "dash packet no crash");
         } finally {
             MCAHooks.out = prev;
         }

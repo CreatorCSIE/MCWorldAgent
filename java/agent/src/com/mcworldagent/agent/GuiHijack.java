@@ -600,10 +600,15 @@ public final class GuiHijack {
         }
         s.btnIdF = ints.get(0);
         s.btnTextF = strs.get(0);
-        // visible=槽0 假/Cancel 真的布尔判别；判别失败不响亮（L-48f）——btnVisibleF
-        // 留 null=feed 走改文本退化腿（危害已被 REPLACE 根除，绝不因 UX 层停整个劫持）。
+        // visible 三约束判别（[L-48f8 幽灵按钮案翻案]）：槽0 假 ∧ Cancel 真 ∧ **[5] 假**。
+        // 旧双约束可被 sidecar "-" 回包伪装——基类 setLevels 对 names="-" 置
+        // slot.enabled=false/visible=true（c.e 基类腿实锤），enabled 字段恰满足
+        // "槽0假+Cancel真"=误钉→压隐腿变禁用腿=disabled 样式幽灵按钮（文本色≈底色）。
+        // [5] 的 enabled=构造默认恒真（initGui 尾 get(5).d=0 仅压 visible）→第三约束
+        // 永拒 enabled 误钉；回包后全 true 形态=真不可判别→正确退 fallback 改文腿。
+        Object btn5 = btnAt(btns, SLOTS);
         for (Field f : bools) {
-            if (!f.getBoolean(slot0) && f.getBoolean(cancel)) {
+            if (!f.getBoolean(slot0) && f.getBoolean(cancel) && !f.getBoolean(btn5)) {
                 s.btnVisibleF = f;
                 break;
             }
@@ -611,7 +616,8 @@ public final class GuiHijack {
         if (s.btnVisibleF == null) {
             MCAHooks.log("GUI_VISIBLE_UNDISCRIMINABLE fallback=text-mark"
                     + " slot0=" + bools.get(0).getBoolean(slot0) + "," + bools.get(1).getBoolean(slot0)
-                    + " cancel=" + bools.get(0).getBoolean(cancel) + "," + bools.get(1).getBoolean(cancel));
+                    + " cancel=" + bools.get(0).getBoolean(cancel) + "," + bools.get(1).getBoolean(cancel)
+                    + " btn5=" + bools.get(0).getBoolean(btn5) + "," + bools.get(1).getBoolean(btn5));
         }
     }
 
