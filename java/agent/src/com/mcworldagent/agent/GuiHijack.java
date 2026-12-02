@@ -256,7 +256,11 @@ public final class GuiHijack {
             }
             progress(s, mc, "Saving level", "Writing..");
             String json = WorldOps.saveExport(world, false);
-            Map<String, Object> export = MiniJson.parse(json);
+            // [L-48e bugfix 活体实锤 GUI_SAVE_ERROR IAE:"size"] MiniJson=信封协议
+            // 解析器（4KB 上限+拒数组）装不下 saveExport detail（数百 KB+chunks
+            // 数组）——CLI 线同款=SaveAssemble.parse（object/array/string/整数/bool
+            // 全支持、无尺寸闸）。
+            Map<String, Object> export = SaveAssemble.parse(json);
             long seed = liveSeed(world);
             int n = SaveAssemble.assemble(dir, export, seed);
             MCAHooks.log("GUI_SAVE_OK dir=" + dir.getAbsolutePath() + " chunks=" + n

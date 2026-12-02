@@ -73,6 +73,24 @@ public final class GuiHijackFeedTest {
             saveLeg(tmp, sw);
             ok(GuiHijack.liveSeed(new FakeWorld()) == 12345L, "liveSeed direct read");
             ok(GuiHijack.liveSeed(new Object()) == 0L, "liveSeed loud fallback");
+            // [L-48e bugfix 回归腿] saveExport detail=大数组 JSON：MiniJson 4KB/数组
+            // 双闸必炸（活体 IAE:"size" 实锤），SaveAssemble.parse 必须吃下。
+            StringBuilder big = new StringBuilder("{\"time\":7,\"spawnX\":1,\"spawnY\":64,"
+                    + "\"spawnZ\":2,\"chunks\":[");
+            for (int t = 0; t < 400; t++) {
+                big.append(t == 0 ? "" : ",").append("{\"x\":").append(t)
+                        .append(",\"z\":0,\"blocks\":\"1:32768\"}");
+            }
+            big.append("]}");
+            Map<String, Object> pm = com.mcworldagent.storage.SaveAssemble.parse(big.toString());
+            ok(pm.size() == 5 && pm.get("chunks") instanceof List, "SaveAssemble.parse big array");
+            boolean miniBlew = false;
+            try {
+                MiniJson.parse(big.toString());
+            } catch (IllegalArgumentException e) {
+                miniBlew = true;
+            }
+            ok(miniBlew, "MiniJson size-gate = old bug proof");
         } finally {
             MCAHooks.out = prev;
         }
