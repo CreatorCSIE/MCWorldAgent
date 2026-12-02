@@ -16,7 +16,7 @@
 | b1.8.1~1.2.5-spc | 同 b1.7.3 套件（1.1 加 SPCBlock） | — | — | — | — | 延续代 |
 | in-20100223-spc | `client/g/PlayerHelper`(13960B)+`client/c/GuiChat`(2387B)+`client/CompressedStreamTools` | **21** | **混淆名** | 19 指令全量 | 新增（原版无 chat） | downgrade 移植代 |
 | inf-20100227-1419/1433-spc | 同上 + `com/a/a/NBTTag*`×10 回填 + ChatLine/ThreadDownloadImage/ImageBufferDownload | 16 | 混淆名 | 19 指令全量 | 新增 | downgrade 移植代 |
-| 1433-fix / -fix-hiddengui / -pyramid | 同上 | 16(+1) | 混淆名 | — | — | 修复/叠加重建 |
+| 1433-fix / -fix-hiddengui / -pyramid | 同上 | 16(+1) | 混淆名 | — | — | **用户自写叠加 mod**（非 SPC 谱系，§F） |
 | inf-20100625-0922-spc | g/PlayerHelper(13757B)+c/GuiChat(2363B) | 9 | 混淆名 | 19 指令全量 | 新增 | downgrade 移植代 |
 | a1.0.1_01-spc | 默认包 PlayerHelper(12967B)+GuiChat(2093B) | 9 | 混淆名 | 19 指令全量 | 新增 | downgrade 移植代 |
 
@@ -60,12 +60,11 @@ SPC 三刀（原版 `dr`=GuiChat 未动）：
 
 downgrade 命令表与 a1.2.6 **逐字节相同**（19 条全量）→"仅 /tele 等少数能用"**非解析器缺失，而是运行期语义断腿**。静态例证：0223 `/spawn` 直 `new EntityZombie(World)` 等（0223 无 EntityList 注册/刷怪/渲染整合=生成实体大概率不 tick/不渲染）；0223 时代无昼夜循环与音乐资源=`/time`、`/music` 后端机制缺失。精确断腿范围需运行时验证（静态只能证"解析器完整+依赖类存在"）。
 
-## F. 0227 变体族
+## F. 0227 变体族（2026-12-03 用户判决修正归属）
 
 - 1419-spc 与 1433-spc 的 SPC 注入类尺寸全等=同一份移植产物套两版。
-- **-fix**：15 类尺寸变化（渲染/GUI 族 `client/a/*`、`client/f/*` 增大；`c/l`、`a/c/b`、`a/d/b`、`a/a/e` 缩小）=渲染/输入适配层重建。
-- **-fix-hiddengui**：相对 fix 仅 2 处——`client/c/l`（GuiIngame/HUD，含 addChatMessage/testMessage）5535→4919=**砍 HUD/chat 渲染腿**+`char.png` 1360→563（透明皮肤隐身玩家）。hiddengui=重编译 GuiIngame 移植版实现（与 MCA GUI 劫持面直接相关）。
-- **-pyramid**：相对基础 spc 仅改 `a/a/f`（2448→3077，含 `a(World)→byte[]` 地形生成器）=levelgen 注入金字塔。
+- **-fix、-fix-hiddengui=用户自写 mod**（SPC 移植之上的叠加件），**非 SPC 谱系，不作调研对象**——原判"修复重建/第三方先例"作废。字节码观察保留为事实：fix 相对 spc 15 类尺寸变化（渲染/GUI 族）；hiddengui 相对 fix 仅 2 处——`client/c/l`（GuiIngame）5535→4919+`char.png` 1360→563，**语义=最小化 MC 原版 F1 功能**（HUD 开关）的实现手段，与 MCA GUI 劫持面无第三方参照关系。
+- **-pyramid**：相对基础 spc 仅改 `a/a/f`（2448→3077，含 `a(World)→byte[]` 地形生成器）=levelgen 注入金字塔（归属待用户确认，同族大概率亦为用户叠加件）。
 
 ## G. 官方段延续性抽查
 
@@ -86,5 +85,5 @@ downgrade 命令表与 a1.2.6 **逐字节相同**（19 条全量）→"仅 /tele
 
 1. **参考形制已钉**：T 键 chat=进程内命令总线（GuiChat 采集→sendChatMessage 替换腿→dispatch），零网络依赖——MCA 自建第五输入面可照此链路，注入面最小形=a1.2.6-spc 的"改 2 类"。
 2. **era 段成本已量化**：0227~0325 原版连 chat 都没有（无 GuiChat/HUD chat 行/NBT 族），SPC downgrade 适配层 9~21 类=era 自建 T 键 chat 的真实成本参照（含 GuiIngame 注入 addChatMessage 腿，与既有 GUI 劫持面/每帧压制直接交叠）。
-3. **hiddengui 变体先例**：第三方已用"重编译 GuiIngame 移植版"实现 HUD 面改造——与 MCA 字节码织入路线对照，成本/风险参照件在盘。
+3. ~~hiddengui 变体先例~~（2026-12-03 作废）：-fix/-hiddengui=用户自写叠加 mod（hiddengui=最小化 F1），非第三方 SPC 产物——不产生任何第三方参照结论；MCA GUI 劫持面路线维持独立判决不变。
 4. **挂账**：era downgrade 件运行期断腿范围活体验证（哪些指令真能用）=可选后续腿；MCA 自建 T 键 chat 开工设计另批。
