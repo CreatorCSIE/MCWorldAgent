@@ -64,7 +64,7 @@ downgrade 命令表与 a1.2.6 **逐字节相同**（19 条全量）→"仅 /tele
 
 - 1419-spc 与 1433-spc 的 SPC 注入类尺寸全等=同一份移植产物套两版。
 - **-fix、-fix-hiddengui=用户自写 mod**（SPC 移植之上的叠加件），**非 SPC 谱系，不作调研对象**——原判"修复重建/第三方先例"作废。字节码观察保留为事实：fix 相对 spc 15 类尺寸变化（渲染/GUI 族）；hiddengui 相对 fix 仅 2 处——`client/c/l`（GuiIngame）5535→4919+`char.png` 1360→563，**语义=最小化 MC 原版 F1 功能**（HUD 开关）的实现手段，与 MCA GUI 劫持面无第三方参照关系。
-- **-pyramid**：相对基础 spc 仅改 `a/a/f`（2448→3077，含 `a(World)→byte[]` 地形生成器）=levelgen 注入金字塔（归属待用户确认，同族大概率亦为用户叠加件）。
+- **-pyramid**（用户确认 2026-12-03：亦为用户自写叠加 mod）：相对基础 spc 仅改 `a/a/f`（2448→3077，含 `a(World)→byte[]` 地形生成器）=levelgen 注入金字塔。
 
 ## G. 官方段延续性抽查
 
