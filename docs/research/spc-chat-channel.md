@@ -1,0 +1,90 @@
+# SPC（SinglePlayerCommand）T 键 Chat 命令通道初步调研
+
+> 日期：2026-12-03（L-48i 批，账入 plan L-48i / 账本 §49 预约销案）
+> 对象：`%APPDATA%\.betacraft\versions` 全部 19 件 `-singleplayercommand` mod 件 vs 对应原版 jar 实 diff（索引纪律 §0.11：SPC 件=mod 衍生件，不作版本事实依据；本调研事实对象=mod 件本身）。
+> 定位：MCWorldAgent 第五输入面（T 键 Chat=MC 层走 MCWorldAgent 命令通道）的前置调研。取证腿=jar tf 条目 diff + javap -p/-c/-v 常量池 + 可读树对照；纯静态，运行期断言另行标注。
+
+## 0. 件×面总览矩阵
+
+| 件 | SPC 注入类 | 改动原版类数 | 编译指纹(SourceFile) | 命令表 | T 键腿 | 代际 |
+|---|---|---|---|---|---|---|
+| a1.2.6-spc | `PlayerHelper`(14327B, 默认包) | **2**（bq=EntityPlayerSP、Minecraft） | 可读名 | 19 指令全量 | 拆原版门 | 官方单文件代 |
+| b1.0.2-spc | `PlayerHelper`(12813B) | 2 | 同上 | 与 a1.2.6 逐字同 | 同上 | 官方单文件代 |
+| b1.2_02-spc | +SPCLocal{Player,World,Configuration}+SPCServerInterface+WorldEditPlugin+内嵌 WorldEdit.jar(468KB) | — | — | — | — | 插件化起点 |
+| b1.3_01/b1.4-spc | +SPCPlugin/SPCPluginManager/Settings | — | — | — | — | 插件框架代 |
+| b1.7.3-spc | 25 类（+@SPCCommand 注解、spc_path/spc_paint、SPCCheckVersion），PlayerHelper 112607B | **仅 1**（dc=EntityPlayerSP 5285→16470） | 可读名 | 注解驱动 | 原版单人 chat 已在 | 完整插件代 |
+| b1.8.1~1.2.5-spc | 同 b1.7.3 套件（1.1 加 SPCBlock） | — | — | — | — | 延续代 |
+| in-20100223-spc | `client/g/PlayerHelper`(13960B)+`client/c/GuiChat`(2387B)+`client/CompressedStreamTools` | **21** | **混淆名** | 19 指令全量 | 新增（原版无 chat） | downgrade 移植代 |
+| inf-20100227-1419/1433-spc | 同上 + `com/a/a/NBTTag*`×10 回填 + ChatLine/ThreadDownloadImage/ImageBufferDownload | 16 | 混淆名 | 19 指令全量 | 新增 | downgrade 移植代 |
+| 1433-fix / -fix-hiddengui / -pyramid | 同上 | 16(+1) | 混淆名 | — | — | 修复/叠加重建 |
+| inf-20100625-0922-spc | g/PlayerHelper(13757B)+c/GuiChat(2363B) | 9 | 混淆名 | 19 指令全量 | 新增 | downgrade 移植代 |
+| a1.0.1_01-spc | 默认包 PlayerHelper(12967B)+GuiChat(2093B) | 9 | 混淆名 | 19 指令全量 | 新增 | downgrade 移植代 |
+
+## A. 模板面：a1.2.6-spc vs a1.2.6 原版
+
+- 条目 diff 极干净：**新增仅 1 类** `PlayerHelper.class`；**删除仅 3 个 META-INF 签名件**（MANIFEST.MF/MOJANG_C.SF/MOJANG_C.DSA，~78KB 未压缩）；**同名改动仅 2 类**：`client/Minecraft.class`(22544→28129)、`bq.class`(3695→5121)。
+- spc<原版体积差由删签名件解释，**未删游戏类**——"官方替换式"实为**最小注入+重打包**。
+- `PlayerHelper` 形状：字段 `Minecraft b`、`eb ep`(EntityPlayer)、static `HashMap waypoints`；方法 `processCommand(String)`/`readWaypointsFromNBT`/`writeWaypointsToNBT(File)`/`printCurrentTime`/`getTime`/`helpMessage`/`positionAsString`。
+- `bq`(EntityPlayerSP) 注入 `public PlayerHelper ph`，构造器 `new PlayerHelper(this.bx, this)`。
+- 无 GuiChat/CommandHandler/mod_* 注入家族（官方段 GuiChat=原版类）；`SPC*` 家族 b1.2_02 起才出现。
+
+## B. 指令面（a1.2.6-spc 权威表，常量池 help 串）
+
+**19 条**：clear, difficulty, goto, heal, health, help, home, item, kill, killall, listwaypoints, music, pos, rem, set, setspawn, spawn, tele, time。
+别名：i=item、t=tele、p=pos、s=set、l=listwaypoints、diff=difficulty、h=help。
+子命令：`/spawn <chicken|cow|creeper|ghast|pig|pigzombie|sheep|skeleton|slime|spider|zombie>`；`/time set|get|day|night + minute|hour|day`；`/health min|max|infinite`。
+**无 /give、/gamemode**——give 面由 `/item <ITEMCODE>` 承担。
+
+## C. T 键输入面（核心链路）
+
+原版 a1.2.6 单人**没有 chat**（两钉）：
+1. `EntityPlayerSP.sendChatMessage(String)`=空方法（字节码 `0: return` 实锤）；
+2. 可读树 `Minecraft.java:937`：`if(this.isMultiplayerWorld() && Keyboard.getEventKey()==keyBindChat.keyCode) displayGuiScreen(new GuiChat())`——T 键被 isMultiplayerWorld 门挡死。
+
+SPC 三刀（原版 `dr`=GuiChat 未动）：
+- **Minecraft**：`new dr` 前 `invokevirtual isMultiplayerWorld + ifeq` 门**删除**→T 键单人也开 chat（原版/SPC 字节码对照实锤；余 javap 差异=重编译噪声）。
+- **bq.a(String)**（sendChatMessage）：空桩→整体替换为 `ph.processCommand(msg)`。
+- **GuiChat 提交腿**（未改）：keyTyped 键码 28(Enter)→`bq.a(trimmed)`；ESC(1) 关闭；输入=自维护 String（无 GuiTextField，100 字符上限+字符白名单过滤）。
+
+**链路定性**：T 键→LWJGL Keyboard.getEventKey→GuiChat 文本→**进程内 Java 方法调用（非网络包）**→`processCommand` 字符串 equalsIgnoreCase 链分发=**进程内命令总线**型输入面。对 MCWorldAgent=第五输入面参考形制。
+
+## D. downgrade 模板判定（用户假设验证）
+
+- 全部 downgrade 件 PlayerHelper **方法集逐字一致**（含私有 `chatMessageList`、方法顺序），仅类型引用换本版本混淆名（0223/0227 Minecraft=`client.d`、0625=`client.f`、a1.0.1_01=`av`）=**同一源工程逐版本重编译**。
+- 挂接模式一致：`ph` 字段+`sendChatMessage→processCommand`（a1.0.1_01 `df`、1433 `client/g/a` 同形）。
+- **编译指纹分代铁证**：官方段改动类 SourceFile=可读名（`EntityPlayerSP.java`）；downgrade 段改动类 SourceFile=**混淆名**（`d.java`/`l.java`），仅 PlayerHelper/GuiChat 保留可读名=移植进"反编译混淆名树"重编译的产物。
+- 适配层厚度对比：downgrade 必须自带 GuiChat（旧版无）+回填 NBTTag* 可读名类+CompressedStreamTools+GuiIngame 注入 `addChatMessage`/`chatMessageList`（旧 HUD 无 chat 行）——**改动 9~21 类 vs 官方 2 类**。
+- 静态完整性：downgrade PlayerHelper 的类/方法引用在各自 jar 内全部解析成功，**无静态断链**。
+
+## E. 指令缩水判定
+
+downgrade 命令表与 a1.2.6 **逐字节相同**（19 条全量）→"仅 /tele 等少数能用"**非解析器缺失，而是运行期语义断腿**。静态例证：0223 `/spawn` 直 `new EntityZombie(World)` 等（0223 无 EntityList 注册/刷怪/渲染整合=生成实体大概率不 tick/不渲染）；0223 时代无昼夜循环与音乐资源=`/time`、`/music` 后端机制缺失。精确断腿范围需运行时验证（静态只能证"解析器完整+依赖类存在"）。
+
+## F. 0227 变体族
+
+- 1419-spc 与 1433-spc 的 SPC 注入类尺寸全等=同一份移植产物套两版。
+- **-fix**：15 类尺寸变化（渲染/GUI 族 `client/a/*`、`client/f/*` 增大；`c/l`、`a/c/b`、`a/d/b`、`a/a/e` 缩小）=渲染/输入适配层重建。
+- **-fix-hiddengui**：相对 fix 仅 2 处——`client/c/l`（GuiIngame/HUD，含 addChatMessage/testMessage）5535→4919=**砍 HUD/chat 渲染腿**+`char.png` 1360→563（透明皮肤隐身玩家）。hiddengui=重编译 GuiIngame 移植版实现（与 MCA GUI 劫持面直接相关）。
+- **-pyramid**：相对基础 spc 仅改 `a/a/f`（2448→3077，含 `a(World)→byte[]` 地形生成器）=levelgen 注入金字塔。
+
+## G. 官方段延续性抽查
+
+- a1.2.6→b1.0.2：同一单文件模式（PlayerHelper 14327→12813，双类改动），命令表逐字同。
+- **b1.2_02 架构突变**：SPCLocal*/SPCServerInterface/WorldEditPlugin+内嵌 WorldEdit.jar=插件化起点；b1.3_01 加 SPCPlugin/SPCPluginManager。
+- **b1.7.3 完整插件代**：`@SPCCommand(cmd,help,args,example,multiplayer,alias)` 注解+SPCPluginManager 反射注册+SPCCheckVersion(missingRequired/OptionalClasses 自检)+spc_path/spc_paint 交互插件；只改 1 个原版类（dc=EntityPlayerSP 加 ph/multiplayer/phexists/MCVERSION）——b1.4+ 原版单人 chat 已在，无需拆门。
+
+## 四断言判决
+
+| 断言（用户给定） | 判决 | 关键证据 |
+|---|---|---|
+| a1.2.6 起=官方替换式 mod | **证实（措辞修正）** | 非整件替换=最小注入：+1 类、改 2 类、删签名；SourceFile 可读名=作者自有工程编译 |
+| a1.2.6 之前=非官方 downgrade 移植 | **证实** | 混淆名源码编译指纹+自带 GuiChat+NBT 回填+适配层 9~21 类，与官方段不同代 |
+| downgrade 仅 /tele 等少数指令能用 | **存疑偏证实** | 解析器 19 条全量、无静态断链；断腿在运行期语义（spawn/time/music 后端缺失），精确范围待活体 |
+| downgrade 均以 a1.2.6 为模板降级移植 | **证实（强）** | 方法集/命令表/帮助串逐字一致+ph 挂接同形；但=同源工程逐版重编译，非直接改 a1.2.6 二进制 |
+
+## 对 MCWorldAgent 第五输入面的含义
+
+1. **参考形制已钉**：T 键 chat=进程内命令总线（GuiChat 采集→sendChatMessage 替换腿→dispatch），零网络依赖——MCA 自建第五输入面可照此链路，注入面最小形=a1.2.6-spc 的"改 2 类"。
+2. **era 段成本已量化**：0227~0325 原版连 chat 都没有（无 GuiChat/HUD chat 行/NBT 族），SPC downgrade 适配层 9~21 类=era 自建 T 键 chat 的真实成本参照（含 GuiIngame 注入 addChatMessage 腿，与既有 GUI 劫持面/每帧压制直接交叠）。
+3. **hiddengui 变体先例**：第三方已用"重编译 GuiIngame 移植版"实现 HUD 面改造——与 MCA 字节码织入路线对照，成本/风险参照件在盘。
+4. **挂账**：era downgrade 件运行期断腿范围活体验证（哪些指令真能用）=可选后续腿；MCA 自建 T 键 chat 开工设计另批。
