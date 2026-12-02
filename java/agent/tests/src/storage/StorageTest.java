@@ -481,7 +481,8 @@ public class StorageTest {
                 + "\",\"data\":\"" + dataRle + "\",\"skyLight\":\"" + skyRle + "\",\"blockLight\":\""
                 + blRle + "\",\"heightMap\":[" + hm + "]}],\"loaded\":1,"
                 + "\"streams\":[1152921504606846976,-9223372036854775808,20261201],"
-                + "\"streamOrigin\":\"net.minecraft.a.a.c.a.a\",\"dirtyMissing\":[]}";
+                + "\"streamOrigin\":\"net.minecraft.a.a.c.a.a\","
+                + "\"playerX\":8.5,\"playerY\":64.25,\"playerZ\":-3.75,\"dirtyMissing\":[]}";
         int n = SaveAssemble.assemble(dir, SaveAssemble.parse(export), 12345L);
         ok(n == 1, "assemble chunks=1");
         ok(new File(dir, "level.dat").isFile(), "level.dat written");
@@ -507,6 +508,12 @@ public class StorageTest {
                 && ((Long) st.get(2)) == 20261201L, "MCA Streams List<Long> 极值往返");
         // [L-48f] 代际键 Version（GUI ours 判别源；Origin=噪声来源不再误比=存盘自锁案）
         ok("inf-20100313".equals(mca.get("Version")), "MCA Version=export versionId");
+        // [L-48g] 玩家坐标腿：export 带 playerX/Y/Z → MCA.PlayerPos=List<Double>
+        // [x,y,z] 往返对榫（NbtWriter tagOf(Double)=6 首元素推导，同 synthPlayer.Pos 形制）
+        List<?> pp = (List<?>) mca.get("PlayerPos");
+        ok(pp != null && pp.size() == 3 && pp.get(0) instanceof Double
+                && ((Double) pp.get(0)) == 8.5 && ((Double) pp.get(1)) == 64.25
+                && ((Double) pp.get(2)) == -3.75, "MCA PlayerPos=List<Double> 往返");
         // [L-46 勘误] Player 必写腿（读侧缺=进界 IOOBE，活体实锤）：13 键+Pos/Motion/Rotation 形制
         Map<?, ?> pl = (Map<?, ?>) d.get("Player");
         ok(pl != null && pl.size() == 13 && "LocalPlayer".equals(pl.get("id")), "Player 13 键 id");
@@ -551,6 +558,24 @@ public class StorageTest {
                 java.nio.file.Files.readAllBytes(new File(dir2, "level.dat").toPath()));
         Map<?, ?> d227 = (Map<?, ?>) lvl227.get("Data");
         ok(d227 != null && !d227.containsKey("MCA"), "无 streams=不写 MCA");
+        // [L-48g] 玩家坐标独立腿：无 streams 但带 playerX/Y/Z（0227 形制）→ MCA 单写
+        // PlayerPos+Version（ours 判别键，L-48f 自锁案纪律），无 Origin/Mode/Streams
+        File dir3 = new File(System.getProperty("java.io.tmpdir"),
+                "mcaut\\saveasmp-" + System.currentTimeMillis());
+        SaveAssemble.assemble(dir3, SaveAssemble.parse(
+                "{\"versionId\":\"inf-20100227\",\"time\":9,\"spawnX\":0,\"spawnY\":64,"
+                        + "\"spawnZ\":0,\"chunks\":[],\"loaded\":0,"
+                        + "\"playerX\":1.5,\"playerY\":70.0,\"playerZ\":-2.25}"), 3L);
+        Map<String, Object> lvl3 = (Map<String, Object>) NbtReader.readGz(
+                java.nio.file.Files.readAllBytes(new File(dir3, "level.dat").toPath()));
+        Map<?, ?> mca3 = (Map<?, ?>) ((Map<?, ?>) lvl3.get("Data")).get("MCA");
+        List<?> pp3 = mca3 == null ? null : (List<?>) mca3.get("PlayerPos");
+        ok(mca3 != null && pp3 != null && pp3.size() == 3
+                && ((Double) pp3.get(0)) == 1.5 && ((Double) pp3.get(1)) == 70.0
+                && ((Double) pp3.get(2)) == -2.25, "player-only MCA PlayerPos 独立写");
+        ok("inf-20100227".equals(mca3.get("Version")) && !mca3.containsKey("Streams")
+                && !mca3.containsKey("Mode") && !mca3.containsKey("Origin"),
+                "player-only MCA 结构（Version 在、噪声键无）");
         // 响亮拒绝腿：seed 缺=CLI 闸；rle 总长不符=IOException
         boolean threw = false;
         try {
@@ -563,6 +588,7 @@ public class StorageTest {
         ok(threw, "rle 总长 10≠32768 响亮拒");
         deleteTree(dir);
         deleteTree(dir2);
+        deleteTree(dir3);
     }
 
     public static void main(String[] args) throws Exception {

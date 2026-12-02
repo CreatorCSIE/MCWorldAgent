@@ -590,6 +590,18 @@ public final class WorldOps {
         f.setInt(o, v);
     }
 
+    /** [L-48g] double 自适应读（saveExport 玩家坐标腿）：Entity.pos 系字段
+     *  float/double 混代（0227 代 float、0327+ 代 double）——getType 分支，
+     *  与 getLongV/getIntV 同形；其余类型走 getDouble（非 float/double=异常，
+     *  由调用方 try-catch 静默跳过）。 */
+    private static double getDoubleV(Field f, Object o) throws Exception {
+        Class<?> t = f.getType();
+        if (t == Float.TYPE) {
+            return f.getFloat(o);
+        }
+        return f.getDouble(o);
+    }
+
     /** 世界信息快照（op=getinfo，只读）：tick 边界执行=一致读。 */
     public static String getInfo(Object world) throws Exception {
         require("difficultyF", F_DIFFICULTY); // 0618 未钉→UNSUPPORTED（spec §3）
@@ -2783,6 +2795,25 @@ public final class WorldOps {
                     .append(",\"spawnY\":").append(getIntV(spawnY, world))
                     .append(",\"spawnZ\":").append(getIntV(spawnZ, world));
         }
+        // [L-48g] 玩家坐标腿（存盘不保位 bug：load 后只回灌 spawn，玩家回不到
+        // 上次位置）。tp 面未钉（worldPlayer UnsupportedOp）/玩家未就绪（null/
+        // 空表 Rejected）/字段未解析（ePos* null）=静默跳过三键（旧 export 形制
+        // 兼容）；非有限值=跳过——JSON 不产 NaN/Infinity。
+        try {
+            Object p = worldPlayer(world);
+            if (p != null && ePosX != null && ePosY != null && ePosZ != null) {
+                double px = getDoubleV(ePosX, p);
+                double py = getDoubleV(ePosY, p);
+                double pz = getDoubleV(ePosZ, p);
+                if (Double.isFinite(px) && Double.isFinite(py) && Double.isFinite(pz)) {
+                    sb.append(",\"playerX\":").append(px)
+                            .append(",\"playerY\":").append(py)
+                            .append(",\"playerZ\":").append(pz);
+                }
+            }
+        } catch (Exception ignore) {
+            // 玩家面不可用=旧行为（无键）
+        }
         Set<Long> emitted = new HashSet<Long>();
         int conflicts = 0;
         int retained = 0; // [L-48a] 本批导出中来自 RETAINED 的件数
@@ -3139,6 +3170,9 @@ public final class WorldOps {
         int sx = 0, sy = 0, sz = 0;
         long seed = 0;
         int streamsReplayed = 0;
+        // [L-48g] 玩家坐标回灌账（Data.MCA.PlayerPos=List<Double> x3，SaveAssemble 同形）
+        boolean hasPlayerPos = false;
+        double ppx = 0, ppy = 0, ppz = 0;
         File ld = new File(dir, "level.dat");
         if (ld.isFile()) {
             NbtCodec.Root r = NbtCodec.readGz(readAll(ld));
@@ -3164,26 +3198,45 @@ public final class WorldOps {
                 Object mca = data.get("MCA");
                 if (mca instanceof Map) {
                     Map<?, ?> mm = (Map<?, ?>) mca;
-                    Object mode = mm.get("Mode");
-                    if (!"captured".equals(mode)) {
-                        throw new Rejected("saveimport: MCA.Mode unsupported: " + mode);
-                    }
-                    Object st = mm.get("Streams");
-                    if (!(st instanceof java.util.List)) {
-                        throw new Rejected("saveimport: MCA.Streams missing/not a list");
-                    }
-                    java.util.List<?> sl = (java.util.List<?>) st;
-                    long[] seeds = new long[sl.size()];
-                    for (int i = 0; i < seeds.length; i++) {
-                        Object e = sl.get(i);
-                        if (!(e instanceof Number)) {
-                            throw new Rejected("saveimport: MCA.Streams[" + i + "] not a number");
+                    // [L-48g] PlayerPos 独立读腿（SaveAssemble 同形=List<Double> x3；
+                    // 手制件 List<Long> 亦 Number 兼容）：先于噪声段读，形制不符=
+                    // 视同无键静默跳过（旧档零 PlayerPos=旧行为）。
+                    Object pp = mm.get("PlayerPos");
+                    if (pp instanceof java.util.List && ((java.util.List<?>) pp).size() == 3) {
+                        java.util.List<?> pl = (java.util.List<?>) pp;
+                        Object ox = pl.get(0), oy = pl.get(1), oz = pl.get(2);
+                        if (ox instanceof Number && oy instanceof Number && oz instanceof Number) {
+                            ppx = ((Number) ox).doubleValue();
+                            ppy = ((Number) oy).doubleValue();
+                            ppz = ((Number) oz).doubleValue();
+                            hasPlayerPos = true;
                         }
-                        seeds[i] = ((Number) e).longValue();
                     }
-                    Object org = mm.get("Origin");
-                    streamsReplayed = NoiseSeed.replay(delegate, seeds,
-                            org instanceof String ? (String) org : null);
+                    // 噪声段：[L-48g] 起 Streams/Mode 在位才校验重放——player-only
+                    // MCA（0227 无 streams 件）=静默跳过，不炸会话。旧件（两键恒在）
+                    // 校验行为逐字不变。
+                    Object st = mm.get("Streams");
+                    Object mode = mm.get("Mode");
+                    if (st != null || mode != null) {
+                        if (!"captured".equals(mode)) {
+                            throw new Rejected("saveimport: MCA.Mode unsupported: " + mode);
+                        }
+                        if (!(st instanceof java.util.List)) {
+                            throw new Rejected("saveimport: MCA.Streams missing/not a list");
+                        }
+                        java.util.List<?> sl = (java.util.List<?>) st;
+                        long[] seeds = new long[sl.size()];
+                        for (int i = 0; i < seeds.length; i++) {
+                            Object e = sl.get(i);
+                            if (!(e instanceof Number)) {
+                                throw new Rejected("saveimport: MCA.Streams[" + i + "] not a number");
+                            }
+                            seeds[i] = ((Number) e).longValue();
+                        }
+                        Object org = mm.get("Origin");
+                        streamsReplayed = NoiseSeed.replay(delegate, seeds,
+                                org instanceof String ? (String) org : null);
+                    }
                 }
             }
         }
@@ -3207,6 +3260,27 @@ public final class WorldOps {
             f.provider.set(world, is.proxy);
             importSession = is;
         }
+        // [L-48g] 玩家坐标回灌腿：排在 spawn 回灌与 Proxy 换装主腿之后——失败
+        // 只记账进 detail，不得炸掉换装会话（旧档无 PlayerPos=hasPlayerPos false
+        // 静默跳过）。旋转腿挂账：yaw/pitch 字段未逐版钉，坐标先回，0.0F 占位
+        // （invokeSetPosRot 档位二自适配 5 参透传/3 参不含旋转）。
+        String playerLeg = null;
+        if (hasPlayerPos) {
+            try {
+                Object p = worldPlayer(world);
+                if (p == null) {
+                    playerLeg = "skipped no-player";
+                } else if (setPosRot == null || ePosX == null || ePosY == null || ePosZ == null) {
+                    playerLeg = "skipped tp-face-unresolved";
+                } else {
+                    invokeSetPosRot(p, ppx, ppy, ppz, 0.0F, 0.0F);
+                    playerLeg = "ok";
+                }
+            } catch (Exception e) {
+                String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                playerLeg = "failed " + m.replace('"', '\'').replace('\\', '/');
+            }
+        }
         StringBuilder sb = new StringBuilder(256);
         sb.append("{\"versionId\":\"").append(T.versionId).append('"')
                 .append(",\"imported\":").append(imported)
@@ -3219,6 +3293,9 @@ public final class WorldOps {
                 .append(",\"randomSeed\":").append(seed)
                 .append(",\"streams\":").append(streamsReplayed)
                 .append(",\"proxy\":\"").append(installed ? "already" : "installed").append('"');
+        if (playerLeg != null) {
+            sb.append(",\"player\":\"").append(playerLeg).append('"');
+        }
         if (!bad.isEmpty()) {
             sb.append(",\"bad\":[");
             for (int i = 0; i < bad.size(); i++) {

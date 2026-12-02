@@ -50,27 +50,56 @@ public final class SaveAssemble {
         // Data 键=跳过不炸；saveimport 读回 MCA 重放 Perlin 流。
         Object streams = export.get("streams");
         Object streamOrigin = export.get("streamOrigin");
-        if (streams != null || streamOrigin != null) {
-            if (!(streams instanceof List) || !(streamOrigin instanceof String)) {
-                throw new IOException("export streams/streamOrigin malformed");
-            }
-            List<Object> sl = new ArrayList<Object>();
-            for (Object o : (List<?>) streams) {
-                if (!(o instanceof Number)) {
-                    throw new IOException("export streams element not a number: " + o);
-                }
-                sl.add(Long.valueOf(((Number) o).longValue()));
-            }
+        // [L-48g] 玩家坐标段：export 带 playerX/playerY/playerZ（saveExport tp 面，
+        // parse 产出 Double/Long）→ Data.MCA.PlayerPos。形态判决=List<Double>
+        // [x,y,z]，依据=NbtWriter 源码：无 TAG_Double_Array（NBT 规范仅 byte/int
+        // 数组），List<Double>=TAG_List(el=6)——tagOf(Double)=6、list() 首元素
+        // 推导元素型、value() 写 i64(doubleToLongBits) 全支持；先例=MCA.Streams
+        // List<Long>（el=4）与 synthPlayer.Pos List<Double> 同形制；NbtReader/
+        // NbtCodec 对 TAG_List(6) 读回 List<Double>——无需三键退路。
+        // 独立于 streams：0227 无 streams 但玩家坐标合法，此时 MCA 段单写本键
+        // （+Version 判别键，L-48f 存盘自锁同纪律），不碰既有 Streams 结构。
+        Object px = export.get("playerX");
+        Object py = export.get("playerY");
+        Object pz = export.get("playerZ");
+        boolean hasPlayer = px instanceof Number && py instanceof Number && pz instanceof Number;
+        if (!hasPlayer && (px != null || py != null || pz != null)) {
+            throw new IOException("export playerX/playerY/playerZ malformed");
+        }
+        if (streams != null || streamOrigin != null || hasPlayer) {
             Map<String, Object> mca = new LinkedHashMap<String, Object>();
-            mca.put("Origin", streamOrigin);
-            // [L-48f] 代际 ID 独立键（Origin=噪声流来源类名，非代际——GUI ours
-            // 判别旧版误比 Origin 恒 false=存盘自锁）。saveExport 顶层恒带 versionId。
-            Object vid = export.get("versionId");
-            if (vid instanceof String) {
-                mca.put("Version", vid);
+            if (streams != null || streamOrigin != null) {
+                if (!(streams instanceof List) || !(streamOrigin instanceof String)) {
+                    throw new IOException("export streams/streamOrigin malformed");
+                }
+                List<Object> sl = new ArrayList<Object>();
+                for (Object o : (List<?>) streams) {
+                    if (!(o instanceof Number)) {
+                        throw new IOException("export streams element not a number: " + o);
+                    }
+                    sl.add(Long.valueOf(((Number) o).longValue()));
+                }
+                mca.put("Origin", streamOrigin);
+                // [L-48f] 代际 ID 独立键（Origin=噪声流来源类名，非代际——GUI ours
+                // 判别旧版误比 Origin 恒 false=存盘自锁）。saveExport 顶层恒带 versionId。
+                Object vid = export.get("versionId");
+                if (vid instanceof String) {
+                    mca.put("Version", vid);
+                }
+                mca.put("Mode", "captured");
+                mca.put("Streams", sl);
+            } else if (export.get("versionId") instanceof String) {
+                // [L-48g] player-only MCA（无 streams）亦带 Version：GUI ours 判别
+                // 缺键=foreign 保守预警→自家存盘槽再保存被拒（L-48f 自锁案同型）
+                mca.put("Version", export.get("versionId"));
             }
-            mca.put("Mode", "captured");
-            mca.put("Streams", sl);
+            if (hasPlayer) {
+                List<Object> pos = new ArrayList<Object>();
+                pos.add(Double.valueOf(((Number) px).doubleValue()));
+                pos.add(Double.valueOf(((Number) py).doubleValue()));
+                pos.add(Double.valueOf(((Number) pz).doubleValue()));
+                mca.put("PlayerPos", pos);
+            }
             data.put("MCA", mca);
         }
         Map<String, Object> lvlRoot = new LinkedHashMap<String, Object>();
