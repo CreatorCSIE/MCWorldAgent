@@ -79,9 +79,17 @@ downgrade 命令表与 a1.2.6 **逐字节相同**（19 条全量）→"仅 /tele
 **三层根因**：
 1. **原版 era 全系通病（Mojang 缺陷）**：GuiIngame 渲染循环画 **null**——ChatLine.message 被 ProGuard 按"从未被读"剥离（0223 ChatLine=90B 仅剩 int a；1433 a/h=120B 同），且无生产者=原版 era 连多人 chat 文字都不显示（可读树 GuiIngame.java:178 null-draw 吻合）。
 2. **SPC base 件=显示已修好，tick 断线**：0223/1419/1433-spc 扩回 ChatLine.message+注入 addChatMessage+渲染循环已接（javap -c：checkcast→getfield updateCounter→getfield message→drawString，生产/消费闭合）——**静态应可见**；但移植重编译把 tick `a()V` 改名 `updateTick()` 且全 jar 零调用方 → updateCounter 恒 0 → **永不淡出/永不过期**（屏堆最近 10 条常驻）。era GuiChat 仅 ESC/Enter/Bksp 无上下键历史召回=历史唯一出口为 HUD 列表。**0625-0922/a1.0.1_01-spc tick 未断**（方法名保留，淡出全功能）。
-3. **真·静态不可见=-fix/-fix-hiddengui（用户自写叠加件）**：fix 重建 GuiIngame 时 addChatMessage+updateTick 双删、渲染腿退回 null-draw；PlayerHelper 与 base 字节相同仍调 addChatMessage→**首条输出即 NoSuchMethodError**；且 checkcast 按原版映射指 `a/h` 而 jar 内 a/h=SPC Texture 类（643B 无 c 字段）=编译/打包映射错位。三重断裂。pyramid 未动 c/l，chat 同 base。
+3. ~~真·静态不可见=-fix/-fix-hiddengui~~（2026-12-03 用户判决：**fix/hiddengui 与 SPC 无关，不立案**）。mod 改动事实脚注保留：fix 重建 GuiIngame 时 addChatMessage+updateTick 双删、渲染退回 null-draw、PlayerHelper 调用悬空→NoSuchMethodError、a/h 映射错位；pyramid 未动 c/l。
 
 **判决**：era base 件"历史记录看不到"静态不成立（应可见、缺陷=不消失）；若实测仍不可见=运行期嫌疑另验。§E"少数指令能用"的显示腿根因由此精确化。
+
+## H2. 活体矛盾复核批（2026-12-03，用户实测"1433-spc base 任意消息 HUD 零行"vs H② 静态判可见）
+
+全链六环 javap -c 逐环钉（1433-spc 主件+1419-spc 抽查，同链同判）：
+
+- **根因=环2 设计性吞并**：`processCommand` 入口 `toLowerCase → startsWith("/") → substring(1) → split(" ") → 19 条 equalsIgnoreCase 链`，**无斜杠文本/未知指令链尾静默 return**；常量池零 echo/Unknown/Says 类串=SPC 把 chat 劫持成**纯命令控制台**，非聊天回显设计。用户测"任意输入消息"若不带 `/`，零行是必然。
+- **余五环静态全通**：环1 GuiChat Enter(28)→`d.f`(g/a).sendChatMessage→`ph.processCommand`（ph 构造完好、GuiChat.b 靠 displayGuiScreen→setWorldAndResolution 回填、输入白名单含 `/`+空格）；环3 `addChatMessage`→`b.add(0,new ChatLine)`（updateCounter 初值 0、>50 尾裁）；环4 **chat 循环 1388-1482 在 `GameSettings.d:Z` 门外**（true/false 两支汇聚 1385 后无条件可达——L-44 门管标题绘制不拦 chat），循环读字段=写字段=同一 `b`，`<200` 门恒真→恒画；环5 写端 d.t=渲染端 d.t（赋值点唯一 d.class 1301 `new c/l`，无第二实例）；环6 tick 断线复认且比 0223 更彻底——1433 `c/l` tick 方法**整个被删**+原版调用点摘除→**永不淡出**（驻留非看不见）。
+- **复测判别**：发 `/pos` 或 `/help`——出字且永不消失=与静态吻合（"看不到"因测的是无斜杠文本）；`/pos` 亦零行=剩余嫌疑为运行期异常被 `Minecraft.run()` try/catch 吞（handler 段 3288-3321 不在 processCommand 异常表内），需活体插桩再进。
 
 ## 四断言判决
 
