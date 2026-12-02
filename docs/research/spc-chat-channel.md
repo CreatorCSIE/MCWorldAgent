@@ -72,6 +72,17 @@ downgrade 命令表与 a1.2.6 **逐字节相同**（19 条全量）→"仅 /tele
 - **b1.2_02 架构突变**：SPCLocal*/SPCServerInterface/WorldEditPlugin+内嵌 WorldEdit.jar=插件化起点；b1.3_01 加 SPCPlugin/SPCPluginManager。
 - **b1.7.3 完整插件代**：`@SPCCommand(cmd,help,args,example,multiplayer,alias)` 注解+SPCPluginManager 反射注册+SPCCheckVersion(missingRequired/OptionalClasses 自检)+spc_path/spc_paint 交互插件；只改 1 个原版类（dc=EntityPlayerSP 加 ph/multiplayer/phexists/MCVERSION）——b1.4+ 原版单人 chat 已在，无需拆门。
 
+## H. 历史记录腿根因（2026-12-03 定向追问批，era"看不到"三层判决）
+
+**官方基线（a1.2.6）**：GuiIngame=`nl` 与 SPC 件逐字节等（完全复用）——写腿 `a(String)`（320px 折行+add(0,ChatLine)+>50 裁剪）、渲染腿 `a(FZII)`（循环 i<10、`updateCounter<200||GuiChat 开` 才画、alpha=(1-t/200)²×255 淡出）、tick 腿 `a()`（每 tick 全行 ++）；单人回显原版无（sendChatMessage=空桩）。SPC 输出腿=`Minecraft.u → nl.a(String)` 直调 30+ 处。
+
+**三层根因**：
+1. **原版 era 全系通病（Mojang 缺陷）**：GuiIngame 渲染循环画 **null**——ChatLine.message 被 ProGuard 按"从未被读"剥离（0223 ChatLine=90B 仅剩 int a；1433 a/h=120B 同），且无生产者=原版 era 连多人 chat 文字都不显示（可读树 GuiIngame.java:178 null-draw 吻合）。
+2. **SPC base 件=显示已修好，tick 断线**：0223/1419/1433-spc 扩回 ChatLine.message+注入 addChatMessage+渲染循环已接（javap -c：checkcast→getfield updateCounter→getfield message→drawString，生产/消费闭合）——**静态应可见**；但移植重编译把 tick `a()V` 改名 `updateTick()` 且全 jar 零调用方 → updateCounter 恒 0 → **永不淡出/永不过期**（屏堆最近 10 条常驻）。era GuiChat 仅 ESC/Enter/Bksp 无上下键历史召回=历史唯一出口为 HUD 列表。**0625-0922/a1.0.1_01-spc tick 未断**（方法名保留，淡出全功能）。
+3. **真·静态不可见=-fix/-fix-hiddengui（用户自写叠加件）**：fix 重建 GuiIngame 时 addChatMessage+updateTick 双删、渲染腿退回 null-draw；PlayerHelper 与 base 字节相同仍调 addChatMessage→**首条输出即 NoSuchMethodError**；且 checkcast 按原版映射指 `a/h` 而 jar 内 a/h=SPC Texture 类（643B 无 c 字段）=编译/打包映射错位。三重断裂。pyramid 未动 c/l，chat 同 base。
+
+**判决**：era base 件"历史记录看不到"静态不成立（应可见、缺陷=不消失）；若实测仍不可见=运行期嫌疑另验。§E"少数指令能用"的显示腿根因由此精确化。
+
 ## 四断言判决
 
 | 断言（用户给定） | 判决 | 关键证据 |
