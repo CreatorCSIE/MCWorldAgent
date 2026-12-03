@@ -25,6 +25,10 @@ public final class MCAHooks {
     /** 把手①：活体 World + 存档目录。 */
     public static volatile Object capturedWorld;
     public static volatile File capturedSaveDir;
+    // [L-48k-bugfix] GUI 载图腿（saveimport 注入）不改 World 对象目录字段，且 0316
+    // World 类根本无 File 字段（javap 实锤）——doDelete 的"当前界"比对需要旁路记账：
+    // doLoad 成功=置为所载入目录；captureWorld 检出异实例（新建/换界）=清空。
+    public static volatile File guiLoadedDir;
 
     /**
      * 把手①世代（P1，案卷 §5）：世界实例切换计数。
@@ -119,6 +123,7 @@ public final class MCAHooks {
             // 同进程重进世界：新 World 实例（从盘读回）——把手必须跟进最新活体，
             // 否则命令通道会读到退出时的旧对象，持久化验证失真（cmdchannel-1 实跑发现）。
             capturedWorldGeneration++;
+            guiLoadedDir = null; // 新实例=非 GUI 载图态（新建/换界），删槽保护解除
             log("WORLD_SWITCHED old=@" + Integer.toHexString(System.identityHashCode(capturedWorld))
                     + " new=@" + Integer.toHexString(System.identityHashCode(world))
                     + " generation=" + capturedWorldGeneration);

@@ -389,21 +389,23 @@ public final class GuiHijack {
     }
 
     /** [L-48j] Delete 执行腿（drain 游戏线程）：保护=**仅拒删当前加载界**
-     *  （World 类 File 字段=世界目录比对，0618 §1 形制 A=File；删他槽合法=
-     *  0327 语义，防 provider 悬空只钉当前）；执行=递归删 saves/WorldN
-     *  （foreign 件照删=用户对自己盘的自由，三击已确认）。 */
+     *  （[L-48k-bugfix] 权威锚=guiLoadedDir（doLoad 记账，captureWorld 换实例即清）；
+     *  旁路=World 类 File 字段比对（0618 §1 形制 A=File）。**无 File 字段的代**
+     *  （0316 javap 实锤=World 无任何 File 字段）旧腿恒走"check failed"=永拒删
+     *  （活体实锤：已去新界仍拒删 World4）；新腿=两锚皆不可判=放行（当前界
+     *  无从等于他槽）；删他槽合法=0327 语义，防 provider 悬空只钉当前）；
+     *  执行=递归删 saves/WorldN（foreign 件照删=用户对自己盘的自由，三击已确认）。 */
     private static void doDelete(File dir) {
         try {
+            if (dir.equals(MCAHooks.guiLoadedDir)) {
+                MCAHooks.log("GUI_DELETE_REJECT dir=" + dir.getName()
+                        + " is current world (gui-loaded)");
+                return;
+            }
             Object w = MCAHooks.capturedWorld;
-            if (w != null) {
+            if (w != null && MCAHooks.guiLoadedDir == null) {
                 Field df = firstTyped(w.getClass(), File.class);
-                if (df == null) {
-                    // 无 File 字段=形制异常，读不到当前界目录=宁可不删不可删错
-                    MCAHooks.log("GUI_DELETE_REJECT dir=" + dir.getName()
-                            + " current-world check failed");
-                    return;
-                }
-                {
+                if (df != null) {
                     try {
                         df.setAccessible(true);
                         File cur = (File) df.get(w);
@@ -420,6 +422,8 @@ public final class GuiHijack {
                         return;
                     }
                 }
+                // df==null=该代 World 无目录字段（0316 形制）：无 GUI 载图记账时
+                // 当前界无从比对=放行删他槽（用户判决=仅防删当前界）。
             }
             deleteTree(dir);
             MCAHooks.log("GUI_DELETE_OK dir=" + dir.getAbsolutePath());
@@ -496,6 +500,7 @@ public final class GuiHijack {
             progress(s, mc, "Loading level", foreign ? "Reading chunks (foreign!)"
                     : "Reading chunks");
             WorldOps.saveImport(world, dir);
+            MCAHooks.guiLoadedDir = dir; // [L-48k-bugfix] 当前界=此目录（删槽保护锚）
             MCAHooks.log("GUI_LOAD_OK dir=" + dir.getAbsolutePath()
                     + (foreign ? " foreign-origin warned" : "")
                     + " ms=" + (System.currentTimeMillis() - t0));
