@@ -56,6 +56,11 @@ public final class VersionTable {
     public String yawF, pitchF;
     public String healthF;          // EntityLiving.W=Health
     public String iframesF;         // Entity.K=heartsLife
+    // [L-48k] NEW_CTOR 复活件手置面（账本 §50）：Entity.width/height 字段字母
+    // （0227/0313/0316 javap 恒 v/w——叶构造器被剥后合成构造器只调 super，
+    // 叶类 width/height 赋值丢失，spawn 腿按表补置）。null=未钉=不手置。
+    public String widthF;
+    public String heightF;
 
     // HUD 次级链面（MCAHooks.onHud 反射链字母表化，2026-11-17 清 173/181 欠账；
     // null=0327 形态 f/m/u/d——0327/0618 门=showFPS P 键调试列；Beta 独立调试列

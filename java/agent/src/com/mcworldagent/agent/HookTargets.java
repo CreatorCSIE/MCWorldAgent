@@ -52,6 +52,17 @@ public final class HookTargets {
     public static final String LOAD_CHUNK = "load-chunk";
     public static final String GEN_HEIGHT = "gen-height";
     public static final String GIANT_CTOR = "giant-ctor";
+    // [L-48k] 0227/0313 六叶构造器补钉（账本 §50，用户判决③随本批）：
+    // NEW_CTOR 复活面泛化到 mob 叶类——两件 javap 实锤叶 <init>(World) 被混淆管线
+    // 剥除（0327 resurrect 配方同型），superOwner=父链（pig/sheep→Animal a.c.b.a，
+    // spider/skeleton/creeper/zombie/giant→Monster a.c.a.e）。spawn 值腿仍待
+    // 工程二接通（§25 三重死面），本批=机制+键位就位。
+    public static final String PIG_CTOR = "pig-ctor";
+    public static final String SHEEP_CTOR = "sheep-ctor";
+    public static final String SPIDER_CTOR = "spider-ctor";
+    public static final String SKELETON_CTOR = "skeleton-ctor";
+    public static final String CREEPER_CTOR = "creeper-ctor";
+    public static final String ZOMBIE_CTOR = "zombie-ctor";
     public static final String HUD_RENDER = "hud-render";
     // [L-38 0321 Session Conflict 屏蔽模块] 心跳 worker ENTRY：注入体把租约 E 拨回
     // ticksRan（本地续租），6000 tick 双闸门永不越线=冲突屏/停心跳/渲染停摆全灭活。
@@ -786,7 +797,7 @@ public final class HookTargets {
             String superOwner = null;
             try {
                 if (hookId == null || (p.length != 6
-                        && !(p.length == 7 && "GIANT_CTOR".equals(key)))) {
+                        && !(p.length == 7 && isSevenCtorKey(key)))) {
                     throw new IllegalArgumentException("bad key/arity");
                 }
                 mode = modeOf(p[5]);
@@ -810,6 +821,15 @@ public final class HookTargets {
         return out.toArray(new Target[0]);
     }
 
+    /** 七元组白名单（NEW_CTOR 补构造器面）：GIANT_CTOR 原件 + [L-48k] 六叶
+     *  （0227/0313 mob 叶类构造器复缺窗口，账本 §50）。 */
+    static boolean isSevenCtorKey(String key) {
+        return "GIANT_CTOR".equals(key) || "PIG_CTOR".equals(key)
+                || "SHEEP_CTOR".equals(key) || "SPIDER_CTOR".equals(key)
+                || "SKELETON_CTOR".equals(key) || "CREEPER_CTOR".equals(key)
+                || "ZOMBIE_CTOR".equals(key);
+    }
+
     /** 钩名 key→hookId 常量白名单（与注入 dispatch 面同名，零特判版本）。 */
     static String hookIdOf(String key) {
         if ("SAVE_WORLD".equals(key)) return SAVE_WORLD;
@@ -819,6 +839,12 @@ public final class HookTargets {
         if ("LOAD_CHUNK".equals(key)) return LOAD_CHUNK;
         if ("GEN_HEIGHT".equals(key)) return GEN_HEIGHT;
         if ("GIANT_CTOR".equals(key)) return GIANT_CTOR;
+        if ("PIG_CTOR".equals(key)) return PIG_CTOR;
+        if ("SHEEP_CTOR".equals(key)) return SHEEP_CTOR;
+        if ("SPIDER_CTOR".equals(key)) return SPIDER_CTOR;
+        if ("SKELETON_CTOR".equals(key)) return SKELETON_CTOR;
+        if ("CREEPER_CTOR".equals(key)) return CREEPER_CTOR;
+        if ("ZOMBIE_CTOR".equals(key)) return ZOMBIE_CTOR;
         if ("HUD_RENDER".equals(key)) return HUD_RENDER;
         if ("SESSION_PING".equals(key)) return SESSION_PING;
         if ("GUI_SCREEN".equals(key)) return GUI_SCREEN;
@@ -843,6 +869,19 @@ public final class HookTargets {
     public static Target[] forClass(String internalName) {
         List<Target> list = BY_CLASS.get(internalName);
         return list == null ? new Target[0] : list.toArray(new Target[0]);
+    }
+
+    /** [L-48k] 当前激活钩组是否含该 hookId（WorldOps spawn 手置门控用——
+     *  硬编码组与 JSON hookSpecs 组统一覆盖，账本 §50）。 */
+    public static boolean hasHookId(String hookId) {
+        for (List<Target> l : BY_CLASS.values()) {
+            for (int i = 0; i < l.size(); i++) {
+                if (l.get(i).hookId.equals(hookId)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** 测试缝（先例=CommandChannel.LISTOPS 包内可见）：直灌钩组绕 GROUPS/JSON，

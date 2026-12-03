@@ -23,8 +23,18 @@ import java.util.Map;
  *     ⇒ seed 必传，缺=响亮拒。
  *   散件: root→Level{xPos(I),zPos(I),LastUpdate(J=worldTime tick),Blocks([B),Data([B),
  *     SkyLight([B),BlockLight([B),HeightMap([B),TileEntities(List)} 零附加键。
- *   0227 件（export 无 data/sky/block/height 键）：只写四键 xPos/zPos/LastUpdate/Blocks——
+ *   0227 件（export 无 data/sky/block/height 键）：只写 xPos/zPos/LastUpdate/Blocks
+ *     +Entities/TileEntities 空占位六键（[L-48k] 判决②：0415 键形留位不写值——
+ *     EntityMap 属 Indev 遗留非 0316+ 语义，实体值腿整体移交工程二）——
  *     余键省略=0327 读侧 isEmpty/ifnull 兜底再生成（§39 背书），勿写垃圾值。
+ *
+ * [L-48k] 实体/玩家值腿（账本 §50，判决①③）：export 顶层 entities 数组
+ *   （0316+ saveExport 产出）按 floorDiv(x,16)/floorDiv(z,16) 分桶进对应 chunk 的
+ *   Entities（0415 compound 键形：id/Pos(List&lt;Double&gt;)/Motion(List&lt;Double&gt;)/
+ *   Rotation(List&lt;Float&gt;)/FallDistance/Fire/Air + living 增量 Health/HurtTime/
+ *   DeathTime/AttackTime）；实体所在 chunk 不在导出件=丢弃计数（stdout 报数）。
+ *   Data.Player=synthPlayer 13 键形制为底，export 带 playerMotX/Y/Z、playerYaw/
+ *   playerPitch、playerHealth 时捕获值覆盖（缺省回退 spawn 合成=旧行为）。
  */
 public final class SaveAssemble {
 
@@ -43,8 +53,12 @@ public final class SaveAssemble {
         data.put("Time", Long.valueOf(time));
         data.put("SizeOnDisk", Long.valueOf(0L));
         data.put("LastPlayed", Long.valueOf(System.currentTimeMillis()));
-        data.put("Player", synthPlayer((int) reqLong(export, "spawnX"),
-                (int) reqLong(export, "spawnY"), (int) reqLong(export, "spawnZ")));
+        // [L-48k] Player 落点=Data.Player（0415 形，判决①全收）：合成 13 键形制为底，
+        // export 带捕获键（saveExport 玩家姿态/生命腿）则覆盖，缺省=旧 spawn 合成行为。
+        Map<String, Object> player = synthPlayer((int) reqLong(export, "spawnX"),
+                (int) reqLong(export, "spawnY"), (int) reqLong(export, "spawnZ"));
+        applyPlayerCapture(player, export);
+        data.put("Player", player);
         // [L-48b] 噪声种子扩展段（账本 §39⑩）：export 带 streams/streamOrigin 才写
         // （L-46/47 时代 export 无键=不写，saveimport 静默跳过）。0327 读侧对未知
         // Data 键=跳过不炸；saveimport 读回 MCA 重放 Perlin 流。
@@ -111,7 +125,36 @@ public final class SaveAssemble {
         if (!(chunks instanceof List)) {
             throw new IOException("export missing chunks list");
         }
+        // [L-48k] 实体分桶（判决②③）：export.entities（0316+ saveExport 产出）
+        // 按 floorDiv(x,16)/floorDiv(z,16) 入 chunk 键；0227~0313 export 天然无
+        // entities 键=全空占位（键位在、值不写——EntityMap 属 Indev 遗留语义，
+        // 值腿整体移交工程二）。形制不符=响亮拒。
+        Map<Long, List<Map<String, Object>>> buckets =
+                new LinkedHashMap<Long, List<Map<String, Object>>>();
+        int entityTotal = 0;
+        Object entities = export.get("entities");
+        if (entities != null) {
+            if (!(entities instanceof List)) {
+                throw new IOException("export entities not a list");
+            }
+            for (Object eo : (List<?>) entities) {
+                Map<String, Object> compound = entityCompound(eo);
+                List<?> pos = (List<?>) compound.get("Pos");
+                double ex = ((Number) pos.get(0)).doubleValue();
+                double ez = ((Number) pos.get(2)).doubleValue();
+                long key = chunkKey(floorDiv((int) Math.floor(ex), 16),
+                        floorDiv((int) Math.floor(ez), 16));
+                List<Map<String, Object>> b = buckets.get(Long.valueOf(key));
+                if (b == null) {
+                    b = new ArrayList<Map<String, Object>>();
+                    buckets.put(Long.valueOf(key), b);
+                }
+                b.add(compound);
+                entityTotal++;
+            }
+        }
         int n = 0;
+        int entitiesWritten = 0;
         for (Object o : (List<?>) chunks) {
             @SuppressWarnings("unchecked")
             Map<String, Object> c = (Map<String, Object>) o;
@@ -128,14 +171,27 @@ public final class SaveAssemble {
                 level.put("SkyLight", decodeRleNibbles(reqStr(c, "skyLight"), ChunkExport.BLOCKS_LEN));
                 level.put("BlockLight", decodeRleNibbles(reqStr(c, "blockLight"), ChunkExport.BLOCKS_LEN));
                 level.put("HeightMap", decodeByteArray(reqList(c, "heightMap"), 256));
-                level.put("TileEntities", new ArrayList<Object>());
             }
+            // [L-48k] 0415 键形占位（判决②）：两件形制（0227 非 full 四键件与
+            // full 件）一律写 Entities+TileEntities——无值=空 List，键位恒在；
+            // 带值=0316+ entities 分桶命中件。
+            List<Map<String, Object>> bucket = buckets.get(Long.valueOf(chunkKey(x, z)));
+            if (bucket != null) {
+                entitiesWritten += bucket.size();
+            }
+            level.put("Entities", bucket == null
+                    ? new ArrayList<Object>() : new ArrayList<Object>(bucket));
+            level.put("TileEntities", new ArrayList<Object>());
             File f = ChunkExport.chunkFile(worldDir, x, z);
             f.getParentFile().mkdirs();
             Map<String, Object> root = new LinkedHashMap<String, Object>();
             root.put("Level", level);
             Files.write(f.toPath(), NbtWriter.writeGz("", root));
             n++;
+        }
+        int dropped = entityTotal - entitiesWritten;
+        if (dropped > 0) {
+            System.out.println("entities dropped (chunk not exported): " + dropped);
         }
         return n;
     }
@@ -176,6 +232,125 @@ public final class SaveAssemble {
         p.put("AttackTime", Short.valueOf((short) 0));
         p.put("Inventory", new ArrayList<Object>());
         return p;
+    }
+
+    // ---- [L-48k] 实体/玩家捕获腿（账本 §50） ----
+
+    /** [L-48k] export 捕获键覆盖 synthPlayer 合成值（判决①）：playerMotX/Y/Z→
+     *  Motion、playerYaw/playerPitch→Rotation、playerHealth→Health；
+     *  键在而形制不符=响亮拒（同 playerX 三键纪律），键缺=保持合成值。 */
+    @SuppressWarnings("unchecked")
+    private static void applyPlayerCapture(Map<String, Object> player,
+                                           Map<String, Object> export) throws IOException {
+        // [L-48k] 判决①：Player 落点=Data.Player——playerX/Y/Z 在位则 Pos 亦覆盖
+        // （synthPlayer 出生位=spawn+0.5/64 仅缺省回退；0327 原生读侧进界即回位）。
+        Object px = export.get("playerX");
+        Object py = export.get("playerY");
+        Object pz = export.get("playerZ");
+        if (px != null || py != null || pz != null) {
+            if (!(px instanceof Number) || !(py instanceof Number) || !(pz instanceof Number)) {
+                throw new IOException("export playerX/playerY/playerZ malformed");
+            }
+            List<Object> pos = (List<Object>) player.get("Pos");
+            pos.set(0, Double.valueOf(((Number) px).doubleValue()));
+            pos.set(1, Double.valueOf(((Number) py).doubleValue()));
+            pos.set(2, Double.valueOf(((Number) pz).doubleValue()));
+        }
+        Object mx = export.get("playerMotX");
+        Object my = export.get("playerMotY");
+        Object mz = export.get("playerMotZ");
+        if (mx != null || my != null || mz != null) {
+            if (!(mx instanceof Number) || !(my instanceof Number) || !(mz instanceof Number)) {
+                throw new IOException("export playerMotX/playerMotY/playerMotZ malformed");
+            }
+            List<Object> mot = (List<Object>) player.get("Motion");
+            mot.set(0, Double.valueOf(((Number) mx).doubleValue()));
+            mot.set(1, Double.valueOf(((Number) my).doubleValue()));
+            mot.set(2, Double.valueOf(((Number) mz).doubleValue()));
+        }
+        Object yaw = export.get("playerYaw");
+        Object pitch = export.get("playerPitch");
+        if (yaw != null || pitch != null) {
+            if (!(yaw instanceof Number) || !(pitch instanceof Number)) {
+                throw new IOException("export playerYaw/playerPitch malformed");
+            }
+            List<Object> rot = (List<Object>) player.get("Rotation");
+            rot.set(0, Float.valueOf(((Number) yaw).floatValue()));
+            rot.set(1, Float.valueOf(((Number) pitch).floatValue()));
+        }
+        Object health = export.get("playerHealth");
+        if (health != null) {
+            if (!(health instanceof Number)) {
+                throw new IOException("export playerHealth malformed: " + health);
+            }
+            player.put("Health", Short.valueOf((short) ((Number) health).intValue()));
+        }
+    }
+
+    /** [L-48k] export.entities 元素→0415 chunk Entities compound（键形取证见
+     *  案卷 era-save-entity-player-forensics）：id/Pos(List&lt;Double&gt;)/Motion/
+     *  Rotation(List&lt;Float&gt;)/FallDistance(F)/Fire(S)/Air(S=300)；
+     *  health 在位=living 增量 Health(S)+HurtTime/DeathTime/AttackTime(S=0)，
+     *  缺省=非 living（tnt）无四键。 */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> entityCompound(Object o) throws IOException {
+        if (!(o instanceof Map)) {
+            throw new IOException("export entities element not an object: " + o);
+        }
+        Map<String, Object> e = (Map<String, Object>) o;
+        String id = reqStr(e, "kind");
+        List<Object> pos = new ArrayList<Object>();
+        pos.add(Double.valueOf(reqNum(e, "x")));
+        pos.add(Double.valueOf(reqNum(e, "y")));
+        pos.add(Double.valueOf(reqNum(e, "z")));
+        List<Object> mot = new ArrayList<Object>();
+        mot.add(Double.valueOf(reqNum(e, "mx")));
+        mot.add(Double.valueOf(reqNum(e, "my")));
+        mot.add(Double.valueOf(reqNum(e, "mz")));
+        List<Object> rot = new ArrayList<Object>();
+        rot.add(Float.valueOf((float) reqNum(e, "yaw")));
+        rot.add(Float.valueOf((float) reqNum(e, "pitch")));
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("id", id);
+        p.put("Pos", pos);
+        p.put("Motion", mot);
+        p.put("Rotation", rot);
+        p.put("FallDistance", Float.valueOf(0));
+        p.put("Fire", Short.valueOf((short) 0));
+        p.put("Air", Short.valueOf((short) 300));
+        Object health = e.get("health");
+        if (health != null) {
+            if (!(health instanceof Number)) {
+                throw new IOException("export entity health malformed: " + health);
+            }
+            p.put("Health", Short.valueOf((short) ((Number) health).intValue()));
+            p.put("HurtTime", Short.valueOf((short) 0));
+            p.put("DeathTime", Short.valueOf((short) 0));
+            p.put("AttackTime", Short.valueOf((short) 0));
+        }
+        return p;
+    }
+
+    private static double reqNum(Map<String, Object> m, String k) throws IOException {
+        Object v = m.get(k);
+        if (!(v instanceof Number)) {
+            throw new IOException("export entity missing/invalid " + k);
+        }
+        return ((Number) v).doubleValue();
+    }
+
+    /** chunk 坐标→桶键（与 WorldOps.packChunk 同构：高 32=x，低 32=z）。 */
+    private static long chunkKey(int cx, int cz) {
+        return (((long) cx) << 32) | (cz & 0xffffffffL);
+    }
+
+    /** Java 6 兼容 floorDiv（Math.floorDiv=8+）。 */
+    static int floorDiv(int a, int b) {
+        int q = a / b;
+        if ((a ^ b) < 0 && q * b != a) {
+            q--;
+        }
+        return q;
     }
 
     // ---- RLE 解码（ChunkExport.rle 逆腿：`val:count|val:count`） ----

@@ -31,6 +31,8 @@
                 "posZF":  "i",
                 "setPosRotDesc":  "(DDDFF)V",
                 "setPosRotM":  "b",
+                "widthF":  "v",
+                "heightF":  "w",
                 "yawF":  "m"
             },
     "mobs":  {
@@ -50,7 +52,14 @@
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY",
                   "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                   "GUI_SCREEN":  "net/minecraft/client/c/e|e_|()V|17|1|ENTRY",
-                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE"
+                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
+                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "PIG_CTOR":  "net/minecraft/a/c/b/c|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a",
+                  "SHEEP_CTOR":  "net/minecraft/a/c/b/b|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a",
+                  "SPIDER_CTOR":  "net/minecraft/a/c/a/b|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "SKELETON_CTOR":  "net/minecraft/a/c/a/c|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "CREEPER_CTOR":  "net/minecraft/a/c/a/d|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "ZOMBIE_CTOR":  "net/minecraft/a/c/a/f|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
               },
-    "provenance":  "L-35 img: World=a.a.e pos g/h/i mot j/k/l yaw m/n healthF=W entityTypeM=o RUN_TICK f@1397; triple-dead zero=§25; leaf anchors bow/fuse/sheep/pig; L-40 @6eea; L-44 HUD f/n/w/d hook c.l; L-46 saveexp map k/h ch a key a/b time c spawn fgh; L-48c gui e_/a(r)R"
+    "provenance":  "L-35 img: World=a.a.e pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1397; triple-dead zero=§25; leaf bow/fuse/sheep/pig; L-40 @6eea; L-44 HUD f/n/w/d c.l; L-46 saveexp k/h a/b c fgh; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50"
 }

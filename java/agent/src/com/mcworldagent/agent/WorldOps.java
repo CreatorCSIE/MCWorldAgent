@@ -246,6 +246,27 @@ public final class WorldOps {
     // IInventory 三方法**按 TE 类名缓存**（chest/furnace 异类 Method 对象不通用——无头首跑实锤）：
     // 值={size()I, get(I)Lk;, set(I,Lk;)V}
     private static final Map<String, Method[]> TE_METHODS = new HashMap<String, Method[]>();
+    // [L-48k] saveExport 实体腿反查表（账本 §50）：类 FQCN→0413 存档 id 串
+    // （MOB_CLASSES 反查+id 表；mob/monster=抽象 kind 不入表——实例类恒为叶）。
+    private static final Map<String, String> ENTITY_ID_BY_CLASS = new HashMap<String, String>();
+    static {
+        Map<String, String> ids = new HashMap<String, String>();
+        ids.put("pig", "Pig");
+        ids.put("sheep", "Sheep");
+        ids.put("spider", "Spider");
+        ids.put("skeleton", "Skeleton");
+        ids.put("creeper", "Creeper");
+        ids.put("zombie", "Zombie");
+        ids.put("giant", "Giant");
+        ids.put("tnt", "PrimedTnt");
+        for (Map.Entry<String, String> e : MOB_CLASSES.entrySet()) {
+            String id = ids.get(e.getKey());
+            if (id != null) {
+                ENTITY_ID_BY_CLASS.put(e.getValue(), id);
+            }
+        }
+    }
+
     // 零取证五 op 批惰性缓存（entitylist 成员 per-instance 解析不入缓存，见方法注释）
     private static volatile Method entityListM;   // World i()/j()List
     private static volatile Method entityListLookup; // EntityList 静态 a(Entity)String（null=槽未钉）
@@ -1209,9 +1230,47 @@ public final class WorldOps {
         } else {
             ent = ctor.newInstance(world);
         }
+        applyResurrectedCtorState(world, kind, ent); // [L-48k] 复活件手置（见注）
         invokeSetPosRot(ent, x + 0.5, y, z + 0.5, 0f, 0f); // 档位二参长适配
         spawnEntity.invoke(world, ent);
         return "spawned " + kind + " at " + x + "," + y + "," + z;
+    }
+
+    // [L-48k] NEW_CTOR 复活件手置表（账本 §50，用户判决③）：合成构造器=四指令
+    // 只调 super，叶类构造体内 width/height/heartsLife 赋值全失——按活体锚补置。
+    // 锚源=本批 javap 0316 实锤 + 姊妹案卷 §19 giant 活体锚（字段字母 v=width/
+    // w=height 六件恒，0227/0313/0316 javap 全核；heartsLife=EntityLiving healthF）。
+    // skeleton/creeper/zombie=链默认(0.6/1.8, W=20)无置；giant 只补 W=200
+    // （修 §25/§30"Giant noctor h=20"缺口）。门控=激活钩组含对应 CTOR 键
+    // （HookTargets.hasHookId 统一覆盖硬编码组与 JSON 组）；0227/0313 六叶
+    // spawn 值腿待工程二接通，本批=机制就位。手置失败静默（best-effort，
+    // 不炸 spawn 主腿）。
+    private static final Map<String, float[]> RESURRECT_WH = new HashMap<String, float[]>();
+    static {
+        RESURRECT_WH.put("pig", new float[]{0.9f, 0.9f});
+        RESURRECT_WH.put("sheep", new float[]{0.9f, 1.3f});
+        RESURRECT_WH.put("spider", new float[]{1.4f, 0.9f});
+    }
+
+    private static void applyResurrectedCtorState(Object world, String kind, Object ent) {
+        float[] wh = RESURRECT_WH.get(kind);
+        if (wh != null && HookTargets.hasHookId(kind + "-ctor")
+                && T.widthF != null && T.heightF != null) {
+            try {
+                Class<?> ec = ent.getClass();
+                ec.getField(T.widthF).setFloat(ent, wh[0]);
+                ec.getField(T.heightF).setFloat(ent, wh[1]);
+            } catch (Exception ignore) {
+                // 字段面不可达=不手置（宁缺勿错值）
+            }
+        }
+        if ("giant".equals(kind) && HookTargets.hasHookId(HookTargets.GIANT_CTOR)) {
+            try {
+                healthField(world, ent).setInt(ent, 200);
+            } catch (Exception ignore) {
+                // health 面不可达=保持链默认
+            }
+        }
     }
 
     /**
@@ -1620,6 +1679,41 @@ public final class WorldOps {
 
     private static String fmt1(double v) {
         return String.valueOf(Math.round(v * 10.0) / 10.0);
+    }
+
+    // [L-48k] NBT List→定长数值数组双容腿（saveimport Data.Player 读侧，判决①：
+    // 自家写=Double/Float 元素，手制件 Float/Double 混形亦读；形制不符=null=视同无键）。
+
+    private static double[] numTriple(Object o) {
+        if (!(o instanceof java.util.List) || ((java.util.List<?>) o).size() != 3) {
+            return null;
+        }
+        java.util.List<?> l = (java.util.List<?>) o;
+        double[] out = new double[3];
+        for (int i = 0; i < 3; i++) {
+            Object e = l.get(i);
+            if (!(e instanceof Number)) {
+                return null;
+            }
+            out[i] = ((Number) e).doubleValue();
+        }
+        return out;
+    }
+
+    private static float[] numPair(Object o) {
+        if (!(o instanceof java.util.List) || ((java.util.List<?>) o).size() != 2) {
+            return null;
+        }
+        java.util.List<?> l = (java.util.List<?>) o;
+        float[] out = new float[2];
+        for (int i = 0; i < 2; i++) {
+            Object e = l.get(i);
+            if (!(e instanceof Number)) {
+                return null;
+            }
+            out[i] = ((Number) e).floatValue();
+        }
+        return out;
     }
 
     /**
@@ -2810,9 +2904,109 @@ public final class WorldOps {
                             .append(",\"playerY\":").append(py)
                             .append(",\"playerZ\":").append(pz);
                 }
+                // [L-48k] 玩家姿态/生命捕获腿（账本 §50，Data.Player 覆盖值源）：
+                // 静默跳过纪律同 playerX——字段未解析=无键（SaveAssemble 回退
+                // spawn 合成=旧行为）；非有限值=跳过（JSON 不产 NaN/Infinity）。
+                if (eMotX != null && eMotY != null && eMotZ != null) {
+                    double mx = getDoubleV(eMotX, p);
+                    double my = getDoubleV(eMotY, p);
+                    double mz = getDoubleV(eMotZ, p);
+                    if (Double.isFinite(mx) && Double.isFinite(my) && Double.isFinite(mz)) {
+                        sb.append(",\"playerMotX\":").append(mx)
+                                .append(",\"playerMotY\":").append(my)
+                                .append(",\"playerMotZ\":").append(mz);
+                    }
+                }
+                if (eYaw != null && ePitch != null) {
+                    float yaw = eYaw.getFloat(p);
+                    float pitch = ePitch.getFloat(p);
+                    if (Float.isFinite(yaw) && Float.isFinite(pitch)) {
+                        sb.append(",\"playerYaw\":").append(yaw)
+                                .append(",\"playerPitch\":").append(pitch);
+                    }
+                }
+                try {
+                    sb.append(",\"playerHealth\":").append(healthField(world, p).getInt(p));
+                } catch (Exception ignored) {
+                    // health 面不可达=无键（读侧回退 Health=20 合成值）
+                }
             }
         } catch (Exception ignore) {
             // 玩家面不可用=旧行为（无键）
+        }
+        // [L-48k] 实体捕获腿（账本 §50，用户判决②）：0316+ M_ENTITY_LIST 已钉才有
+        // entities 键；0227/0313 天然未钉=无键→SaveAssemble 只写空 Entities 占位。
+        // per-instance 解析纪律同 entitylist（假类缓存坑）；跳过 worldPlayer 实例
+        // （玩家走 Data.Player 腿）；未知类/字段不可达/非有限值=跳过计数。
+        StringBuilder entSb = new StringBuilder();
+        int entSkipped = 0;
+        if (M_ENTITY_LIST != null) {
+            try {
+                Method elm = entityListM;
+                if (elm == null) {
+                    elm = world.getClass().getMethod(M_ENTITY_LIST);
+                    entityListM = elm;
+                }
+                List<?> es = (List<?>) elm.invoke(world);
+                Object pl = null;
+                try {
+                    pl = worldPlayer(world);
+                } catch (Exception ignore) {
+                }
+                Class<?> living = livingClass(world);
+                for (Object e : es) {
+                    if (e == pl) {
+                        continue;
+                    }
+                    Class<?> ec = e.getClass();
+                    String id = ENTITY_ID_BY_CLASS.get(ec.getName());
+                    if (id == null) {
+                        entSkipped++;
+                        continue;
+                    }
+                    try {
+                        double ex = ec.getField(E_POS_X).getDouble(e);
+                        double ey = ec.getField(E_POS_Y).getDouble(e);
+                        double ez = ec.getField(E_POS_Z).getDouble(e);
+                        double emx = ec.getField(E_MOT_X).getDouble(e);
+                        double emy = ec.getField(E_MOT_Y).getDouble(e);
+                        double emz = ec.getField(E_MOT_Z).getDouble(e);
+                        float eyaw = ec.getField(E_YAW).getFloat(e);
+                        float epitch = ec.getField(E_PITCH).getFloat(e);
+                        if (!(Double.isFinite(ex) && Double.isFinite(ey) && Double.isFinite(ez)
+                                && Double.isFinite(emx) && Double.isFinite(emy) && Double.isFinite(emz))) {
+                            entSkipped++;
+                            continue;
+                        }
+                        if (entSb.length() > 0) {
+                            entSb.append(',');
+                        }
+                        entSb.append("{\"kind\":\"").append(id)
+                                .append("\",\"x\":").append(ex)
+                                .append(",\"y\":").append(ey)
+                                .append(",\"z\":").append(ez)
+                                .append(",\"mx\":").append(emx)
+                                .append(",\"my\":").append(emy)
+                                .append(",\"mz\":").append(emz)
+                                .append(",\"yaw\":").append(eyaw)
+                                .append(",\"pitch\":").append(epitch);
+                        if (living != null && living.isInstance(e)) {
+                            try {
+                                entSb.append(",\"health\":")
+                                        .append(healthField(world, e).getInt(e));
+                            } catch (Exception ignored) {
+                                // health 面 miss=省略键（读侧按非 living 形制）
+                            }
+                        }
+                        entSb.append('}');
+                    } catch (Exception ignore) {
+                        entSkipped++;
+                    }
+                }
+            } catch (Exception ignore) {
+                entSb.setLength(0); // 实体面调用失败=无键（旧 export 形制兼容）
+                entSkipped = 0;
+            }
         }
         Set<Long> emitted = new HashSet<Long>();
         int conflicts = 0;
@@ -2964,6 +3158,14 @@ public final class WorldOps {
                 sb.append(ns.seeds[i]);
             }
             sb.append(']').append(",\"streamOrigin\":\"").append(ns.origin).append('"');
+        }
+        // [L-48k] 实体捕获段（SaveAssemble 按 floorDiv 分桶进 chunk Entities；
+        // entitiesSkipped=未知类/字段不可达计数账）
+        if (entSb.length() > 0) {
+            sb.append(",\"entities\":[").append(entSb).append(']');
+        }
+        if (entSkipped > 0) {
+            sb.append(",\"entitiesSkipped\":").append(entSkipped);
         }
         sb.append(",\"dirtyMissing\":[");
         boolean fmiss = true;
@@ -3171,8 +3373,12 @@ public final class WorldOps {
         long seed = 0;
         int streamsReplayed = 0;
         // [L-48g] 玩家坐标回灌账（Data.MCA.PlayerPos=List<Double> x3，SaveAssemble 同形）
+        // [L-48k] 升级为 Data.Player 优先（0415 形，判决①）：Motion/Rotation/Health
+        // 一并回灌；无 Player 件回退 PlayerPos 旧档腿（L-48g 行为逐字保留）。
         boolean hasPlayerPos = false;
         double ppx = 0, ppy = 0, ppz = 0;
+        float ppYaw = 0, ppPitch = 0;
+        Integer ppHealth = null;
         File ld = new File(dir, "level.dat");
         if (ld.isFile()) {
             NbtCodec.Root r = NbtCodec.readGz(readAll(ld));
@@ -3192,6 +3398,30 @@ public final class WorldOps {
                     sz = ((Number) data.get("SpawnZ")).intValue();
                     setSpawn(world, sx, sy, sz);
                 }
+                // [L-48k] Data.Player 优先读腿（0415 形，判决①）：Pos/Motion/Rotation
+                // 元素 Number 双容（自家写=Double/Float，手制件 Float/Double 混形亦读）；
+                // Health→ppHealth 直写账；Player 缺/Pos 形制不符=落 MCA.PlayerPos
+                // 回退腿（L-48g 旧档行为零变化）。
+                Object plC = data.get("Player");
+                if (plC instanceof Map) {
+                    Map<?, ?> pm = (Map<?, ?>) plC;
+                    double[] pos = numTriple(pm.get("Pos"));
+                    if (pos != null) {
+                        ppx = pos[0];
+                        ppy = pos[1];
+                        ppz = pos[2];
+                        hasPlayerPos = true;
+                        float[] rot = numPair(pm.get("Rotation"));
+                        if (rot != null) {
+                            ppYaw = rot[0];
+                            ppPitch = rot[1];
+                        }
+                        Object hp = pm.get("Health");
+                        if (hp instanceof Number) {
+                            ppHealth = Integer.valueOf(((Number) hp).intValue());
+                        }
+                    }
+                }
                 // [L-48b] 噪声种子腿：MCA 扩展段重放（账本 §39⑩ 实施设计）——
                 // 装闸前对裸 LOSG 换 Perlin 数组元素，未落盘区块再生=旧会话逐位。
                 // 无 MCA 段（L-46/47 时代组装件/手工档）=静默跳过，只保记账回显。
@@ -3201,8 +3431,10 @@ public final class WorldOps {
                     // [L-48g] PlayerPos 独立读腿（SaveAssemble 同形=List<Double> x3；
                     // 手制件 List<Long> 亦 Number 兼容）：先于噪声段读，形制不符=
                     // 视同无键静默跳过（旧档零 PlayerPos=旧行为）。
+                    // [L-48k] 降级为回退腿：Data.Player 优先读命中=不再覆盖。
                     Object pp = mm.get("PlayerPos");
-                    if (pp instanceof java.util.List && ((java.util.List<?>) pp).size() == 3) {
+                    if (!hasPlayerPos && pp instanceof java.util.List
+                            && ((java.util.List<?>) pp).size() == 3) {
                         java.util.List<?> pl = (java.util.List<?>) pp;
                         Object ox = pl.get(0), oy = pl.get(1), oz = pl.get(2);
                         if (ox instanceof Number && oy instanceof Number && oz instanceof Number) {
@@ -3262,8 +3494,10 @@ public final class WorldOps {
         }
         // [L-48g] 玩家坐标回灌腿：排在 spawn 回灌与 Proxy 换装主腿之后——失败
         // 只记账进 detail，不得炸掉换装会话（旧档无 PlayerPos=hasPlayerPos false
-        // 静默跳过）。旋转腿挂账：yaw/pitch 字段未逐版钉，坐标先回，0.0F 占位
-        // （invokeSetPosRot 档位二自适配 5 参透传/3 参不含旋转）。
+        // 静默跳过）。[L-48k] 旋转/生命腿接通：Data.Player 优先读带 Rotation/Health
+        // （MCA.PlayerPos 回退件=0.0F 占位同旧行为）；Health 直写 healthField
+        // （sethealth 同通路，绕过治疗钳制）。invokeSetPosRot 档位二自适配
+        // 5 参透传/3 参不含旋转。
         String playerLeg = null;
         if (hasPlayerPos) {
             try {
@@ -3273,7 +3507,14 @@ public final class WorldOps {
                 } else if (setPosRot == null || ePosX == null || ePosY == null || ePosZ == null) {
                     playerLeg = "skipped tp-face-unresolved";
                 } else {
-                    invokeSetPosRot(p, ppx, ppy, ppz, 0.0F, 0.0F);
+                    invokeSetPosRot(p, ppx, ppy, ppz, ppYaw, ppPitch);
+                    if (ppHealth != null) {
+                        try {
+                            healthField(world, p).setInt(p, ppHealth.intValue());
+                        } catch (Exception ignored) {
+                            // health 面不可达=保持现值（坐标/旋转回灌不受连坐）
+                        }
+                    }
                     playerLeg = "ok";
                 }
             } catch (Exception e) {

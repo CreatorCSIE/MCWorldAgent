@@ -41,6 +41,8 @@
                 "setPosRotM":  "b",
                 "setBlockM":  "b",
                 "writeYMax":  126,
+                "widthF":  "v",
+                "heightF":  "w",
                 "yawF":  "m"
             },
     "mobs":  {
@@ -60,7 +62,14 @@
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|ENTRY",
                   "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                   "GUI_SCREEN":  "net/minecraft/client/c/e|e_|()V|17|1|ENTRY",
-                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE"
+                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
+                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "PIG_CTOR":  "net/minecraft/a/c/b/c|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a",
+                  "SHEEP_CTOR":  "net/minecraft/a/c/b/b|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a",
+                  "SPIDER_CTOR":  "net/minecraft/a/c/a/b|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "SKELETON_CTOR":  "net/minecraft/a/c/a/c|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "CREEPER_CTOR":  "net/minecraft/a/c/a/d|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "ZOMBIE_CTOR":  "net/minecraft/a/c/a/f|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
               },
-    "provenance":  "L-35 image: World=a.a.f pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RUN_TICK f@1411; zero=§25; leaf=0227; L-40 a.a.f@b4dad; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d hook c.l; L-46 saveexp q/j fgh ch a cde f hi isAt nib a; L-48c gui e_/a(r)R"
+    "provenance":  "L-35 img: World=a.a.f pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1411; zero=§25; leaf=0227; L-40 @b4dad; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d c.l; L-46 saveexp q/j fgh ch a cde f hi isAt nib a; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50"
 }

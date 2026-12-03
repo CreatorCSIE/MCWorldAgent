@@ -537,7 +537,10 @@ public class StorageTest {
                 .equals(blRle), "blockLight 往返全等");
         ok(back.contains("\"heightMap\":[" + hm + "]"), "heightMap 往返全等");
         ok(back.contains("\"tileEntities\":[]"), "TileEntities 空表");
-        // 0227 腿：export 无四键 → 散件只写四键（0327 读侧 isEmpty/ifnull 兜底再生成，§39）
+        // 0227 腿：export 无四键 → 散件写 xPos/zPos/LastUpdate/Blocks 四键
+        // +Entities/TileEntities 空占位六键（[L-48k] 判决②：0415 键形留位不写值——
+        // EntityMap 属 Indev 遗留非 0316+ 语义，实体值腿整体移交工程二）。
+        // 余键省略=0327 读侧 isEmpty/ifnull 兜底再生成（§39），勿写垃圾值。
         File dir2 = new File(System.getProperty("java.io.tmpdir"),
                 "mcaut\\saveasm227-" + System.currentTimeMillis());
         String export227 = "{\"versionId\":\"inf-20100227\",\"time\":42,\"spawnX\":0,\"spawnY\":64,"
@@ -547,12 +550,16 @@ public class StorageTest {
         Map<String, Object> root227 = NbtReader.readGz(java.nio.file.Files.readAllBytes(
                 new File(dir2, "1/2/c.1.2.dat").toPath()));
         Map<?, ?> lv227 = (Map<?, ?>) root227.get("Level");
-        ok(lv227 != null && lv227.size() == 4 && lv227.containsKey("Blocks")
+        ok(lv227 != null && lv227.size() == 6 && lv227.containsKey("Blocks")
                 && lv227.containsKey("xPos") && lv227.containsKey("zPos")
                 && lv227.containsKey("LastUpdate")
                 && !lv227.containsKey("Data") && !lv227.containsKey("SkyLight")
-                && !lv227.containsKey("BlockLight") && !lv227.containsKey("HeightMap")
-                && !lv227.containsKey("TileEntities"), "0227 四键模板");
+                && !lv227.containsKey("BlockLight") && !lv227.containsKey("HeightMap"),
+                "0227 四键+占位六键模板");
+        ok(lv227.get("Entities") instanceof List && ((List<?>) lv227.get("Entities")).isEmpty()
+                && lv227.get("TileEntities") instanceof List
+                && ((List<?>) lv227.get("TileEntities")).isEmpty(),
+                "0227 空 Entities+TileEntities 键位占位（判决②）");
         // [L-48b] 负腿：export 无 streams → level.dat 不写 MCA（L-46/47 组装件零变化）
         Map<String, Object> lvl227 = (Map<String, Object>) NbtReader.readGz(
                 java.nio.file.Files.readAllBytes(new File(dir2, "level.dat").toPath()));
@@ -591,6 +598,99 @@ public class StorageTest {
         deleteTree(dir3);
     }
 
+    // ---- [L-48k] 实体分桶/Player 捕获覆盖（账本 §50，判决①②③写侧腿） ----
+
+    void testSaveAssembleEntities() throws Exception {
+        File dir = new File(System.getProperty("java.io.tmpdir"),
+                "mcaut\\saveasme-" + System.currentTimeMillis());
+        int idx = ChunkExport.blockIndex(1, 64, 2);
+        String blocksRle = "0:" + idx + "|4:1|0:" + (ChunkExport.BLOCKS_LEN - idx - 1);
+        // chunk (10,−28) 覆盖 x∈[160,176) z∈[−448,−432)；Sheep 落 (0,0) 未导出件=丢弃计数
+        String export = "{\"versionId\":\"inf-20100316\",\"time\":500,\"spawnX\":8,\"spawnY\":64,"
+                + "\"spawnZ\":8,\"chunks\":[{\"x\":10,\"z\":-28,\"blocks\":\"" + blocksRle
+                + "\"}],\"loaded\":1,"
+                + "\"entities\":["
+                + "{\"kind\":\"Pig\",\"x\":165.5,\"y\":64.25,\"z\":-440.5,\"mx\":0.1,\"my\":-0.2,"
+                + "\"mz\":0.3,\"yaw\":90.5,\"pitch\":-12.25,\"health\":10},"
+                + "{\"kind\":\"PrimedTnt\",\"x\":161.0,\"y\":65.0,\"z\":-447.0,\"mx\":0.0,\"my\":0.0,"
+                + "\"mz\":0.0,\"yaw\":0.0,\"pitch\":0.0},"
+                + "{\"kind\":\"Sheep\",\"x\":5.5,\"y\":70.0,\"z\":5.5,\"mx\":0.0,\"my\":0.0,"
+                + "\"mz\":0.0,\"yaw\":0.0,\"pitch\":0.0,\"health\":8}],"
+                + "\"playerX\":165.5,\"playerY\":64.25,\"playerZ\":-440.5,"
+                + "\"playerMotX\":0.5,\"playerMotY\":-0.75,\"playerMotZ\":1.25,"
+                + "\"playerYaw\":123.5,\"playerPitch\":-45.25,\"playerHealth\":16,"
+                + "\"dirtyMissing\":[]}";
+        SaveAssemble.assemble(dir, SaveAssemble.parse(export), 9L);
+        Map<String, Object> root = NbtReader.readGz(java.nio.file.Files.readAllBytes(
+                new File(dir, "a/10/c.a.-s.dat").toPath()));
+        Map<?, ?> lv = (Map<?, ?>) root.get("Level");
+        // ① Entities 分桶（0415 键形）：pig(living 11 键)+tnt(非 living 7 键)入桶，
+        // Sheep 件不在导出=stdout 丢弃计数，不落盘
+        List<?> ents = (List<?>) lv.get("Entities");
+        ok(ents != null && ents.size() == 2, "Entities 分桶=2（丢弃腿不落盘）");
+        Map<?, ?> pig = (Map<?, ?>) ents.get(0);
+        ok("Pig".equals(pig.get("id")), "pig id 串");
+        List<?> pos = (List<?>) pig.get("Pos");
+        ok(pos.size() == 3 && pos.get(0) instanceof Double
+                && ((Double) pos.get(0)) == 165.5 && ((Double) pos.get(2)) == -440.5,
+                "Pos=List<Double> 键形");
+        List<?> mot = (List<?>) pig.get("Motion");
+        ok(mot.get(0) instanceof Double && ((Double) mot.get(0)) == 0.1
+                && ((Double) mot.get(2)) == 0.3, "Motion=List<Double>");
+        List<?> rot = (List<?>) pig.get("Rotation");
+        ok(rot.get(0) instanceof Float && ((Float) rot.get(0)) == 90.5f
+                && ((Float) rot.get(1)) == -12.25f, "Rotation=List<Float>");
+        ok(pig.get("FallDistance") instanceof Float && ((Float) pig.get("FallDistance")) == 0f
+                && pig.get("Fire") instanceof Short && ((Short) pig.get("Fire")) == 0
+                && ((Short) pig.get("Air")) == 300, "FallDistance/Fire/Air 键形");
+        ok(pig.get("Health") instanceof Short && ((Short) pig.get("Health")) == 10
+                && ((Short) pig.get("HurtTime")) == 0 && ((Short) pig.get("DeathTime")) == 0
+                && ((Short) pig.get("AttackTime")) == 0, "living 增量 Health 四键");
+        Map<?, ?> tnt = (Map<?, ?>) ents.get(1);
+        ok(!tnt.containsKey("Health") && !tnt.containsKey("HurtTime")
+                && !tnt.containsKey("DeathTime") && !tnt.containsKey("AttackTime"),
+                "非 living（tnt）无 Health 四键");
+        ok(lv.get("TileEntities") instanceof List && ((List<?>) lv.get("TileEntities")).isEmpty(),
+                "full 件 TileEntities 空表（键序 Entities 后）");
+        // ③ Player 捕获覆盖（判决①）：13 键形制不变，Motion/Rotation/Health=捕获值
+        Map<String, Object> lvl = (Map<String, Object>) NbtReader.readGz(
+                java.nio.file.Files.readAllBytes(new File(dir, "level.dat").toPath()));
+        Map<?, ?> pl = (Map<?, ?>) ((Map<?, ?>) lvl.get("Data")).get("Player");
+        ok(pl.size() == 13 && "LocalPlayer".equals(pl.get("id")), "Player 13 键（覆盖不加键）");
+        List<?> ppos = (List<?>) pl.get("Pos");
+        ok(((Double) ppos.get(0)) == 165.5 && ((Double) ppos.get(1)) == 64.25,
+                "Pos=playerX/Y 捕获值");
+        List<?> pmot = (List<?>) pl.get("Motion");
+        ok(((Double) pmot.get(0)) == 0.5 && ((Double) pmot.get(1)) == -0.75
+                && ((Double) pmot.get(2)) == 1.25, "Motion=playerMot* 覆盖");
+        List<?> prot = (List<?>) pl.get("Rotation");
+        ok(prot.get(0) instanceof Float && ((Float) prot.get(0)) == 123.5f
+                && ((Float) prot.get(1)) == -45.25f, "Rotation=playerYaw/Pitch 覆盖（Float 形制）");
+        ok(pl.get("Health") instanceof Short && ((Short) pl.get("Health")) == 16,
+                "Health=playerHealth 覆盖");
+        // 响亮拒腿：entities 元素缺 kind / playerMot 半套=IOException
+        boolean threw = false;
+        try {
+            SaveAssemble.assemble(new File(dir, "x"), SaveAssemble.parse(
+                    "{\"time\":0,\"spawnX\":0,\"spawnY\":64,\"spawnZ\":0,\"chunks\":[],"
+                            + "\"entities\":[{\"x\":1.0,\"y\":2.0,\"z\":3.0,\"mx\":0.0,\"my\":0.0,"
+                            + "\"mz\":0.0,\"yaw\":0.0,\"pitch\":0.0}]}"), 1L);
+        } catch (java.io.IOException e) {
+            threw = true;
+        }
+        ok(threw, "entities 元素缺 kind 响亮拒");
+        threw = false;
+        try {
+            SaveAssemble.assemble(new File(dir, "y"), SaveAssemble.parse(
+                    "{\"time\":0,\"spawnX\":0,\"spawnY\":64,\"spawnZ\":0,\"chunks\":[],"
+                            + "\"playerMotX\":0.5}"), 1L);
+        } catch (java.io.IOException e) {
+            threw = true;
+        }
+        ok(threw, "playerMot 半套响亮拒");
+        deleteTree(dir);
+    }
+
     public static void main(String[] args) throws Exception {
         StorageTest t = new StorageTest();
         t.testAllTagTypes();
@@ -605,6 +705,7 @@ public class StorageTest {
         t.testWriterRealLevelDat();
         t.testRegionWriterRoundtrip();
         t.testSaveAssembleRoundtrip();
+        t.testSaveAssembleEntities();
         System.out.println("TOTAL pass=" + pass + " fail=" + fail);
         if (fail > 0) {
             System.exit(1);

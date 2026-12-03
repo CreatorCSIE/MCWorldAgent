@@ -248,10 +248,10 @@ public final class FingerprintLoader {
             for (Map.Entry<String, Object> e : hooks.entrySet()) {
                 String v = (String) e.getValue();
                 String[] p0 = v == null ? new String[0] : v.split("\\|", -1);
-                // GIANT_CTOR 例外七元组（末位=superOwner，NEW_CTOR 补构造器面，
-                // 0413/0414 mob 叶类构造器复缺窗口=0327 resurrect 配方运行时化）；
-                // 其余钩一律六元组。
-                boolean seven = p0.length == 7 && "GIANT_CTOR".equals(e.getKey())
+                // NEW_CTOR 七元组白名单（末位=superOwner，补构造器面，
+                // GIANT_CTOR 0327 resurrect 配方运行时化 + [L-48k] 六叶 0227/0313
+                // mob 叶构造器复缺窗口，账本 §50）；其余钩一律六元组。
+                boolean seven = p0.length == 7 && HookTargets.isSevenCtorKey(e.getKey())
                         && "NEW_CTOR".equals(p0[5]);
                 if (v == null || (p0.length != 6 && !seven)) {
                     throw new IllegalArgumentException("hook '" + e.getKey()

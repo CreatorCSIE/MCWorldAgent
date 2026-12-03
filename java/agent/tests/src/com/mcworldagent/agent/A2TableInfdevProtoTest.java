@@ -18,7 +18,8 @@ package com.mcworldagent.agent;
  * 4. hooks 双钩（RUN_TICK=client/d f()V access2 run@1397/1411 调用位实锤；
  *    LOAD_WORLD=client/d a(World)V access 0x11，World 字母断代 e→f）；
  * 5. mobs 10 键（8 叶+kind，串锚 bow/fuse/sheep/pig/smoke+spider a()Entity 定名；
- *    giant a.c.a.a 无构造器=GIANT_CTOR 不挂，spawn 门缺位补构造器无意义）；
+ *    [L-48k] 翻案：叶构造器复缺=NEW_CTOR 复活面挂七钩（GIANT+六叶，判决③），
+ *    spawn 值腿仍 §25 三重死（spawnEntityM null）待工程二接通）；
  * 6. 跨组隔离+基线不回退（0327 硬编码优先）。
  */
 public class A2TableInfdevProtoTest {
@@ -118,9 +119,31 @@ public class A2TableInfdevProtoTest {
             eq(id + " hud chain", "f/n/w/d", t.hudPlayerF + "/" + t.hudFontF + "/"
                     + t.hudSettingsF + "/" + t.hudDebugGateF);
             ok(t.hudXyzPaint == null, id + " hudXyzPaint null=draw");
-            // hooks 三钩（RUN_TICK+LOAD_WORLD+HUD_RENDER；无 SAVE/GIANT_CTOR=判决缺位，§25/§27 同型）
+            // hooks 三钩（RUN_TICK+LOAD_WORLD+HUD_RENDER；无 SAVE=判决缺位，§25/§27 同型）
             // [L-48c] +GUI_SCREEN+GUI_ACTION（0227 c.e 形制实锤 jar 在盘）
-            eq(id + " hookSpecs size", Integer.valueOf(5), Integer.valueOf(t.hookSpecs.size()));
+            // [L-48k] +七 CTOR（GIANT_CTOR+六叶 NEW_CTOR 补钉，判决③随本批；
+            // desc=该件 World 字母，superOwner pig/sheep→Animal a.c.b.a、
+            // 余五→Monster a.c.a.e；0316 同配方先例 inf-20100316.json L64）
+            eq(id + " hookSpecs size", Integer.valueOf(12), Integer.valueOf(t.hookSpecs.size()));
+            String ctorTail = "|<init>|(Lnet/minecraft/a/a/" + r[3]
+                    + ";)V|1|0|NEW_CTOR|";
+            eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a" + ctorTail + "net/minecraft/a/c/a/e",
+                    t.hookSpecs.get("GIANT_CTOR"));
+            eq(id + " PIG_CTOR", "net/minecraft/a/c/b/c" + ctorTail + "net/minecraft/a/c/b/a",
+                    t.hookSpecs.get("PIG_CTOR"));
+            eq(id + " SHEEP_CTOR", "net/minecraft/a/c/b/b" + ctorTail + "net/minecraft/a/c/b/a",
+                    t.hookSpecs.get("SHEEP_CTOR"));
+            eq(id + " SPIDER_CTOR", "net/minecraft/a/c/a/b" + ctorTail + "net/minecraft/a/c/a/e",
+                    t.hookSpecs.get("SPIDER_CTOR"));
+            eq(id + " SKELETON_CTOR", "net/minecraft/a/c/a/c" + ctorTail + "net/minecraft/a/c/a/e",
+                    t.hookSpecs.get("SKELETON_CTOR"));
+            eq(id + " CREEPER_CTOR", "net/minecraft/a/c/a/d" + ctorTail + "net/minecraft/a/c/a/e",
+                    t.hookSpecs.get("CREEPER_CTOR"));
+            eq(id + " ZOMBIE_CTOR", "net/minecraft/a/c/a/f" + ctorTail + "net/minecraft/a/c/a/e",
+                    t.hookSpecs.get("ZOMBIE_CTOR"));
+            // [L-48k] 手置面槽（Entity.width/height 字母六件恒 v/w，本批 javap 全核）
+            eq(id + " widthF", "v", t.widthF);
+            eq(id + " heightF", "w", t.heightF);
             eq(id + " GUI_SCREEN", "net/minecraft/client/c/e|e_|()V|17|1|ENTRY",
                     t.hookSpecs.get("GUI_SCREEN"));
             eq(id + " GUI_ACTION", "net/minecraft/client/c/e|a|"
