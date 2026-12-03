@@ -20,3 +20,6 @@ integrations/attic/out/
 # Desktop build outputs
 dist/
 apps/desktop/src-tauri/target/
+
+# 本地挂账/spec 工作区（用户判决 2026-12-03：不推远端，临时挂账专用）
+specs/
