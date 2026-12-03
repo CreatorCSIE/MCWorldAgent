@@ -155,6 +155,31 @@ public final class SaveAssemble {
         }
         int n = 0;
         int entitiesWritten = 0;
+        // [E1] export.tiles 分桶（账本 §52）：0227/0313 saveExport 容器登记表面
+        // （EraContainers.exportTiles）→chunk TileEntities 0415 键形值腿。形制不符=响亮拒。
+        Map<Long, List<Map<String, Object>>> tileBuckets =
+                new LinkedHashMap<Long, List<Map<String, Object>>>();
+        int tileTotal = 0;
+        Object tiles = export.get("tiles");
+        if (tiles != null) {
+            if (!(tiles instanceof List)) {
+                throw new IOException("export tiles not a list");
+            }
+            for (Object to : (List<?>) tiles) {
+                Map<String, Object> compound = tileCompound(to);
+                int bx = (int) ((Number) compound.get("x")).intValue();
+                int bz = (int) ((Number) compound.get("z")).intValue();
+                long key = chunkKey(floorDiv(bx, 16), floorDiv(bz, 16));
+                List<Map<String, Object>> b = tileBuckets.get(Long.valueOf(key));
+                if (b == null) {
+                    b = new ArrayList<Map<String, Object>>();
+                    tileBuckets.put(Long.valueOf(key), b);
+                }
+                b.add(compound);
+                tileTotal++;
+            }
+        }
+        int tilesWritten = 0;
         for (Object o : (List<?>) chunks) {
             @SuppressWarnings("unchecked")
             Map<String, Object> c = (Map<String, Object>) o;
@@ -181,7 +206,12 @@ public final class SaveAssemble {
             }
             level.put("Entities", bucket == null
                     ? new ArrayList<Object>() : new ArrayList<Object>(bucket));
-            level.put("TileEntities", new ArrayList<Object>());
+            List<Map<String, Object>> tbucket = tileBuckets.get(Long.valueOf(chunkKey(x, z)));
+            if (tbucket != null) {
+                tilesWritten += tbucket.size();
+            }
+            level.put("TileEntities", tbucket == null
+                    ? new ArrayList<Object>() : new ArrayList<Object>(tbucket));
             File f = ChunkExport.chunkFile(worldDir, x, z);
             f.getParentFile().mkdirs();
             Map<String, Object> root = new LinkedHashMap<String, Object>();
@@ -193,7 +223,57 @@ public final class SaveAssemble {
         if (dropped > 0) {
             System.out.println("entities dropped (chunk not exported): " + dropped);
         }
+        int tilesDropped = tileTotal - tilesWritten;
+        if (tilesDropped > 0) {
+            System.out.println("tiles dropped (chunk not exported): " + tilesDropped);
+        }
         return n;
+    }
+
+    /** [E1] export.tiles 元素→0415 chunk TileEntities compound（账本 §52，键形
+     *  取证=案卷 era-save-entity-player-forensics §1.5：基类 id String + x/y/z
+     *  Integer；Chest=Items List<Compound{Slot Byte,id/Count/Damage}>；Furnace=
+     *  同 Items+BurnTime/CookTime Short）。export 侧形制见 EraContainers.exportTiles。 */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> tileCompound(Object o) throws IOException {
+        if (!(o instanceof Map)) {
+            throw new IOException("export tiles element not an object: " + o);
+        }
+        Map<String, Object> t = (Map<String, Object>) o;
+        String kind = reqStr(t, "kind");
+        if (!"Chest".equals(kind) && !"Furnace".equals(kind)) {
+            throw new IOException("export tiles bad kind: " + kind);
+        }
+        Map<String, Object> c = new LinkedHashMap<String, Object>();
+        c.put("id", kind);
+        c.put("x", Integer.valueOf((int) reqNum(t, "x")));
+        c.put("y", Integer.valueOf((int) reqNum(t, "y")));
+        c.put("z", Integer.valueOf((int) reqNum(t, "z")));
+        List<Object> items = new ArrayList<Object>();
+        Object slots = t.get("slots");
+        if (slots != null) {
+            if (!(slots instanceof List)) {
+                throw new IOException("export tile slots not a list: " + slots);
+            }
+            for (Object so : (List<?>) slots) {
+                if (!(so instanceof Map)) {
+                    throw new IOException("export tile slot not an object: " + so);
+                }
+                Map<String, Object> s = (Map<String, Object>) so;
+                Map<String, Object> ic = new LinkedHashMap<String, Object>();
+                ic.put("Slot", Byte.valueOf((byte) (int) reqNum(s, "slot")));
+                ic.put("id", Integer.valueOf((int) reqNum(s, "id")));
+                ic.put("Count", Integer.valueOf((int) reqNum(s, "count")));
+                ic.put("Damage", Integer.valueOf((int) reqNum(s, "damage")));
+                items.add(ic);
+            }
+        }
+        c.put("Items", items);
+        if ("Furnace".equals(kind)) {
+            c.put("BurnTime", Short.valueOf((short) (int) reqNum(t, "burn")));
+            c.put("CookTime", Short.valueOf((short) (int) reqNum(t, "cook")));
+        }
+        return c;
     }
 
     /**

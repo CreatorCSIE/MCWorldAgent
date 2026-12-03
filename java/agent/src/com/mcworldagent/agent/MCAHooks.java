@@ -79,6 +79,18 @@ public final class MCAHooks {
                 log("TICK_TASK_ERROR " + t);
             }
         }
+        // [E1/E2] era 实体+熔炉 tick 腿（账本 §52）：0227/0313 原版 World 无实体
+        // tick 表（三重死面 §25）——本处按 agent 权威表驱动 onUpdate/烧炼。
+        // 门控=各自 active()（非 era 恒 no-op），全游戏线程，异常自吞不炸主循环。
+        Object w = capturedWorld;
+        if (w != null) {
+            if (EraEntities.active()) {
+                EraEntities.tick(w);
+            }
+            if (EraContainers.active()) {
+                EraContainers.tick(w);
+            }
+        }
         if (n <= 3 || n % 20 == 0 || drained > 0) {
             log("TICK " + n + (drained > 0 ? " drained=" + drained : ""));
         }
@@ -124,6 +136,10 @@ public final class MCAHooks {
             // 否则命令通道会读到退出时的旧对象，持久化验证失真（cmdchannel-1 实跑发现）。
             capturedWorldGeneration++;
             guiLoadedDir = null; // 新实例=非 GUI 载图态（新建/换界），删槽保护解除
+            // [E1/E2] era 双轨/TE 登记随世界实例作废（账本 §52，游戏线程安全：
+            // 本回调恒在 saveWorld/loadWorld 栈帧=游戏线程）。
+            EraEntities.onWorldSwitch();
+            EraContainers.onWorldSwitch();
             log("WORLD_SWITCHED old=@" + Integer.toHexString(System.identityHashCode(capturedWorld))
                     + " new=@" + Integer.toHexString(System.identityHashCode(world))
                     + " generation=" + capturedWorldGeneration);

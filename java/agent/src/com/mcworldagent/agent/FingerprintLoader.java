@@ -179,7 +179,7 @@ public final class FingerprintLoader {
     @SuppressWarnings("unchecked")
     static VersionTable buildOrThrow(String srcName, String text) {
         Map<String, Object> m;
-        m = MiniJson.parse(text);
+        m = MiniJson.parseFile(text);
         if (!RUNTIME_SCHEMA.equals(m.get("schema"))) {
             throw new IllegalArgumentException("schema mismatch");
         }

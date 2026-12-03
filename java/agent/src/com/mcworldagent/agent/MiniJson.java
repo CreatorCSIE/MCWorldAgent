@@ -12,21 +12,40 @@ import java.util.Map;
 public final class MiniJson {
 
     private static final int MAX_STRING = 256;
+    private static final int MAX_TOTAL = 4096;
 
     private final String s;
+    private final int maxStr;
     private int i;
 
-    private MiniJson(String s) {
+    private MiniJson(String s, int maxStr) {
         this.s = s;
+        this.maxStr = maxStr;
     }
 
-    /** 解析顶层对象。任何不符合协议子集的输入抛 IllegalArgumentException。 */
+    /** 解析顶层对象（命令通道协议面：总长 4096、单串 256）。任何违例抛 IllegalArgumentException。 */
     @SuppressWarnings("unchecked")
     public static Map<String, Object> parse(String text) {
-        if (text == null || text.length() > 4096) {
+        return parse(text, MAX_TOTAL, MAX_STRING);
+    }
+
+    /**
+     * 解析指纹资源文件（案卷 §52）：本地可信资源，放宽总长/单串上限
+     * （provenance 审计注可超 256），但保留全部结构严格性（拒数组/null/
+     * 重复键/浮点/深嵌套>2/尾随/非法转义）。与命令通道面同一语法内核，
+     * 避免两套解析器漂移。
+     */
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> parseFile(String text) {
+        return parse(text, 65536, 4096);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> parse(String text, int maxTotal, int maxStr) {
+        if (text == null || text.length() > maxTotal) {
             throw new IllegalArgumentException("size");
         }
-        MiniJson p = new MiniJson(text);
+        MiniJson p = new MiniJson(text, maxStr);
         p.ws();
         Object v = p.value(0);
         if (!(v instanceof Map)) {
@@ -134,7 +153,7 @@ public final class MiniJson {
             }
             char c = s.charAt(i++);
             if (c == '"') {
-                if (b.length() > MAX_STRING) {
+                if (b.length() > maxStr) {
                     throw new IllegalArgumentException("string too long");
                 }
                 return b.toString();

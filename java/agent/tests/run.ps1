@@ -149,13 +149,15 @@ $guiSrc = Get-ChildItem "$T\src\rootgui" -Recurse -Filter *.java | ForEach-Objec
 if ($LASTEXITCODE -ne 0) { throw 'rootgui fake javac failed' }
 & "$J\javac.exe" -encoding UTF-8 -cp "out\classes;$O\gui_cls;libs\asm-9.7.jar" -d "$O\b5out" `
   "$T\src\com\mcworldagent\agent\GuiHijackFeedTest.java" `
-  "$T\src\com\mcworldagent\agent\GuiHijackInjectTest.java"
+  "$T\src\com\mcworldagent\agent\GuiHijackInjectTest.java" `
+  "$T\src\com\mcworldagent\agent\EraInjectTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'GuiHijack tests javac failed' }
 
 # ---- agent jar (jar-branch + resource assertions) ----
 & powershell -File (Join-Path $agent 'build.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'jar build failed' }
 $jar = Join-Path $agent 'out\mcworldagent-agent.jar'
+$asm = Join-Path $agent 'libs\asm-9.7.jar'
 
 $results = @()
 function Invoke-Test([string]$name, [string]$cp, [string]$cls, [string[]]$argv) {
@@ -290,6 +292,17 @@ Invoke-Test 'NoiseSeedTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworld
 # L-48c GUI hijack: feed/action direct-drive on fake 0313 screens + transform smoke
 Invoke-Test 'GuiHijackFeedTest' "$O\b5out;out\classes;$O\gui_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.GuiHijackFeedTest' @()
 Invoke-Test 'GuiHijackInjectTest' "$O\b5out;out\classes;$O\gui_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.GuiHijackInjectTest' @()
+# [E1] era REPLACE 织入冒烟（账本 §52）：真实 0227/0313 jar 的 BlockChest/BlockFurnace
+# .blockActivated 泛化注入器产出合法（指纹中/REPLACED/非 null/注入体形制）。
+$eraJ27 = Join-Path $env:APPDATA '.betacraft\versions\inf-20100227.jar'
+$eraJ13 = Join-Path $env:APPDATA '.betacraft\versions\inf-20100313.jar'
+if ((Test-Path $eraJ27) -and (Test-Path $eraJ13)) {
+  Invoke-Test 'EraInjectTest(0227)' "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.EraInjectTest' @($eraJ27)
+  Invoke-Test 'EraInjectTest(0313)' "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.EraInjectTest' @($eraJ13)
+} else {
+  $results += [pscustomobject]@{ Name = 'EraInjectTest'; Status = 'SKIP'; Summary = 'era jar absent' }
+  Write-Host 'SKIP EraInjectTest (betacraft jars not found)'
+}
 # D8 gate: weather must UNSUPPORTED loudly on L0 lines (own JVMs, static T bind)
 Invoke-Test 'D8GateTest(0624)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('inf-20100624')
 Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('a1.0.3')

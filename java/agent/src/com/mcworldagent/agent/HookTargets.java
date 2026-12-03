@@ -74,6 +74,13 @@ public final class HookTargets {
     // c.p GuiNameLevel 死腿随原方法体一并弃）。
     public static final String GUI_SCREEN = "gui-screen";
     public static final String GUI_ACTION = "gui-action";
+    // [E1 工程一容器 GUI 腿（账本 §52）] 0227/0313 BlockChest/BlockFurnace
+    // .blockActivated(World,III,EntityPlayer)Z REPLACE——原版传 null TE 进
+    // GuiChest/GuiFurnace 构造期解引用即 NPE（姊妹仓容器案 §1/§2）。改道 agent
+    // handler EraContainers.onActivate 供真 IInventory（chest=Proxy 27 槽、
+    // 双箱拼 InventoryLargeChest；furnace=直构 TileEntityFurnace）再 displayGUI*。
+    public static final String CHEST_ACTIVATE = "chest-activate";
+    public static final String FURNACE_ACTIVATE = "furnace-activate";
 
     public static final class Target {
         public final String className;  // internal name
@@ -802,7 +809,7 @@ public final class HookTargets {
                 }
                 mode = modeOf(p[5]);
                 if (mode < 0 || (mode == NEW_CTOR && p.length != 7)
-                        || (mode == REPLACE && !"GUI_ACTION".equals(key))) {
+                        || (mode == REPLACE && !isReplaceKey(key))) {
                     throw new IllegalArgumentException("mode '" + p[5] + "' unsupported from JSON");
                 }
                 if (p.length == 7) {
@@ -830,6 +837,14 @@ public final class HookTargets {
                 || "ZOMBIE_CTOR".equals(key);
     }
 
+    /** REPLACE 白名单（注入器按 hookId 分派发射形，Transformers.ReplaceMV）：
+     *  GUI_ACTION 旧形（void，this+1 参）+ [E1] CHEST/FURNACE_ACTIVATE
+     *  （boolean 返回，5 参透传）。 */
+    static boolean isReplaceKey(String key) {
+        return "GUI_ACTION".equals(key) || "CHEST_ACTIVATE".equals(key)
+                || "FURNACE_ACTIVATE".equals(key);
+    }
+
     /** 钩名 key→hookId 常量白名单（与注入 dispatch 面同名，零特判版本）。 */
     static String hookIdOf(String key) {
         if ("SAVE_WORLD".equals(key)) return SAVE_WORLD;
@@ -849,6 +864,8 @@ public final class HookTargets {
         if ("SESSION_PING".equals(key)) return SESSION_PING;
         if ("GUI_SCREEN".equals(key)) return GUI_SCREEN;
         if ("GUI_ACTION".equals(key)) return GUI_ACTION;
+        if ("CHEST_ACTIVATE".equals(key)) return CHEST_ACTIVATE;
+        if ("FURNACE_ACTIVATE".equals(key)) return FURNACE_ACTIVATE;
         return null;
     }
 

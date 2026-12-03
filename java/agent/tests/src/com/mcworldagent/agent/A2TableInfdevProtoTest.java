@@ -107,6 +107,26 @@ public class A2TableInfdevProtoTest {
                 ok(t.getBlockM == null && t.setBlockM == null, id + " block 面不承载");
                 ok(t.getMetaM == null, id + " getMetaM null");
             }
+            // [E2/E1] era 实体+容器面（账本 §52，两版成员字母全同、类字母 World/
+            // EntityMap/EntityMapSlot 断代）：EntityMap 网格镜像注入=渲染零注入。
+            eq(id + " entityMapClassG", "inf-20100227".equals(id)
+                    ? "net.minecraft.a.a.h" : "net.minecraft.a.a.g", t.entityMapClassG);
+            eq(id + " worldEntityMapF", "a", t.worldEntityMapF);
+            eq(id + " em grid", "a/b/c/d", t.emWidthF + "/" + t.emDepthF
+                    + "/" + t.emHeightF + "/" + t.emGridF);
+            eq(id + " entityOnUpdateM", "a_", t.entityOnUpdateM);
+            eq(id + " entityIsDeadF", "t", t.entityIsDeadF);
+            eq(id + " entitySetSizeM", "a", t.entitySetSizeM);
+            eq(id + " livingTextureF", "V", t.livingTextureF);
+            eq(id + " teBlockIdM", "a", t.teBlockIdM);
+            eq(id + " iinventoryClassG", "net.minecraft.a.b", t.iinventoryClassG);
+            eq(id + " tileEntityFurnaceClassG", "net.minecraft.a.a.b.a.b",
+                    t.tileEntityFurnaceClassG);
+            eq(id + " furnace faces", "a/b/c/d", t.furnaceStacksF + "/" + t.teBurnF
+                    + "/" + t.furnaceBurnTotalF + "/" + t.teCookF);
+            eq(id + " idChest", Integer.valueOf(54), t.idChest);
+            eq(id + " idFurnace", Integer.valueOf(61) + "/" + Integer.valueOf(62),
+                    t.idFurnace1 + "/" + t.idFurnace2);
             // [L-42] 冻结写闸表面对榫（案卷窗=0313~0316）：0313 钉 126、
             // 0227 无光照系统=无冻结链不钉（null=不闸）
             eq(id + " writeYMax", "inf-20100313".equals(id)
@@ -124,7 +144,8 @@ public class A2TableInfdevProtoTest {
             // [L-48k] +七 CTOR（GIANT_CTOR+六叶 NEW_CTOR 补钉，判决③随本批；
             // desc=该件 World 字母，superOwner pig/sheep→Animal a.c.b.a、
             // 余五→Monster a.c.a.e；0316 同配方先例 inf-20100316.json L64）
-            eq(id + " hookSpecs size", Integer.valueOf(12), Integer.valueOf(t.hookSpecs.size()));
+            // [E1] +CHEST_ACTIVATE/FURNACE_ACTIVATE（REPLACE 泛化，账本 §52）
+            eq(id + " hookSpecs size", Integer.valueOf(14), Integer.valueOf(t.hookSpecs.size()));
             String ctorTail = "|<init>|(Lnet/minecraft/a/a/" + r[3]
                     + ";)V|1|0|NEW_CTOR|";
             eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a" + ctorTail + "net/minecraft/a/c/a/e",
@@ -149,6 +170,14 @@ public class A2TableInfdevProtoTest {
             eq(id + " GUI_ACTION", "net/minecraft/client/c/e|a|"
                     + "(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
                     t.hookSpecs.get("GUI_ACTION"));
+            // [E1] 容器 GUI 腿 REPLACE 钩（账本 §52）：blockActivated(World,III,
+            // EntityPlayer)Z public final 17，desc World 字母随件断代（r[3]）。
+            eq(id + " CHEST_ACTIVATE", "net/minecraft/a/a/b/a|a|(Lnet/minecraft/a/a/"
+                    + r[3] + ";IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
+                    t.hookSpecs.get("CHEST_ACTIVATE"));
+            eq(id + " FURNACE_ACTIVATE", "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/"
+                    + r[3] + ";IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
+                    t.hookSpecs.get("FURNACE_ACTIVATE"));
             eq(id + " HUD_RENDER", "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                     t.hookSpecs.get("HUD_RENDER"));
             eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|2|1|ENTRY",

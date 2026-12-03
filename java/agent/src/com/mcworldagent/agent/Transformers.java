@@ -21,6 +21,7 @@ public final class Transformers implements ClassFileTransformer {
 
     private static final String HOOKS = "com/mcworldagent/agent/MCAHooks";
     private static final String GUIHIJACK = "com/mcworldagent/agent/GuiHijack";
+    private static final String ERACONTAINERS = "com/mcworldagent/agent/EraContainers";
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,
@@ -161,9 +162,13 @@ public final class Transformers implements ClassFileTransformer {
     }
 
     /**
-     * [L-48c] REPLACE 注入器：方法体=handler(this, arg1) 后直返，原指令全弃。
+     * [L-48c] REPLACE 注入器：方法体=handler(...) 后直返，原指令全弃。
      * 发射直写 writer（基类无 delegate 时 visitXxx 空转，不能自发射）；
      * 原体后续 visit（指令/异常表/标签）落基类空转=天然不落 writer。
+     * 形制按 hookId 分派（白名单 HookTargets.isReplaceKey）：
+     * - GUI_ACTION：actionPerformed(GuiButton)V void，handler(this,button)。
+     * - CHEST/FURNACE_ACTIVATE：blockActivated(World,III,EntityPlayer)Z，
+     *   handler 透传 6 槽返回 boolean→IRETURN（[E1] 容器 GUI 腿）。
      */
     private static final class ReplaceMV extends MethodVisitor {
         private final MethodVisitor out;
@@ -185,6 +190,21 @@ public final class Transformers implements ClassFileTransformer {
                 out.visitMethodInsn(Opcodes.INVOKESTATIC, GUIHIJACK, "onAction",
                         "(Ljava/lang/Object;Ljava/lang/Object;)V", false);
                 out.visitInsn(Opcodes.RETURN);
+            } else if (HookTargets.CHEST_ACTIVATE.equals(target.hookId)
+                    || HookTargets.FURNACE_ACTIVATE.equals(target.hookId)) {
+                // blockActivated(World,III,EntityPlayer)Z:
+                // slot0=this slot1=World slot2/3/4=xyz(int) slot5=EntityPlayer
+                out.visitVarInsn(Opcodes.ALOAD, 0);
+                out.visitVarInsn(Opcodes.ALOAD, 1);
+                out.visitVarInsn(Opcodes.ILOAD, 2);
+                out.visitVarInsn(Opcodes.ILOAD, 3);
+                out.visitVarInsn(Opcodes.ILOAD, 4);
+                out.visitVarInsn(Opcodes.ALOAD, 5);
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, ERACONTAINERS,
+                        HookTargets.CHEST_ACTIVATE.equals(target.hookId)
+                                ? "onChestActivate" : "onFurnaceActivate",
+                        "(Ljava/lang/Object;Ljava/lang/Object;IIILjava/lang/Object;)Z", false);
+                out.visitInsn(Opcodes.IRETURN);
             } else {
                 throw new IllegalStateException("unknown replace hook " + target.hookId);
             }
@@ -192,7 +212,7 @@ public final class Transformers implements ClassFileTransformer {
 
         @Override
         public void visitMaxs(int maxStack, int maxLocals) {
-            out.visitMaxs(2, 2); // COMPUTE_MAXS 重算，占位合法
+            out.visitMaxs(6, 6); // COMPUTE_MAXS 重算，占位合法
         }
 
         @Override

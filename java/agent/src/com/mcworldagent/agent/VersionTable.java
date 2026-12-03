@@ -284,6 +284,39 @@ public final class VersionTable {
     public String foodExhaustF;     // FoodStats exhaustion float（b1.8.1=c，留档）
     public String foodTimerF;       // FoodStats tickTimer int（b1.8.1=d，留档）
 
+    // [E1/E2] era 实体+容器工程批（0227/0313 专钉，账本 §52；取证=实 jar javap +
+    // 姊妹仓 tiny 表逐字母对榫，%TEMP%\mcsave\e12\NOTES.md 汇总。两版成员字母全同、
+    // 类字母除 World/EntityMap/EntityMapSlot 外全同——严禁与 0316+ 字母互抄）。
+    // 工程二登记腿=双轨：agent 权威 List + EntityMap 网格镜像注入（渲染腿零注入）。
+    public String entityMapClassG;      // EntityMap 类名（0227=a.a.h / 0313=a.a.g；null=本面不活）
+    public String worldEntityMapF;      // World.entityMap 字段名（两版="a"）
+    public String emWidthF;             // EntityMap.width（"a"）
+    public String emDepthF;             // EntityMap.depth（"b"）
+    public String emHeightF;            // EntityMap.height（"c"，恒 32）
+    public String emGridF;              // EntityMap.entityGrid（"d"，List[] 每格预建 ArrayList）
+    public String entityOnUpdateM;      // Entity.onUpdate（"a_"）
+    public String entityIsDeadF;        // Entity.isDead（"t"）
+    public String entitySetSizeM;       // Entity.setSize(FF)V（"a"——boundingBox 零尺寸=不渲染，spawn 必调）
+    public String livingTextureF;       // EntityLiving.texture（"V"，ctor="/char.png"→agent 覆 /mob/*.png）
+    public String entitySetDeadM;       // Entity.setEntityDead()V 实例法（"j"，留档——摘除走 isDead 轮询）
+    public String teBlockIdM;           // 容器邻块探测专用 World.getBlockId(III)I（两版="a"）——
+                                        // 与 getBlockM 分离：0227 不承载 getblock op（§25 安全判决），
+                                        // 但双箱拼对/熔炉剪枝需纯读方块 id，本槽仅供容器腿。
+    // 工程一容器面（TE 登记全在 agent 侧——0227/0313 World 无 TE 方法/字段，实 jar 复核
+    // 取证报告 §3.3 行 179 的 "World.j=TE 集" 系误读（j=worldAccesses，a.a.b=IWorldAccess））。
+    public String iinventoryClassG;     // IInventory 类名（两版=net/minecraft/a/b）
+    public String displayGuiChestM;     // EntityPlayer.displayGUIChest(La/b;)V（"a"）
+    public String displayGuiFurnaceM;   // EntityPlayer.displayGUIFurnace(La/a/b/a/b;)V（"a"）
+    public String invLargeChestClassG;  // InventoryLargeChest 类名（两版=net/minecraft/a/a，
+                                        // ctor(String,IInventory,IInventory)V——ctor 内解引用 null 会炸）
+    public String tileEntityFurnaceClassG; // TileEntityFurnace 类名（两版=net/minecraft/a/a/b/a/b，
+                                        // 隐式无参 ctor，a=ItemStack[3] b=burn c=burnTotal d=cook，无 tick 无 NBT）
+    public String furnaceStacksF;       // TileEntityFurnace.furnaceItemStacks（"a"）
+    public String furnaceBurnTotalF;    // currentItemBurnTime（"c"；Burn/Cook 复用既有 teBurnF/teCookF）
+    public Integer idChest;             // BlockChest id（两版=54，实 jar Block 静态块 sipush 实锤）
+    public Integer idFurnace1;          // BlockFurnace 灭 id（61）
+    public Integer idFurnace2;          // BlockFurnace 燃 id（62）
+
     /** spawn 白名单：kind→实体类全名（含 tnt/giant/mob 特例）。 */
     public final Map<String, String> mobClasses = new HashMap<String, String>();
 

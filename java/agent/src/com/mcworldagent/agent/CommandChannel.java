@@ -107,7 +107,7 @@ public final class CommandChannel {
           + "sleep(on bool,x,y,z)w[b1.5+ gated capSleep;on=sleepInBedAt(bed coords,night+dist+provider gates),off=wakeUpPlayer];"
           + "potiontest(damage0..32767)r[b1.9-pre2/pre3 gated capPotionTest;predicted=dd_d,applied=onFoodEaten,readback=activePotionsMap,reqTableSize];"
           + "saveexport([dirty bool])r[era six-piece external save: provider enum+isAtLocation verify, RLE JSON detail+Perlin noise streams(L-48b), storage SaveAssemble writes disk];"
-          + "saveimport(dir)r[0313+ era self-read-self-write: read 0327-format world dir (level.dat+c.*.dat), inject Chunks via public ctor+NibbleArray reflection, swap provider to Proxy(ICPI) cache (cures regen amnesia), backfill time/spawn+MCA noise-seed replay(L-48b); 0227=UNSUPPORTED map-leg next batch];"
+          + "saveimport(dir)r[0313+ era self-read-self-write: read 0327-format world dir (level.dat+c.*.dat), inject Chunks via public ctor+NibbleArray reflection, swap provider to Proxy(ICPI) cache (cures regen amnesia), backfill time/spawn+MCA noise-seed replay(L-48b); 0227=CPG.h map-direct-inject (Chunk(CPG,byte[])/ChunkPosition(CPG,II) public ctor, no Proxy)(L-52); both read Entities+TileEntities 0415 keys into era registry(L-52)];"
           + "getbiome(x,z)r[a1.2.0+;beta 前版本 UNSUPPORTED]";
 
     private static String cmdDirArg;

@@ -691,6 +691,72 @@ public class StorageTest {
         deleteTree(dir);
     }
 
+    // [E1] 容器 TE 值腿（账本 §52）：export.tiles→chunk TileEntities 0415 键形。
+    void testSaveAssembleTiles() throws Exception {
+        File dir = new File(System.getProperty("java.io.tmpdir"),
+                "mcaut\\saveastile-" + System.currentTimeMillis());
+        int idx = ChunkExport.blockIndex(1, 64, 2);
+        String blocksRle = "0:" + idx + "|4:1|0:" + (ChunkExport.BLOCKS_LEN - idx - 1);
+        // chunk (10,−28) 覆盖 x∈[160,176) z∈[−448,−432)；chest 落 (165,64,−440)、
+        // furnace 落 (170,64,−435) 同件；far chest (5,64,5) 不在导出件=丢弃计数。
+        String export = "{\"versionId\":\"inf-20100313\",\"time\":500,\"spawnX\":8,\"spawnY\":64,"
+                + "\"spawnZ\":8,\"chunks\":[{\"x\":10,\"z\":-28,\"blocks\":\"" + blocksRle
+                + "\"}],\"loaded\":1,"
+                + "\"tiles\":["
+                + "{\"kind\":\"Chest\",\"x\":165,\"y\":64,\"z\":-440,\"slots\":["
+                + "{\"slot\":0,\"id\":265,\"count\":3,\"damage\":0},"
+                + "{\"slot\":5,\"id\":20,\"count\":1,\"damage\":4}]},"
+                + "{\"kind\":\"Furnace\",\"x\":170,\"y\":64,\"z\":-435,\"slots\":["
+                + "{\"slot\":0,\"id\":15,\"count\":2,\"damage\":0}],"
+                + "\"burn\":120,\"burnTotal\":1600,\"cook\":80},"
+                + "{\"kind\":\"Chest\",\"x\":5,\"y\":64,\"z\":5,\"slots\":[]}],"
+                + "\"dirtyMissing\":[]}";
+        SaveAssemble.assemble(dir, SaveAssemble.parse(export), 9L);
+        Map<String, Object> root = NbtReader.readGz(java.nio.file.Files.readAllBytes(
+                new File(dir, "a/10/c.a.-s.dat").toPath()));
+        Map<?, ?> lv = (Map<?, ?>) root.get("Level");
+        List<?> tiles = (List<?>) lv.get("TileEntities");
+        ok(tiles != null && tiles.size() == 2, "TileEntities 分桶=2（far chest 丢弃不落盘）");
+        Map<?, ?> chest = (Map<?, ?>) tiles.get(0);
+        ok("Chest".equals(chest.get("id")), "chest id 串");
+        ok(chest.get("x") instanceof Integer && ((Integer) chest.get("x")) == 165
+                && ((Integer) chest.get("y")) == 64 && ((Integer) chest.get("z")) == -440,
+                "chest x/y/z Integer 键形");
+        List<?> ci = (List<?>) chest.get("Items");
+        ok(ci != null && ci.size() == 2, "chest Items 两件");
+        Map<?, ?> s0 = (Map<?, ?>) ci.get(0);
+        ok(s0.get("Slot") instanceof Byte && ((Byte) s0.get("Slot")) == 0
+                && s0.get("id") instanceof Integer && ((Integer) s0.get("id")) == 265
+                && ((Integer) s0.get("Count")) == 3 && ((Integer) s0.get("Damage")) == 0,
+                "chest slot0 {Slot Byte,id/Count/Damage}");
+        Map<?, ?> s5 = (Map<?, ?>) ci.get(1);
+        ok(((Byte) s5.get("Slot")) == 5 && ((Integer) s5.get("id")) == 20
+                && ((Integer) s5.get("Damage")) == 4, "chest slot5 damage 透传");
+        ok(!chest.containsKey("BurnTime") && !chest.containsKey("CookTime"),
+                "Chest 无 BurnTime/CookTime 键");
+        Map<?, ?> fur = (Map<?, ?>) tiles.get(1);
+        ok("Furnace".equals(fur.get("id")), "furnace id 串");
+        ok(fur.get("BurnTime") instanceof Short && ((Short) fur.get("BurnTime")) == 120
+                && fur.get("CookTime") instanceof Short && ((Short) fur.get("CookTime")) == 80,
+                "furnace BurnTime/CookTime Short");
+        List<?> fi = (List<?>) fur.get("Items");
+        ok(fi != null && fi.size() == 1 && ((Byte) ((Map<?, ?>) fi.get(0)).get("Slot")) == 0
+                && ((Integer) ((Map<?, ?>) fi.get(0)).get("id")) == 15,
+                "furnace Items slot0 id15");
+        // 响亮拒腿：tiles 元素 kind 非 Chest/Furnace=IOException
+        boolean threw = false;
+        try {
+            SaveAssemble.assemble(new File(dir, "x"), SaveAssemble.parse(
+                    "{\"time\":0,\"spawnX\":0,\"spawnY\":64,\"spawnZ\":0,\"chunks\":[],"
+                            + "\"tiles\":[{\"kind\":\"Barrel\",\"x\":1,\"y\":2,\"z\":3,\"slots\":[]}]}"),
+                    1L);
+        } catch (java.io.IOException e) {
+            threw = true;
+        }
+        ok(threw, "tiles 非法 kind 响亮拒");
+        deleteTree(dir);
+    }
+
     public static void main(String[] args) throws Exception {
         StorageTest t = new StorageTest();
         t.testAllTagTypes();
@@ -706,6 +772,7 @@ public class StorageTest {
         t.testRegionWriterRoundtrip();
         t.testSaveAssembleRoundtrip();
         t.testSaveAssembleEntities();
+        t.testSaveAssembleTiles();
         System.out.println("TOTAL pass=" + pass + " fail=" + fail);
         if (fail > 0) {
             System.exit(1);

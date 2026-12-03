@@ -267,6 +267,17 @@ public final class WorldOps {
         }
     }
 
+    // [E2] 0415 NBT id→kind 反查（saveimport 读回腿消费，账本 §52）
+    private static final Map<String, String> ID_TO_KIND = new HashMap<String, String>();
+    static {
+        for (Map.Entry<String, String> e : MOB_CLASSES.entrySet()) {
+            String id = ENTITY_ID_BY_CLASS.get(e.getValue());
+            if (id != null && !ID_TO_KIND.containsKey(id)) {
+                ID_TO_KIND.put(id, e.getKey());
+            }
+        }
+    }
+
     // 零取证五 op 批惰性缓存（entitylist 成员 per-instance 解析不入缓存，见方法注释）
     private static volatile Method entityListM;   // World i()/j()List
     private static volatile Method entityListLookup; // EntityList 静态 a(Entity)String（null=槽未钉）
@@ -505,7 +516,7 @@ public final class WorldOps {
 
     /** [L-46] 声明类链字段解析（era worldTime=private int；对 public 腿等价+setAccessible
      *  no-op，覆盖继承面）。 */
-    private static Field declaredField(Class<?> c, String name) throws NoSuchFieldException {
+    static Field declaredField(Class<?> c, String name) throws NoSuchFieldException {
         for (Class<?> k = c; k != null; k = k.getSuperclass()) {
             try {
                 Field f = k.getDeclaredField(name);
@@ -1184,7 +1195,13 @@ public final class WorldOps {
     public static String spawn(Object world, String kind, int x, int y, int z) throws Exception {
         // D8 kind 大小写归一化（"Pig"→"pig"；表键恒 lowercase）
         kind = kind.trim().toLowerCase(java.util.Locale.ROOT);
-        require("spawnEntityM", M_SPAWN_ENTITY); // 0618 未钉→UNSUPPORTED（spec §3）
+        // [E2 工程二] era 双轨分支（账本 §52）：0227/0313 无 spawnEntityInWorld（三重死
+        // 面 §25）——构造→手置→入 agent 权威表+EntityMap 网格镜像，渲染/查询腿零注入
+        // 自然命中。门控=spawnEntityM 未钉且 entityMapClassG 已钉（其余版本行为零变化）。
+        boolean era = M_SPAWN_ENTITY == null && EraEntities.active();
+        if (!era) {
+            require("spawnEntityM", M_SPAWN_ENTITY); // 0618 未钉→UNSUPPORTED（spec §3）
+        }
         if (MOB_CLASSES.isEmpty()) {
             // 空表=版本面无实体表（档位一），非参数错——响亮报槽名不报 bad-kind
             throw new UnsupportedOp("slot mobClasses not pinned for " + T.versionId);
@@ -1232,6 +1249,11 @@ public final class WorldOps {
         }
         applyResurrectedCtorState(world, kind, ent); // [L-48k] 复活件手置（见注）
         invokeSetPosRot(ent, x + 0.5, y, z + 0.5, 0f, 0f); // 档位二参长适配
+        if (era) {
+            EraEntities.setupResurrected(world, kind, ent); // [E2] texture 覆写+setSize
+            EraEntities.register(world, ent);               // 入双轨
+            return "spawned " + kind + " at " + x + "," + y + "," + z + " (era-grid)";
+        }
         spawnEntity.invoke(world, ent);
         return "spawned " + kind + " at " + x + "," + y + "," + z;
     }
@@ -1271,6 +1293,74 @@ public final class WorldOps {
                 // health 面不可达=保持链默认
             }
         }
+    }
+
+    /**
+     * [E2] era 读回腿（账本 §52）：chunk dat Entities（0415 键形）→id 反查 kind→
+     * 复活构造（同 spawn 配方）→Pos/Motion/Rotation/Health 回填→入双轨。
+     * 未知 id/形制不符件=跳过计数（调用方回显账）。仅游戏线程。
+     */
+    private static int eraReadbackEntities(Object world, java.util.List<?> ents) {
+        int n = 0;
+        for (Object o : ents) {
+            if (!(o instanceof Map)) {
+                continue;
+            }
+            Map<?, ?> c = (Map<?, ?>) o;
+            Object id = c.get("id");
+            String kind = id instanceof String ? ID_TO_KIND.get((String) id) : null;
+            if (kind == null) {
+                continue;
+            }
+            double[] pos = numTriple(c.get("Pos"));
+            if (pos == null) {
+                continue;
+            }
+            try {
+                String fqcn = MOB_CLASSES.get(kind);
+                boolean tnt = "tnt".equals(kind);
+                Constructor<?> ctor = MOB_CTORS.get(kind);
+                if (ctor == null) {
+                    Class<?> wc = world.getClass();
+                    Class<?> mc = Class.forName(fqcn, false, wc.getClassLoader());
+                    if (tnt) {
+                        ctor = mc.getConstructor(wc, float.class, float.class, float.class);
+                    } else {
+                        ctor = mc.getConstructor(wc);
+                    }
+                    MOB_CTORS.put(kind, ctor);
+                }
+                Object ent = tnt
+                        ? ctor.newInstance(world, Float.valueOf((float) pos[0]),
+                                Float.valueOf((float) pos[1]), Float.valueOf((float) pos[2]))
+                        : ctor.newInstance(world);
+                applyResurrectedCtorState(world, kind, ent);
+                float[] rot = numPair(c.get("Rotation"));
+                invokeSetPosRot(ent, pos[0], pos[1], pos[2],
+                        rot != null ? rot[0] : 0f, rot != null ? rot[1] : 0f);
+                double[] mot = numTriple(c.get("Motion"));
+                if (mot != null) {
+                    Class<?> ec = ent.getClass();
+                    ec.getField(E_MOT_X).setDouble(ent, mot[0]);
+                    ec.getField(E_MOT_Y).setDouble(ent, mot[1]);
+                    ec.getField(E_MOT_Z).setDouble(ent, mot[2]);
+                }
+                Object hp = c.get("Health");
+                if (hp instanceof Number) {
+                    try {
+                        healthField(world, ent).setInt(ent, ((Number) hp).intValue());
+                    } catch (Exception ignore) {
+                        // health 面 miss=省略（坐标/登记不受连坐）
+                    }
+                }
+                EraEntities.setupResurrected(world, kind, ent);
+                EraEntities.register(world, ent);
+                n++;
+            } catch (Exception ignore) {
+                // 单件形制/反射失败=跳过计数（宁缺勿炸会话）
+            }
+        }
+        return n;
     }
 
     /**
@@ -1472,6 +1562,9 @@ public final class WorldOps {
 
     /** 容器快照（op=getchest，IInventory 通用面=chest/furnace 皆可）：slots=N 槽=数量xID[ d伤害]；纯读。 */
     public static String getInv(Object world, int x, int y, int z) throws Exception {
+        if (M_TE_GET == null && EraContainers.active()) {
+            return EraContainers.opGet(world, x, y, z); // [E1] era 登记表面（§52）
+        }
         Object te = teHandle(world, x, y, z);
         Method[] inv = resolveTe(te);
         int size = ((Integer) inv[0].invoke(te)).intValue();
@@ -1485,6 +1578,9 @@ public final class WorldOps {
      */
     public static String setInv(Object world, int x, int y, int z, int slot,
             int itemId, int count, int damage, boolean clear) throws Exception {
+        if (M_TE_GET == null && EraContainers.active()) {
+            return EraContainers.opSet(world, x, y, z, slot, itemId, count, damage, clear);
+        }
         Object te = teHandle(world, x, y, z);
         Method[] inv = resolveTe(te);
         int size = ((Integer) inv[0].invoke(te)).intValue();
@@ -1520,6 +1616,9 @@ public final class WorldOps {
      * NoSuchField→Rejected not-furnace；输出 burn/cook/burning+3 槽（0 料/1 燃/2 产）。纯读。
      */
     public static String getFurnace(Object world, int x, int y, int z) throws Exception {
+        if (M_TE_GET == null && EraContainers.active()) {
+            return EraContainers.opFurnace(world, x, y, z); // [E1] era 登记表面（§52）
+        }
         require("teBurnF", F_TE_BURN); // 0618 未钉→UNSUPPORTED（spec §3）
         require("teCookF", F_TE_COOK);
         Object te = teHandle(world, x, y, z);
@@ -1558,6 +1657,38 @@ public final class WorldOps {
      * 空表→`none`。
      */
     public static String entityList(Object world) throws Exception {
+        // [E2] era 分支（账本 §52）：0227/0313 World 无实体列表面（M_ENTITY_LIST 未钉）
+        // →agent 权威表遍历；kind=ENTITY_ID_BY_CLASS 反查（entityTypeM="o" 在 era
+        // 实为 getTexture，不可用）。
+        if (M_ENTITY_LIST == null && EraEntities.active()) {
+            java.util.List<Object> es = EraEntities.list(world);
+            if (es.isEmpty()) {
+                return "none";
+            }
+            StringBuilder b = new StringBuilder();
+            for (Object e : es) {
+                Class<?> ec = e.getClass();
+                if (b.length() > 0) {
+                    b.append(' ');
+                }
+                String id = ENTITY_ID_BY_CLASS.get(ec.getName());
+                b.append(id != null ? id : ec.getSimpleName()).append('@')
+                        .append(fmt1(ec.getField(E_POS_X).getDouble(e))).append(',')
+                        .append(fmt1(ec.getField(E_POS_Y).getDouble(e))).append(',')
+                        .append(fmt1(ec.getField(E_POS_Z).getDouble(e)));
+                if (E_HEALTH != null) {
+                    Class<?> living = livingClass(world);
+                    if (living != null && living.isInstance(e)) {
+                        try {
+                            b.append("[h=").append(healthField(world, e).getInt(e)).append(']');
+                        } catch (Exception ignored) {
+                            // health 面不可达=省略
+                        }
+                    }
+                }
+            }
+            return "N=" + es.size() + "=" + b;
+        }
         require("entityListM", M_ENTITY_LIST); // 两表已钉（双轨批）——未钉→UNSUPPORTED（spec §3）
         if (M_ENTITY_LIST_LOOKUP == null && M_ENTITY_TYPE == null) {
             require("entityTypeM", M_ENTITY_TYPE); // 命名面全无→响亮
@@ -2940,14 +3071,21 @@ public final class WorldOps {
         // （玩家走 Data.Player 腿）；未知类/字段不可达/非有限值=跳过计数。
         StringBuilder entSb = new StringBuilder();
         int entSkipped = 0;
-        if (M_ENTITY_LIST != null) {
+        if (M_ENTITY_LIST != null || EraEntities.active()) {
             try {
-                Method elm = entityListM;
-                if (elm == null) {
-                    elm = world.getClass().getMethod(M_ENTITY_LIST);
-                    entityListM = elm;
+                List<?> es;
+                if (M_ENTITY_LIST != null) {
+                    Method elm = entityListM;
+                    if (elm == null) {
+                        elm = world.getClass().getMethod(M_ENTITY_LIST);
+                        entityListM = elm;
+                    }
+                    es = (List<?>) elm.invoke(world);
+                } else {
+                    // [E2] era 值腿（账本 §52）：0227/0313 无游戏实体列表——
+                    // agent 双轨权威表即活体表（判决②键位本批接值）。
+                    es = EraEntities.list(world);
                 }
-                List<?> es = (List<?>) elm.invoke(world);
                 Object pl = null;
                 try {
                     pl = worldPlayer(world);
@@ -3167,6 +3305,18 @@ public final class WorldOps {
         if (entSkipped > 0) {
             sb.append(",\"entitiesSkipped\":").append(entSkipped);
         }
+        // [E1] 容器 TE 捕获段（账本 §52）：0227/0313 agent 登记表→export.tiles
+        // →SaveAssemble 分桶进 chunk TileEntities(0415 形)。无件=省键。
+        if (EraContainers.active()) {
+            try {
+                String tiles = EraContainers.exportTiles(world);
+                if (tiles.length() > 0) {
+                    sb.append(",\"tiles\":[").append(tiles).append(']');
+                }
+            } catch (Exception ignore) {
+                // TE 面失败=省键（不炸 saveexport 主账）
+            }
+        }
         sb.append(",\"dirtyMissing\":[");
         boolean fmiss = true;
         for (Long d : DIRTY_CHUNKS) {
@@ -3283,32 +3433,54 @@ public final class WorldOps {
      */
     public static String saveImport(Object world, File dir) throws Exception {
         require("providerF", T.providerF);
-        require("chunkArrayF", T.chunkArrayF); // 0227 map 直塞腿=另批
+        // [E2] 0227 map 直塞腿兑现（§22⑤ 设计、账本 §52）：chunkArrayF 未钉而
+        // chunkMapF 已钉=CPG.h Map<ChunkPosition,Chunk> 直塞——Chunk(CPG,byte[])、
+        // ChunkPosition(CPG,II) 全 public 实 ctor（javap 实锤），0227 无 ICPI=
+        // provider 即真对象、无 Proxy 装闸。0313+ 现腿逐字不动。
+        require("chunkArrayF|chunkMapF",
+                T.chunkArrayF != null ? T.chunkArrayF : T.chunkMapF);
+        final boolean mapMode = T.chunkArrayF == null;
         SaveFace f = saveFace(world);
         Object prov = f.provider.get(world);
         ImportSession is = importSession;
-        boolean installed = is != null && prov == is.proxy;
+        boolean installed = !mapMode && is != null && prov == is.proxy;
         Object delegate = installed ? is.delegate : prov;
         // [L-48a] 装闸前先扫一遍环数组：本会话已在环上、但不在导入集内的脏件
         // （典型=先 place 后 saveimport 的时序）此刻还没经过 miss 腿，
         // 不补这一刀就要等驱逐才入 RETAINED，中途换世界即永失。
-        if (!installed && T.chunkArrayF != null) {
+        if (!installed && !mapMode) {
             retainRingDirty((Object[]) f.chunkArray.get(delegate), f);
         }
-        if (!installed) {
+        if (!installed && !mapMode) {
             is = new ImportSession();
             is.delegate = delegate;
         }
-        Class<?> cc = f.chunkArray.getType().getComponentType();
-        Constructor<?> chunkCtor = cc.getConstructor(world.getClass(), byte[].class,
-                int.class, int.class); // §22① public (World,byte[],II)V 六件全同形
-        chunkCtor.setAccessible(true); // era 混淆类=包私有（public 成员≠类可访问，l47si1 实锤）
-        Constructor<?> nibCtor = f.data.getType().getConstructor(int.class); // e.c(int)size
-        nibCtor.setAccessible(true);
+        Class<?> cc;
+        Constructor<?> chunkCtor;
+        Constructor<?> nibCtor = null;
+        if (mapMode) {
+            cc = null;
+            chunkCtor = null; // 键/块类=map 首件惰性解析（同 saveExport 纪律）
+        } else {
+            cc = f.chunkArray.getType().getComponentType();
+            chunkCtor = cc.getConstructor(world.getClass(), byte[].class,
+                    int.class, int.class); // §22① public (World,byte[],II)V 六件全同形
+            chunkCtor.setAccessible(true); // era 混淆类=包私有（public 成员≠类可访问，l47si1 实锤）
+            nibCtor = f.data.getType().getConstructor(int.class); // e.c(int)size
+            nibCtor.setAccessible(true);
+        }
         // ---- 散件读入（递归扫 c.*.dat，坐标以 NBT xPos/zPos 为真，文件名仅导航） ----
         int imported = 0;
         int skipped = 0;
         java.util.List<String> bad = new java.util.ArrayList<String>();
+        // [E2] era 读回收集（0415 键形，账本 §52）：chunk dat Entities/TileEntities
+        // 值腿（saveExport tiles 段+SaveAssemble 分桶的逆腿）。
+        java.util.List<Object> eraEnts = EraEntities.active()
+                ? new java.util.ArrayList<Object>() : null;
+        java.util.List<Object> eraTiles = EraContainers.active()
+                ? new java.util.ArrayList<Object>() : null;
+        Map<Object, Object> cpgMap = null; // map 直塞（0227）：CPG.h 真图+惰性 ctor
+        Constructor<?> posCtor = null;
         File[] sub = dir.listFiles();
         if (sub == null) {
             throw new Rejected("saveimport: dir not readable: " + dir.getPath());
@@ -3347,6 +3519,53 @@ public final class WorldOps {
                         skipped++;
                         bad.add(nm + " blocks");
                         continue;
+                    }
+                    if (mapMode) {
+                        // [E2] 0227 CPG.h 直塞（§22⑤）：键/块类=map 首件运行时取，
+                        // 无 ICPI=不装 Proxy，游戏 provider 直读 map。
+                        if (eraEnts != null) {
+                            Object el = lvl.get("Entities");
+                            if (el instanceof java.util.List) {
+                                eraEnts.addAll((java.util.List<?>) el);
+                            }
+                        }
+                        if (eraTiles != null) {
+                            Object tl = lvl.get("TileEntities");
+                            if (tl instanceof java.util.List) {
+                                eraTiles.addAll((java.util.List<?>) tl);
+                            }
+                        }
+                        if (cpgMap == null) {
+                            cpgMap = (Map<Object, Object>) f.chunkMap.get(prov);
+                            if (cpgMap.isEmpty()) {
+                                throw new UnsupportedOp("saveimport 0227: empty CPG map");
+                            }
+                            Map.Entry<Object, Object> any = cpgMap.entrySet().iterator().next();
+                            Class<?> pc = prov.getClass();
+                            chunkCtor = any.getValue().getClass().getConstructor(pc, byte[].class);
+                            posCtor = any.getKey().getClass().getConstructor(pc, int.class,
+                                    int.class);
+                            chunkCtor.setAccessible(true);
+                            posCtor.setAccessible(true);
+                        }
+                        Object ch = chunkCtor.newInstance(prov, blocks);
+                        Object pos = posCtor.newInstance(prov, Integer.valueOf(x),
+                                Integer.valueOf(z));
+                        cpgMap.put(pos, ch);
+                        imported++;
+                        continue;
+                    }
+                    if (eraEnts != null) {
+                        Object el = lvl.get("Entities");
+                        if (el instanceof java.util.List) {
+                            eraEnts.addAll((java.util.List<?>) el);
+                        }
+                    }
+                    if (eraTiles != null) {
+                        Object tl = lvl.get("TileEntities");
+                        if (tl instanceof java.util.List) {
+                            eraTiles.addAll((java.util.List<?>) tl);
+                        }
                     }
                     Object ch = chunkCtor.newInstance(world, blocks, Integer.valueOf(x),
                             Integer.valueOf(z));
@@ -3472,8 +3691,8 @@ public final class WorldOps {
                 }
             }
         }
-        // ---- Proxy 装闸（仅首次） ----
-        if (!installed) {
+        // ---- Proxy 装闸（仅首次；mapMode=0227 无 ICPI 不装） ----
+        if (!installed && !mapMode) {
             Class<?> iface = f.provider.getType();
             if (!iface.isInterface()) {
                 iface = null;
@@ -3491,6 +3710,27 @@ public final class WorldOps {
                     new Class<?>[]{iface}, new ProviderHandler(delegate, is.cache, cc, f));
             f.provider.set(world, is.proxy);
             importSession = is;
+        }
+        // [E2/E1] era 读回腿（账本 §52）：清旧登记→chunk dat Entities/TileEntities
+        // 重建入双轨/登记表。先清后建=同会话重复 saveimport 幂等。失败只记账不炸主腿。
+        int eraEntsRead = 0;
+        int eraTilesRead = 0;
+        String eraLeg = null;
+        if (eraEnts != null || eraTiles != null) {
+            try {
+                EraEntities.onWorldSwitch();
+                EraContainers.onWorldSwitch();
+                if (eraEnts != null) {
+                    eraEntsRead = eraReadbackEntities(world, eraEnts);
+                }
+                if (eraTiles != null) {
+                    eraTilesRead = EraContainers.readbackTiles(world, eraTiles);
+                }
+                eraLeg = "ok";
+            } catch (Exception e) {
+                String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                eraLeg = "failed " + m.replace('"', '\'').replace('\\', '/');
+            }
         }
         // [L-48g] 玩家坐标回灌腿：排在 spawn 回灌与 Proxy 换装主腿之后——失败
         // 只记账进 detail，不得炸掉换装会话（旧档无 PlayerPos=hasPlayerPos false
@@ -3526,14 +3766,19 @@ public final class WorldOps {
         sb.append("{\"versionId\":\"").append(T.versionId).append('"')
                 .append(",\"imported\":").append(imported)
                 .append(",\"skipped\":").append(skipped)
-                .append(",\"cacheSize\":").append(is.cache.size())
+                .append(",\"cacheSize\":").append(is == null ? 0 : is.cache.size())
                 .append(",\"time\":").append(time)
                 .append(",\"spawnX\":").append(sx)
                 .append(",\"spawnY\":").append(sy)
                 .append(",\"spawnZ\":").append(sz)
                 .append(",\"randomSeed\":").append(seed)
                 .append(",\"streams\":").append(streamsReplayed)
-                .append(",\"proxy\":\"").append(installed ? "already" : "installed").append('"');
+                .append(",\"proxy\":\"").append(mapMode ? "map" : (installed ? "already" : "installed")).append('"');
+        if (eraLeg != null) {
+            sb.append(",\"eraEntities\":").append(eraEntsRead)
+                    .append(",\"eraTiles\":").append(eraTilesRead)
+                    .append(",\"era\":\"").append(eraLeg).append('"');
+        }
         if (playerLeg != null) {
             sb.append(",\"player\":\"").append(playerLeg).append('"');
         }

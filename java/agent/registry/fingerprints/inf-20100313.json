@@ -43,7 +43,38 @@
                 "writeYMax":  126,
                 "widthF":  "v",
                 "heightF":  "w",
-                "yawF":  "m"
+                "yawF":  "m",
+                "entityMapClassG":  "net.minecraft.a.a.g",
+                "worldEntityMapF":  "a",
+                "emWidthF":  "a",
+                "emDepthF":  "b",
+                "emHeightF":  "c",
+                "emGridF":  "d",
+                "entityOnUpdateM":  "a_",
+                "entityIsDeadF":  "t",
+                "entitySetSizeM":  "a",
+                "livingTextureF":  "V",
+                "entitySetDeadM":  "j",
+                "teBlockIdM":  "a",
+                "iinventoryClassG":  "net.minecraft.a.b",
+                "displayGuiChestM":  "a",
+                "displayGuiFurnaceM":  "a",
+                "invLargeChestClassG":  "net.minecraft.a.a",
+                "tileEntityFurnaceClassG":  "net.minecraft.a.a.b.a.b",
+                "furnaceStacksF":  "a",
+                "teBurnF":  "b",
+                "furnaceBurnTotalF":  "c",
+                "teCookF":  "d",
+                "invSizeM":  "a",
+                "invGetM":  "a",
+                "invSetM":  "a",
+                "itemStackClassG":  "net.minecraft.a.b.k",
+                "isIdF":  "c",
+                "isCountF":  "a",
+                "isDmgF":  "d",
+                "idChest":  54,
+                "idFurnace1":  61,
+                "idFurnace2":  62
             },
     "mobs":  {
                  "creeper":  "net.minecraft.a.c.a.d",
@@ -69,7 +100,9 @@
                   "SPIDER_CTOR":  "net/minecraft/a/c/a/b|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "SKELETON_CTOR":  "net/minecraft/a/c/a/c|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "CREEPER_CTOR":  "net/minecraft/a/c/a/d|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
-                  "ZOMBIE_CTOR":  "net/minecraft/a/c/a/f|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
+                  "ZOMBIE_CTOR":  "net/minecraft/a/c/a/f|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "CHEST_ACTIVATE":  "net/minecraft/a/a/b/a|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
+                  "FURNACE_ACTIVATE":  "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE"
               },
-    "provenance":  "L-35 img: World=a.a.f pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1411; zero=§25; leaf=0227; L-40 @b4dad; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d c.l; L-46 saveexp q/j fgh ch a cde f hi isAt nib a; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50"
+    "provenance":  "L-35 img: World=a.a.f pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1411; zero=§25; leaf=0227; L-40 @b4dad; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d c.l; L-46 saveexp q/j fgh ch a cde f hi isAt nib a; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50; E1E2 em=a.a.g grid d chest54 furnace61/62 §52"
 }
