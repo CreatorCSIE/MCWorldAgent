@@ -52,6 +52,7 @@ public final class EraEntities {
     private static Field worldMapF;      // World.entityMap
     private static Field emWidthF, emDepthF, emHeightF, emGridF;
     private static Field ePosX, ePosY, ePosZ, eIsDead, eTexture;
+    private static Field eLastX, eLastY, eLastZ; // A/B/C=lastTickPos（§52 修复批：渲染 lerp 锚）
     private static Method eOnUpdate, eSetSize;
 
     private static void resolve(Object world) throws Exception {
@@ -71,6 +72,9 @@ public final class EraEntities {
         ePosY = ec.getField(T.posYF);
         ePosZ = ec.getField(T.posZF);
         eIsDead = ec.getField(T.entityIsDeadF);
+        eLastX = ec.getField(T.entityLastTickXF);
+        eLastY = ec.getField(T.entityLastTickYF);
+        eLastZ = ec.getField(T.entityLastTickZF);
         eOnUpdate = ec.getMethod(T.entityOnUpdateM);
         eSetSize = ec.getDeclaredMethod(T.entitySetSizeM, float.class, float.class);
         eSetSize.setAccessible(true); // protected a(FF)V=setSize（public a(FFF)=moveEntity 不撞）
@@ -145,6 +149,10 @@ public final class EraEntities {
         if (!grid[idx].contains(e)) {
             grid[idx].add(e);
         }
+        // §52 修复批：首帧 lerp 锚=pos（否则 A/B/C=0 拖原点）
+        eLastX.setDouble(e, ePosX.getDouble(e));
+        eLastY.setDouble(e, ePosY.getDouble(e));
+        eLastZ.setDouble(e, ePosZ.getDouble(e));
     }
 
     /** 出双轨（按当前坐标定位格；找不到=静默——tick 摘除路径已先手）。 */
@@ -182,6 +190,11 @@ public final class EraEntities {
             while (it.hasNext()) {
                 Object e = it.next();
                 int old = index(em, grid, e);
+                // §52 修复批：原驱动腿被剥（实体案 §1.4）——Entity.a_ 只更 d/e/f prevPos，
+                // A/B/C=lastTickPos 无人维护=doRender lerp 拖向原点=不可见。tick 前手置。
+                eLastX.setDouble(e, ePosX.getDouble(e));
+                eLastY.setDouble(e, ePosY.getDouble(e));
+                eLastZ.setDouble(e, ePosZ.getDouble(e));
                 boolean dead;
                 try {
                     eOnUpdate.invoke(e);

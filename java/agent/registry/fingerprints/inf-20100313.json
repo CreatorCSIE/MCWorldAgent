@@ -53,6 +53,9 @@
                 "entityOnUpdateM":  "a_",
                 "entityIsDeadF":  "t",
                 "entitySetSizeM":  "a",
+                "entityLastTickXF":  "A",
+                "entityLastTickYF":  "B",
+                "entityLastTickZF":  "C",
                 "livingTextureF":  "V",
                 "entitySetDeadM":  "j",
                 "teBlockIdM":  "a",
@@ -104,5 +107,5 @@
                   "CHEST_ACTIVATE":  "net/minecraft/a/a/b/a|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
                   "FURNACE_ACTIVATE":  "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE"
               },
-    "provenance":  "L-35 img: World=a.a.f pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1411; zero=§25; leaf=0227; L-40 @b4dad; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d c.l; L-46 saveexp q/j fgh ch a cde f hi isAt nib a; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50; E1E2 em=a.a.g grid d chest54 furnace61/62 §52"
+    "provenance":  "L-35 img: World=a.a.f pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1411; zero=§25; leaf=0227; L-40 @b4dad; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d c.l; L-46 saveexp q/j fgh ch a cde f hi isAt nib a; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50; E1E2 em=a.a.g grid d chest54 furnace61/62 §52; E52fix lastTick=A/B/C public double §52"
 }

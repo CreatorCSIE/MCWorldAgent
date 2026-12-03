@@ -297,6 +297,10 @@ public final class VersionTable {
     public String entityOnUpdateM;      // Entity.onUpdate（"a_"）
     public String entityIsDeadF;        // Entity.isDead（"t"）
     public String entitySetSizeM;       // Entity.setSize(FF)V（"a"——boundingBox 零尺寸=不渲染，spawn 必调）
+    public String entityLastTickXF;     // Entity.lastTickPosX（"A"，public double——渲染 lerp 锚，
+    public String entityLastTickYF;     // Entity.lastTickPosY（"B"）原驱动腿被剥（实体案 §1.4），
+    public String entityLastTickZF;     // Entity.lastTickPosZ（"C"）Entity.a_ 只更 d/e/f prevPos，
+                                        // A/B/C 恒 0=doRender 位置 lerp 拖向原点=不可见（§52 修复批）
     public String livingTextureF;       // EntityLiving.texture（"V"，ctor="/char.png"→agent 覆 /mob/*.png）
     public String entitySetDeadM;       // Entity.setEntityDead()V 实例法（"j"，留档——摘除走 isDead 轮询）
     public String teBlockIdM;           // 容器邻块探测专用 World.getBlockId(III)I（两版="a"）——

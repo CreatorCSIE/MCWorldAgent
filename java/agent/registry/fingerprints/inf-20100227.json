@@ -43,6 +43,9 @@
                 "entityOnUpdateM":  "a_",
                 "entityIsDeadF":  "t",
                 "entitySetSizeM":  "a",
+                "entityLastTickXF":  "A",
+                "entityLastTickYF":  "B",
+                "entityLastTickZF":  "C",
                 "livingTextureF":  "V",
                 "entitySetDeadM":  "j",
                 "teBlockIdM":  "a",
@@ -94,5 +97,5 @@
                   "CHEST_ACTIVATE":  "net/minecraft/a/a/b/a|a|(Lnet/minecraft/a/a/e;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
                   "FURNACE_ACTIVATE":  "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/e;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE"
               },
-    "provenance":  "L-35 img: World=a.a.e pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1397; triple-dead zero=§25; leaf bow/fuse/sheep/pig; L-40 @6eea; L-44 HUD f/n/w/d c.l; L-46 saveexp k/h a/b c fgh; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50; E1E2 em=a.a.h grid d chest54 furnace61/62 §52"
+    "provenance":  "L-35 img: World=a.a.e pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1397; triple-dead zero=§25; leaf bow/fuse/sheep/pig; L-40 @6eea; L-44 HUD f/n/w/d c.l; L-46 saveexp k/h a/b c fgh; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50; E1E2 em=a.a.h grid d chest54 furnace61/62 §52; E52fix lastTick=A/B/C public double §52"
 }
