@@ -118,3 +118,49 @@ downgrade 命令表与 a1.2.6 **逐字节相同**（19 条全量）→"仅 /tele
 7. **输入件简单形制已被证明够用**：SPC 自维护 String（键码 1/28/14 三键+100 字符上限+白名单）era 零故障——不必发明更重输入件；上下键历史召回 SPC 未做（原版 b1.4+ 才有），MCA ChatBus 顺手增量。
 
 **总括**：SPC 证明了链路可行性并标出全部断点位置；MCA 路线（薄前端+状态自有类+最小 append）在形态上即绕开其 90% 移植事故。开工设计仍=另批（挂账不变）。
+
+## J. 26.3 原版命令执行后提示串（2026-12-03 补，只 English 版，MCA OP 命令措辞参照）
+
+**来源**：`E:\4k\github-projects\minecraft-release-1.6+-bug-analysis\minecraft-client\26.3.jar`（release 26.3，world_version=5023，protocol 777，Java 25）——**未混淆**（现代 Mojang 官方映射内置：`net/minecraft/commands/Commands`、`client/gui/screens/ChatScreen`、`client/CommandHistory`、`client/gui/components/ChatComponent` 全可读）；串取自 `assets/minecraft/lang/en_us.json`（546577B，commands/argument 相关键 890 条）。同目录在盘：26.3-snapshot-6/7/8、26.2 系、26.4-snapshot-1~5、1.6→1.20.5 系。
+
+### J.1 MCA op 面映射表（逐字英文串，`%s`=占位）
+
+| MCA op | 26.3 键 | 英文串 |
+|---|---|---|
+| place/dig | `commands.setblock.success` | Changed the block at %s, %s, %s |
+| place/dig 失败 | `commands.setblock.failed` | Could not set the block |
+| fill | `commands.fill.success` | Successfully filled %s block(s) |
+| fill 零变更 | `commands.fill.failed` | No blocks were filled |
+| fill 超限 | `commands.fill.toobig` | Too many blocks in the specified area (maximum %s, but specified %s) |
+| tp | `commands.teleport.success.location.single` | Teleported %s to %s, %s, %s |
+| tp（多实体） | `commands.teleport.success.location.multiple` | Teleported %s entities to %s, %s, %s |
+| tp 非法位 | `commands.teleport.invalidPosition` | Invalid position for teleport |
+| give | `commands.give.success.single` | Gave %s %s to %s |
+| give 超堆叠 | `commands.give.failed.toomanyitems` | Can't give more than %s of %s |
+| clear | `commands.clear.success.single` | Removed %s item(s) from player %s |
+| clear 试探 | `commands.clear.test.single` | Found %s matching item(s) on player %s |
+| spawn | `commands.summon.success` | Summoned new %s |
+| spawn 失败 | `commands.summon.failed` | Unable to summon entity |
+| spawn 和平 | `commands.summon.failed.peaceful` | Monsters cannot be summoned in Peaceful difficulty |
+| settime | `commands.time.set` | Set the time to %s |
+| time 查询 | `commands.time.query` | The time is %s |
+| setspawn | `commands.spawnpoint.success.single` | Set spawn point to %s, %s, %s [%s] in %s for %s |
+| kill | `commands.kill.success.single` | Killed %s |
+| gamemode | `commands.gamemode.success.self` | Set own game mode to %s |
+| gamemode(他人) | `commands.gamemode.success.other` | Set %s's game mode to %s |
+| getblock/getplayer/sethealth/drop/explode/grow | **原版无对应命令**（health/bone-meal/throw 均非原版指令） | 措辞自定，可仿 J.3 模式 |
+
+### J.2 解析层错误串（argument 族，T 键前端可直接复用）
+
+- `argument.pos.missing.int` = Expected a block position；`argument.pos.outofworld` = That position is out of this world!；`argument.pos.unloaded` = That position is not loaded；`argument.pos.mixed` = Cannot mix world and local coordinates (everything must either use ^ or not)
+- `argument.block.id.invalid` = Unknown block type '%s'；`argument.item.id.invalid` = Unknown item '%s'
+- `argument.entity.notfound.player` = No player was found；`argument.entity.notfound.entity` = No entity was found；`argument.entity.invalid` = Invalid name or UUID；`argument.entity.toomany` = Only one entity is allowed, but the provided selector allows more than one
+
+### J.3 26.3 反馈体系四模式（设计启示，非串本身）
+
+1. **success/failed 对称**：每写命令成对（setblock.success/failed）——MCA 终态 DONE 消息可照此成对；
+2. **test=干跑预览**（clear.test.*）：不执行只报"将影响 N"——对应 MCA NO_CHANGE/预览语义的官方先例；
+3. **single/multiple 单复数分键**：目标数决定文案——MCA 广播类 op 可仿；
+4. **no_changes 显式零变更态**（fillbiome.no_changes = No biome entries were changed）——与 MCA `NoChange`(NO_CHANGE 终态) 精确同构，措辞可取 "No blocks were changed" 形。
+
+**边界注**：26.3 串面向现代命令体系（selector/组件化），era 段 MCA 反馈只需**措辞模板**不需机制照搬；占位符 `%s` 形制可直接沿用（String.format 兼容）。
