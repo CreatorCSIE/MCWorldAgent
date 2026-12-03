@@ -117,6 +117,8 @@ public class A2TableInfdevProtoTest {
             eq(id + " entityOnUpdateM", "a_", t.entityOnUpdateM);
             eq(id + " entityIsDeadF", "t", t.entityIsDeadF);
             eq(id + " entitySetSizeM", "a", t.entitySetSizeM);
+            eq(id + " entityLastTickF", "A/B/C", t.entityLastTickXF + "/"
+                    + t.entityLastTickYF + "/" + t.entityLastTickZF);
             eq(id + " livingTextureF", "V", t.livingTextureF);
             eq(id + " teBlockIdM", "a", t.teBlockIdM);
             eq(id + " iinventoryClassG", "net.minecraft.a.b", t.iinventoryClassG);
