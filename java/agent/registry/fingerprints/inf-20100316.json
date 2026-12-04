@@ -44,7 +44,39 @@
                 "setPosRotM":  "b",
                 "spawnEntityM":  "a",
                 "writeYMax":  126,
-                "yawF":  "m"
+                "yawF":  "m",
+                "entityOnUpdateM":  "a_",
+                "entityIsDeadF":  "t",
+                "entitySetSizeM":  "a",
+                "entityLastTickXF":  "A",
+                "entityLastTickYF":  "B",
+                "entityLastTickZF":  "C",
+                "entityBoxF":  "q",
+                "livingTextureF":  "V",
+                "worldRandF":  "d",
+                "worldParticleM":  "a",
+                "placeGetBlockIdM":  "a",
+                "worldSetBlockMetaM":  "b",
+                "worldSoundPosM":  "a",
+                "worldSoundM":  "a",
+                "worldMetaGetM":  "c",
+                "rayTraceM":  "a",
+                "entAttackM":  "a",
+                "blockClassG":  "net.minecraft.a.a.b.x",
+                "blockBlocksListF":  "c",
+                "blockQtyDroppedM":  "a",
+                "blockIdDroppedM":  "a",
+                "blockResistF":  "aJ",
+                "itemEntityG":  "net.minecraft.a.c.c.b",
+                "itemStackClassG":  "net.minecraft.a.b.k",
+                "isIdF":  "c",
+                "isCountF":  "a",
+                "isDmgF":  "d",
+                "isAnimF":  "b",
+                "isGetItemM":  "a",
+                "itemLimitM":  "c",
+                "eiItemF":  "a",
+                "eiDelayF":  "N"
             },
     "mobs":  {
                  "creeper":  "net.minecraft.a.c.a.d",
@@ -66,5 +98,5 @@
                   "GUI_SCREEN":  "net/minecraft/client/c/e|d_|()V|17|1|ENTRY",
                   "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE"
               },
-    "provenance":  "L-34 ent: World=a.a.e pos g/h/i mot j/k/l healthF=W elM=f etM=p tex(§30); Giant noctor h=20; RUN_TICK f; L-37 five-leg §30; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui d_/a(r)R"
+    "provenance":  "L-34 ent: World=a.a.e pos g/h/i mot j/k/l healthF=W elM=f etM=p tex(§30); Giant noctor h=20; RUN_TICK f; L-37 five-leg §30; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui d_/a(r)R; E52fix5 0316 explode-face: 0316 tree no createExplosion(0320 first)→0320-port face pins, tiny实锤 rand=d(0313=e,断代!)/spawnParticle a/getBlockId a/setBlockMetadata(IIII)Z b/playSoundEffect a/getBlockMetadata c/rayTraceBlocks a/attackEntityFrom a(Entity,I)Z/blocks a.a.b.x blocksList c qty a idDropped a resist aJ/EntityItem a.c.c.b item=a delay=N/ItemStack a.b.k c/a/d/b/getItem a/limit c/AABB a.d.b q盒 A/B/C t死 a_活(字母恒0313形); targets=loadedEntityList f+player去重, drops=spawnEntityM a(Entity) 原生入列(无EntityMap世代)"
 }

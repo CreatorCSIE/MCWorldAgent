@@ -1180,7 +1180,10 @@ public final class WorldOps {
         // [§52 修复批三·爆炸腿] era（0227/0313）World 无 createExplosion（全树无
         // Explosion 类，TNT 到期只 setEntityDead）——explodeM 未钉且实体面活=走
         // EraEntities.explode 复刻（球内清方块+"explode"粒子，EntityExplodeFX 活腿）。
-        boolean eraBoom = M_EXPLODE == null && EraEntities.active();
+        // [0316 接入] 0316 树亦无 createExplosion（0320 才有）——爆炸面槽钉齐
+        // （explodeActive）同路移植腿，入世/目标腿自动切原生式。
+        boolean eraBoom = M_EXPLODE == null
+                && (EraEntities.active() || EraEntities.explodeActive());
         if (!eraBoom) {
             require("explodeM", M_EXPLODE); // 0618 未钉→UNSUPPORTED（spec §3）
         }

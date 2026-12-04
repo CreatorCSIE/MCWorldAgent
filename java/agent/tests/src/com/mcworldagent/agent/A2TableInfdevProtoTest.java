@@ -216,6 +216,10 @@ public class A2TableInfdevProtoTest {
             eq(id + " frustumBoxM", "a", t.frustumBoxM);
             eq(id + " rgTotalF", "y", t.rgTotalF);
             eq(id + " rgDrawnF", "z", t.rgDrawnF);
+            // [§52 0227 活测修] -cam 外套世代门：0313 视图矩阵只含旋转+±0.1=包(true)；
+            // 0227 EntityRenderer L369 已含 -cam 平移=不包(null)（双减甩屏根因）。
+            eq(id + " renderCamWrap", "inf-20100313".equals(id) ? Boolean.TRUE : null,
+                    t.renderCamWrap);
             eq(id + " HUD_RENDER", "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                     t.hookSpecs.get("HUD_RENDER"));
             eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|2|1|ENTRY",

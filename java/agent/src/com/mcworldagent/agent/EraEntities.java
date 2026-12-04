@@ -38,6 +38,13 @@ public final class EraEntities {
         return T.entityMapClassG != null;
     }
 
+    /** [§52 修复批三·0316 接入] 0320 爆炸移植面门（WorldOps.explode 分派用）：
+     *  粒子+setBlockMetadata 两主槽已钉=移植腿可跑（era 双轨版恒真，0316+ 原生世代
+     *  钉爆炸面槽后同路——无 EntityMap 时入世/目标腿自动切原生式）。 */
+    public static boolean explodeActive() {
+        return T.worldParticleM != null && T.worldSetBlockMetaM != null;
+    }
+
     // world → 权威实体表（IdentityHashMap：世界实例换代即弃旧账）
     private static final Map<Object, java.util.ArrayList<Object>> REG =
             new IdentityHashMap<Object, java.util.ArrayList<Object>>();
@@ -140,6 +147,8 @@ public final class EraEntities {
     private static java.lang.reflect.Constructor<?> vecCtor;
     private static Class<?> itemEntityCls;
     private static java.lang.reflect.Constructor<?> eiCtor, isCtor;
+    // [§52 修复批三·0316 接入] 原生世代两腿：入世=spawnEntityInWorld、目标源=loadedEntityList。
+    private static Method spawnEntM, entListM;
 
     private static void resolve(Object world) throws Exception {
         if (resolved) {
@@ -147,12 +156,26 @@ public final class EraEntities {
         }
         ClassLoader cl = world.getClass().getClassLoader();
         Class<?> wc = world.getClass();
-        worldMapF = WorldOps.declaredField(wc, T.worldEntityMapF);
-        Class<?> emc = Class.forName(T.entityMapClassG, false, cl);
-        emWidthF = emc.getField(T.emWidthF);
-        emDepthF = emc.getField(T.emDepthF);
-        emHeightF = emc.getField(T.emHeightF);
-        emGridF = emc.getField(T.emGridF);
+        // [§52 修复批三·0316 接入] EntityMap 双轨腿仅 era（0227/0313）承载；
+        // 0316+ 原生世代（loadedEntityList）=null 槽门控，爆炸移植走原生入世/目标腿。
+        boolean eraGrid = T.entityMapClassG != null;
+        Class<?> emc = null;
+        if (eraGrid) {
+            worldMapF = WorldOps.declaredField(wc, T.worldEntityMapF);
+            emc = Class.forName(T.entityMapClassG, false, cl);
+            emWidthF = emc.getField(T.emWidthF);
+            emDepthF = emc.getField(T.emDepthF);
+            emHeightF = emc.getField(T.emHeightF);
+            emGridF = emc.getField(T.emGridF);
+        } else {
+            if (T.spawnEntityM != null) {
+                spawnEntM = wc.getMethod(T.spawnEntityM,
+                        Class.forName(T.entityClassG, false, cl));
+            }
+            if (T.entityListM != null) {
+                entListM = wc.getMethod(T.entityListM);
+            }
+        }
         Class<?> ec = Class.forName(T.entityClassG, false, cl);
         ePosX = ec.getField(T.posXF);
         ePosY = ec.getField(T.posYF);
@@ -177,7 +200,7 @@ public final class EraEntities {
         bMaxZ = ab.getField("f");
         eWidth = ec.getField("v");   // setSize 写 v=宽/w=高（javap setPosition 用 v/2 半宽实证）
         eHeight = ec.getField("w");
-        if (T.emQueryM != null) {
+        if (eraGrid && T.emQueryM != null) {
             // [§52 放置腿] 查询腿槽（AABB 形参类型=q 盒字段类型，零硬编码类名）。
             emQueryM = emc.getMethod(T.emQueryM, ec, eBox.getType());
         }
@@ -569,8 +592,14 @@ public final class EraEntities {
             stage = 4; // GL 矩阵段
             Class<?>[] ff3 = new Class<?>[]{Float.TYPE, Float.TYPE, Float.TYPE};
             glM("glPushMatrix");
-            glM("glTranslatef", ff3, new Object[]{Float.valueOf((float) -camX),
-                    Float.valueOf((float) -camY), Float.valueOf((float) -camZ)});
+            // [§52 0227 活测修] -cam 外套=世代形制条件腿：0313 批二实锤视图矩阵只含
+            // 旋转+±0.1（必须包）；0227 EntityRenderer L369 已 glTranslatef(-cam)
+            // 且 renderEntities@402 在其后（再包=双减甩出屏幕=恒不可见）——
+            // renderCamWrap 逐版钉（0313=true，0227=不钉/包）。
+            if (Boolean.TRUE.equals(T.renderCamWrap)) {
+                glM("glTranslatef", ff3, new Object[]{Float.valueOf((float) -camX),
+                        Float.valueOf((float) -camY), Float.valueOf((float) -camZ)});
+            }
             // [§52 重写腿一] 0223 形：迭代源=EntityMap 网格（player 已镜像入格，
             // 入格腿见 ensurePlayerInGrid），门逐字= `entity != playerEntity ||
             // options.thirdPersonView`（0223 RenderGlobal L175-230 同形）——
@@ -1026,13 +1055,15 @@ public final class EraEntities {
         blockDropCore(block, world, x, y, z, meta, 1.0F);
     }
 
-    /** [0320 dropBlockAsItemWithChance 形制] chance 门=爆炸 0.3F/挖掘 1.0F。 */
-    private static void blockDropCore(Object block, Object world, int x, int y, int z,
+    /** [0320 dropBlockAsItemWithChance 形制] chance 门=爆炸 0.3F/挖掘 1.0F。
+     *  返回=成事入世件数（explode dropped 计数源，双轨/原生两式同语义）。 */
+    private static int blockDropCore(Object block, Object world, int x, int y, int z,
             int meta, float chance) {
+        int count = 0;
         try {
             resolve(world);
             if (blockQtyMth == null || eiCtor == null) {
-                return; // 槽缺位=本面不承载（非 era 版本恒不触发=钩未织）
+                return 0; // 槽缺位=本面不承载（非 era 版本恒不触发=钩未织）
             }
             java.util.Random rnd = (java.util.Random) worldRandFld.get(world);
             int n = ((Integer) blockQtyMth.invoke(block, rnd)).intValue();
@@ -1049,12 +1080,24 @@ public final class EraEntities {
                                 Double.valueOf(x + f10), Double.valueOf(y + f11),
                                 Double.valueOf(z + f12), stack);
                         eiDelayFld.setInt(ent, Integer.valueOf(10));
-                        register(world, ent);
+                        intoWorld(world, ent);
+                        count++;
                     }
                 }
             }
         } catch (Throwable t) {
             MCAHooks.log("ERA_BLOCK_DROP_FAIL " + unwrap(t));
+        }
+        return count;
+    }
+
+    /** [§52 修复批三·0316 接入] 入世分派：era=双轨 register（REG+网格镜像），
+     *  原生世代（无 EntityMap）=spawnEntityInWorld（入列即活，主循环自 tick/渲染）。 */
+    private static void intoWorld(Object world, Object e) throws Exception {
+        if (worldMapF != null) {
+            register(world, e);
+        } else {
+            spawnEntM.invoke(world, e);
         }
     }
 
@@ -1144,11 +1187,21 @@ public final class EraEntities {
         }
         // 3) 实体伤害+击退（0320 L642-677：范围=2×power 盒；密度=射线透射率；
         //    伤=(d²+d)/2×8×power+1。目标源=REG+player——0313 World 无
-        //    getCollidingEntities 腿=实体全在 agent 权威表，等价覆盖）
+        //    getCollidingEntities 腿=实体全在 agent 权威表，等价覆盖。
+        //    [0316 接入] 无 EntityMap 世代=目标源改 loadedEntityList（原生列已含
+        //    player，contains 去重防双伤）；快照复制防原生循环并发摘除 CME。）
         double p2 = power * 2.0;
-        java.util.ArrayList<Object> targets = new java.util.ArrayList<Object>(list(world));
+        java.util.ArrayList<Object> targets = new java.util.ArrayList<Object>();
+        if (worldMapF != null) {
+            targets.addAll(list(world));
+        } else if (entListM != null) {
+            Object nl = entListM.invoke(world);
+            if (nl instanceof java.util.List) {
+                targets.addAll((java.util.List<?>) nl);
+            }
+        }
         Object pl = WorldOps.worldPlayer(world);
-        if (pl != null && entAttackMth != null) {
+        if (pl != null && entAttackMth != null && !targets.contains(pl)) {
             targets.add(pl);
         }
         int hurt = 0;
@@ -1214,11 +1267,7 @@ public final class EraEntities {
                         : ((Integer) worldMetaGetMth.invoke(world, Integer.valueOf(bx),
                                 Integer.valueOf(by), Integer.valueOf(bz))).intValue();
                 if (blocksArr != null && id < blocksArr.length && blocksArr[id] != null) {
-                    int before = regSize(world);
-                    blockDropCore(blocksArr[id], world, bx, by, bz, meta, 0.3F);
-                    if (regSize(world) > before) {
-                        dropped++;
-                    }
+                    dropped += blockDropCore(blocksArr[id], world, bx, by, bz, meta, 0.3F);
                 }
                 if (Boolean.TRUE.equals(eraSetBlockMth.invoke(world, Integer.valueOf(bx),
                         Integer.valueOf(by), Integer.valueOf(bz), Integer.valueOf(0)))) {
@@ -1244,11 +1293,6 @@ public final class EraEntities {
 
     private static int unpackZ(long p) {
         return (int) (p & 4095L) - 2048;
-    }
-
-    private static int regSize(Object world) {
-        java.util.ArrayList<Object> l = REG.get(world);
-        return l == null ? 0 : l.size();
     }
 
     /** [0320 getBlockDensity L718-740] 实体盒网格采样→中心 rayTraceBlocks 透射率。 */

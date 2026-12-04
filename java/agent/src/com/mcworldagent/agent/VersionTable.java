@@ -390,6 +390,9 @@ public final class VersionTable {
     public String rayTraceM;            // World.rayTraceBlocks(Vec3D,Vec3D)MOP（"a"，两版，密度腿）
     public String entAttackM;           // Entity.attackEntityFrom(Entity,I)Z（"a"，两版）
     public String blockResistF;         // Block.resistance（"aJ"，两版，private；0320 公式=/5.0F）
+    public Boolean renderCamWrap;       // renderEra 绘制段 -cam 平移外套需求（§52 0227 活测：
+    // 0227 EntityRenderer L369 视图矩阵已含 glTranslatef(-cam)（renderEntities@402 在其后），
+    // 再包=双减甩出屏幕=恒不可见；0313 批二实锤矩阵只含旋转+±0.1=必须包。null=不包）
     public String creeperFuseF;         // EntityCreeper.fuseDuration（"Q"，两版，手置 30=修抖动+恢复爆炸周期）
     public String creeperTsiF;          // EntityCreeper.timeSinceIgnited（"O"，两版，引信死因分流）
 

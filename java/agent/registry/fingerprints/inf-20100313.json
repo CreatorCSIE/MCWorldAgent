@@ -71,6 +71,7 @@
                 "vecYCF":  "b",
                 "vecZCF":  "c",
                 "frustumBoxM":  "a",
+                "renderCamWrap":  true,
                 "rgTotalF":  "y",
                 "rgDrawnF":  "z",
                 "livingTextureF":  "V",
