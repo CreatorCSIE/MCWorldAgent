@@ -357,6 +357,13 @@ public final class Transformers implements ClassFileTransformer {
                     mv.visitVarInsn(Opcodes.ALOAD, 0);
                     mv.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "onItemTick",
                             "(Ljava/lang/Object;)V", false);
+                } else if (HookTargets.ERA_ARROW_ADD.equals(target.hookId)) {
+                    // [§52 修复批四·箭孤儿腿] EntityArrow(World,EntityLiving) ctor 尾
+                    // =this 入 onArrowBorn（era 骷髅/玩家弓 new 箭从不入世界=孤儿件；
+                    // tick 尾统一入双轨，循环内 register=苦力怕 CME 坑）。
+                    mv.visitVarInsn(Opcodes.ALOAD, 0);
+                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "onArrowBorn",
+                            "(Ljava/lang/Object;)V", false);
                 } else {
                     mv.visitVarInsn(Opcodes.ALOAD, 0);
                     mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onHud",

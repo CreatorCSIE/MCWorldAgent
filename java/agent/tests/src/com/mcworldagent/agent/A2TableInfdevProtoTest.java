@@ -155,7 +155,7 @@ public class A2TableInfdevProtoTest {
             // [§52 修复批三·掉落腿] +BLOCK_DROP（dropBlockAsItem 孤儿件 REPLACE 入双轨）
             // [§52 修复批三·拾取腿] +ERA_ITEM_PICKUP（EntityItem.a_ EXIT 盒碰撞入包）
             // [§52 修复批三·Q 丢弃腿] +PLAYER_DROP（dropPlayerItemWithRandomChoice 孤儿件 REPLACE）
-            eq(id + " hookSpecs size", Integer.valueOf(20), Integer.valueOf(t.hookSpecs.size()));
+            eq(id + " hookSpecs size", Integer.valueOf(21), Integer.valueOf(t.hookSpecs.size()));
             String ctorTail = "|<init>|(Lnet/minecraft/a/a/" + r[3]
                     + ";)V|1|0|NEW_CTOR|";
             eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a" + ctorTail + "net/minecraft/a/c/a/e",
@@ -200,6 +200,11 @@ public class A2TableInfdevProtoTest {
             eq(id + " RENDER_ENTITIES", "net/minecraft/client/a/b|a|(Lnet/minecraft/a/d/a;"
                     + "Lnet/minecraft/client/a/b/c;F)V|17|1|REPLACE",
                     t.hookSpecs.get("RENDER_ENTITIES"));
+            // [§52 修复批四·箭孤儿腿] EntityArrow(World,EntityLiving) ctor EXIT
+            // （两版同字母 a.c.d/a，desc World 字母随件断代 r[3]）
+            eq(id + " ERA_ARROW_ADD", "net/minecraft/a/c/d/a|<init>|(Lnet/minecraft/a/a/"
+                    + r[3] + ";Lnet/minecraft/a/c/e;)V|1|1|EXIT",
+                    t.hookSpecs.get("ERA_ARROW_ADD"));
             eq(id + " renderManagerClassG", "net.minecraft.client.a.a.i", t.renderManagerClassG);
             eq(id + " rmInstanceF", "a", t.rmInstanceF);
             eq(id + " rmRenderM", "a", t.rmRenderM);

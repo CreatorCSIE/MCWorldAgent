@@ -53,6 +53,7 @@ public final class EraEntities {
     public static void onWorldSwitch() {
         REG.clear();
         PICKFX.clear();
+        ARROW_PENDING.clear();
         gridPlayer = null;
         gridPlayerIdx = -1;
     }
@@ -912,8 +913,38 @@ public final class EraEntities {
                     }
                 }
             }
+            // [§52 修复批四·箭孤儿入世腿] 骷髅/玩家弓 new EntityArrow 后从不入世界
+            // （era 承重柱摘除同病，PLAYER_DROP 案判）——ctor EXIT 注入先收 pending，
+            // tick 循环外统一入轨（循环内 register=苦力怕同款 CME 坑，勿直注）。
+            if (!ARROW_PENDING.isEmpty()) {
+                for (Object a : ARROW_PENDING) {
+                    try {
+                        register(world, a);
+                    } catch (Throwable t4) {
+                        MCAHooks.log("ERA_ARROW_ADD_FAIL " + unwrap(t4));
+                    }
+                }
+                ARROW_PENDING.clear();
+            }
         } catch (Throwable t) {
             MCAHooks.log("ERA_ENT_TICK_ERROR " + t);
+        }
+    }
+
+    // [§52 修复批四] EntityArrow (World,EntityLiving) 构造 EXIT 注入收件箱（游戏线程单
+    // 线程=无需并发容器；tick 尾统一入轨）。
+    private static final java.util.ArrayList<Object> ARROW_PENDING =
+            new java.util.ArrayList<Object>();
+
+    /** Transformers.ERA_ARROW_ADD 注入体：箭孤儿件收账（下 tick 入双轨）。 */
+    public static void onArrowBorn(Object arrow) {
+        try {
+            if (MCAHooks.capturedWorld == null || !active()) {
+                return;
+            }
+            ARROW_PENDING.add(arrow);
+        } catch (Throwable t) {
+            MCAHooks.log("ERA_ARROW_ADD_FAIL " + unwrap(t));
         }
     }
 

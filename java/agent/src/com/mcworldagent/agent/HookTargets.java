@@ -104,6 +104,10 @@ public final class HookTargets {
     // （0313 树 L116-129：构造 EntityItem+抛掷动量后置之，从不入世界；Q 键
     // Minecraft L710 与 GuiContainer 丢弃全汇于此 final 法=单点 REPLACE 全覆盖）。
     public static final String PLAYER_DROP = "player-drop";
+    // [§52 修复批四·箭孤儿腿] EntityArrow(World,EntityLiving) 构造 EXIT→onArrowBorn——
+    // 0227/0313 骷髅 attackEntity 与 ItemBow 松弓均 new EntityArrow 后从不入世界
+    // （era 承重柱摘除，PLAYER_DROP 同病）；构造单点=两射手全覆盖。
+    public static final String ERA_ARROW_ADD = "era-arrow-add";
 
     public static final class Target {
         public final String className;  // internal name
@@ -897,6 +901,7 @@ public final class HookTargets {
         if ("BLOCK_DROP".equals(key)) return BLOCK_DROP;
         if ("ERA_ITEM_PICKUP".equals(key)) return ERA_ITEM_PICKUP;
         if ("PLAYER_DROP".equals(key)) return PLAYER_DROP;
+        if ("ERA_ARROW_ADD".equals(key)) return ERA_ARROW_ADD;
         return null;
     }
 
