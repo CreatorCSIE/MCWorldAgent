@@ -81,6 +81,12 @@ public final class HookTargets {
     // 双箱拼 InventoryLargeChest；furnace=直构 TileEntityFurnace）再 displayGUI*。
     public static final String CHEST_ACTIVATE = "chest-activate";
     public static final String FURNACE_ACTIVATE = "furnace-activate";
+    // [E1/E2 §52 修复批] era tick 挪进 World.d()V ENTRY：原版调用点被 runTick 的
+    // 暂停标志 l 门控（实 jar 字节码实锤）——挂 RUN_TICK 入口=暂停时不停 tick（用户活报）。
+    public static final String ERA_WORLD_TICK = "era-world-tick";
+    // [§52 修复批三腿] 实 jar renderEntities=恒 return 死桩（offset 0-20 双检早退，
+    // 活体 E:0/0+F5 不可见实锤）——REPLACE 改道 agent 绘制循环（RenderManager.a(Entity,F)）。
+    public static final String RENDER_ENTITIES = "render-entities";
 
     public static final class Target {
         public final String className;  // internal name
@@ -842,7 +848,7 @@ public final class HookTargets {
      *  （boolean 返回，5 参透传）。 */
     static boolean isReplaceKey(String key) {
         return "GUI_ACTION".equals(key) || "CHEST_ACTIVATE".equals(key)
-                || "FURNACE_ACTIVATE".equals(key);
+                || "FURNACE_ACTIVATE".equals(key) || "RENDER_ENTITIES".equals(key);
     }
 
     /** 钩名 key→hookId 常量白名单（与注入 dispatch 面同名，零特判版本）。 */
@@ -866,6 +872,8 @@ public final class HookTargets {
         if ("GUI_ACTION".equals(key)) return GUI_ACTION;
         if ("CHEST_ACTIVATE".equals(key)) return CHEST_ACTIVATE;
         if ("FURNACE_ACTIVATE".equals(key)) return FURNACE_ACTIVATE;
+        if ("ERA_WORLD_TICK".equals(key)) return ERA_WORLD_TICK;
+        if ("RENDER_ENTITIES".equals(key)) return RENDER_ENTITIES;
         return null;
     }
 

@@ -49,6 +49,7 @@ public final class CommandChannel {
                     "explode", "spawn", "drop", "invulnerable",
                     "getchest", "setchest", "getfurnace",
                     "entitylist", "playsound", "setarmor", "clearinv", "replace",
+                    "gridstat",
                     "grow", "clear", "getbiome",
                     // D8 无头半壁（案卷 §6.1 零取证四连+门控首发）
                     "kill", "clone", "setdifficulty", "weather",
@@ -87,6 +88,7 @@ public final class CommandChannel {
           + "setchest(x,y,z,slot,itemId1..255,count1..64[,dmg]|clear=true)w[直替换无合并];"
           + "getfurnace(x,y,z)r;"
           + "entitylist r[N=kind@x,y,z[h=H]];"
+          + "gridstat r[era-only:EntityMap 身份/维度/非空格/入格数+首件对账];"
           + "playsound(x,y,z,name,vol0..10,pitch0..20 十分位)t;"
           + "setarmor(slot0..3,itemId1..255,count1..64[,dmg])w[不校验ItemArmor];"
           + "clearinv w[不可逆];"
@@ -518,6 +520,13 @@ public final class CommandChannel {
         // setarmor/clearinv/replace 写侧 saveSuffix。
         if ("entitylist".equals(c.op)) {
             return WorldOps.entityList(world); // 纯读=spawn/drop 账面对账面
+        }
+        if ("gridstat".equals(c.op)) {
+            // [§52 渲染缺口排查] 网格镜像实况（era 专用，非 era=UNSUPPORTED）
+            if (!EraEntities.active()) {
+                return "UNSUPPORTED not-era";
+            }
+            return EraEntities.gridStat(world);
         }
         if ("playsound".equals(c.op)) {
             int x = intArg(a, "x");

@@ -79,20 +79,25 @@ public final class MCAHooks {
                 log("TICK_TASK_ERROR " + t);
             }
         }
-        // [E1/E2] era 实体+熔炉 tick 腿（账本 §52）：0227/0313 原版 World 无实体
-        // tick 表（三重死面 §25）——本处按 agent 权威表驱动 onUpdate/烧炼。
-        // 门控=各自 active()（非 era 恒 no-op），全游戏线程，异常自吞不炸主循环。
-        Object w = capturedWorld;
-        if (w != null) {
-            if (EraEntities.active()) {
-                EraEntities.tick(w);
-            }
-            if (EraContainers.active()) {
-                EraContainers.tick(w);
-            }
-        }
+        // [E1/E2 §52 修复批] era tick 挪至 onEraWorldTick（World.d()V ENTRY）：
+        // 原版调用点被暂停标志门控=暂停自动停 tick，RUN_TICK 入口无此门（用户活报）。
         if (n <= 3 || n % 20 == 0 || drained > 0) {
             log("TICK " + n + (drained > 0 ? " drained=" + drained : ""));
+        }
+    }
+
+    /** [E1/E2] era 实体+熔炉 tick 腿（账本 §52 修复批）：World.d()V 入口=原版世界 tick
+     *  且仅在未暂停时被调。门控=各自 active()（非 era 恒 no-op），全游戏线程，异常自吞。 */
+    public static void onEraWorldTick(Object world) {
+        if (world == null || world != capturedWorld) {
+            EraEntities.tickMismatch++; // [§52 排查] 双 World/捕获错位探针
+            return;
+        }
+        if (EraEntities.active()) {
+            EraEntities.tick(world);
+        }
+        if (EraContainers.active()) {
+            EraContainers.tick(world);
         }
     }
 

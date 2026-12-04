@@ -104,6 +104,66 @@ public final class EraInjectTest {
             ok(seen[1], face[2] + " body IRETURN present");
             ok(seen[2], face[2] + " 原体全弃（无其它 invoke）");
         }
+        // [§52 修复批三腿] renderEntities 死桩 REPLACE：client/a/b 的
+        // a(La/d/a;Lclient/a/b/c;F)V 体=ALOAD0 ALOAD1 ALOAD2 FLOAD3
+        // INVOKESTATIC EraEntities.renderEra(Object,Object,Object,F)V RETURN。
+        {
+            byte[] orig = read(cl, "net.minecraft.client.a.b");
+            ok(orig != null, "renderGlobal bytes present");
+            Transformers tf = new Transformers();
+            StringWriter tlog = new StringWriter();
+            Field tl = MCWorldAgent.class.getDeclaredField("transformLog");
+            tl.setAccessible(true);
+            Object prevT = tl.get(null);
+            tl.set(null, new PrintWriter(tlog, true));
+            byte[] out;
+            try {
+                out = tf.transform(cl, "net/minecraft/client/a/b", null, null, orig);
+            } finally {
+                tl.set(null, prevT);
+            }
+            ok(out != null, "render-entities transform returned bytes");
+            ok(tlog.toString().contains("REPLACED"),
+                    "render-entities REPLACED logged: " + firstLine(tlog.toString()));
+            if (out != null) {
+                final boolean[] seen = {false, false, true}; // invokestatic/return/原体全弃
+                new ClassReader(out).accept(new ClassVisitor(Opcodes.ASM9) {
+                    @Override
+                    public MethodVisitor visitMethod(int access, String name, String desc,
+                                                     String sig, String[] ex) {
+                        if (!"a".equals(name)
+                                || !"(Lnet/minecraft/a/d/a;Lnet/minecraft/client/a/b/c;F)V".equals(desc)) {
+                            return null;
+                        }
+                        return new MethodVisitor(Opcodes.ASM9) {
+                            @Override
+                            public void visitMethodInsn(int op, String owner, String m,
+                                                        String d, boolean itf) {
+                                if (op == Opcodes.INVOKESTATIC
+                                        && "com/mcworldagent/agent/EraEntities".equals(owner)
+                                        && "renderEra".equals(m)
+                                        && ("(Ljava/lang/Object;Ljava/lang/Object;"
+                                        + "Ljava/lang/Object;F)V").equals(d)) {
+                                    seen[0] = true;
+                                } else {
+                                    seen[2] = false;
+                                }
+                            }
+
+                            @Override
+                            public void visitInsn(int op) {
+                                if (op == Opcodes.RETURN) {
+                                    seen[1] = true;
+                                }
+                            }
+                        };
+                    }
+                }, 0);
+                ok(seen[0], "renderEra INVOKESTATIC present");
+                ok(seen[1], "renderEra RETURN present");
+                ok(seen[2], "renderEra 原体全弃（死桩指令不落）");
+            }
+        }
         cl.close();
         System.out.println((fails == 0 ? "PASS" : "FAIL") + " EraInjectTest(" + ver
                 + ") checks=" + checks + " fails=" + fails);

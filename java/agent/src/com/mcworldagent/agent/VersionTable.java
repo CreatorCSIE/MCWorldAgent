@@ -297,10 +297,35 @@ public final class VersionTable {
     public String entityOnUpdateM;      // Entity.onUpdate（"a_"）
     public String entityIsDeadF;        // Entity.isDead（"t"）
     public String entitySetSizeM;       // Entity.setSize(FF)V（"a"——boundingBox 零尺寸=不渲染，spawn 必调）
+    public String entitySetPosM;        // Entity.setPosition(DDD)V（"a"——§52 修复批二腿曾用后
+                                        // 撤销：活 jar 该腿为死码且 q 盒=居中形（y±h/2），与
+                                        // moveEntity 底对齐约定冲突=穿地根因；仅留档）
+    public String entityBoxF;           // Entity.boundingBox 字段（"q"，public a.d.b——§52 修复批
+                                        // 三腿：agent 手建底对齐盒 [y, y+height]）
     public String entityLastTickXF;     // Entity.lastTickPosX（"A"，public double——渲染 lerp 锚，
     public String entityLastTickYF;     // Entity.lastTickPosY（"B"）原驱动腿被剥（实体案 §1.4），
     public String entityLastTickZF;     // Entity.lastTickPosZ（"C"）Entity.a_ 只更 d/e/f prevPos，
                                         // A/B/C 恒 0=doRender 位置 lerp 拖向原点=不可见（§52 修复批）
+    // [§52 修复批三腿] renderEntities 死桩 REPLACE 面（era 专用；活体 E:0/0 实锤=恒早退）
+    public String renderManagerClassG;  // RenderManager FQCN（两版=net.minecraft.client.a.a.i）
+    public String rmInstanceF;          // RenderManager 静态单例字段（"a"）
+    public String rmRenderM;            // RenderManager.a(Entity,F)V 单件绘制入口（"a"）
+    public String rmCamM;               // RenderManager.a(World,RenderEngine,EntityPlayer,F)V 相机头
+                                        // （原 renderEntities@49 先调——REPLACE 必须复刻，否则
+                                        // 相机字段恒 0=实体画到视野外，§52 修复批三腿二案）
+    public String rgEngineF;            // RenderGlobal.renderEngine 字段（"c"）
+    public String rgWorldF;             // RenderGlobal.theWorld 字段（"b"）
+    public String rgMcF;                // RenderGlobal.minecraft 字段（"k"——player 腿取 options）
+    public String mcOptionsF;           // Minecraft.options 字段（"w"，类型 client.p）
+    public String optsThirdPersonF;     // Options.thirdPersonView 字段（"v:Z"——字节 1505
+                                        // getfield v→ifeq→-0.1f 第一人称腿对榫树 L342）
+    public String vecXCF;               // Vec3D.xCoord（"a"——renderEntities 首参，§52 视锥腿）
+    public String vecYCF;               // Vec3D.yCoord（"b"）
+    public String vecZCF;               // Vec3D.zCoord（"c"）
+    public String frustumBoxM;          // Frustrum.isBoundingBoxInFrustrum(AABB)Z（"a"，
+                                        // 两件同形 javap 实锤）
+    public String rgTotalF;             // RenderGlobal 扫描计数（"y"——HUD E: z/y 右值）
+    public String rgDrawnF;             // RenderGlobal 绘制计数（"z"——HUD E: 左值）
     public String livingTextureF;       // EntityLiving.texture（"V"，ctor="/char.png"→agent 覆 /mob/*.png）
     public String entitySetDeadM;       // Entity.setEntityDead()V 实例法（"j"，留档——摘除走 isDead 轮询）
     public String teBlockIdM;           // 容器邻块探测专用 World.getBlockId(III)I（两版="a"）——

@@ -117,8 +117,10 @@ public class A2TableInfdevProtoTest {
             eq(id + " entityOnUpdateM", "a_", t.entityOnUpdateM);
             eq(id + " entityIsDeadF", "t", t.entityIsDeadF);
             eq(id + " entitySetSizeM", "a", t.entitySetSizeM);
+            eq(id + " entitySetPosM", "a", t.entitySetPosM);
             eq(id + " entityLastTickF", "A/B/C", t.entityLastTickXF + "/"
                     + t.entityLastTickYF + "/" + t.entityLastTickZF);
+            eq(id + " entityBoxF", "q", t.entityBoxF);
             eq(id + " livingTextureF", "V", t.livingTextureF);
             eq(id + " teBlockIdM", "a", t.teBlockIdM);
             eq(id + " iinventoryClassG", "net.minecraft.a.b", t.iinventoryClassG);
@@ -147,7 +149,9 @@ public class A2TableInfdevProtoTest {
             // desc=该件 World 字母，superOwner pig/sheep→Animal a.c.b.a、
             // 余五→Monster a.c.a.e；0316 同配方先例 inf-20100316.json L64）
             // [E1] +CHEST_ACTIVATE/FURNACE_ACTIVATE（REPLACE 泛化，账本 §52）
-            eq(id + " hookSpecs size", Integer.valueOf(14), Integer.valueOf(t.hookSpecs.size()));
+            // [§52 修复批] +ERA_WORLD_TICK（era tick 挪进 World.d()V=暂停门控自带）
+            // [§52 修复批三腿] +RENDER_ENTITIES（renderEntities 死桩 REPLACE）
+            eq(id + " hookSpecs size", Integer.valueOf(16), Integer.valueOf(t.hookSpecs.size()));
             String ctorTail = "|<init>|(Lnet/minecraft/a/a/" + r[3]
                     + ";)V|1|0|NEW_CTOR|";
             eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a" + ctorTail + "net/minecraft/a/c/a/e",
@@ -180,6 +184,30 @@ public class A2TableInfdevProtoTest {
             eq(id + " FURNACE_ACTIVATE", "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/"
                     + r[3] + ";IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
                     t.hookSpecs.get("FURNACE_ACTIVATE"));
+            // [§52 修复批] era tick 钩=World.d()V ENTRY（public final 17；暂停门控
+            // 由原版调用点自带，MCAHooks.onEraWorldTick 承接 this World）。
+            eq(id + " ERA_WORLD_TICK", "net/minecraft/a/a/" + r[3] + "|d|()V|17|1|ENTRY",
+                    t.hookSpecs.get("ERA_WORLD_TICK"));
+            // [§52 修复批三腿] renderEntities REPLACE（两版同形：client/a/b）
+            eq(id + " RENDER_ENTITIES", "net/minecraft/client/a/b|a|(Lnet/minecraft/a/d/a;"
+                    + "Lnet/minecraft/client/a/b/c;F)V|17|1|REPLACE",
+                    t.hookSpecs.get("RENDER_ENTITIES"));
+            eq(id + " renderManagerClassG", "net.minecraft.client.a.a.i", t.renderManagerClassG);
+            eq(id + " rmInstanceF", "a", t.rmInstanceF);
+            eq(id + " rmRenderM", "a", t.rmRenderM);
+            eq(id + " rmCamM", "a", t.rmCamM);
+            eq(id + " rgEngineF", "c", t.rgEngineF);
+            eq(id + " rgWorldF", "b", t.rgWorldF);
+            // [§52 player 腿] RG.mc 两版异字母（0227=m/0313=k，逐件 javap 实锤），
+            // options=w、thirdPersonView=v 同形（字节 getfield v:Z 锚）
+            eq(id + " rgMcF", "inf-20100227".equals(id) ? "m" : "k", t.rgMcF);
+            eq(id + " mcOptionsF", "w", t.mcOptionsF);
+            eq(id + " optsThirdPersonF", "v", t.optsThirdPersonF);
+            // [§52 视锥腿] Vec3D a/b/c + Frustrum.a(AABB)Z 两件同形（javap 逐件核）
+            eq(id + " vec chain", "a/b/c", t.vecXCF + "/" + t.vecYCF + "/" + t.vecZCF);
+            eq(id + " frustumBoxM", "a", t.frustumBoxM);
+            eq(id + " rgTotalF", "y", t.rgTotalF);
+            eq(id + " rgDrawnF", "z", t.rgDrawnF);
             eq(id + " HUD_RENDER", "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                     t.hookSpecs.get("HUD_RENDER"));
             eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|2|1|ENTRY",

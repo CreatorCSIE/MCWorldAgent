@@ -22,6 +22,7 @@ public final class Transformers implements ClassFileTransformer {
     private static final String HOOKS = "com/mcworldagent/agent/MCAHooks";
     private static final String GUIHIJACK = "com/mcworldagent/agent/GuiHijack";
     private static final String ERACONTAINERS = "com/mcworldagent/agent/EraContainers";
+    private static final String ERAMENTITIES = "com/mcworldagent/agent/EraEntities";
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,
@@ -205,6 +206,16 @@ public final class Transformers implements ClassFileTransformer {
                                 ? "onChestActivate" : "onFurnaceActivate",
                         "(Ljava/lang/Object;Ljava/lang/Object;IIILjava/lang/Object;)Z", false);
                 out.visitInsn(Opcodes.IRETURN);
+            } else if (HookTargets.RENDER_ENTITIES.equals(target.hookId)) {
+                // renderEntities(Vec3D,Frustum,F)V：slot0=this(RenderGlobal) slot1=相机
+                // Vec3D slot2=Frustrum slot3=partialTick——视锥裁剪腿需全参（§52 E/I 对账）
+                out.visitVarInsn(Opcodes.ALOAD, 0);
+                out.visitVarInsn(Opcodes.ALOAD, 1);
+                out.visitVarInsn(Opcodes.ALOAD, 2);
+                out.visitVarInsn(Opcodes.FLOAD, 3);
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "renderEra",
+                        "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;F)V", false);
+                out.visitInsn(Opcodes.RETURN);
             } else {
                 throw new IllegalStateException("unknown replace hook " + target.hookId);
             }
@@ -261,6 +272,12 @@ public final class Transformers implements ClassFileTransformer {
                         break;
                     case HookTargets.RUN_TICK: // ()V
                         mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onTick", "()V", false);
+                        break;
+                    case HookTargets.ERA_WORLD_TICK: // [§52 修复批] World.d()V ENTRY：
+                        // slot0=this World 直传（暂停门=原版调用点自带，零反射）。
+                        mv.visitVarInsn(Opcodes.ALOAD, 0);
+                        mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onEraWorldTick",
+                                "(Ljava/lang/Object;)V", false);
                         break;
                     case HookTargets.SESSION_PING: // [L-38] 0321 心跳 worker static b(Minecraft)V：
                         // slot0=mc 实参直传（E=ticksRan 本地续租，案卷 §31）
