@@ -346,6 +346,53 @@ public final class VersionTable {
     public Integer idFurnace1;          // BlockFurnace 灭 id（61）
     public Integer idFurnace2;          // BlockFurnace 燃 id（62）
 
+    // [§52 放置腿] ItemBlock.onItemUse REPLACE（0227/0313；账本 §52 修复批三·放置案）。
+    public String ibBlockIDF;           // ItemBlock.blockID（"at"，两版 tiny 同形）
+    public String worldSetBlockMetaM;   // World 放置写 (IIII)Z（0313 setBlockMetadata="b"/0227 setBlockWithNotify="a"）
+    public String blockBlocksListF;     // Block.blocksList（"c"，两版）
+    public String blockCanPlaceM;       // Block.canPlaceBlockAt(World,III)Z（"a"，两版）
+    public String blockCollisionBoxM;   // Block.getCollisionBoundingBoxFromPool(III)AABB（"a"，两版）
+    public String blockOnPlacedM;       // Block.onBlockPlaced(World,IIII)V（"e"，两版）
+    public String blockStepSoundF;      // Block.stepSound（0313="aw"/0227="av"，类型即 StepSound 载体）
+    public String ssGetStepM;           // StepSound.getStepSound()String（"b"，两版）
+    public String ssVolumeF;            // StepSound.stepSoundVolume F（"a"，两版）
+    public String ssPitchF;             // StepSound.stepSoundPitch F（"b"，两版）
+    public String emQueryM;             // EntityMap.getEntitiesWithinAABB(Entity,AABB)List（"a"，两版，箭/准星同源活腿）
+    public String placeGetBlockIdM;     // 放置腿专用 World.getBlockId(III)I（两版="a"，tiny 实锤）——
+                                        // 独立槽不碰 §L-43 "0227 block 面不承载" op 层判决
+    public String placeTargetIds;       // 可替换目标 id 表（"8,9,10,11,51"=水8/9 岩10/11 火51，era 静态块实锤）
+
+    // [§52 修复批三·掉落/拾取/爆炸/苦力怕腿] 0227/0313 四缺口面（两版树+tiny 同形实锤，
+    // 2026-12-04）。判决：Block.dropBlockAsItem 原版构造 EntityItem 后从不入世界
+    // （0313 树 Block L262 孤儿件=破坏无掉落根因，era 原生缺 spawn 腿）；
+    // 全树 delayBeforeCanPickup 仅 EntityItem 自减一处消费=0313 无拾取机制（时代缺失）；
+    // World 无 createExplosion/Explosion 类（TNT 到期只 setEntityDead），但
+    // spawnParticle("explode")→EntityExplodeFX 活件（RenderGlobal L787）；
+    // EntityCreeper.fuseDuration 声明未赋值=0 → c() 除 (0-2) 恒负 → getColorMultiplier
+    // 每帧翻转白闪=抖动根因（非 tick 问题，tickMismatch=0 已证 1:1）。
+    public String blockQtyDroppedM;     // Block.quantityDropped(Random)I（"a"，两版，子类覆写活）
+    public String blockIdDroppedM;      // Block.idDropped(int,Random)I（"a"，两版）
+    public String worldRandF;           // World.rand（"e"，两版，java.util.Random）
+    public String worldParticleM;       // World.spawnParticle(String,DDDDDD)V（"a"，两版，worldAccesses 活腿）
+    // 拾取腿背包面复用既有 invF（EntityPlayer.inventory="b"）/invMainF（mainInventory="a"）
+    public String eiItemF;              // EntityItem.item（"a"，两版，ItemStack 引用）
+    public String eiDelayF;             // EntityItem.delayBeforeCanPickup（"N"，两版，int）
+    public String isAnimF;              // ItemStack.animationsToGo（"b"，两版——0316 原生
+    //                                       入包腿置 5=槽位弹跳，拾取动画正主）
+    public String isGetItemM;           // ItemStack.getItem()Item（"a"，两版）
+    public String itemLimitM;           // Item.getItemStackLimit()I（"c"，两版，默认 64）
+    public String worldSoundM;          // World.playSoundAtEntity(Entity,String,FF)V（"a"，两版，
+    //                                       0316 拾取 "random.pop" 腿）
+    // [§52 修复批三·爆炸腿 0320 移植] 0320 World.createExplosion 全算法件（0313/0227
+    // 无该方法，逐腿按 0313 树+tiny 钉；0227 无 playSoundEffect/无 metadata 系=槽 null 门控）。
+    public String worldSoundPosM;       // World.playSoundEffect(DDDLjava/lang/String;FF)V（0313 "a"；0227 缺=null）
+    public String worldMetaGetM;        // World.getBlockMetadata(III)I（0313 "c"；0227 前 meta 时代=null）
+    public String rayTraceM;            // World.rayTraceBlocks(Vec3D,Vec3D)MOP（"a"，两版，密度腿）
+    public String entAttackM;           // Entity.attackEntityFrom(Entity,I)Z（"a"，两版）
+    public String blockResistF;         // Block.resistance（"aJ"，两版，private；0320 公式=/5.0F）
+    public String creeperFuseF;         // EntityCreeper.fuseDuration（"Q"，两版，手置 30=修抖动+恢复爆炸周期）
+    public String creeperTsiF;          // EntityCreeper.timeSinceIgnited（"O"，两版，引信死因分流）
+
     /** spawn 白名单：kind→实体类全名（含 tnt/giant/mob 特例）。 */
     public final Map<String, String> mobClasses = new HashMap<String, String>();
 

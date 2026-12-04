@@ -1177,9 +1177,18 @@ public final class WorldOps {
      * size∈[0,10] 整数入参（MiniJson 整数子集），越界拒绝。破坏方块进方块表→save 落盘。
      */
     public static String explode(Object world, int x, int y, int z, int size) throws Exception {
-        require("explodeM", M_EXPLODE); // 0618 未钉→UNSUPPORTED（spec §3）
+        // [§52 修复批三·爆炸腿] era（0227/0313）World 无 createExplosion（全树无
+        // Explosion 类，TNT 到期只 setEntityDead）——explodeM 未钉且实体面活=走
+        // EraEntities.explode 复刻（球内清方块+"explode"粒子，EntityExplodeFX 活腿）。
+        boolean eraBoom = M_EXPLODE == null && EraEntities.active();
+        if (!eraBoom) {
+            require("explodeM", M_EXPLODE); // 0618 未钉→UNSUPPORTED（spec §3）
+        }
         if (size < 0 || size > 10) {
             throw new Rejected("size-out-of-range [0,10]: " + size);
+        }
+        if (eraBoom) {
+            return EraEntities.explode(world, x, y, z, size);
         }
         resolveEntity(world);
         explode.invoke(world, null,
@@ -1212,6 +1221,34 @@ public final class WorldOps {
         }
         resolveEntity(world);
         boolean tnt = "tnt".equals(kind);
+        if ("arrow".equals(kind)) {
+            // [E2 箭腿] 0313/0227 EntityArrow 仅射手形构造 (World,EntityLiving)——
+            // 射手=player（箭从眼位沿视线出膛）→入双轨=渲染(RM 注 RenderArrow)/
+            // 物理/落地摘除(onUpdate inData 死路)全自然。非 era 版无此配方=拒。
+            if (!era) {
+                throw new Rejected("arrow-spawn-era-only");
+            }
+            Object pl = worldPlayer(world);
+            if (pl == null) {
+                throw new Rejected("no-player");
+            }
+            Class<?> wc = world.getClass();
+            Class<?> ac = Class.forName(fqcn, false, wc.getClassLoader());
+            Constructor<?> ac2 = null;
+            for (Constructor<?> cc : ac.getConstructors()) {
+                Class<?>[] pt = cc.getParameterTypes();
+                if (pt.length == 2 && pt[0] == wc && pt[1].isInstance(pl)) {
+                    ac2 = cc;
+                    break;
+                }
+            }
+            if (ac2 == null) {
+                throw new UnsupportedOp("arrow ctor (World,EntityLiving) absent");
+            }
+            Object ar = ac2.newInstance(world, pl);
+            EraEntities.register(world, ar);
+            return "spawned arrow from player facing (era-grid)";
+        }
         Constructor<?> ctor = MOB_CTORS.get(kind);
         if (ctor == null) {
             try {
@@ -1248,6 +1285,11 @@ public final class WorldOps {
             ent = ctor.newInstance(world);
         }
         applyResurrectedCtorState(world, kind, ent); // [L-48k] 复活件手置（见注）
+        if (era && !tnt) {
+            // [E2 贴地腿] 活测实锤：调用方给的 y 可卡在实心岩=实体埋石里——
+            // 卡块时向上找空腔（tnt 起爆件按精确坐标，不贴地）。
+            y = EraEntities.snapGround(world, x, y, z);
+        }
         invokeSetPosRot(ent, x + 0.5, y, z + 0.5, 0f, 0f); // 档位二参长适配
         if (era) {
             EraEntities.setupResurrected(world, kind, ent); // [E2] texture 覆写+setSize
@@ -1370,7 +1412,13 @@ public final class WorldOps {
      */
     public static String drop(Object world, int itemId, int count, int damage, int x, int y, int z)
             throws Exception {
-        require("spawnEntityM", M_SPAWN_ENTITY); // 0618 未钉→UNSUPPORTED（spec §3）
+        // [E2 掉落物腿] era（0227/0313）无 spawnEntityInWorld=原 require 恒拒——
+        // EntityItem 构造 (World,DDD,ItemStack) 两版树同形活件（a.c.c.b），
+        // 入双轨=渲染(RM 注 RenderItem)/物理/拾取腿全自然。非 era 判决不变。
+        boolean eraDrop = M_SPAWN_ENTITY == null && EraEntities.active();
+        if (!eraDrop) {
+            require("spawnEntityM", M_SPAWN_ENTITY); // 0618 未钉→UNSUPPORTED（spec §3）
+        }
         Object p = worldPlayer(world);
         if (p == null) {
             throw new Rejected("no-player");
@@ -1380,6 +1428,35 @@ public final class WorldOps {
         }
         if (damage < 0 || damage > 32767) {
             throw new Rejected("dmg-out-of-range [0,32767]: " + damage);
+        }
+        if (eraDrop) {
+            // era 不承载 give 面/注册表校验（addStackM/itemClassG 未钉）——直构
+            // ItemStack（itemStackClassG (II)/(III)V 两版 tiny 活件）+EntityItem 入双轨。
+            ClassLoader cl = world.getClass().getClassLoader();
+            Class<?> isC = Class.forName(T.itemStackClassG, false, cl);
+            Object stack;
+            Constructor<?> c2;
+            try {
+                c2 = isC.getConstructor(int.class, int.class);
+            } catch (NoSuchMethodException e2) {
+                c2 = null;
+            }
+            if (damage == 0 && c2 != null) {
+                stack = c2.newInstance(Integer.valueOf(itemId), Integer.valueOf(count));
+            } else {
+                stack = isC.getConstructor(int.class, int.class, int.class).newInstance(
+                        Integer.valueOf(itemId), Integer.valueOf(count), Integer.valueOf(damage));
+            }
+            Constructor<?> itemCtor = Class.forName(G_ITEM_ENTITY, false, cl).getConstructor(
+                    world.getClass(), double.class, double.class, double.class, isC);
+            // [§52 修复批三] 贴地腿：era drop 此前直用命令 y=埋地不可见（活测实锤
+            // EntityItem@64.125 vs 地表 67）——复用 spawn 面 snapGround 校正。
+            y = EraEntities.snapGround(world, x, y, z);
+            Object ent = itemCtor.newInstance(world,
+                    Double.valueOf(x + 0.5), Double.valueOf(y), Double.valueOf(z + 0.5), stack);
+            EraEntities.register(world, ent);
+            return "dropped " + itemId + " x" + count + (damage == 0 ? "" : " dmg=" + damage)
+                    + " at " + x + "," + y + "," + z + " (era-grid)";
         }
         resolveGiveFace(p);
         Object[] items = (Object[]) itemRegistry.get(null);
@@ -1402,6 +1479,11 @@ public final class WorldOps {
         }
         Object ent = itemCtor.newInstance(world,
                 Double.valueOf(x + 0.5), Double.valueOf(y), Double.valueOf(z + 0.5), stack);
+        if (eraDrop) {
+            EraEntities.register(world, ent);
+            return "dropped " + itemId + " x" + count + (damage == 0 ? "" : " dmg=" + damage)
+                    + " at " + x + "," + y + "," + z + " (era-grid)";
+        }
         spawnEntity.invoke(world, ent);
         return "dropped " + itemId + " x" + count + (damage == 0 ? "" : " dmg=" + damage)
                 + " at " + x + "," + y + "," + z;

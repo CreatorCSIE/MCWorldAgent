@@ -87,6 +87,23 @@ public final class HookTargets {
     // [§52 修复批三腿] 实 jar renderEntities=恒 return 死桩（offset 0-20 双检早退，
     // 活体 E:0/0+F5 不可见实锤）——REPLACE 改道 agent 绘制循环（RenderManager.a(Entity,F)）。
     public static final String RENDER_ENTITIES = "render-entities";
+    // [§52 放置腿] infdev 放置实体碰撞判定被整删（0313/0316 树对比实锤：World 无
+    // checkIfAABBIsClear、调用点孤儿 AABB 残骸、preventEntitySpawning 字段删）——
+    // REPLACE ItemBlock.onItemUse：原体复刻+0223 形网格占用门（player 已入格）。
+    public static final String ITEM_PLACE = "item-place";
+    // [§52 修复批三·掉落腿] Block.dropBlockAsItem 原体=孤儿 EntityItem 从不入世界
+    // （0313 树 Block L262 构造即弃，era 无 spawnEntityInWorld 腿=破坏无掉落根因；
+    // EntityPlayer.dropPlayerItem 同病）——REPLACE 复刻原体型制+入双轨。
+    // 调用点 PlayerControllerSP.sendBlockRemoved 先删块后掉落=出生点空腔，物理自落贴地。
+    public static final String BLOCK_DROP = "block-drop";
+    // [§52 修复批三·拾取腿] 0313 全树无拾取机制（delayBeforeCanPickup 仅自减一处消费）
+    // ——EXIT 注入 EntityItem.a_()（onUpdate）本体：物品自己的 tick 尾做玩家盒碰撞+入包
+    // （=0327+/beta 原生拾取腿形制，非 agent 体外扫描；用户判决②：恢复功能须长回 MC 自身）。
+    public static final String ERA_ITEM_PICKUP = "era-item-pickup";
+    // [§52 修复批三·Q 丢弃腿] EntityPlayer.dropPlayerItemWithRandomChoice 同病孤儿件
+    // （0313 树 L116-129：构造 EntityItem+抛掷动量后置之，从不入世界；Q 键
+    // Minecraft L710 与 GuiContainer 丢弃全汇于此 final 法=单点 REPLACE 全覆盖）。
+    public static final String PLAYER_DROP = "player-drop";
 
     public static final class Target {
         public final String className;  // internal name
@@ -848,7 +865,9 @@ public final class HookTargets {
      *  （boolean 返回，5 参透传）。 */
     static boolean isReplaceKey(String key) {
         return "GUI_ACTION".equals(key) || "CHEST_ACTIVATE".equals(key)
-                || "FURNACE_ACTIVATE".equals(key) || "RENDER_ENTITIES".equals(key);
+                || "FURNACE_ACTIVATE".equals(key) || "RENDER_ENTITIES".equals(key)
+                || "ITEM_PLACE".equals(key) || "BLOCK_DROP".equals(key)
+                || "PLAYER_DROP".equals(key);
     }
 
     /** 钩名 key→hookId 常量白名单（与注入 dispatch 面同名，零特判版本）。 */
@@ -874,6 +893,10 @@ public final class HookTargets {
         if ("FURNACE_ACTIVATE".equals(key)) return FURNACE_ACTIVATE;
         if ("ERA_WORLD_TICK".equals(key)) return ERA_WORLD_TICK;
         if ("RENDER_ENTITIES".equals(key)) return RENDER_ENTITIES;
+        if ("ITEM_PLACE".equals(key)) return ITEM_PLACE;
+        if ("BLOCK_DROP".equals(key)) return BLOCK_DROP;
+        if ("ERA_ITEM_PICKUP".equals(key)) return ERA_ITEM_PICKUP;
+        if ("PLAYER_DROP".equals(key)) return PLAYER_DROP;
         return null;
     }
 

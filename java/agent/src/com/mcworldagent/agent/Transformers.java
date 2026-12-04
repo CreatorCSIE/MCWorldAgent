@@ -23,6 +23,7 @@ public final class Transformers implements ClassFileTransformer {
     private static final String GUIHIJACK = "com/mcworldagent/agent/GuiHijack";
     private static final String ERACONTAINERS = "com/mcworldagent/agent/EraContainers";
     private static final String ERAMENTITIES = "com/mcworldagent/agent/EraEntities";
+    private static final String ERAPLACEMENT = "com/mcworldagent/agent/EraPlacement";
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,
@@ -216,6 +217,40 @@ public final class Transformers implements ClassFileTransformer {
                 out.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "renderEra",
                         "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;F)V", false);
                 out.visitInsn(Opcodes.RETURN);
+            } else if (HookTargets.ITEM_PLACE.equals(target.hookId)) {
+                // onItemUse(ItemStack,World,IIII)Z：slot0=this(ItemBlock) slot1=ItemStack
+                // slot2=World slot3/4/5=xyz slot6=side（[§52 放置腿] 原体复刻+占用门）
+                out.visitVarInsn(Opcodes.ALOAD, 0);
+                out.visitVarInsn(Opcodes.ALOAD, 1);
+                out.visitVarInsn(Opcodes.ALOAD, 2);
+                out.visitVarInsn(Opcodes.ILOAD, 3);
+                out.visitVarInsn(Opcodes.ILOAD, 4);
+                out.visitVarInsn(Opcodes.ILOAD, 5);
+                out.visitVarInsn(Opcodes.ILOAD, 6);
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, ERAPLACEMENT, "place",
+                        "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;IIII)Z", false);
+                out.visitInsn(Opcodes.IRETURN);
+            } else if (HookTargets.BLOCK_DROP.equals(target.hookId)) {
+                // dropBlockAsItem(World,IIII)V：slot0=this(Block) slot1=World
+                // slot2/3/4/5=xyz+meta（[§52 掉落腿] 原体孤儿件复刻+入双轨）
+                out.visitVarInsn(Opcodes.ALOAD, 0);
+                out.visitVarInsn(Opcodes.ALOAD, 1);
+                out.visitVarInsn(Opcodes.ILOAD, 2);
+                out.visitVarInsn(Opcodes.ILOAD, 3);
+                out.visitVarInsn(Opcodes.ILOAD, 4);
+                out.visitVarInsn(Opcodes.ILOAD, 5);
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "blockDrop",
+                        "(Ljava/lang/Object;Ljava/lang/Object;IIII)V", false);
+                out.visitInsn(Opcodes.RETURN);
+            } else if (HookTargets.PLAYER_DROP.equals(target.hookId)) {
+                // dropPlayerItemWithRandomChoice(ItemStack,Z)V：slot0=this(EntityPlayer)
+                // slot1=ItemStack slot2=boolean（[§52 Q 丢弃腿] 孤儿件复刻+入双轨）
+                out.visitVarInsn(Opcodes.ALOAD, 0);
+                out.visitVarInsn(Opcodes.ALOAD, 1);
+                out.visitVarInsn(Opcodes.ILOAD, 2);
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "playerDrop",
+                        "(Ljava/lang/Object;Ljava/lang/Object;Z)V", false);
+                out.visitInsn(Opcodes.RETURN);
             } else {
                 throw new IllegalStateException("unknown replace hook " + target.hookId);
             }
@@ -315,6 +350,12 @@ public final class Transformers implements ClassFileTransformer {
                     // 双向终态=新世界。ALOAD 1=slot1 World 实参（a(null,...) 清场走 null 守卫）。
                     mv.visitVarInsn(Opcodes.ALOAD, 1);
                     mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onWorldLoaded",
+                            "(Ljava/lang/Object;)V", false);
+                } else if (HookTargets.ERA_ITEM_PICKUP.equals(target.hookId)) {
+                    // [§52 修复批三·拾取腿] EntityItem.a_() 尾=this 入 onItemTick
+                    // （盒碰撞+入包，实体自身 tick 内=MC 原生形制）。
+                    mv.visitVarInsn(Opcodes.ALOAD, 0);
+                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "onItemTick",
                             "(Ljava/lang/Object;)V", false);
                 } else {
                     mv.visitVarInsn(Opcodes.ALOAD, 0);

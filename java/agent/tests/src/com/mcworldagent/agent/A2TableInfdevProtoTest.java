@@ -151,7 +151,11 @@ public class A2TableInfdevProtoTest {
             // [E1] +CHEST_ACTIVATE/FURNACE_ACTIVATE（REPLACE 泛化，账本 §52）
             // [§52 修复批] +ERA_WORLD_TICK（era tick 挪进 World.d()V=暂停门控自带）
             // [§52 修复批三腿] +RENDER_ENTITIES（renderEntities 死桩 REPLACE）
-            eq(id + " hookSpecs size", Integer.valueOf(16), Integer.valueOf(t.hookSpecs.size()));
+            // [§52 放置腿] +ITEM_PLACE（onItemUse 原体复刻+0223 形占用门）
+            // [§52 修复批三·掉落腿] +BLOCK_DROP（dropBlockAsItem 孤儿件 REPLACE 入双轨）
+            // [§52 修复批三·拾取腿] +ERA_ITEM_PICKUP（EntityItem.a_ EXIT 盒碰撞入包）
+            // [§52 修复批三·Q 丢弃腿] +PLAYER_DROP（dropPlayerItemWithRandomChoice 孤儿件 REPLACE）
+            eq(id + " hookSpecs size", Integer.valueOf(20), Integer.valueOf(t.hookSpecs.size()));
             String ctorTail = "|<init>|(Lnet/minecraft/a/a/" + r[3]
                     + ";)V|1|0|NEW_CTOR|";
             eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a" + ctorTail + "net/minecraft/a/c/a/e",
@@ -184,6 +188,10 @@ public class A2TableInfdevProtoTest {
             eq(id + " FURNACE_ACTIVATE", "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/"
                     + r[3] + ";IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
                     t.hookSpecs.get("FURNACE_ACTIVATE"));
+            // [§52 放置腿] ItemBlock=a.b/d 两版同形；desc World 字母随件断代（r[3]）
+            eq(id + " ITEM_PLACE", "net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/"
+                    + r[3] + ";IIII)Z|17|1|REPLACE",
+                    t.hookSpecs.get("ITEM_PLACE"));
             // [§52 修复批] era tick 钩=World.d()V ENTRY（public final 17；暂停门控
             // 由原版调用点自带，MCAHooks.onEraWorldTick 承接 this World）。
             eq(id + " ERA_WORLD_TICK", "net/minecraft/a/a/" + r[3] + "|d|()V|17|1|ENTRY",
@@ -214,8 +222,10 @@ public class A2TableInfdevProtoTest {
                     t.hookSpecs.get("RUN_TICK"));
             eq(id + " LOAD_WORLD", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/"
                     + r[3] + ";)V|17|1|ENTRY", t.hookSpecs.get("LOAD_WORLD"));
-            // mobs 10 键（8 叶+kind；两件字母恒 0316 形，串锚自验）
-            eq(id + " mobs size", Integer.valueOf(10), Integer.valueOf(t.mobClasses.size()));
+            // mobs 11 键（8 叶+kind+[E2 箭腿]arrow；字母恒 0316 形，串锚自验）
+            eq(id + " mobs size", Integer.valueOf(11), Integer.valueOf(t.mobClasses.size()));
+            eq(id + " arrow", "net.minecraft.a.c.d.a", t.mobClasses.get("arrow"));
+            eq(id + " itemEntityG", "net.minecraft.a.c.c.b", t.itemEntityG);
             eq(id + " mob", "net.minecraft.a.c.c", t.mobClasses.get("mob"));
             eq(id + " monster", "net.minecraft.a.c.a.e", t.mobClasses.get("monster"));
             eq(id + " creeper", "net.minecraft.a.c.a.d", t.mobClasses.get("creeper"));

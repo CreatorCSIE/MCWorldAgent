@@ -94,7 +94,43 @@
                 "isDmgF":  "d",
                 "idChest":  54,
                 "idFurnace1":  61,
-                "idFurnace2":  62
+                "idFurnace2":  62,
+                "blockClassG":  "net.minecraft.a.a.b.x",
+                "ibBlockIDF":  "at",
+                "worldSetBlockMetaM":  "b",
+                "blockBlocksListF":  "c",
+                "blockCanPlaceM":  "a",
+                "blockCollisionBoxM":  "a",
+                "blockOnPlacedM":  "e",
+                "blockStepSoundF":  "aw",
+                "ssGetStepM":  "b",
+                "ssVolumeF":  "a",
+                "ssPitchF":  "b",
+                "emQueryM":  "a",
+                "placeGetBlockIdM":  "a",
+                "placeTargetIds":  "8,9,10,11,51",
+                "itemEntityG":  "net.minecraft.a.c.c.b",
+                "blockQtyDroppedM":  "a",
+                "blockIdDroppedM":  "a",
+                "worldRandF":  "e",
+                "worldParticleM":  "a",
+                "invF":  "b",
+                "invMainF":  "a",
+                "invArmorF":  "b",
+                "invCurF":  "c",
+                "eiItemF":  "a",
+                "eiDelayF":  "N",
+                "isAnimF":  "b",
+                "isGetItemM":  "a",
+                "itemLimitM":  "c",
+                "worldSoundM":  "a",
+                "worldSoundPosM":  "a",
+                "worldMetaGetM":  "c",
+                "rayTraceM":  "a",
+                "entAttackM":  "a",
+                "blockResistF":  "aJ",
+                "creeperFuseF":  "Q",
+                "creeperTsiF":  "O"
             },
     "mobs":  {
                  "creeper":  "net.minecraft.a.c.a.d",
@@ -106,7 +142,8 @@
                  "skeleton":  "net.minecraft.a.c.a.c",
                  "spider":  "net.minecraft.a.c.a.b",
                  "tnt":  "net.minecraft.a.c.c.a",
-                 "zombie":  "net.minecraft.a.c.a.f"
+                 "zombie":  "net.minecraft.a.c.a.f",
+                 "arrow":  "net.minecraft.a.c.d.a"
              },
     "hooks":  {
                   "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
@@ -124,7 +161,11 @@
                   "CHEST_ACTIVATE":  "net/minecraft/a/a/b/a|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
                   "ERA_WORLD_TICK":  "net/minecraft/a/a/f|d|()V|17|1|ENTRY",
                   "RENDER_ENTITIES":  "net/minecraft/client/a/b|a|(Lnet/minecraft/a/d/a;Lnet/minecraft/client/a/b/c;F)V|17|1|REPLACE",
-                  "FURNACE_ACTIVATE":  "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE"
+                  "FURNACE_ACTIVATE":  "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
+                  "ITEM_PLACE":  "net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/f;IIII)Z|17|1|REPLACE",
+                  "BLOCK_DROP":  "net/minecraft/a/a/b/x|d|(Lnet/minecraft/a/a/f;IIII)V|17|1|REPLACE",
+                  "ERA_ITEM_PICKUP":  "net/minecraft/a/c/c/b|a_|()V|17|1|EXIT",
+                  "PLAYER_DROP":  "net/minecraft/a/c/e/a|a|(Lnet/minecraft/a/b/k;Z)V|17|1|REPLACE"
               },
     "provenance":  "L-35 img: World=a.a.f pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1411; zero=§25; leaf=0227; L-40 @b4dad; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d c.l; L-46 saveexp q/j fgh ch a cde f hi isAt nib a; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50; E1E2 em=a.a.g grid d chest54 furnace61/62 §52; E52fix lastTick=A/B/C public double §52; E52fix3 renderEntities=dead-stub REPLACE rg.b/y/z RM client.a.a.i.a §52; E52fix3b q=bottom-aligned syncBox(a(DDD)V dead-code centered-box trap) §52; E52fix4 rootcause=0313 renderEntity abs-coords vs rotation-only view-matrix(0316 subtracts renderPosX/Y/Z)→glTranslatef(-cam) wrap, cam=Vec3D arg a/b/c; player leg=world.playerEntity direct(迭代源缺位非闸门,0316 gate same)+rgMc=k opt=w tp=v; frustum leg Frustrum.a(AABB)Z §52"
 }
