@@ -76,7 +76,9 @@
                 "isGetItemM":  "a",
                 "itemLimitM":  "c",
                 "eiItemF":  "a",
-                "eiDelayF":  "N"
+                "eiDelayF":  "N",
+                "creeperFuseF":  "Q",
+                "creeperTsiF":  "O"
             },
     "mobs":  {
                  "creeper":  "net.minecraft.a.c.a.d",
@@ -96,7 +98,9 @@
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/e;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                   "GUI_SCREEN":  "net/minecraft/client/c/e|d_|()V|17|1|ENTRY",
-                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE"
+                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
+                  "ERA_WORLD_TICK":  "net/minecraft/a/a/e|a|()V|17|1|ENTRY",
+                  "ERA_CREEPER_BOOM":  "net/minecraft/a/c/a/d|a|(Lnet/minecraft/a/c/b;F)V|20|1|EXIT"
               },
-    "provenance":  "L-34 ent: World=a.a.e pos g/h/i mot j/k/l healthF=W elM=f etM=p tex(§30); Giant noctor h=20; RUN_TICK f; L-37 five-leg §30; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui d_/a(r)R; E52fix5 0316 explode-face: 0316 tree no createExplosion(0320 first)→0320-port face pins, tiny实锤 rand=d(0313=e,断代!)/spawnParticle a/getBlockId a/setBlockMetadata(IIII)Z b/playSoundEffect a/getBlockMetadata c/rayTraceBlocks a/attackEntityFrom a(Entity,I)Z/blocks a.a.b.x blocksList c qty a idDropped a resist aJ/EntityItem a.c.c.b item=a delay=N/ItemStack a.b.k c/a/d/b/getItem a/limit c/AABB a.d.b q盒 A/B/C t死 a_活(字母恒0313形); targets=loadedEntityList f+player去重, drops=spawnEntityM a(Entity) 原生入列(无EntityMap世代)"
+    "provenance":  "L-34 ent: World=a.a.e pos g/h/i mot j/k/l healthF=W elM=f etM=p tex(§30); Giant noctor h=20; RUN_TICK f; L-37 five-leg §30; L-42 gate 126; L-43 block a/b/d; L-44 HUD f/n/w/d hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui d_/a(r)R; E52fix5 0316 explode-face: 0316 tree no createExplosion(0320 first)→0320-port face pins, tiny实锤 rand=d(0313=e,断代!)/spawnParticle a/getBlockId a/setBlockMetadata(IIII)Z b/playSoundEffect a/getBlockMetadata c/rayTraceBlocks a/attackEntityFrom a(Entity,I)Z/blocks a.a.b.x blocksList c qty a idDropped a resist aJ/EntityItem a.c.c.b item=a delay=N/ItemStack a.b.k c/a/d/b/getItem a/limit c/AABB a.d.b q盒 A/B/C t死 a_活(字母恒0313形); targets=loadedEntityList f+player去重, drops=spawnEntityM a(Entity) 原生入列(无EntityMap世代); E52fix6 creeper-boom: 0316 EntityCreeper attackEntity a(Entity,F)V protfin20 引信尽=setEntityDead 孤儿(createExplosion 0320 才有,树L40-49实锤)→EXIT收死件 O>=Q&&isDead, World.a()V=isGamePaused 门控实体tick(Minecraft L761)ENTRY 外排空=原生列 CME 防; fuse Q=30/tsi O(tree裸壳字母)"
 }

@@ -108,6 +108,10 @@ public final class HookTargets {
     // 0227/0313 骷髅 attackEntity 与 ItemBow 松弓均 new EntityArrow 后从不入世界
     // （era 承重柱摘除，PLAYER_DROP 同病）；构造单点=两射手全覆盖。
     public static final String ERA_ARROW_ADD = "era-arrow-add";
+    // [§52 修复批四·0316 苦力怕腿] 0316 EntityCreeper.attackEntity 起爆=只
+    // setEntityDead（createExplosion 0320 才有，树 L40-49 实锤=孤儿爆腿同 era 病）——
+    // EXIT 注入 onCreeperBoom 收死件，World.a()V tick 外排空走 0320 移植爆炸。
+    public static final String ERA_CREEPER_BOOM = "era-creeper-boom";
 
     public static final class Target {
         public final String className;  // internal name
@@ -902,6 +906,7 @@ public final class HookTargets {
         if ("ERA_ITEM_PICKUP".equals(key)) return ERA_ITEM_PICKUP;
         if ("PLAYER_DROP".equals(key)) return PLAYER_DROP;
         if ("ERA_ARROW_ADD".equals(key)) return ERA_ARROW_ADD;
+        if ("ERA_CREEPER_BOOM".equals(key)) return ERA_CREEPER_BOOM;
         return null;
     }
 

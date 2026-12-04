@@ -108,6 +108,18 @@ public class A2TableInfdevEntityTest {
                         + "(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
                         t.hookSpecs.get("GUI_ACTION"));
             }
+            // [§52 修复批四·0316 苦力怕腿] 双钩：World.a()V tick ENTRY（起爆收件箱排空
+            // 点=原生列循环外）+ EntityCreeper.attackEntity EXIT（引信死件收账）。
+            if (id.equals("inf-20100316")) {
+                hooks += 2;
+                eq(id + " ERA_WORLD_TICK", "net/minecraft/a/a/e|a|()V|17|1|ENTRY",
+                        t.hookSpecs.get("ERA_WORLD_TICK"));
+                eq(id + " ERA_CREEPER_BOOM", "net/minecraft/a/c/a/d|a|"
+                        + "(Lnet/minecraft/a/c/b;F)V|20|1|EXIT",
+                        t.hookSpecs.get("ERA_CREEPER_BOOM"));
+                eq(id + " creeperFuseF", "Q", t.creeperFuseF);
+                eq(id + " creeperTsiF", "O", t.creeperTsiF);
+            }
             eq(id + " hookSpecs size", Integer.valueOf(hooks),
                     Integer.valueOf(t.hookSpecs.size()));
             if (id.equals("inf-20100321")) {

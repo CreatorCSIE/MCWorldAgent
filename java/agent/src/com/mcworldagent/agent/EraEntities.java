@@ -54,6 +54,7 @@ public final class EraEntities {
         REG.clear();
         PICKFX.clear();
         ARROW_PENDING.clear();
+        BOOM_PENDING.clear();
         gridPlayer = null;
         gridPlayerIdx = -1;
     }
@@ -828,6 +829,29 @@ public final class EraEntities {
      */
     public static void tick(Object world) {
         tickCount++;
+        if (T.entityMapClassG == null) {
+            // [§52 修复批四·0316] 原生世代=只排起爆收件箱（实体 tick/渲染=原生腿，
+            // 本腿 World.a()V ENTRY 挂点=原生列循环外，spawn/摘除安全）。
+            if (!BOOM_PENDING.isEmpty()) {
+                try {
+                    resolve(world);
+                    for (Object c : BOOM_PENDING) {
+                        try {
+                            MCAHooks.log("ERA_CREEPER_BOOM_0316 " + explode(world,
+                                    (int) Math.floor(ePosX.getDouble(c)),
+                                    (int) Math.floor(ePosY.getDouble(c)),
+                                    (int) Math.floor(ePosZ.getDouble(c)), 3));
+                        } catch (Throwable t2) {
+                            MCAHooks.log("ERA_CREEPER_BOOM_FAIL " + unwrap(t2));
+                        }
+                    }
+                } catch (Throwable t3) {
+                    MCAHooks.log("ERA_BOOM_DRAIN_FAIL " + t3);
+                }
+                BOOM_PENDING.clear();
+            }
+            return;
+        }
         java.util.ArrayList<Object> l = REG.get(world);
         try {
             resolve(world);
@@ -945,6 +969,34 @@ public final class EraEntities {
             ARROW_PENDING.add(arrow);
         } catch (Throwable t) {
             MCAHooks.log("ERA_ARROW_ADD_FAIL " + unwrap(t));
+        }
+    }
+
+    // [§52 修复批四·0316 苦力怕腿] 原生世代起爆收件箱：0316 EntityCreeper.attackEntity
+    // 引信尽=setEntityDead 孤儿（createExplosion 0320 才有，树实锤）——EXIT 注入收死件，
+    // World.a()V tick 外排空走 0320 移植爆炸（原生列 index 循环内 spawn=同 tick 追尾+
+    // 迭代扰动，一律下 tick 头排空=苦力怕 booms 同形制）。
+    private static final java.util.ArrayList<Object> BOOM_PENDING =
+            new java.util.ArrayList<Object>();
+
+    /** Transformers.ERA_CREEPER_BOOM 注入体（0316 钉钩；era 双轨版走 tick booms 不重复）。 */
+    public static void onCreeperBoom(Object creeper) {
+        try {
+            if (MCAHooks.capturedWorld == null || active()) {
+                return; // 非本面/双轨版=不动
+            }
+            if (!resolved) {
+                resolve(MCAHooks.capturedWorld);
+            }
+            if (creeperFuseFld == null || creeperTsiFld == null) {
+                return; // 引信槽未钉=本面不承载
+            }
+            if (Boolean.TRUE.equals(eIsDead.get(creeper))
+                    && creeperTsiFld.getInt(creeper) >= creeperFuseFld.getInt(creeper)) {
+                BOOM_PENDING.add(creeper);
+            }
+        } catch (Throwable t) {
+            MCAHooks.log("ERA_CREEPER_BOOM_FAIL " + unwrap(t));
         }
     }
 

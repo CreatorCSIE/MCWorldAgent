@@ -364,6 +364,13 @@ public final class Transformers implements ClassFileTransformer {
                     mv.visitVarInsn(Opcodes.ALOAD, 0);
                     mv.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "onArrowBorn",
                             "(Ljava/lang/Object;)V", false);
+                } else if (HookTargets.ERA_CREEPER_BOOM.equals(target.hookId)) {
+                    // [§52 修复批四·0316 苦力怕] EntityCreeper.attackEntity 尾=this 入
+                    // onCreeperBoom（引信死件收账，World.a() tick 外排空=原生列 CME 防）。
+                    // 漏支=RETURN 落 else 走 onHud(creeper)→IAE→hudBroken 杀 HUD（活测实锤）。
+                    mv.visitVarInsn(Opcodes.ALOAD, 0);
+                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "onCreeperBoom",
+                            "(Ljava/lang/Object;)V", false);
                 } else {
                     mv.visitVarInsn(Opcodes.ALOAD, 0);
                     mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onHud",

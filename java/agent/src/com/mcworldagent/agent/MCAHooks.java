@@ -93,7 +93,8 @@ public final class MCAHooks {
             EraEntities.tickMismatch++; // [§52 排查] 双 World/捕获错位探针
             return;
         }
-        if (EraEntities.active()) {
+        if (EraEntities.active() || EraEntities.explodeActive()) {
+            // [§52 修复批四] 0316（无 EntityMap 但钉爆炸面+苦力怕钩）=只排起爆收件箱。
             EraEntities.tick(world);
         }
         if (EraContainers.active()) {
