@@ -365,11 +365,11 @@ public final class VersionTable {
     public String ssGetStepM;           // StepSound.getStepSound()String（"b"，两版）
     public String ssVolumeF;            // StepSound.stepSoundVolume F（"a"，两版）
     public String ssPitchF;             // StepSound.stepSoundPitch F（"b"，两版）
-    public String emQueryM;             // EntityMap.getEntitiesWithinAABB(Entity,AABB)List（"a"，两版，箭/准星同源活腿）——[L-62c 翻案] 消费腿随放置占用门撤销，槽留档
+    public String emQueryM;             // EntityMap.getEntitiesWithinAABB(Entity,AABB)List（"a"，两版，箭/准星同源活腿）——[L-62c 二翻] 消费腿=放置 0415 形占用门（账本 §62 补记二）
     public String worldGetEntitiesM;    // [L-58] World.getEntities(Entity,AABB)List 占用查询腿（"a"，四版）——
                                         // 0316+ 无 EntityMap（World 零 EntityMap 字段，javap 实锤），
                                         // 该腿逐 loadedEntityList 测 q 盒交，except=null 合法（if_acmpeq 跳）
-                                        // [L-62c 翻案] 消费腿随占用门撤销（按 0313/0320 零检查形制），槽留档
+                                        // [L-62c 二翻] 消费腿=放置 0415 形占用门（Living/TNT 挡、物品箭放行）
     public String placeGetBlockIdM;     // 放置腿专用 World.getBlockId(III)I（两版="a"，tiny 实锤）——
                                         // 独立槽不碰 §L-43 "0227 block 面不承载" op 层判决
     public String placeTargetIds;       // 可替换目标 id 表（"8,9,10,11,51"=水8/9 岩10/11 火51，era 静态块实锤）

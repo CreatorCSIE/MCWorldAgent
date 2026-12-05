@@ -170,8 +170,8 @@ public class A2TableInfdevProtoTest {
             // [E1] +CHEST_ACTIVATE/FURNACE_ACTIVATE（REPLACE 泛化，账本 §52）
             // [§52 修复批] +ERA_WORLD_TICK（era tick 挪进 World.d()V=暂停门控自带）
             // [§52 修复批三腿] +RENDER_ENTITIES（renderEntities 死桩 REPLACE）
-            // [§52 放置腿] +ITEM_PLACE（onItemUse 原体复刻；[L-62c 翻案] 占用门已撤=
-            // 按 0313/0320 原生零检查形制，账本 §62 补记）
+            // [§52 放置腿] +ITEM_PLACE（onItemUse 原体复刻；[L-62c 二翻] 占用门=0415
+            // checkIfAABBIsClear1 形：Living/TNT 挡、物品箭放行，账本 §62 补记二）
             // [§52 修复批三·掉落腿] +BLOCK_DROP（dropBlockAsItem 孤儿件 REPLACE 入双轨）
             // [§52 修复批三·拾取腿] +ERA_ITEM_PICKUP（EntityItem.a_ EXIT 盒碰撞入包）
             // [§52 修复批三·Q 丢弃腿] +PLAYER_DROP（dropPlayerItemWithRandomChoice 孤儿件 REPLACE）

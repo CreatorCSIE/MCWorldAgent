@@ -152,7 +152,7 @@ public final class ReimplCore {
     static final Map<Object, Object[]> PICKFX =
             new java.util.IdentityHashMap<Object, Object[]>();
     static Method eOnUpdate, eSetSize;
-    // [L-62c 翻案] emQueryM 占用查询腿随放置占用门撤销（账本 §62 补记）。
+    private static Method emQueryM; // EntityMap.a(Entity,AABB)List（[L-62c 二翻] 放置 0415 形占用查询腿，账本 §62 补记二）
     // [§52 修复批三·四缺口腿] 掉落/拾取/爆炸/苦力怕槽（两版 tiny 同形实锤，
     // 判决注释见 VersionTable 新字段区；null 槽=本面不承载逐槽跳过不连坐）。
     static Field worldRandFld, epInventoryFld, invMainFld, eiItemFld, eiDelayFld,
@@ -221,6 +221,10 @@ public final class ReimplCore {
         bMaxZ = ab.getField("f");
         eWidth = ec.getField("v");   // setSize 写 v=宽/w=高（javap setPosition 用 v/2 半宽实证）
         eHeight = ec.getField("w");
+        if (eraGrid && T.emQueryM != null) {
+            // [L-62c 二翻] 0227/0313 放置占用查询腿（AABB 形参类型=q 盒字段类型）。
+            emQueryM = emc.getMethod(T.emQueryM, ec, eBox.getType());
+        }
         // [§52 修复批三] 四缺口槽惰性钉（逐槽 null 守卫=本面不承载不连坐）。
         if (T.worldRandF != null) {
             worldRandFld = WorldOps.declaredField(wc, T.worldRandF);
@@ -397,8 +401,17 @@ public final class ReimplCore {
         return y;
     }
 
-    /** [L-62c 翻案] 旧 [§52 放置腿] gridClear/occupancyFree 占用查询对已随占用门
-     *  整体撤销（账本 §62 补记：按 0313/0320 原生零检查形制，右键放置不再查实体占位）。 */
+    /** [L-62c 二翻，用户判决"按 0415 修"，账本 §62 补记二] 0227/0313 EntityMap
+     *  网格占用查询（0415 checkIfAABBIsClear1 形腿）：返回占位表，挡放判别
+     *  （preventEntitySpawning 类形=Living/TNT）在 ReimplPlacement 侧。 */
+    static java.util.List<?> gridEntities(Object world, Object box) throws Exception {
+        resolve(world);
+        if (emQueryM == null) {
+            throw new WorldOps.UnsupportedOp("emQueryM not pinned for " + T.versionId);
+        }
+        Object em = worldMapF.get(world);
+        return (java.util.List<?>) emQueryM.invoke(em, null, box);
+    }
 
     /** 入双轨：权威表 + 网格镜像（同格重复入=幂等守卫）。仅游戏线程。 */
     public static void register(Object world, Object e) throws Exception {

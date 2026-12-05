@@ -12,7 +12,7 @@ import java.lang.reflect.Modifier;
 /**
  * [§52 放置腿] ItemBlock.onItemUse REPLACE（0227/0313，账本 §52 放置案；
  * [L-58] 0316/0320/0321/0325 接入，账本 §58——四版 onItemUse 反汇编逐字同 0313 形
- * =零原生修复。[L-62c 翻案] 占用门整体撤销=按 0313/0320 原生零检查形制，账本 §62 补记）。
+ * =零原生修复。[L-62c 二翻] 占用门按 0415 checkIfAABBIsClear1 形制接回，账本 §62 补记二）。
  *
  * 判决依据（可读树对比实锤，2026-12-04）：
  * - 0223 树 ItemBlock L48-49：getCollisionBoundingBoxFromPool → World.checkIfAABBIsClear
@@ -22,11 +22,14 @@ import java.lang.reflect.Modifier;
  *   → "玩家可在自身位置放方块"是 infdev 原生删腿，非本仓挖空事故。
  *
  * 本腿=原体形制逐字复刻（0313 用 setBlockMetadata、0227 用 setBlockWithNotify，
- * 同槽 worldSetBlockMetaM 表驱动）。[L-62c 翻案，用户判决"按 0320 修"] 旧腿插回的
- * 0223 形占用门（任何实体占位即拒→L-62c 初版玩家豁免）**皆废**——六件原生
- * 恒零实体占用检查（§58 判词：0320 后无原生修复=四版逐字同 0313 形），
- * 时代保真=玩家/怪/掉落物占位一律照放，孤儿 AABB 残骸保留原生体"算而不消费"形制；
- * canPlace 面校验保留（原生在位腿）。
+ * 同槽 worldSetBlockMetaM 表驱动）+ [L-62c 二翻，用户判决"按 0415 修"，账本 §62
+ * 补记二] 0415 形占用门：`box==null || checkIfAABBIsClear1(box)` 才写块——0415 树
+ * L50 逐字实锤（本仓 infdev-20100415 可读树）+其体=占位表内任一
+ * preventEntitySpawning=true 实体即拒。六件 jar 该字段已删（本批 javap -p Entity
+ * 布尔字段群 8 枚 vs 0415 九枚实锤）→ 类形等价判别：EntityLiving（含 player/
+ * 全 mob，0415 EntityLiving L50 置真）+EntityTNT（L15 置真）=挡放；
+ * 物品/箭=默认 false 放行。旧 §52"任何实体即拒"误伤物品箭、L-62c 初版玩家豁免
+ * 反向、二版撤门=皆废（玩家位置必须拒放，用户活体判词）。
  * 失败纪律：异常=拒放响亮（宁不放不错放），首因记 ERA_PLACE_FAIL。
  * 线程：游戏线程（右键交互链），与 ReimplCore 同侧，无锁。
  */
@@ -42,6 +45,8 @@ public final class ReimplPlacement {
     private static Field ibBlockID, isStackSize, blocksListF, stepSoundF, ssVolumeF, ssPitchF;
     private static Method worldGetBlock, worldSetMeta, worldPlaySound;
     private static Method blockCanPlace, blockOnPlaced, blockCollisionBox, ssGetStep;
+    private static Method worldGetEntities;   // [L-62c 二翻] 0316+ 占用查询腿（null=走 ReimplCore.gridEntities）
+    private static Class<?> tntCls;           // [L-62c 二翻] 0415 形挡放判别：EntityTNT（mobClasses "tnt" 槽）
     private static boolean boxStatic;
     private static int[] targetIds;
 
@@ -77,6 +82,21 @@ public final class ReimplPlacement {
                 wc, int.class, int.class, int.class, int.class);
         blockCollisionBox = blockc.getMethod(T.blockCollisionBoxM, int.class, int.class, int.class);
         boxStatic = Modifier.isStatic(blockCollisionBox.getModifiers());
+        // [L-62c 二翻] 0415 形占用门两腿：查询面（0316+ 原生 getEntities；0227/0313
+        // 走 ReimplCore.gridEntities）+挡放类形（EntityTNT；Living 走 WorldOps.livingClass
+        // 探针=health 声明类，零新表槽）。
+        if (T.worldGetEntitiesM != null) {
+            Class<?> ec = Class.forName(T.entityClassG, false, cl);
+            worldGetEntities = wc.getMethod(T.worldGetEntitiesM, ec,
+                    blockCollisionBox.getReturnType());
+        }
+        String tnt = T.mobClasses.get("tnt");
+        if (tnt != null) {
+            try {
+                tntCls = Class.forName(tnt, false, cl);
+            } catch (ClassNotFoundException ignore) {
+            }
+        }
         stepSoundF = blockc.getField(T.blockStepSoundF);
         Class<?> ssc = stepSoundF.getType();
         ssGetStep = ssc.getMethod(T.ssGetStepM);
@@ -88,6 +108,30 @@ public final class ReimplPlacement {
             targetIds[i] = Integer.parseInt(sp[i].trim());
         }
         resolved = true;
+    }
+
+    /** [L-62c 二翻] 0415 checkIfAABBIsClear1 语义：占位表任一实体
+     *  preventEntitySpawning=true 即拒放。六件字段已删（javap 布尔群 8 vs 0415 九）
+     *  =类形等价：EntityLiving（含 player/怪）∪ EntityTNT=挡；物品/箭放行。
+     *  Living 探针不可达=保守全拒（宁不放不错放）。查询分派：0316+ 原生
+     *  getEntities(null,box)；0227/0313 EntityMap 网格。 */
+    private static boolean occupancyClear(Object world, Object box) throws Exception {
+        java.util.List<?> l = worldGetEntities != null
+                ? (java.util.List<?>) worldGetEntities.invoke(world, null, box)
+                : ReimplCore.gridEntities(world, box);
+        if (l.isEmpty()) {
+            return true;
+        }
+        Class<?> living = WorldOps.livingClass(world);
+        if (living == null) {
+            return false; // 判别面不可达=保守全拒
+        }
+        for (Object e : l) {
+            if (living.isInstance(e) || (tntCls != null && tntCls.isInstance(e))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 注入入口（Transformers.ReplaceMV ITEM_PLACE，7 参透传，返回=原版 boolean 语义）。 */
@@ -122,31 +166,30 @@ public final class ReimplPlacement {
                 if (nb == null) {
                     return true; // 超表 id=原版数组界外，本形不画不写（响亮面=place op）
                 }
-                // [L-62c 翻案] 孤儿 AABB 残骸=原生体逐字形制（0313/0320 反汇编实锤
-                // "算而不消费"，checkIfAABBIsClear 调用被 Notch 删）——保留计算腿本身，
-                // 占用门整体撤销：任何实体（player/怪/掉落物）占位一律照放（时代保真）。
-                if (boxStatic) {
-                    blockCollisionBox.invoke(null, Integer.valueOf(x), Integer.valueOf(y),
-                            Integer.valueOf(z));
-                } else {
-                    blockCollisionBox.invoke(nb, Integer.valueOf(x), Integer.valueOf(y),
-                            Integer.valueOf(z));
-                }
-                if (((Boolean) blockCanPlace.invoke(nb, world, Integer.valueOf(x),
-                        Integer.valueOf(y), Integer.valueOf(z))).booleanValue()
-                        && ((Boolean) worldSetMeta.invoke(world, Integer.valueOf(x),
-                                Integer.valueOf(y), Integer.valueOf(z),
-                                Integer.valueOf(bid))).booleanValue()) {
-                    blockOnPlaced.invoke(nb, world, Integer.valueOf(x), Integer.valueOf(y),
-                            Integer.valueOf(z), Integer.valueOf(side));
-                    Object ss = stepSoundF.get(nb);
-                    worldPlaySound.invoke(world,
-                            Double.valueOf(x + 0.5), Double.valueOf(y + 0.5),
-                            Double.valueOf(z + 0.5),
-                            ssGetStep.invoke(ss),
-                            Float.valueOf((ssVolumeF.getFloat(ss) + 1.0f) / 2.0f),
-                            Float.valueOf(ssPitchF.getFloat(ss) * 0.8f));
-                    isStackSize.setInt(stack, Integer.valueOf(isStackSize.getInt(stack) - 1));
+                // [L-62c 二翻] 0415 树 L50 逐字形制：`box==null || checkIfAABBIsClear1(box)`
+                // 才写块（非碰撞块盒=null=放行，同原版）。
+                Object box = boxStatic
+                        ? blockCollisionBox.invoke(null, Integer.valueOf(x), Integer.valueOf(y),
+                                Integer.valueOf(z))
+                        : blockCollisionBox.invoke(nb, Integer.valueOf(x), Integer.valueOf(y),
+                                Integer.valueOf(z));
+                if (box == null || occupancyClear(world, box)) {
+                    if (((Boolean) blockCanPlace.invoke(nb, world, Integer.valueOf(x),
+                            Integer.valueOf(y), Integer.valueOf(z))).booleanValue()
+                            && ((Boolean) worldSetMeta.invoke(world, Integer.valueOf(x),
+                                    Integer.valueOf(y), Integer.valueOf(z),
+                                    Integer.valueOf(bid))).booleanValue()) {
+                        blockOnPlaced.invoke(nb, world, Integer.valueOf(x), Integer.valueOf(y),
+                                Integer.valueOf(z), Integer.valueOf(side));
+                        Object ss = stepSoundF.get(nb);
+                        worldPlaySound.invoke(world,
+                                Double.valueOf(x + 0.5), Double.valueOf(y + 0.5),
+                                Double.valueOf(z + 0.5),
+                                ssGetStep.invoke(ss),
+                                Float.valueOf((ssVolumeF.getFloat(ss) + 1.0f) / 2.0f),
+                                Float.valueOf(ssPitchF.getFloat(ss) * 0.8f));
+                        isStackSize.setInt(stack, Integer.valueOf(isStackSize.getInt(stack) - 1));
+                    }
                 }
             }
             return true;
