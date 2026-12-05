@@ -6,12 +6,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Hook 指纹表（A2 起按版本分组：TARGETS_19pre2 以下，activate(versionId) 切换）。
+ * Hook 指纹表（A2 起按版本分组：硬编码组以下，activate(versionId) 切换）。
  * inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/
- * b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2 组=L-65 数据化退役
- * （运行时 JSON hooks 八件/四件/四件/五件/五件/五件/四件x4/四件x3=旧
+ * b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/
+ * b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/
+ * 1.0.0-rc2-1656 组=L-65 数据化退役
+ * （运行时 JSON hooks 八件/四件/四件/五件/五件/五件/四件x4/四件x3/四件x10=旧
  * TARGETS_0327/TARGETS_0618/TARGETS_0629/TARGETS_1121/TARGETS_120/TARGETS_1202/
- * TARGETS_173/TARGETS_181 同形制，反射转写+逐字段等值校验在案，账本 §65/§66/§67/§68/§71/§72/§73）；premain
+ * TARGETS_173/TARGETS_181/TARGETS_19pre2/TARGETS_19pre3/TARGETS_19pre1/
+ * TARGETS_19pre5/TARGETS_19pre6/TARGETS_100rc1/TARGETS_100rc2 同形制，反射转写+
+ * 逐字段等值校验在案，账本 §65/§66/§67/§68/§71/§72/§73/§74）；premain
  * 默认钩组=空组（resolver 必以已知 id 或 DEFAULT_ID 调 activate=JSON 组承接）。
  * 0327 原始 jar（SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描
  * 钉死的混淆实名。
@@ -238,165 +242,6 @@ public final class HookTargets {
     };
 
     /**
-     * b1.9-pre2 钩组（Beta 1.9 pre-release 2，活体测试转正批 2026-11-25）。
-     * 锚库 java/agent/registry/fingerprints/b1.9-pre2.json hooks 段四节对榫
-     * （A2Table19pre2 五项全中纪律断言）；取证=%TEMP%\mcaut\exp\b19pre2\。
-     * SAVE_WORLD：ti.a(Lpd;)V public 包装（IProgressUpdate yb→ny→**pd** 断代；
-     * saveWorldIndirectly→本体 a(ZLpd)V iconst_1 委托实锤 world_c@3，173 包装配方适用；
-     * a(Z)Z=TickUpdates 禁钩同字母预避）。
-     * LOAD_WORLD：Minecraft.a(Lti;Ljava/lang/String;Luo;)V public 0x0001——3 参实体
-     * （判决 B 三径全汇超集同 181；2 参壳 aconst_null 委托同形实锤）；注入位=EXIT
-     * （el181-4 修订沿用：存界+addEntity 后捕获=双向终态），slot1=活体 World。
-     * RUN_TICK：Minecraft.k()V public（173/181 同字母 k 保留——ti.c:()V=World.tick
-     * 调用点实锤）。
-     * HUD_RENDER：adm.a(FZII)V public EXIT（GuiIngame uq→abj→**adm** 断代；
-     * ⚠️ 撞车位：173 uq=GuiIngame↔pre2 uq=EntityMob）。gk.E=showDebugInfo 门读面
-     * 单点对榫（173=kv.B/181=fv.E）。≥a1.2.3 边界线=XYZ 注入免做（hudXyzPaint=false）。
-     * 省略：WORLD_CTOR（ti 构造族=(aew,String,ek)/(aew,String,ek,aff)/(ti,aff) 系——
-     * WorldSettings/SaveHandler 参，dir 面走 cmd=，173/181 先例）、
-     * LOAD_CHUNK/GEN_HEIGHT/GIANT_CTOR（同族判决，ip 构造健在）。
-     */
-    public static final Target[] TARGETS_19pre2 = {
-        new Target("ti", "a", "(Lpd;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Lti;Ljava/lang/String;Luo;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("adm", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
-
-    /**
-     * b1.9-pre3-1402 钩组（Beta 1.9 pre-release 3，药水活体落地批 2026-11-28 最小转正）。
-     * 取证=%TEMP%\mcaut\exp\potcmp\all-p3.txt javap 全量，按 pre2 ti/pd/uo/adm 同族
-     * 签名匹配逐字对榫（非字母规律猜）：
-     * SAVE_WORLD：uc.a(Lpr;)V public 包装（体 iconst_1→a(ZLpr;)V 核心委托=pre2
-     * ti.a(Lpd;)V 同包装配方实锤；uc=World 特征四参构造 uc(agr,String,agk,em)+
-     * 切片构造 uc(uc,agk)；IProgressUpdate pd→**pr** 断代）。
-     * LOAD_WORLD：Minecraft.a(Luc;Ljava/lang/String;Lvj;)V public 0x0001——3 参实体
-     * （2 参壳 a(Luc;Ljava/lang/String;)V 同在，pre2 陷阱教训复用=按实体钉）；
-     * 注入位=EXIT，slot1=活体 World。
-     * RUN_TICK：Minecraft.k()V public（判决法=体首调用序列与 pre2 k() 对榫：
-     * z()V→ago.d()V→aeo.a()V→kd.a(F)V→uc.w()Lbi; 五连同构 pre2 的
-     * z/afj.d/adm.a/jt.a/ti.w；i()V/j()V 为初始化小体排除——本窗 javap -c 实锤）。
-     * HUD_RENDER：aeo.a(FZII)V public EXIT（aeo extends mr+唯一构造 aeo(Minecraft)
-     * =pre2 adm 同形；Minecraft.k() 体 invokevirtual aeo.a:(FZII)V 调用点实锤；
-     * GuiIngame adm→**aeo** 断代）。
-     * 省略：WORLD_CTOR（uc 构造族=(agr,String,agk,em) 系，dir 面走 cmd=，
-     * 173/181/pre2 先例）、LOAD_CHUNK/GEN_HEIGHT/GIANT_CTOR（同族判决免钉）。
-     */
-    public static final Target[] TARGETS_19pre3 = {
-        new Target("uc", "a", "(Lpr;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Luc;Ljava/lang/String;Lvj;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,EntityPlayer)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("aeo", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
-
-    /**
-     * b1.9-pre1 钩组（TinyAnchor 直建批产 2026-11-28，b1.9-pre 带 L-15）。
-     * 锚库 b1.9-pre1.json hooks 段对榫（实 jar ASM 逐槽核验 PASS=99）。
-     * SAVE_WORLD：td.a(Loz;)V public 包装（saveWorldIndirectly tiny 正查+实 jar
-     * public 核验；IProgressUpdate pd→**oz** 断代）。
-     * LOAD_WORLD：Minecraft.a(Ltd;Ljava/lang/String;Lui;)V 3 参实体（判决 B 沿用）。
-     * RUN_TICK：Minecraft.k()V（tiny 直建 runTick——k 字母 173/181/pre2/pre3 全代保留）。
-     * HUD_RENDER：add.a(FZII)V EXIT（GuiIngame=ad）。活体待验。
-     */
-    public static final Target[] TARGETS_19pre1 = {
-        new Target("td", "a", "(Loz;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Ltd;Ljava/lang/String;Lui;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,EntityPlayer)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("add", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
-
-    /**
-     * b1.9-pre5 钩组（TinyAnchor 直建批产 2026-11-28，b1.9-pre 带 L-15）。
-     * 锚库 b1.9-pre5.json hooks 段对榫（PASS=97+两真结构断代，钩面完整）。
-     * SAVE_WORLD：uu.a(Lqe;)V public 包装（IProgressUpdate pr→**qe** 断代）。
-     * LOAD_WORLD：Minecraft.a(Luu;Ljava/lang/String;Lwd;)V 3 参实体。
-     * RUN_TICK：Minecraft.k()V。HUD_RENDER：afl.a(FZII)V EXIT。活体待验。
-     */
-    public static final Target[] TARGETS_19pre5 = {
-        new Target("uu", "a", "(Lqe;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Luu;Ljava/lang/String;Lwd;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,EntityPlayer)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("afl", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
-
-    /**
-     * b1.9-pre6 钩组（TinyAnchor 直建批产 2026-11-29，b1.9-pre 带 L-15 续批）。
-     * 锚库 b1.9-pre6.json hooks 段对榫。**无 pre6 tiny**（姊妹仓树止 pre5、
-     * retromcp 无 pre6 件）=pre5 tiny 锚+实 jar javap 结构匹配直建；pre5→pre6
-     * 整体重映射（同字母 927/999 类内容全变）——钩字母逐件实 jar 重钉禁借表。
-     * SAVE_WORLD：uy.a(Lqi;)V public 包装（World uu→uy、IProgressUpdate qe→qi
-     * 断代；双参实体 uy.a(ZLqi)V null 守卫 @14/@30 实锤=saveNullArgOk）。
-     * LOAD_WORLD：Minecraft.a(Luy;Ljava/lang/String;Lwh;)V 3 参实体（EP wd→wh）。
-     * RUN_TICK：Minecraft.k()V（历代稳）。HUD_RENDER：afq.a(FZII)V EXIT
-     * （GuiIngame afl→afq）。活体四钩全 HOOKED 与表全等（2026-11-29 wpre6，
-     * 无 tiny 直建法活体首证）。
-     */
-    public static final Target[] TARGETS_19pre6 = {
-        new Target("uy", "a", "(Lqi;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Luy;Ljava/lang/String;Lwh;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,EntityPlayer)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("afq", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
-
-    /**
-     * 1.0.0-rc1 钩组（TinyAnchor 直建转正批 2026-11-29，RC 带）。
-     * 锚库 1.0.0-rc1.json hooks 段对榫（retromcp rc1 client.tiny 正查，PASS=97）。
-     * **四钩与 pre6 全等**（rc1=pre6 同映射带双路交叉）：SAVE_WORLD=uy.a(Lqi;)V
-     * public 包装（World=uy、IProgressUpdate=qi；双参实体 uy.a(ZLqi)V null 守卫
-     * @14/@30 实锤=saveNullArgOk）、LOAD_WORLD=Minecraft.a(Luy;String;Lwh;)V EXIT
-     * （EP=wh）、RUN_TICK=Minecraft.k()V（历代稳）、HUD_RENDER=afq.a(FZII)V EXIT
-     * （GuiIngame=afq）。活体待验（RC 活体批）。
-     */
-    public static final Target[] TARGETS_100rc1 = {
-        new Target("uy", "a", "(Lqi;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Luy;Ljava/lang/String;Lwh;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,EntityPlayer)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("afq", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
-
-    /**
-     * 1.0.0-rc2 钩组（同批；锚库 1.0.0-rc2-1633.json hooks 段对榫，rc2 tiny 正查）。
-     * rc1→rc2 真漂移：前三钩全等（uy/qi/wh——World/IProgressUpdate/EP 字母未随
-     * 重映射移动），HUD_RENDER=GuiIngame afq→**afr**（rc2 tiny 正名+rc2 tiny×rc1
-     * 实 jar PASS=81 断代实锤）。rc2 三构建（1633/1649/1656）同映射=同数组三登记
-     * （anchor 三方 ops+hooks+mobClasses 全等）。活体待验（RC 活体批）。
-     */
-    public static final Target[] TARGETS_100rc2 = {
-        new Target("uy", "a", "(Lqi;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Luy;Ljava/lang/String;Lwh;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,EntityPlayer)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("afr", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
-
-    /**
      * b1.5_01 钩组（Beta 1.5_01，活体批转正 2026-11-28）。
      * 锚库 java/agent/registry/fingerprints/b1.5_01.json hooks 段四节对榫
      * （A2Table1501Test 六元组断言在案）；取证=%TEMP%\mcaut\exp\b1501\。
@@ -488,20 +333,9 @@ public final class HookTargets {
     static {
         // [L-65 六刀，账本 §72] b1.7.3 组硬编码退役=JSON hooks 四件承接（groupFor fromTable 路）。
         // [L-65 七刀，账本 §73] b1.8.1 组硬编码退役=JSON hooks 四件承接（同路）。
-        GROUPS.put("b1.9-pre2", TARGETS_19pre2);
-        GROUPS.put("b1.9-pre3-1402", TARGETS_19pre3);
-        // [TinyAnchor 带 2026-11-28] pre1/pre5 直建组+pre3-1350 复用组
-        // （1350/1402 同构建 reupload：SlotVerify 74/74 零断代+钩四项六元组全等）
-        GROUPS.put("b1.9-pre1", TARGETS_19pre1);
-        GROUPS.put("b1.9-pre3-1350", TARGETS_19pre3);
-        GROUPS.put("b1.9-pre5", TARGETS_19pre5);
-        GROUPS.put("b1.9-pre6", TARGETS_19pre6);
-        // RC 带批（2026-11-29）：rc1 独立组（=pre6 全等双路交叉）；rc2 三构建
-        // 同映射=TARGETS_100rc2 同数组三登记（HUD 钩类 afq→afr 随移，禁复用 rc1 组）
-        GROUPS.put("1.0.0-rc1", TARGETS_100rc1);
-        GROUPS.put("1.0.0-rc2-1633", TARGETS_100rc2);
-        GROUPS.put("1.0.0-rc2-1649", TARGETS_100rc2);
-        GROUPS.put("1.0.0-rc2-1656", TARGETS_100rc2);
+        // [L-65 八刀，账本 §74] b1.9-pre 六组+RC 四组=TARGETS_19pre2/19pre3/
+        // 19pre1/19pre5/19pre6/100rc1/100rc2 七数组+GROUPS×10 硬编码退役
+        // =各件 JSON hooks 四件承接（同路；1350/1649/1656 派生件自载全谱）。
         GROUPS.put("b1.5_01", TARGETS_1501);
         GROUPS.put("b1.4_01", TARGETS_1401);
         GROUPS.put("b1.6", TARGETS_16);

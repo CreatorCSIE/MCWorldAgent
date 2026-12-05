@@ -17,15 +17,15 @@ import org.objectweb.asm.Opcodes;
  *    Get-FileHash 双路一致）；pre4-1415/1434 负判决=无 tiny 无同映射邻件
  *    留案不收（BY_SHA1/BY_ID 必 null）；pre6=无 tiny（pre5 锚+实 jar 结构
  *    匹配直建，整体重映射禁借 pre5 表）2026-11-29 留案翻正；
- * 2. 100 ops 槽逐槽 vs registry/fingerprints/<id>.json（含 null 槽）+mobClasses
- *    8 键——TinyAnchor/继承转写零漂移实证；
+ * 2. ops 全谱逐槽 vs registry/fingerprints/<id>.json（mca-runtime-v1 非 null
+ *    键谱，L-65 八刀换轨）+顶层 mobs 8/9 键——TinyAnchor/继承转写零漂移实证；
  * 3. 带内关键钉值/断代腿：pre1 xp 双 level 互换面（aZ/aY vs 181 aY/aZ 禁抄）+
  *    healthF=bz/iframesF=aa 与 181 巧合同位；pre3-1402 药水链 12 槽=最小表活体
  *    钉值全等（TinyAnchor 独立路数交叉）+saveNullArgOk TRUE 撤账；pre3-1350
  *    单源派生=全槽等值 1402+独立实例；pre5 两真结构断代（xpLevelF=null/
  *    clearEffectsM=null）+xpF 别名面（totalXP→aX）；
- * 4. 钩组：pre1=TARGETS_19pre1、pre5=TARGETS_19pre5、pre6=TARGETS_19pre6
- *    （直建组）、1350=TARGETS_19pre3 同数组对象（GROUPS 复用非 fromTable）；
+ * 4. 钩组：全部=JSON fromTable 路（L-65 八刀 TARGETS_19pre* 退役），
+ *    SAVE/HUD 八字段+json label 腿逐版；1350 组=groupFor 自载全谱；
  * 5. 注入冒烟腿：逐版 ASM 合成实形（World 包装/GuiIngame/Minecraft 三件）
  *    transform 增长=四钩织入面可达实证（本带逐版字母不同，不复用他带 a2out）。
  */
@@ -41,6 +41,17 @@ public class A2Table19PreFamilyTest {
     }
 
     static final String FP = "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/";
+
+    /** L-65 八刀反射转写实测 ops 键谱数（与 FOUR 行对齐）。 */
+    static final int[] OPS_EXP = {100, 112, 112, 98, 98};
+
+    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    static boolean same(Object jv, Object lv) {
+        if (jv instanceof Long && lv instanceof Integer) {
+            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        }
+        return jv != null && jv.equals(lv);
+    }
 
     /** {versionId, jarSha1, World类, IProg类, EP类, Gui类, 钩组名}。 */
     static final String[][] FOUR = {
@@ -118,34 +129,27 @@ public class A2Table19PreFamilyTest {
             if (id.equals("b1.9-pre3-1402")) {
                 t1402 = t;
             }
-            // ---- 2. 100 ops 槽 vs 锚 JSON ----
+            // ---- 2. ops 全谱逐槽 vs 锚 JSON（L-65 八刀换轨：mca-runtime-v1 非 null 键谱） ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
+            ok("mca-runtime-v1".equals(A2TableTest.str(j.get("schema"))), id + " JSON runtime schema");
             ok(id.equals(A2TableTest.str(j.get("versionId"))), id + " JSON versionId 对榫");
             ok(sha.equals(A2TableTest.str(j.get("jarSha1"))), id + " JSON jarSha1 对榫");
             Map ops = A2TableTest.obj(j.get("ops"));
             int bc = 0;
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
-                if ("mobClasses".equals(key)) {
-                    continue;
-                }
                 Object jv = ops.get(key);
-                ok(jv == null ? A2TableTest.slot(t, key) == null
-                        : jv.equals(A2TableTest.slot(t, key)), id + " ops " + key);
+                ok(jv != null, id + " ops " + key + " 键谱无非 null 值");
+                ok(same(jv, A2TableTest.slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 100, id + " 100 槽 got " + bc);
-            Map mobs = A2TableTest.obj(ops.get("mobClasses"));
+            ok(bc == OPS_EXP[i] && ops.size() == OPS_EXP[i], id + " ops " + OPS_EXP[i] + " 槽 got " + bc);
+            Map mobs = A2TableTest.obj(j.get("mobs"));
             int mn = 0;
             for (Object mk : mobs.keySet()) {
-                Object mv = mobs.get(mk);
-                if (mv == null) {
-                    ok(t.mobClasses.get(mk) == null, id + " mob " + mk + "=null 不登记");
-                    continue;
-                }
-                ok(A2TableTest.str(mv).equals(t.mobClasses.get(mk)), id + " mob " + mk);
+                ok(same(mobs.get(mk), t.mobClasses.get(mk)), id + " mob " + mk);
                 mn++;
             }
             // [末影龙补测批 2026-11-29] pre5=tiny 有龙件+nd(uu) 构造健在实锤
@@ -154,10 +158,31 @@ public class A2Table19PreFamilyTest {
             int mobExp = ("b1.9-pre5".equals(id) || "b1.9-pre6".equals(id)) ? 9 : 8;
             ok(mn == mobExp && t.mobClasses.size() == mobExp,
                     id + " mobClasses " + mobExp + "（mob 槽不登记）");
+            ok(t.mobClasses.get("mob") == null, id + " mob 泛用基类槽 null");
             // ---- 3. saveNullArgOk 守卫取证腿（本窗 javap @14/@30 三版实锤） ----
             ok(Boolean.TRUE.equals(t.saveNullArgOk), id + " saveNullArgOk=TRUE（守卫实锤）");
-            // ---- 4. 钩组+冒烟腿 ----
+            // ---- 4. 钩组=JSON fromTable 路（L-65 八刀）+冒烟腿 ----
             HookTargets.activate(id);
+            HookTargets.Target[] gg = HookTargets.groupFor(id);
+            ok(gg != null && gg.length == 4, id + " groupFor 4 targets");
+            HookTargets.Target sv = null;
+            HookTargets.Target hud = null;
+            for (int k = 0; k < gg.length; k++) {
+                if (HookTargets.SAVE_WORLD.equals(gg[k].hookId)) { sv = gg[k]; }
+                if (HookTargets.HUD_RENDER.equals(gg[k].hookId)) { hud = gg[k]; }
+            }
+            ok(sv != null && wCls.equals(sv.className) && "a".equals(sv.methodName)
+                            && ("(L" + iprog + ";)V").equals(sv.desc) && sv.access == 0x0001
+                            && sv.expectedHits == 1 && sv.injectMode == HookTargets.ENTRY
+                            && sv.superOwner == null
+                            && ("json:" + id + ":SAVE_WORLD").equals(sv.label),
+                    id + " SAVE_WORLD 八字段 json 腿");
+            ok(hud != null && gui.equals(hud.className) && "a".equals(hud.methodName)
+                            && "(FZII)V".equals(hud.desc) && hud.access == 0x0001
+                            && hud.expectedHits == 1 && hud.injectMode == HookTargets.EXIT
+                            && hud.superOwner == null
+                            && ("json:" + id + ":HUD_RENDER").equals(hud.label),
+                    id + " HUD_RENDER 八字段 json 腿");
             HookTargets.Target[] wt = HookTargets.forClass(wCls);
             ok(wt != null && wt.length == 1 && wt[0].methodName.equals("a")
                     && wt[0].desc.equals("(L" + iprog + ";)V"), id + " SAVE_WORLD 组=" + wCls);
@@ -194,7 +219,9 @@ public class A2Table19PreFamilyTest {
         ok(p3a != t1402, "1350 独立实例");
         ok("g".equals(p3a.setBlockM) && "ar".equals(p3a.invF) && "aH".equals(p3a.clearEffectsM)
                 && "oo".equals(p3a.mobClasses.get("pig")), "1350 等值 1402 抽查");
-        ok(HookTargets.TARGETS_19pre3 != null, "1350 GROUPS 复用 TARGETS_19pre3 在位");
+        ok(HookTargets.groupFor("b1.9-pre3-1350") != null
+                        && HookTargets.groupFor("b1.9-pre3-1350").length == 4,
+                "1350 groupFor JSON 组四钩（TARGETS_19pre3 复用腿随八刀退役）");
         // pre5 两真结构断代+别名面
         VersionTable pre5 = VersionRegistry.byVersionId("b1.9-pre5");
         ok(pre5.xpLevelF == null, "pre5 xpLevelF=null（双 level 收敛断代）");

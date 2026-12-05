@@ -32,6 +32,7 @@ tinyDiff       预留（B2 tiny 对账用，本批一律 null）
 - **L-65 五刀起 `a1.2.0.json`/`b1.2_02.json` 同法改写为运行时 schema**（`mca-runtime-v1`，ops 50/49+mobs 9+hooks 5 六元组，旧三件套锚件由 git 历史归档；两态别名腿 a1.2.0=43ffc4de、b1.2_02=093f371e 随刀迁 VersionRegistry 静态块 JSON 装载后补挂），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §71）。
 - **L-65 六刀起 `b1.7.3.json`/`b1.7.json`/`b1.7_01.json`/`b1.7.2.json` 同法改写为运行时 schema**（`mca-runtime-v1`，四件各 ops 70+mobs 9+hooks 4 六元组，旧 mca-anchor/mca-fingerprint 档案件由 git 历史归档；derive17 单源派生面随刀退役=派生件全谱自载，仅 versionId/jarSha1 两键差异），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §72）。
 - **L-65 七刀起 `b1.8.1.json`/`b1.8.json`/`b1.8-pre2.json` 同法改写为运行时 schema**（`mca-runtime-v1`，三件各 ops 96+mobs 8+hooks 4 六元组，旧 mca-fingerprint-v1 草稿/档案件由 git 历史归档；build181/derive18 单源派生面随刀退役=派生件全谱自载，仅 versionId/jarSha1 两键差异），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §73）。
+- **L-65 八刀起 `b1.9-pre1.json`/`b1.9-pre2.json`/`b1.9-pre3-1350.json`/`b1.9-pre3-1402.json`/`b1.9-pre5.json`/`b1.9-pre6.json`/`1.0.0-rc1.json`/`1.0.0-rc2-1633.json`/`1.0.0-rc2-1649.json`/`1.0.0-rc2-1656.json` 同法改写为运行时 schema**（`mca-runtime-v1`，十件各 ops 100~112+mobs 8/9+hooks 4 六元组，旧 mca-fingerprint-v1 草稿/档案件由 git 历史归档；derive19pre3_1350/derive100rc2_1649/1656 单源派生面随刀退役=十件各自全谱），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §74）。
 - verscan 详表未钉出 name+descriptor 的槽位**不收录**（宁缺毋滥，收录=已钉）。
 
 ## capabilities 判据（35 op 清单 = CommandChannel.java KNOWN_OPS）

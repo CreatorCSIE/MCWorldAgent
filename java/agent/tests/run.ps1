@@ -3,12 +3,12 @@
 #   old 11 (A2 0618/0629/1121 + F1 RegistryEquals + VersionResolver)
 #   a1.2.0 trio, b1.2_02 trio, b1.7.3 trio, b1.8.1 trio
 #   B5LoaderTest x2 branches (classes-dir + jar resources), 218 assertions each
-#   HookSnapshot byte-compare vs baseline\hook-snapshot.txt (3 hardcoded groups;
-#   inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02 retired to runtime JSON in L-65)
+#   [L-65 knife8 2026-12-06] HookSnapshot retired: all hardcode hook groups
+#   now live in runtime JSON; family tests carry the fromTable eight-field legs
 #   storage module StorageTest (skipped if java\storage\out\classes absent)
 #   A2Table19pre3Test (potion live-landing batch 2026-11-28: b1.9-pre3-1402 minimal
-#   promotion - SHA1 reverse + potion-chain slots vs T1 forensics + TARGETS_19pre3
-#   six-tuples + pre2 chain recheck + gate boundary; no JSON anchor, no fakes)
+#   promotion - SHA1 reverse + potion-chain slots vs T1 forensics + hook group via
+#   HookTargets.groupFor JSON path + pre2 chain recheck + gate boundary)
 # All compile output goes to %TEMP%\mcaut\tests-out\ (repo stays artifact-free).
 # Agent sources are compiled to java\agent\out\classes (gitignored build dir),
 # same as build.ps1 / the original per-batch runners.
@@ -133,13 +133,12 @@ New-Item -ItemType Directory -Force "$O\a2outa10" | Out-Null
   "$T\src\com\mcworldagent\agent\A2TableA10FamilyTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite a10 javac failed' }
 
-# ---- B5 loader + snapshot tools + guard batch ----
+# ---- B5 loader + guard batch ----
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
   "$T\src\com\mcworldagent\agent\B5LoaderTest.java" "$T\src\com\mcworldagent\agent\GuardTest.java" `
   "$T\src\com\mcworldagent\agent\D8GateTest.java" `
   "$T\src\com\mcworldagent\agent\NbtCodecTest.java" `
-  "$T\src\com\mcworldagent\agent\NoiseSeedTest.java" `
-  "$T\src\com\mcworldagent\agent\HookSnapshot.java"
+  "$T\src\com\mcworldagent\agent\NoiseSeedTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'b5 test javac failed' }
 Write-Host 'COMPILE OK'
 
@@ -307,22 +306,6 @@ if ((Test-Path $eraJ27) -and (Test-Path $eraJ13)) {
 # D8 gate: weather must UNSUPPORTED loudly on L0 lines (own JVMs, static T bind)
 Invoke-Test 'D8GateTest(0624)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('inf-20100624')
 Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('a1.0.3')
-
-# HookSnapshot regression: byte-compare vs archived baseline
-$snap = & "$J\java.exe" -cp "$O\b5out;out\classes;libs\asm-9.7.jar" com.mcworldagent.agent.HookSnapshot 2>&1
-$snapFile = Join-Path $O 'hook-snapshot.txt'
-[System.IO.File]::WriteAllLines($snapFile, ($snap | ForEach-Object { "$_" }), (New-Object System.Text.UTF8Encoding($false)))
-$base = Get-Content (Join-Path $T 'baseline\hook-snapshot.txt')
-$cur = Get-Content $snapFile
-$diff = @(Compare-Object $base $cur)
-if ($diff.Count -eq 0) {
-  $results += [pscustomobject]@{ Name = 'HookSnapshot-vs-baseline'; Status = 'GREEN'; Summary = "byte-identical ($($cur.Count) lines)" }
-  Write-Host "GREEN HookSnapshot-vs-baseline :: byte-identical ($($cur.Count) lines)"
-} else {
-  $results += [pscustomobject]@{ Name = 'HookSnapshot-vs-baseline'; Status = 'RED'; Summary = "$($diff.Count) diff lines" }
-  Write-Host "RED HookSnapshot-vs-baseline :: $($diff.Count) diff lines"
-  $diff | Select-Object -First 10 | ForEach-Object { Write-Host ("  {0} {1}" -f $_.SideIndicator, $_.InputObject) }
-}
 
 # storage module regression (conditional)
 # [L-48f] 先重编 storage 源入 out\classes——旧批编译件不刷新=新 assemble 行为

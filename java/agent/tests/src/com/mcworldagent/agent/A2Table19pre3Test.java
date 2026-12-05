@@ -5,9 +5,10 @@ package com.mcworldagent.agent;
  * ①SHA1 反查（b1.9-pre3-1402.jar 实算 sha1=5b7fe76a… 对榫 BY_SHA1+activate）；
  * ②药水链槽逐值 vs T1 取证表（potcmp all-p3.txt javap 全量对榫，判决注释详
  *   VersionTable 药水链段/build19pre3 头注）；
- * ③TARGETS_19pre3 六元组对榫（class|name|desc|access|hits|mode）。
- * 无假件（形状复验腿=全量升级批 A2Table19PreFamilyTest；本窗 JSON 锚已建
- * b1.9-pre3-1402.json，100 槽对榫腿在 FamilyTest）。
+ * ③钩组对榫=JSON fromTable 路（L-65 八刀 TARGETS_19pre3 退役，
+ *   class|name|desc|access|hits|mode 六元组经 groupFor 消费）。
+ * 无假件（形状复验腿=全量升级批 A2Table19PreFamilyTest；锚库
+ * b1.9-pre3-1402.json=mca-runtime-v1 全谱，112 槽对榫腿在 FamilyTest）。
  * 顺带复验 pre2 药水链槽已钉（同 op 双版依赖）+ 门控边界（其余版本 capPotionTest=null）。
  */
 public class A2Table19pre3Test {
@@ -38,6 +39,16 @@ public class A2Table19pre3Test {
         eq("19pre3 " + tag + ".hits", hits, h.expectedHits);
         eq("19pre3 " + tag + ".mode", mode, h.injectMode);
         eq("19pre3 " + tag + ".id", id, h.hookId);
+    }
+
+    /** groupFor 数组按 hookId 查找（JSON 路升序键=HUD/LOAD/RUN/SAVE，勿按旧位置索引）。 */
+    static HookTargets.Target find(HookTargets.Target[] g, String hookId) {
+        for (int i = 0; i < g.length; i++) {
+            if (hookId.equals(g[i].hookId)) {
+                return g[i];
+            }
+        }
+        throw new AssertionError("hookId missing: " + hookId);
     }
 
     public static void main(String[] args) throws Exception {
@@ -92,15 +103,17 @@ public class A2Table19pre3Test {
         // saveNullArgOk FALSE 撤账（uc.a(ZLpr;)V 守卫 @14/@30 javap 实锤批）
         eq("pre3 全量: saveNullArgOk", Boolean.TRUE, t.saveNullArgOk);
 
-        // ---------- ③TARGETS_19pre3 六元组对榫 ----------
-        HookTargets.Target[] g3 = HookTargets.TARGETS_19pre3;
+        // ---------- ③钩组对榫=JSON fromTable 路（L-65 八刀：TARGETS_19pre3 退役） ----------
+        HookTargets.activate("b1.9-pre3-1402");
+        HookTargets.Target[] g3 = HookTargets.groupFor("b1.9-pre3-1402");
         eq("pre3 钩组条数", 4, g3.length);
-        hook("SAVE_WORLD", g3[0], "uc", "a", "(Lpr;)V", 0x0001, 1, HookTargets.ENTRY, HookTargets.SAVE_WORLD);
-        hook("LOAD_WORLD", g3[1], "net/minecraft/client/Minecraft", "a",
+        hook("SAVE_WORLD", find(g3, HookTargets.SAVE_WORLD), "uc", "a", "(Lpr;)V", 0x0001, 1, HookTargets.ENTRY, HookTargets.SAVE_WORLD);
+        hook("LOAD_WORLD", find(g3, HookTargets.LOAD_WORLD), "net/minecraft/client/Minecraft", "a",
                 "(Luc;Ljava/lang/String;Lvj;)V", 0x0001, 1, HookTargets.EXIT, HookTargets.LOAD_WORLD);
-        hook("RUN_TICK", g3[2], "net/minecraft/client/Minecraft", "k", "()V",
+        hook("RUN_TICK", find(g3, HookTargets.RUN_TICK), "net/minecraft/client/Minecraft", "k", "()V",
                 0x0001, 1, HookTargets.ENTRY, HookTargets.RUN_TICK);
-        hook("HUD_RENDER", g3[3], "aeo", "a", "(FZII)V", 0x0001, 1, HookTargets.EXIT, HookTargets.HUD_RENDER);
+        hook("HUD_RENDER", find(g3, HookTargets.HUD_RENDER), "aeo", "a", "(FZII)V", 0x0001, 1, HookTargets.EXIT, HookTargets.HUD_RENDER);
+        eq("pre3 SAVE json label", "json:b1.9-pre3-1402:SAVE_WORLD", find(g3, HookTargets.SAVE_WORLD).label);
 
         // ---------- ④pre2 药水链槽复验（同 op 双版依赖） ----------
         VersionTable p2 = VersionRegistry.byVersionId("b1.9-pre2");

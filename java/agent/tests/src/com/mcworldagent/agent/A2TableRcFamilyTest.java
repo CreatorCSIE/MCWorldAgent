@@ -15,14 +15,14 @@ import org.objectweb.asm.Opcodes;
  * 1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656 四件转正对榫：
  * 1. 注册三态：BY_SHA1 反查+BY_ID 同表+activate（sha=锚 JSON 实算值=在库 jar
  *    双位 Get-FileHash 对榫）；
- * 2. 100 ops 槽逐槽 vs registry/fingerprints/<id>.json（含 null 槽）+mobClasses
- *    9 键（dragon=nh 在册）——TinyAnchor/派生转写零漂移实证；
+ * 2. ops 全谱逐槽 vs registry/fingerprints/<id>.json（mca-runtime-v1 非 null
+ *    键谱，L-65 八刀换轨）+顶层 mobs 9 键（dragon=nh 在册）——TinyAnchor/派生转写零漂移实证；
  * 3. 专项钉值腿：iframesF=Y 四件钉（本批翻案主证）+rc1→rc2 漂移四槽
  *    （zombie afx→afy/tnt adh→adi/PotionEffect ahs→aht/addEffectDesc=(Laht;)V）
  *    +1649/1656 等值 1633 独立实例+**pre6 翻案交叉**（pre6.iframesF=="Y"+
  *    rc1 vs pre6 同带抽查=双路交叉实证）；
- * 4. 钩组：rc1=TARGETS_100rc1（四钩与 pre6 全等）、rc2 三件=TARGETS_100rc2
- *    同数组对象（GROUPS 复用非 fromTable）；HUD 钩类 afq↔afr 跨组零钩隔离腿；
+ * 4. 钩组：全部=JSON fromTable 路（L-65 八刀 TARGETS_100rc1/2 退役），
+ *    SAVE/HUD 八字段+json label 腿逐件；HUD 钩类 afq↔afr 跨组零钩隔离腿；
  * 5. 注入冒烟腿：逐件 ASM 合成实形（World 包装/GuiIngame/Minecraft 三件）
  *    transform 增长=四钩织入面可达实证。
  */
@@ -38,6 +38,14 @@ public class A2TableRcFamilyTest {
     }
 
     static final String FP = "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/";
+
+    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    static boolean same(Object jv, Object lv) {
+        if (jv instanceof Long && lv instanceof Integer) {
+            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        }
+        return jv != null && jv.equals(lv);
+    }
 
     /** {versionId, jarSha1, World类, IProg类, EP类, Gui类, 钩组名}。 */
     static final String[][] FOUR = {
@@ -113,38 +121,32 @@ public class A2TableRcFamilyTest {
             if (i == 1) {
                 rc2a = t;
             }
-            // ---- 2. 100 ops 槽 vs 锚 JSON ----
+            // ---- 2. ops 全谱逐槽 vs 锚 JSON（L-65 八刀换轨：mca-runtime-v1 非 null 键谱） ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
+            ok("mca-runtime-v1".equals(A2TableTest.str(j.get("schema"))), id + " JSON runtime schema");
             ok(id.equals(A2TableTest.str(j.get("versionId"))), id + " JSON versionId 对榫");
             ok(sha.equals(A2TableTest.str(j.get("jarSha1"))), id + " JSON jarSha1 对榫");
             Map ops = A2TableTest.obj(j.get("ops"));
             int bc = 0;
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
-                if ("mobClasses".equals(key)) {
-                    continue;
-                }
                 Object jv = ops.get(key);
-                ok(jv == null ? A2TableTest.slot(t, key) == null
-                        : jv.equals(A2TableTest.slot(t, key)), id + " ops " + key);
+                ok(jv != null, id + " ops " + key + " 键谱无非 null 值");
+                ok(same(jv, A2TableTest.slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 100, id + " 100 槽 got " + bc);
-            Map mobs = A2TableTest.obj(ops.get("mobClasses"));
+            ok(bc == 98 && ops.size() == 98, id + " ops 98 槽 got " + bc);
+            Map mobs = A2TableTest.obj(j.get("mobs"));
             int mn = 0;
             for (Object mk : mobs.keySet()) {
-                Object mv = mobs.get(mk);
-                if (mv == null) {
-                    ok(t.mobClasses.get(mk) == null, id + " mob " + mk + "=null 不登记");
-                    continue;
-                }
-                ok(A2TableTest.str(mv).equals(t.mobClasses.get(mk)), id + " mob " + mk);
+                ok(same(mobs.get(mk), t.mobClasses.get(mk)), id + " mob " + mk);
                 mn++;
             }
             // dragon=nh 四件在册（tiny 正名+nh(uy) 构造健在）=9 键
             ok(mn == 9 && t.mobClasses.size() == 9, id + " mobClasses 9（mob 槽不登记）");
+            ok(t.mobClasses.get("mob") == null, id + " mob 泛用基类槽 null");
             // ---- 3. 本批翻案主证+守卫腿 ----
             ok("Y".equals(t.iframesF), id + " iframesF=Y（tiny heartsLife 正名+七活读写位）");
             ok("nh".equals(t.mobClasses.get("dragon")), id + " dragon=nh");
@@ -159,10 +161,24 @@ public class A2TableRcFamilyTest {
             HookTargets.Target[] gt = HookTargets.forClass(gui);
             ok(gt != null && gt.length == 1
                     && gt[0].hookId.equals(HookTargets.HUD_RENDER), id + " HUD 组=" + gui);
-            // 同数组对象断言（GROUPS 复用非 fromTable 重建）
-            HookTargets.Target[] own = "100rc1".equals(FOUR[i][6])
-                    ? HookTargets.TARGETS_100rc1 : HookTargets.TARGETS_100rc2;
-            ok(wt[0] == own[0] && gt[0] == own[3], id + " 钩组=硬编码数组对象复用");
+            // L-65 八刀：TARGETS_100rc1/2 退役=JSON fromTable 路（八字段+json label 腿）
+            HookTargets.Target[] gg = HookTargets.groupFor(id);
+            ok(gg != null && gg.length == 4, id + " groupFor 4 targets");
+            HookTargets.Target sv = null;
+            HookTargets.Target hud = null;
+            for (int k = 0; k < gg.length; k++) {
+                if (HookTargets.SAVE_WORLD.equals(gg[k].hookId)) { sv = gg[k]; }
+                if (HookTargets.HUD_RENDER.equals(gg[k].hookId)) { hud = gg[k]; }
+            }
+            // fromTable 每次重建数组（无同引用复用腿）——以 label 一致性对榫
+            ok(sv.label.equals(wt[0].label) && hud.label.equals(gt[0].label),
+                    id + " 钩组=groupFor JSON 组消费");
+            ok(sv.access == 0x0001 && sv.expectedHits == 1 && sv.injectMode == HookTargets.ENTRY
+                            && sv.superOwner == null && ("json:" + id + ":SAVE_WORLD").equals(sv.label),
+                    id + " SAVE_WORLD 八字段 json 腿");
+            ok(hud.access == 0x0001 && hud.expectedHits == 1 && hud.injectMode == HookTargets.EXIT
+                            && hud.superOwner == null && ("json:" + id + ":HUD_RENDER").equals(hud.label),
+                    id + " HUD_RENDER 八字段 json 腿");
             // 跨组零钩隔离：rc1 组不含 afr、rc2 组不含 afq（HUD 随移禁复用腿）
             String foreignGui = "afq".equals(gui) ? "afr" : "afq";
             ok(HookTargets.forClass(foreignGui).length == 0, id + " 跨组零钩（" + foreignGui + " 不命中）");

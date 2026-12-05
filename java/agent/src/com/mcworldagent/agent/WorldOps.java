@@ -149,7 +149,7 @@ public final class WorldOps {
     private static final String F_RAIN_STR = T.rainStrF;
     private static final String F_THUNDER_STR = T.thunderStrF;
     // T1 批（无头窗 2026-11-26）：weather 完整语义=WorldInfo 旗标 setter 双写。
-    // null 槽=旧线单写浮值面（181/0624 判决零变化）；pre2 首钉（表注见 build19pre2）。
+    // null 槽=旧线单写浮值面（181/0624 判决零变化）；pre2 首钉（表注见锚库 b1.9-pre2.json）。
     private static final String M_WI_SET_RAIN = T.wiSetRainM;
     private static final String M_WI_SET_THUNDER = T.wiSetThunderM;
     // h10 批 sleep 面（活体批 173 崩溃翻案，D10）：门=capSleep；写面=EntityPlayer
@@ -896,7 +896,7 @@ public final class WorldOps {
     }
 
     /** W 惰性解析（getPlayer/setHealth 共用）：EntityLiving 子类字段，按实例类解析。
-     *  b1.9-pre2 断代（build19pre2 表注③）：xx.a=health **private**（javap dump L11444
+     *  b1.9-pre2 断代（锚库 b1.9-pre2.json provenance）：xx.a=health **private**（javap dump L11444
      *  实锤，181 bz public 形态破裂）——getField miss 走 getDeclaredField 父链回退
      *  +setAccessible（b1.2_02 isDmgF 同配方）；0327..181 public 线 getField 首探即中，
      *  零行为变化。
