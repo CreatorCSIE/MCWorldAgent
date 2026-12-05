@@ -644,8 +644,9 @@ public final class WorldOps {
 
     /** [getinfo 种子源批] 噪声种子腿快照（仅游戏线程）：provider（Proxy 解回
      *  delegate）→ NoiseSeed.capture。**显示只取主 48bit LCG 种子**（seeds[0]=
-     *  首 Perlin 构造期 user seed=世界种子真身，其余流=同链派生态，用户判决
-     *  不列表；streams 全量账恒在 saveexport 腿，两账分离）。形状/枚举失败=
+     *  名序首根头部流的构造期等价种子=世界指纹；era 拓扑=7 独立 new Random() 根
+     *  非单根派生，账本 §70 定谳；用户判决不列表；streams 全量账恒在 saveexport
+     *  腿，两账分离）。形状/枚举失败=
      *  "unavailable(...)" 注记（0227 mapMode 噪声腿未取证=本串即取证）。 */
     public static String noiseSeedInfo(Object world) {
         if (T.providerF == null) {
