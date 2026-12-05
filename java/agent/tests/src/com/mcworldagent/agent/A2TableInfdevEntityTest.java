@@ -66,14 +66,15 @@ public class A2TableInfdevEntityTest {
             eq(id + " writeYMax", "inf-20100316".equals(id)
                     ? Integer.valueOf(126) : null, t.writeYMax);
             // [L-43] 方块面仅 0316 转正（a/b/d，jar -c=b(IIII)Z 自通知）；
-            // 0320+ 三件 c(IIII)Z 腿=另批不钉（null=UNSUPPORTED 响亮维持）
+            // [L-58 放置接入批] 0320+ 三件翻案转正：setBlockM=c（c(IIII)Z=setBlockWithNotify
+            // 等价=onItemUse 写块调用点 javap -c 实锤，a(IIII)Z=裸腿留档不取）、
+            // getBlockM=a（同调用点）；getMetaM 仍 null=未取证响亮维持（账本 §58）。
+            eq(id + " getBlockM", "a", t.getBlockM);
+            eq(id + " setBlockM", "inf-20100316".equals(id) ? "b" : "c", t.setBlockM);
             if ("inf-20100316".equals(id)) {
-                eq(id + " getBlockM", "a", t.getBlockM);
-                eq(id + " setBlockM", "b", t.setBlockM);
                 eq(id + " getMetaM", "d", t.getMetaM);
             } else {
-                ok(t.getBlockM == null && t.setBlockM == null && t.getMetaM == null,
-                        id + " block 面本批不承载");
+                ok(t.getMetaM == null, id + " getMetaM 未取证=null 响亮");
             }
             eq(id + " healthF", "W", t.healthF);
             eq(id + " spawnEntityM", "a", t.spawnEntityM);
@@ -153,6 +154,27 @@ public class A2TableInfdevEntityTest {
                 eq(id + " chestStacksF", id.equals("inf-20100325") ? "e" : "a",
                         t.chestStacksF);
             }
+            // [L-58 放置接入批] 四版 +ITEM_PLACE（账本 §58）：a.b.d onItemUse 四版同形
+            // public final 17，desc World 字母随件（cw 复用）；0325 Block 迁包 a.a.c.x、
+            // ibBlockIDF/onPlaced/stepSound 三字母漂移（au/g/ay），余三版 0313 形。
+            hooks += 1;
+            eq(id + " ITEM_PLACE", "net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;Lnet/minecraft/"
+                    + cw + ";IIII)Z|17|1|REPLACE", t.hookSpecs.get("ITEM_PLACE"));
+            boolean d25 = id.equals("inf-20100325");
+            eq(id + " blockClassG", d25 ? "net.minecraft.a.a.c.x" : "net.minecraft.a.a.b.x",
+                    t.blockClassG);
+            eq(id + " ibBlockIDF", d25 ? "au" : "at", t.ibBlockIDF);
+            eq(id + " blockOnPlacedM", d25 ? "g" : "e", t.blockOnPlacedM);
+            eq(id + " blockStepSoundF", d25 ? "ay" : "aw", t.blockStepSoundF);
+            eq(id + " canplace/collbox/getstep/pitch", "a/a/b/b",
+                    t.blockCanPlaceM + "/" + t.blockCollisionBoxM + "/"
+                    + t.ssGetStepM + "/" + t.ssPitchF);
+            eq(id + " worldSetBlockMetaM", id.equals("inf-20100316") ? "b" : "c",
+                    t.worldSetBlockMetaM);
+            eq(id + " setBlockM", id.equals("inf-20100316") ? "b" : "c", t.setBlockM);
+            eq(id + " getBlockM", "a", t.getBlockM);
+            eq(id + " worldGetEntitiesM", "a", t.worldGetEntitiesM);
+            eq(id + " placeTargetIds", "8,9,10,11,51", t.placeTargetIds);
             eq(id + " hookSpecs size", Integer.valueOf(hooks),
                     Integer.valueOf(t.hookSpecs.size()));
             if (id.equals("inf-20100321")) {

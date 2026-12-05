@@ -5,7 +5,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
 /**
- * [§52 放置腿] ItemBlock.onItemUse REPLACE（0227/0313，账本 §52 放置案）。
+ * [§52 放置腿] ItemBlock.onItemUse REPLACE（0227/0313，账本 §52 放置案；
+ * [L-58] 0316/0320/0321/0325 接入，账本 §58——四版 onItemUse 反汇编逐字同 0313 形
+ * =零原生修复，占用门 0316+ 改走 World.getEntities(Entity,AABB)List 原生腿）。
  *
  * 判决依据（可读树对比实锤，2026-12-04）：
  * - 0223 树 ItemBlock L48-49：getCollisionBoundingBoxFromPool → World.checkIfAABBIsClear
@@ -34,6 +36,7 @@ public final class EraPlacement {
     private static Field ibBlockID, isStackSize, blocksListF, stepSoundF, ssVolumeF, ssPitchF;
     private static Method worldGetBlock, worldSetMeta, worldPlaySound;
     private static Method blockCanPlace, blockOnPlaced, blockCollisionBox, ssGetStep;
+    private static Method worldGetEntities;   // [L-58] 0316+ 占用腿（null=走 EraEntities.gridClear）
     private static boolean boxStatic;
     private static int[] targetIds;
 
@@ -69,6 +72,13 @@ public final class EraPlacement {
                 wc, int.class, int.class, int.class, int.class);
         blockCollisionBox = blockc.getMethod(T.blockCollisionBoxM, int.class, int.class, int.class);
         boxStatic = Modifier.isStatic(blockCollisionBox.getModifiers());
+        if (T.worldGetEntitiesM != null) {
+            // [L-58] 0316+ 无 EntityMap：占用查询=原生 World.getEntities(null, box)
+            // （逐 loadedEntityList 测 q 盒交，player/agent 实体同表，javap -c 实锤）
+            Class<?> ec = Class.forName(T.entityClassG, false, cl);
+            worldGetEntities = wc.getMethod(T.worldGetEntitiesM, ec,
+                    blockCollisionBox.getReturnType());
+        }
         stepSoundF = blockc.getField(T.blockStepSoundF);
         Class<?> ssc = stepSoundF.getType();
         ssGetStep = ssc.getMethod(T.ssGetStepM);
@@ -80,6 +90,16 @@ public final class EraPlacement {
             targetIds[i] = Integer.parseInt(sp[i].trim());
         }
         resolved = true;
+    }
+
+    /** 占用门分派：0316+ 原生 World.getEntities(null,box)（worldGetEntitiesM 钉在即走）；
+     *  0227/0313 维持 EraEntities.gridClear EntityMap 查询腿（行为零变）。 */
+    private static boolean occupancyClear(Object world, Object box) throws Exception {
+        if (worldGetEntities != null) {
+            java.util.List<?> l = (java.util.List<?>) worldGetEntities.invoke(world, null, box);
+            return l.isEmpty();
+        }
+        return EraEntities.gridClear(world, box);
     }
 
     /** 注入入口（Transformers.ReplaceMV ITEM_PLACE，7 参透传，返回=原版 boolean 语义）。 */
@@ -120,7 +140,7 @@ public final class EraPlacement {
                         : blockCollisionBox.invoke(nb, Integer.valueOf(x), Integer.valueOf(y),
                                 Integer.valueOf(z));
                 // [修复腿] 0223 checkIfAABBIsClear：实体占位（含已入格 player）=拒本次放置
-                if (box == null || EraEntities.gridClear(world, box)) {
+                if (box == null || occupancyClear(world, box)) {
                     if (((Boolean) blockCanPlace.invoke(nb, world, Integer.valueOf(x),
                             Integer.valueOf(y), Integer.valueOf(z))).booleanValue()
                             && ((Boolean) worldSetMeta.invoke(world, Integer.valueOf(x),
