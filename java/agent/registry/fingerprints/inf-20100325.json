@@ -5,6 +5,8 @@
     "jarSha1":  "99da3b55b4db292faca59824e3ec76bf53a7eae6",
     "status":  "fingerprint",
     "ops":  {
+                "noiseSeedLeg":  true,
+                "difficultyF":  "c",
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityListM":  "g",
                 "entityTypeM":  "p",

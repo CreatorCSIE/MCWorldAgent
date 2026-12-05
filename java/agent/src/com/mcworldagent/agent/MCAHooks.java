@@ -79,6 +79,16 @@ public final class MCAHooks {
                 log("TICK_TASK_ERROR " + t);
             }
         }
+        // [getinfo 种子源批] 种子真源 HUD 缓存（仅游戏线程，每世界一次）：
+        // era=new Random 流 NoiseSeed 腿（2²² 枚举×N Perlin，渲染线程禁触）；
+        // 0327+=原生 randSeed 字段直读（用户判决：HUD 定位不限噪声腿，
+        // 真源随代际换面）。RUN_TICK 入口=暂停亦续跑，进界首 tick 即缓存。
+        Object w = capturedWorld;
+        if (w != null && w != seedCacheWorld) {
+            seedCacheWorld = w;
+            seedCacheText = WorldOps.seedInfo(w);
+            log("SEED_CACHE " + seedCacheText);
+        }
         // [E1/E2 §52 修复批] era tick 挪至 onEraWorldTick（World.d()V ENTRY）：
         // 原版调用点被暂停标志门控=暂停自动停 tick，RUN_TICK 入口无此门（用户活报）。
         if (n <= 3 || n % 20 == 0 || drained > 0) {
@@ -214,6 +224,10 @@ public final class MCAHooks {
     private static volatile java.lang.reflect.Method hudDrawM;
     private static volatile boolean hudBroken;
     private static long hudPaints; // 诊断计数（渲染线程单线程访问）
+    // [getinfo 种子源批] 噪声种子 HUD 缓存（游戏线程 onTick 写、渲染线程 onHud 读，
+    // volatile 可见性足够；每 capturedWorld 实例一次）。
+    private static volatile Object seedCacheWorld;
+    private static volatile String seedCacheText;
     private static volatile boolean sessionPingBroken; // [L-38] 心跳线程单点降级门
     private static long sessionPings;                  // 诊断计数（心跳线程独占）
 
@@ -351,14 +365,22 @@ public final class MCAHooks {
             // （BLEND 关、透明像素靠全局 ALPHA_TEST 丢弃）。曾在此 glEnable(GL_BLEND)
             // 反被准星段残留的反色 blendFunc 污染出伪色——原版怎么做就怎么画。
             // 排版钉原版调试列：x=2；原版尾行 "P: ... T: ..." 在 y=32，
-            // XYZ 接 y=42；agent 列表=y=52 头行 "javaagents:" + y=62 起 "- jar" 行
+            // XYZ 接 y=42；[getinfo 种子源批] 种子行=y=52（用户判决：XYZ 下方、
+            // javaagent 上方，仅 era noiseSeedLeg 缓存就位时绘制）；agent 列表=
+            // y=62 头行 "javaagents:" + y=72 起 "- jar" 行
             // （用户判决 2026-11-14：头行+列表结构，行距 10）。
             hudDrawM.invoke(fr, String.format("XYZ %.2f / %.2f / %.2f", x, y, z),
                     2, 42, 0xFFFFFF);
+            int yy = 52;
+            String seed = seedCacheText;
+            if (seed != null) {
+                hudDrawM.invoke(fr, "seed " + seed, 2, yy, 0xFFFFFF);
+                yy += 10;
+            }
             java.util.List<String> agents = agentArgs();
-            hudDrawM.invoke(fr, "javaagents:", 2, 52, 0xAAAAAA);
+            hudDrawM.invoke(fr, "javaagents:", 2, yy, 0xAAAAAA);
             for (int i = 0; i < agents.size(); i++) {
-                hudDrawM.invoke(fr, "- " + shortAgent(agents.get(i)), 2, 62 + i * 10, 0xAAAAAA);
+                hudDrawM.invoke(fr, "- " + shortAgent(agents.get(i)), 2, yy + 10 + i * 10, 0xAAAAAA);
             }
             long paints = ++hudPaints;
             if (paints == 1 || paints == 120) {

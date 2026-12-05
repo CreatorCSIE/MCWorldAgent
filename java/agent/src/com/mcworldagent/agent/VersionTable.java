@@ -393,6 +393,11 @@ public final class VersionTable {
     public Boolean renderCamWrap;       // renderEra 绘制段 -cam 平移外套需求（§52 0227 活测：
     // 0227 EntityRenderer L369 视图矩阵已含 glTranslatef(-cam)（renderEntities@402 在其后），
     // 再包=双减甩出屏幕=恒不可见；0313 批二实锤矩阵只含旋转+±0.1=必须包。null=不包）
+    // [getinfo 种子源批] 噪声种子腿能力闸：true=真种子源=Perlin 构造流
+    // （NoiseSeed.capture，getinfo/HUD 消费）——era 六件 WorldInfo.RandomSeed
+    // 结构性缺位（randSeedF 未钉，§52 SAVE 腿判决"游戏内 rand 无 seed 字段
+    // 不可逆读"）。null=字段面即真源（0327+ 现行为）。未来扩 Classic~Indev=逐件加键。
+    public Boolean noiseSeedLeg;
     public String creeperFuseF;         // EntityCreeper.fuseDuration（"Q"，两版，手置 30=修抖动+恢复爆炸周期）
     public String creeperTsiF;          // EntityCreeper.timeSinceIgnited（"O"，两版，引信死因分流）
 

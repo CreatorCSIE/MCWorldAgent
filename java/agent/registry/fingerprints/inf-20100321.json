@@ -5,6 +5,8 @@
     "jarSha1":  "2c89471a81858d37ab0b01e042131878b6853b38",
     "status":  "live",
     "ops":  {
+                "noiseSeedLeg":  true,
+                "difficultyF":  "b",
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityListM":  "f",
                 "entityTypeM":  "p",

@@ -135,6 +135,12 @@ public class A2TableInfdevProtoTest {
             // 0227 无光照系统=无冻结链不钉（null=不闸）
             eq(id + " writeYMax", "inf-20100313".equals(id)
                     ? Integer.valueOf(126) : null, t.writeYMax);
+            // [getinfo 种子源批] difficultyF 转正（§53 树+字节码双实锤：Minecraft
+            // `theWorld.difficultySetting=options.difficulty` 唯一 World int 写腿
+            // javap -c 1045:putfield；两件全 public int c；消费面=EntityMob 抹杀/
+            // EntityPlayer 和平回血）。noiseSeedLeg=true=真种子源=Perlin 构造流。
+            eq(id + " difficultyF", "c", t.difficultyF);
+            eq(id + " noiseSeedLeg", Boolean.TRUE, t.noiseSeedLeg);
             // [L-44] HUD 全链 era 字母（六件同形，逐件实 jar javap -c 实锤：
             // GuiIngame=c.l a(F)V 0x0011 单参 ctor；门读 d:Z@a(F)V@1035；
             // f=thePlayer(client.g.a)/n=fontRenderer(client.c.j)/w=settings(client.p，

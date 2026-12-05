@@ -605,9 +605,10 @@ public class StorageTest {
                 "mcaut\\saveasme-" + System.currentTimeMillis());
         int idx = ChunkExport.blockIndex(1, 64, 2);
         String blocksRle = "0:" + idx + "|4:1|0:" + (ChunkExport.BLOCKS_LEN - idx - 1);
-        // chunk (10,−28) 覆盖 x∈[160,176) z∈[−448,−432)；Sheep 落 (0,0) 未导出件=丢弃计数
+        // chunk (10, 268435428=游戏约定 -448>>>4) 覆盖 x∈[160,176) z∈[−448,−432)；
+        // Sheep 落 (0,0) 未导出件=丢弃计数
         String export = "{\"versionId\":\"inf-20100316\",\"time\":500,\"spawnX\":8,\"spawnY\":64,"
-                + "\"spawnZ\":8,\"chunks\":[{\"x\":10,\"z\":-28,\"blocks\":\"" + blocksRle
+                + "\"spawnZ\":8,\"chunks\":[{\"x\":10,\"z\":268435428,\"blocks\":\"" + blocksRle
                 + "\"}],\"loaded\":1,"
                 + "\"entities\":["
                 + "{\"kind\":\"Pig\",\"x\":165.5,\"y\":64.25,\"z\":-440.5,\"mx\":0.1,\"my\":-0.2,"
@@ -622,7 +623,7 @@ public class StorageTest {
                 + "\"dirtyMissing\":[]}";
         SaveAssemble.assemble(dir, SaveAssemble.parse(export), 9L);
         Map<String, Object> root = NbtReader.readGz(java.nio.file.Files.readAllBytes(
-                new File(dir, "a/10/c.a.-s.dat").toPath()));
+                ChunkExport.chunkFile(dir, 10, 268435428).toPath()));
         Map<?, ?> lv = (Map<?, ?>) root.get("Level");
         // ① Entities 分桶（0415 键形）：pig(living 11 键)+tnt(非 living 7 键)入桶，
         // Sheep 件不在导出=stdout 丢弃计数，不落盘
@@ -697,10 +698,11 @@ public class StorageTest {
                 "mcaut\\saveastile-" + System.currentTimeMillis());
         int idx = ChunkExport.blockIndex(1, 64, 2);
         String blocksRle = "0:" + idx + "|4:1|0:" + (ChunkExport.BLOCKS_LEN - idx - 1);
-        // chunk (10,−28) 覆盖 x∈[160,176) z∈[−448,−432)；chest 落 (165,64,−440)、
+        // chunk (10, 268435428=游戏约定 -448>>>4) 覆盖 x∈[160,176) z∈[−448,−432)；
+        // chest 落 (165,64,−440)、
         // furnace 落 (170,64,−435) 同件；far chest (5,64,5) 不在导出件=丢弃计数。
         String export = "{\"versionId\":\"inf-20100313\",\"time\":500,\"spawnX\":8,\"spawnY\":64,"
-                + "\"spawnZ\":8,\"chunks\":[{\"x\":10,\"z\":-28,\"blocks\":\"" + blocksRle
+                + "\"spawnZ\":8,\"chunks\":[{\"x\":10,\"z\":268435428,\"blocks\":\"" + blocksRle
                 + "\"}],\"loaded\":1,"
                 + "\"tiles\":["
                 + "{\"kind\":\"Chest\",\"x\":165,\"y\":64,\"z\":-440,\"slots\":["
@@ -713,7 +715,7 @@ public class StorageTest {
                 + "\"dirtyMissing\":[]}";
         SaveAssemble.assemble(dir, SaveAssemble.parse(export), 9L);
         Map<String, Object> root = NbtReader.readGz(java.nio.file.Files.readAllBytes(
-                new File(dir, "a/10/c.a.-s.dat").toPath()));
+                ChunkExport.chunkFile(dir, 10, 268435428).toPath()));
         Map<?, ?> lv = (Map<?, ?>) root.get("Level");
         List<?> tiles = (List<?>) lv.get("TileEntities");
         ok(tiles != null && tiles.size() == 2, "TileEntities 分桶=2（far chest 丢弃不落盘）");

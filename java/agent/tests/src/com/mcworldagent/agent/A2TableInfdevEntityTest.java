@@ -92,6 +92,12 @@ public class A2TableInfdevEntityTest {
             eq(id + " worldTimeF", id.equals("inf-20100325") ? "l" : "j", t.worldTimeF);
             eq(id + " spawnXF", id.equals("inf-20100325") ? "f" : "e", t.spawnXF);
             eq(id + " providerF", id.equals("inf-20100325") ? "u" : "q", t.providerF);
+            // [getinfo 种子源批] difficultyF 转正（§53 树+字节码双实锤：Minecraft
+            // `theWorld.difficultySetting=options.difficulty` 唯一 World int 写腿
+            // javap -c 1045:putfield；六件全 public int；消费面=EntityMob 抹杀/
+            // EntityPlayer 和平回血）。0316/0320/0321=b、0325=c。
+            eq(id + " difficultyF", id.equals("inf-20100325") ? "c" : "b", t.difficultyF);
+            eq(id + " noiseSeedLeg", Boolean.TRUE, t.noiseSeedLeg);
             eq(id + " chunkBlocksF", "b", t.chunkBlocksF);
             eq(id + " iframesF null", null, t.iframesF);
             // hooks：四钩（RUN_TICK+LOAD_WORLD+GIANT_CTOR+HUD_RENDER）；0321=五钩

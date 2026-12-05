@@ -634,18 +634,71 @@ public final class WorldOps {
         return f.getDouble(o);
     }
 
-    /** 世界信息快照（op=getinfo，只读）：tick 边界执行=一致读。 */
+    /** 世界信息快照（op=getinfo，只读）：tick 边界执行=一致读。
+     *  [getinfo 种子源批] era 六件（noiseSeedLeg 闸）：WorldInfo.RandomSeed 结构性缺位
+     *  （randSeedF 未钉，§52 SAVE 腿判决"游戏内 rand 无 seed 字段不可逆读"）——
+     *  真种子源=Perlin 噪声构造流（NoiseSeed 腿），旧码在此 NPE。0327+ 字段面即真源，
+     *  行为零变化（补 require 响亮）。未来扩 Classic~Indev=逐件加 noiseSeedLeg 键。
+     *  difficultyF era 六件已钉（§53 树+字节码双实锤：GS.difficulty(client.p.u)
+     *  每帧→World.difficultySetting，EntityMob 抹杀/EntityPlayer 和平回血消费）。 */
     public static String getInfo(Object world) throws Exception {
-        require("difficultyF", F_DIFFICULTY); // 0618 未钉→UNSUPPORTED（spec §3）
+        require("difficultyF", F_DIFFICULTY); // 未钉代响亮 UNSUPPORTED（spec §3）
         Object wi = timeHolder(world);
         long time = getLongV(worldTime, wi);
-        long seed = getLongV(randSeed, wi);
         int sx = getIntV(spawnX, wi);
         int sy = getIntV(spawnY, wi);
         int sz = getIntV(spawnZ, wi);
         int diff = difficulty.getInt(world);
-        return "time=" + time + " spawnX=" + sx + " spawnY=" + sy + " spawnZ=" + sz
-                + " seed=" + seed + " difficulty=" + diff;
+        String head = "time=" + time + " spawnX=" + sx + " spawnY=" + sy + " spawnZ=" + sz;
+        if (Boolean.TRUE.equals(T.noiseSeedLeg)) {
+            return head + " seed=" + noiseSeedInfo(world) + " difficulty=" + diff;
+        }
+        require("randSeedF", F_RAND_SEED);
+        long seed = getLongV(randSeed, wi);
+        return head + " seed=" + seed + " difficulty=" + diff;
+    }
+
+    /** [getinfo 种子源批] 统一种子真源快照（getinfo+HUD 共用，仅游戏线程）：
+     *  noiseSeedLeg 代（era 六件，未来扩 Classic~Indev 逐件加键）=Perlin 构造流；
+     *  其余代=new Random(userSeed) 世代即原生 randSeed 字段（0327+ 真源，
+     *  非"记账回显"——用户判决：定位不限噪声腿，只是真源换了字段面）。
+     *  只读观测面不炸账：任何失败="unavailable(...)" 注记。 */
+    public static String seedInfo(Object world) {
+        if (Boolean.TRUE.equals(T.noiseSeedLeg)) {
+            return noiseSeedInfo(world);
+        }
+        try {
+            require("randSeedF", F_RAND_SEED);
+            return "field " + getLongV(randSeed, timeHolder(world));
+        } catch (Throwable t) {
+            return "unavailable(" + t.getClass().getSimpleName() + ": " + t.getMessage() + ")";
+        }
+    }
+
+    /** [getinfo 种子源批] 噪声种子腿快照（仅游戏线程）：provider（Proxy 解回
+     *  delegate）→ NoiseSeed.capture。**显示只取主 48bit LCG 种子**（seeds[0]=
+     *  首 Perlin 构造期 user seed=世界种子真身，其余流=同链派生态，用户判决
+     *  不列表；streams 全量账恒在 saveexport 腿，两账分离）。形状/枚举失败=
+     *  "unavailable(...)" 注记（0227 mapMode 噪声腿未取证=本串即取证）。 */
+    public static String noiseSeedInfo(Object world) {
+        if (T.providerF == null) {
+            return "unavailable(no providerF)";
+        }
+        try {
+            SaveFace f = saveFace(world);
+            Object prov = f.provider.get(world);
+            ImportSession is = importSession;
+            if (is != null && prov == is.proxy) {
+                prov = is.delegate;
+            }
+            NoiseSeed.Captured ns = NoiseSeed.capture(prov);
+            if (ns.seeds.length == 0) {
+                return "unavailable(no streams)";
+            }
+            return Long.toUnsignedString(ns.seeds[0] & NoiseSeed.MASK48);
+        } catch (Throwable t) {
+            return "unavailable(" + t.getClass().getSimpleName() + ": " + t.getMessage() + ")";
+        }
     }
 
     /** 设置 worldTime（op=settime）。渲染每帧经 b(F) 实时读，无通知面；返回旧值供回滚。 */
@@ -1398,8 +1451,13 @@ public final class WorldOps {
                         // health 面 miss=省略（坐标/登记不受连坐）
                     }
                 }
-                EraEntities.setupResurrected(world, kind, ent);
-                EraEntities.register(world, ent);
+                if (EraEntities.active()) {
+                    EraEntities.setupResurrected(world, kind, ent); // 双轨 texture+setSize
+                    EraEntities.register(world, ent);               // 入双轨
+                } else {
+                    spawnEntity.invoke(world, ent); // 原生世代：入 loadedEntityList，
+                    // 渲染/物理/tick 全交原版（0316+ import 回灌腿）
+                }
                 n++;
             } catch (Exception ignore) {
                 // 单件形制/反射失败=跳过计数（宁缺勿炸会话）
@@ -2993,11 +3051,30 @@ public final class WorldOps {
      *  id=0 空气 blocksList[0]=null 为常态特判合法；blockClassG 未钉代=不守卫维持原行为。 */
     public static boolean setBlock(Object world, int x, int y, int z, int blockId) throws Exception {
         gateWriteY(y); // [L-42] 冻结雷安全否决先于能力否决
+        if (M_SET_BLOCK == null) {
+            // [持久化收口批] era 旁路：0227 setBlockM 未钉但爆炸面 setBlockMeta 已钉，
+            // 借该腿写块（脏账/注册校验同纪律）；旁路不可用=回落 require 响亮。
+            requireRegisteredBlock(blockId);
+            Boolean r = EraEntities.opsSetBlock(world, x, y, z, blockId);
+            if (r != null) {
+                boolean ok = r.booleanValue();
+                if (ok) {
+                    DIRTY_CHUNKS.add(Long.valueOf(((long) (x >>> 4) << 32)
+                            | (z >>> 4 & 0xFFFFFFFFL)));
+                }
+                return ok;
+            }
+        }
         require("setBlockM", M_SET_BLOCK); // [L-39] 同上：place/dig/fill/replace 共用写腿
         requireRegisteredBlock(blockId);
         boolean ok = ((Boolean) setBlock.invoke(world, x, y, z, blockId)).booleanValue();
         if (ok) { // [L-46] 脏集单刀（外挂 save 增量账）：仅游戏线程，返回 true=确有变更
-            DIRTY_CHUNKS.add(Long.valueOf(((long) (x >> 4) << 32) | (z >> 4 & 0xFFFFFFFFL)));
+            // [持久化收口批] 块→chunk 必须 >>>4：era 六版 World 取块全用无符号移位
+            // （0227 ChunkProviderGenerate.getBlockAt `i1 >>> 4`、0313+ World
+            // getChunkFromChunkCoords(i1 >>> 4) 诸点实锤），负半区游戏真 chunk=
+            // floor(x)>>>4=2^28+n——有符号 >>4 记 -1 与 chunk 件 packChunk 域错位，
+            // 负半区脏账全 miss（本轮活测 entities dropped 根因之一）。
+            DIRTY_CHUNKS.add(Long.valueOf(((long) (x >>> 4) << 32) | (z >>> 4 & 0xFFFFFFFFL)));
         }
         return ok;
     }
@@ -3382,7 +3459,7 @@ public final class WorldOps {
             }
             sb.append(']').append(",\"streamOrigin\":\"").append(ns.origin).append('"');
         }
-        // [L-48k] 实体捕获段（SaveAssemble 按 floorDiv 分桶进 chunk Entities；
+        // [L-48k] 实体捕获段（SaveAssemble 按 floor>>>4 游戏约定分桶进 chunk Entities；
         // entitiesSkipped=未知类/字段不可达计数账）
         if (entSb.length() > 0) {
             sb.append(",\"entities\":[").append(entSb).append(']');
@@ -3560,7 +3637,10 @@ public final class WorldOps {
         java.util.List<String> bad = new java.util.ArrayList<String>();
         // [E2] era 读回收集（0415 键形，账本 §52）：chunk dat Entities/TileEntities
         // 值腿（saveExport tiles 段+SaveAssemble 分桶的逆腿）。
-        java.util.List<Object> eraEnts = EraEntities.active()
+        // [持久化收口批] 收集门扩原生世代：0316+ 无 entityMapClassG 但有
+        // spawnEntityM——import 语义=含实体复原，dat Entities 键必须照收
+        // （旧门只认双轨=0316+ 实体永不回灌，本轮活测实锤）。
+        java.util.List<Object> eraEnts = (EraEntities.active() || M_SPAWN_ENTITY != null)
                 ? new java.util.ArrayList<Object>() : null;
         java.util.List<Object> eraTiles = EraContainers.active()
                 ? new java.util.ArrayList<Object>() : null;

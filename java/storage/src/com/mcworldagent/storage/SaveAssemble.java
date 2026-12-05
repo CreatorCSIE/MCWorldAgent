@@ -29,7 +29,7 @@ import java.util.Map;
  *     余键省略=0327 读侧 isEmpty/ifnull 兜底再生成（§39 背书），勿写垃圾值。
  *
  * [L-48k] 实体/玩家值腿（账本 §50，判决①③）：export 顶层 entities 数组
- *   （0316+ saveExport 产出）按 floorDiv(x,16)/floorDiv(z,16) 分桶进对应 chunk 的
+ *   （0316+ saveExport 产出）按 floor(x)>>>4/floor(z)>>>4 分桶进对应 chunk 的
  *   Entities（0415 compound 键形：id/Pos(List&lt;Double&gt;)/Motion(List&lt;Double&gt;)/
  *   Rotation(List&lt;Float&gt;)/FallDistance/Fire/Air + living 增量 Health/HurtTime/
  *   DeathTime/AttackTime）；实体所在 chunk 不在导出件=丢弃计数（stdout 报数）。
@@ -126,9 +126,9 @@ public final class SaveAssemble {
             throw new IOException("export missing chunks list");
         }
         // [L-48k] 实体分桶（判决②③）：export.entities（0316+ saveExport 产出）
-        // 按 floorDiv(x,16)/floorDiv(z,16) 入 chunk 键；0227~0313 export 天然无
-        // entities 键=全空占位（键位在、值不写——EntityMap 属 Indev 遗留语义，
-        // 值腿整体移交工程二）。形制不符=响亮拒。
+        // 按 floor(x)>>>4/floor(z)>>>4 入 chunk 键（=游戏取块约定，era 六版全
+        // 无符号移位）；0227~0313 双轨实体经 §52 E2 saveExport EraEntities.active()
+        // 腿同样产出 entities 键。形制不符=响亮拒。
         Map<Long, List<Map<String, Object>>> buckets =
                 new LinkedHashMap<Long, List<Map<String, Object>>>();
         int entityTotal = 0;
@@ -142,8 +142,11 @@ public final class SaveAssemble {
                 List<?> pos = (List<?>) compound.get("Pos");
                 double ex = ((Number) pos.get(0)).doubleValue();
                 double ez = ((Number) pos.get(2)).doubleValue();
-                long key = chunkKey(floorDiv((int) Math.floor(ex), 16),
-                        floorDiv((int) Math.floor(ez), 16));
+                // [持久化收口批] 分桶键=游戏取块约定 floor>>>4（era 六版 World/
+                // ChunkProviderGenerate 全用无符号移位，负半区游戏真 chunk=2^28+n）；
+                // 与 saveExport 环件 packChunk(xPosition) 同域，否则负半区实体永丢。
+                long key = chunkKey(((int) Math.floor(ex)) >>> 4,
+                        ((int) Math.floor(ez)) >>> 4);
                 List<Map<String, Object>> b = buckets.get(Long.valueOf(key));
                 if (b == null) {
                     b = new ArrayList<Map<String, Object>>();
@@ -169,7 +172,7 @@ public final class SaveAssemble {
                 Map<String, Object> compound = tileCompound(to);
                 int bx = (int) ((Number) compound.get("x")).intValue();
                 int bz = (int) ((Number) compound.get("z")).intValue();
-                long key = chunkKey(floorDiv(bx, 16), floorDiv(bz, 16));
+                long key = chunkKey(bx >>> 4, bz >>> 4);
                 List<Map<String, Object>> b = tileBuckets.get(Long.valueOf(key));
                 if (b == null) {
                     b = new ArrayList<Map<String, Object>>();
@@ -422,15 +425,6 @@ public final class SaveAssemble {
     /** chunk 坐标→桶键（与 WorldOps.packChunk 同构：高 32=x，低 32=z）。 */
     private static long chunkKey(int cx, int cz) {
         return (((long) cx) << 32) | (cz & 0xffffffffL);
-    }
-
-    /** Java 6 兼容 floorDiv（Math.floorDiv=8+）。 */
-    static int floorDiv(int a, int b) {
-        int q = a / b;
-        if ((a ^ b) < 0 && q * b != a) {
-            q--;
-        }
-        return q;
     }
 
     // ---- RLE 解码（ChunkExport.rle 逆腿：`val:count|val:count`） ----

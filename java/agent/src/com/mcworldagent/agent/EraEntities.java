@@ -38,6 +38,21 @@ public final class EraEntities {
         return T.entityMapClassG != null;
     }
 
+    /** [持久化收口批] ops 放置旁路（0227=setBlockM 未钉但爆炸面 worldSetBlockMetaM
+     *  已钉）：借该腿写块（与 explode 拆块同形，含 notify）。返回 null=本腿亦不可用，
+     *  调用方回落 require 响亮 UNSUPPORTED。仅 WorldOps.setBlock 旁路消费。 */
+    public static Boolean opsSetBlock(Object world, int x, int y, int z, int id) throws Exception {
+        if (world == null || T.worldSetBlockMetaM == null) {
+            return null;
+        }
+        resolve(world);
+        if (eraSetBlockMth == null) {
+            return null;
+        }
+        return (Boolean) eraSetBlockMth.invoke(world, Integer.valueOf(x), Integer.valueOf(y),
+                Integer.valueOf(z), Integer.valueOf(id));
+    }
+
     /** [§52 修复批三·0316 接入] 0320 爆炸移植面门（WorldOps.explode 分派用）：
      *  粒子+setBlockMetadata 两主槽已钉=移植腿可跑（era 双轨版恒真，0316+ 原生世代
      *  钉爆炸面槽后同路——无 EntityMap 时入世/目标腿自动切原生式）。 */
