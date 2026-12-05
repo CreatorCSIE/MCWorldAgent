@@ -81,15 +81,20 @@ public final class MCAHooks {
                 log("TICK_TASK_ERROR " + t);
             }
         }
-        // [getinfo 种子源批] 种子真源 HUD 缓存（仅游戏线程，每世界一次）：
+        // [getinfo 种子源批 / L-64b] 种子真源 HUD 缓存（仅游戏线程）：
         // era=new Random 流 NoiseSeed 腿（2²² 枚举×N Perlin，渲染线程禁触）；
         // 0327+=原生 randSeed 字段直读（用户判决：HUD 定位不限噪声腿，
-        // 真源随代际换面）。RUN_TICK 入口=暂停亦续跑，进界首 tick 即缓存。
+        // 真源随代际换面）。RUN_TICK 入口=暂停亦续跑，进界首 tick 起取。
+        // [L-64b] 失败永久缓存废除：seedInfo 拿不到=null → 逐 tick 重试直到成功
+        // （0330 活测：进界首 tick resolve 未跑，旧形制把 unavailable(NPE) 缓存到死）。
         Object w = capturedWorld;
-        if (w != null && w != seedCacheWorld) {
-            seedCacheWorld = w;
-            seedCacheText = WorldOps.seedInfo(w);
-            log("SEED_CACHE " + seedCacheText);
+        if (w != null && (w != seedCacheWorld || seedCacheText == null)) {
+            String s = WorldOps.seedInfo(w);
+            if (s != null) {
+                seedCacheWorld = w;
+                seedCacheText = s;
+                log("SEED_CACHE " + s);
+            }
         }
         // [E1/E2 §52 修复批] era tick 挪至 onEraWorldTick（World.d()V ENTRY）：
         // 原版调用点被暂停标志门控=暂停自动停 tick，RUN_TICK 入口无此门（用户活报）。
@@ -375,10 +380,11 @@ public final class MCAHooks {
                     2, 42, 0xFFFFFF);
             int yy = 52;
             String seed = seedCacheText;
-            if (seed != null) {
-                hudDrawM.invoke(fr, "seed " + seed, 2, yy, 0xFFFFFF);
-                yy += 10;
-            }
+            // [L-64b 用户判决] seed 行恒渲染：未取到=Fetching... 占位（不撤行），
+            // 取到=纯数值（"field " 标签废除）。
+            hudDrawM.invoke(fr, "seed " + (seed != null ? seed : "Fetching..."),
+                    2, yy, 0xFFFFFF);
+            yy += 10;
             java.util.List<String> agents = agentArgs();
             hudDrawM.invoke(fr, "javaagents:", 2, yy, 0xAAAAAA);
             for (int i = 0; i < agents.size(); i++) {

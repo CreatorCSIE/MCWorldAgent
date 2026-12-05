@@ -615,20 +615,30 @@ public final class WorldOps {
         return head + " seed=" + seed + " difficulty=" + diff;
     }
 
-    /** [getinfo 种子源批] 统一种子真源快照（getinfo+HUD 共用，仅游戏线程）：
-     *  noiseSeedLeg 代（era 六件，未来扩 Classic~Indev 逐件加键）=Perlin 构造流；
-     *  其余代=new Random(userSeed) 世代即原生 randSeed 字段（0327+ 真源，
-     *  非"记账回显"——用户判决：定位不限噪声腿，只是真源换了字段面）。
-     *  只读观测面不炸账：任何失败="unavailable(...)" 注记。 */
+    /** [getinfo 种子源批 / L-64b 双路修正，账本 §64 追加] 统一种子真源快照（getinfo+HUD 共用，
+     *  仅游戏线程）：noiseSeedLeg 代（era 六件，未来扩 Classic~Indev 逐件加键）=Perlin 构造流；
+     *  其余代=new Random(userSeed) 世代即原生 randSeed 字段（0327+ 真源，非"记账回显"——
+     *  用户判决：定位不限噪声腿，只是真源换了字段面）。
+     *  [L-64b] 0330 活测翻案：resolve 只在首命令跑（CommandChannel），进界首 tick 时
+     *  randSeed Field 缓存=空壳 → getLongV 直接 NPE 且 HUD 永久缓存失败串。修正=双路线：
+     *  已 resolve 走缓存；未 resolve（存档未落地）按表字母 declaredField 直抓，不借 resolve 腿。
+     *  返回纯数值串（HUD "seed " 前缀自加，"field " 标签废除——用户判决：seed 种子不是
+     *  seed field 种子）。只读观测面不炸账：拿不到=null → HUD 渲染 "seed Fetching..."
+     *  占位并逐 tick 重试（失败串永久缓存废除）。 */
     public static String seedInfo(Object world) {
         if (Boolean.TRUE.equals(T.noiseSeedLeg)) {
-            return noiseSeedInfo(world);
+            String n = noiseSeedInfo(world);
+            return n != null && !n.startsWith("unavailable(") ? n : null;
         }
         try {
             require("randSeedF", F_RAND_SEED);
-            return "field " + getLongV(randSeed, timeHolder(world));
+            Field f = randSeed;
+            if (f == null) {
+                f = declaredField(world.getClass(), F_RAND_SEED);
+            }
+            return Long.toString(getLongV(f, timeHolder(world)));
         } catch (Throwable t) {
-            return "unavailable(" + t.getClass().getSimpleName() + ": " + t.getMessage() + ")";
+            return null;
         }
     }
 
