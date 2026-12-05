@@ -1,5 +1,10 @@
-package com.mcworldagent.agent;
+package com.mcworldagent.agent.modules.earlyinfdev;
 
+import com.mcworldagent.agent.MCAHooks;
+import com.mcworldagent.agent.Transformers;
+import com.mcworldagent.agent.VersionRegistry;
+import com.mcworldagent.agent.VersionTable;
+import com.mcworldagent.agent.WorldOps;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.IdentityHashMap;
@@ -136,7 +141,7 @@ public final class EraEntities {
     private static Field eBox, bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ, eWidth, eHeight;
     private static Field eLastX, eLastY, eLastZ; // A/B/C=lastTickPos（§52 修复批：渲染 lerp 锚）
     private static long tickCount;                 // [§52 排查] tick 腿实跑计数（gridstat 面）
-    static int tickMismatch;                       // [§52 排查] 传入 world≠capturedWorld 次数
+    public static int tickMismatch;                    // [§52 排查] 传入 world≠capturedWorld 次数
     static volatile long pickupCount;              // [§52 修复批三] 拾取腿成事计数
     static volatile String pickupErr;              // [§52 修复批三] 拾取腿首因
     // [0316 EntityPickupFX 幽灵吸段] 0316 拾取动画正主=客户端粒子系把已死物品实体
@@ -366,7 +371,7 @@ public final class EraEntities {
 
     /** [E2 贴地腿] spawn y 校正：卡块=向上找首个"实心承托+两格净空"空腔；
      *  悬空=原样（物理自落）；已贴地=原样。扫描失败=原 y（best-effort 不炸 spawn）。 */
-    static int snapGround(Object world, int x, int y, int z) {
+    public static int snapGround(Object world, int x, int y, int z) {
         try {
             if (placeGetBlockM == null) {
                 placeGetBlockM = world.getClass().getMethod(T.placeGetBlockIdM,

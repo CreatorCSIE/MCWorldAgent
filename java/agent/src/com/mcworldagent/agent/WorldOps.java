@@ -1,5 +1,7 @@
 package com.mcworldagent.agent;
 
+import com.mcworldagent.agent.modules.earlyinfdev.EraContainers;
+import com.mcworldagent.agent.modules.earlyinfdev.EraEntities;
 import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -348,7 +350,7 @@ public final class WorldOps {
     /** 签名探测（可在任意线程调用；NoSuchMethod/NoSuchField → UnsupportedOp）。
      *  A2 档位一（spec §3）：null 槽=该面未钉，逐槽跳过不再整块 eager——
      *  0618 缺失面（setmeta/light/getinfo 等）不连坐已钉面（place/dig/tp/save）。 */
-    static synchronized void resolve(Class<?> wc) throws UnsupportedOp {
+    public static synchronized void resolve(Class<?> wc) throws UnsupportedOp {
         if (resolved) {
             return;
         }
@@ -516,7 +518,7 @@ public final class WorldOps {
 
     /** [L-46] 声明类链字段解析（era worldTime=private int；对 public 腿等价+setAccessible
      *  no-op，覆盖继承面）。 */
-    static Field declaredField(Class<?> c, String name) throws NoSuchFieldException {
+    public static Field declaredField(Class<?> c, String name) throws NoSuchFieldException {
         for (Class<?> k = c; k != null; k = k.getSuperclass()) {
             try {
                 Field f = k.getDeclaredField(name);
@@ -545,7 +547,7 @@ public final class WorldOps {
     /** 玩家获取（档位三建模）：playerF 已钉=直读字段；否则 playerEntities.get(0)
      *  （a1.1.2_01 javap 实锤 World 无玩家字段；单人客户端列表首件=活体玩家，
      *  verscan §7 判决；空表=未载入→与 no-player 同语义 Rejected）。 */
-    static Object worldPlayer(Object world) throws Exception {
+    public static Object worldPlayer(Object world) throws Exception {
         Field pl = player;
         if (pl != null) {
             return pl.get(world);

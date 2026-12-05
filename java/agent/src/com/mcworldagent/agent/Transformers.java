@@ -21,9 +21,9 @@ public final class Transformers implements ClassFileTransformer {
 
     private static final String HOOKS = "com/mcworldagent/agent/MCAHooks";
     private static final String GUIHIJACK = "com/mcworldagent/agent/GuiHijack";
-    private static final String ERACONTAINERS = "com/mcworldagent/agent/EraContainers";
-    private static final String ERAMENTITIES = "com/mcworldagent/agent/EraEntities";
-    private static final String ERAPLACEMENT = "com/mcworldagent/agent/EraPlacement";
+    private static final String ERACONTAINERS = "com/mcworldagent/agent/modules/earlyinfdev/EraContainers";
+    private static final String ERAMENTITIES = "com/mcworldagent/agent/modules/earlyinfdev/EraEntities";
+    private static final String ERAPLACEMENT = "com/mcworldagent/agent/modules/earlyinfdev/EraPlacement";
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,

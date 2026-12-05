@@ -1,5 +1,7 @@
 package com.mcworldagent.agent;
 
+import com.mcworldagent.agent.modules.earlyinfdev.EraContainers;
+import com.mcworldagent.agent.modules.earlyinfdev.EraEntities;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
@@ -82,7 +84,7 @@ public final class EraInjectTest {
                         public void visitMethodInsn(int op, String owner, String m,
                                                     String d, boolean itf) {
                             if (op == Opcodes.INVOKESTATIC
-                                    && "com/mcworldagent/agent/EraContainers".equals(owner)
+                                    && "com/mcworldagent/agent/modules/earlyinfdev/EraContainers".equals(owner)
                                     && face[2].equals(m)
                                     && "(Ljava/lang/Object;Ljava/lang/Object;IIILjava/lang/Object;)Z".equals(d)) {
                                 seen[0] = true;
@@ -140,7 +142,7 @@ public final class EraInjectTest {
                             public void visitMethodInsn(int op, String owner, String m,
                                                         String d, boolean itf) {
                                 if (op == Opcodes.INVOKESTATIC
-                                        && "com/mcworldagent/agent/EraEntities".equals(owner)
+                                        && "com/mcworldagent/agent/modules/earlyinfdev/EraEntities".equals(owner)
                                         && "renderEra".equals(m)
                                         && ("(Ljava/lang/Object;Ljava/lang/Object;"
                                         + "Ljava/lang/Object;F)V").equals(d)) {

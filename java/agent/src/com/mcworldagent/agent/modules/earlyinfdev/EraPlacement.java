@@ -1,5 +1,10 @@
-package com.mcworldagent.agent;
+package com.mcworldagent.agent.modules.earlyinfdev;
 
+import com.mcworldagent.agent.MCAHooks;
+import com.mcworldagent.agent.Transformers;
+import com.mcworldagent.agent.VersionRegistry;
+import com.mcworldagent.agent.VersionTable;
+import com.mcworldagent.agent.WorldOps;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;

@@ -1,5 +1,7 @@
 package com.mcworldagent.agent;
 
+import com.mcworldagent.agent.modules.earlyinfdev.EraContainers;
+import com.mcworldagent.agent.modules.earlyinfdev.EraEntities;
 import java.io.File;
 import java.io.PrintWriter;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -423,7 +425,7 @@ public final class MCAHooks {
         }
     }
 
-    static void log(String s) {
+    public static void log(String s) {
         PrintWriter w = out;
         if (w == null) {
             return;

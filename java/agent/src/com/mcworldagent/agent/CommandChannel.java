@@ -1,5 +1,6 @@
 package com.mcworldagent.agent;
 
+import com.mcworldagent.agent.modules.earlyinfdev.EraEntities;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
