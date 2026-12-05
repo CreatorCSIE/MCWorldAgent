@@ -1,17 +1,3 @@
-== a1.1.2_01
-hud-render|lu|a|(FZII)V|1|1|4|GuiIngame.renderGameOverlay(float,boolean,int,int)|null
-load-world|net/minecraft/client/Minecraft|a|(Lcn;Ljava/lang/String;)V|1|1|1|Minecraft.loadWorld(World,String)|null
-run-tick|net/minecraft/client/Minecraft|i|()V|1|1|1|Minecraft.runTick()|null
-save-world|cn|a|(Lnu;)V|1|1|1|World.saveWorld(progress) public wrapper|null
-world-ctor|cn|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|1|World.<init>(File,String)|null
-  forClass cn n=2
-    save-world|cn|a|(Lnu;)V|1|1|1|World.saveWorld(progress) public wrapper|null
-    world-ctor|cn|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|1|World.<init>(File,String)|null
-  forClass lu n=1
-    hud-render|lu|a|(FZII)V|1|1|4|GuiIngame.renderGameOverlay(float,boolean,int,int)|null
-  forClass net/minecraft/client/Minecraft n=2
-    load-world|net/minecraft/client/Minecraft|a|(Lcn;Ljava/lang/String;)V|1|1|1|Minecraft.loadWorld(World,String)|null
-    run-tick|net/minecraft/client/Minecraft|i|()V|1|1|1|Minecraft.runTick()|null
 == a1.2.0
 hud-render|mz|a|(FZII)V|1|1|4|GuiIngame.renderGameOverlay(float,boolean,int,int)|null
 load-world|net/minecraft/client/Minecraft|a|(Lcu;Ljava/lang/String;Ldv;)V|1|1|4|Minecraft.changeWorld(World,String,Entity)|null

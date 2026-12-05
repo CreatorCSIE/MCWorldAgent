@@ -14,7 +14,8 @@ import org.objectweb.asm.Opcodes;
  * 1. 注册三态（sha=锚 JSON 实算值）；
  * 2. 58 ops 槽逐槽 vs registry/fingerprints/<id>.json（含 null 槽）+mobClasses
  *    9 键（mob=ek concrete 在册）；
- * 3. 钩组：TARGETS_110（a1.1.0 两件 nt 断代）+a1.1.2→TARGETS_1121 复用
+ * 3. 钩组：TARGETS_110（a1.1.0 两件 nt 断代）+a1.1.2→表 hookSpecs 承接
+ *    （L-65 四刀 TARGETS_1121 退役，账本 §68）
  *    （nu 形）+跨组隔离（激活后 a1.2 字母 cx/nj 零钩）；
  * 4. ASM 合成织入冒烟（World 包装+ctor/GuiIngame/Minecraft 两参 LOAD）；
  * 5. a1.1.2 两 delta 腿（saveWorldDesc nu+pig mv）+a1.1.0 互查等值腿；

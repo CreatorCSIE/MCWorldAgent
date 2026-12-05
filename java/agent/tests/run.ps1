@@ -3,8 +3,8 @@
 #   old 11 (A2 0618/0629/1121 + F1 RegistryEquals + VersionResolver)
 #   a1.2.0 trio, b1.2_02 trio, b1.7.3 trio, b1.8.1 trio
 #   B5LoaderTest x2 branches (classes-dir + jar resources), 218 assertions each
-#   HookSnapshot byte-compare vs baseline\hook-snapshot.txt (6 hardcoded groups;
-#   inf-20100327/inf-20100618 retired to runtime JSON in L-65)
+#   HookSnapshot byte-compare vs baseline\hook-snapshot.txt (5 hardcoded groups;
+#   inf-20100327/inf-20100618/inf-20100629/a1.1.2_01 retired to runtime JSON in L-65)
 #   storage module StorageTest (skipped if java\storage\out\classes absent)
 #   A2Table19pre3Test (potion live-landing batch 2026-11-28: b1.9-pre3-1402 minimal
 #   promotion - SHA1 reverse + potion-chain slots vs T1 forensics + TARGETS_19pre3
@@ -109,7 +109,7 @@ New-Item -ItemType Directory -Force "$O\a2out12a" | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'suite 12a javac failed' }
 
 # [Alpha a1.1 子带批 2026-11-28 L-18] 三版家族批（TARGETS_110 新组 nt 断代+
-# a1.1.2→TARGETS_1121 复用+两参 LOAD_WORLD 冒烟）
+# a1.1.2→表 hookSpecs 承接（L-65 四刀）+两参 LOAD_WORLD 冒烟）
 New-Item -ItemType Directory -Force "$O\a2out11a" | Out-Null
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\a2out11a" `
   "$T\src\com\mcworldagent\agent\A2TableTest.java" `
@@ -226,7 +226,7 @@ Invoke-Test 'com.mcworldagent.agent.A2Table18Pre1FamilyTest' `
 Invoke-Test 'com.mcworldagent.agent.A2Table12FamilyTest' `
   "$O\a2out12a;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table12FamilyTest' @()
 # Alpha a1.1 子带批（2026-11-28 全覆盖批产 L-18: TinyAnchor 直建 a1.1.0-1/-2+
-# a1.1.2 三版 vs 终账锚 58 槽+mob=ek+TARGETS_110/1121 复用+两参 LOAD 冒烟）
+# a1.1.2 三版 vs 终账锚 58 槽+mob=ek+TARGETS_110 复用/a1.1.2 hookSpecs 承接+两参 LOAD 冒烟）
 Invoke-Test 'com.mcworldagent.agent.A2Table11FamilyTest' `
   "$O\a2out11a;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table11FamilyTest' @()
 # Infdev 带批（2026-11-28 全覆盖批产 L-19: TinyAnchor 直建十版运行时 JSON vs
