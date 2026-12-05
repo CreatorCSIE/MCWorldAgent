@@ -401,16 +401,32 @@ public final class ReimplCore {
         return y;
     }
 
-    /** [§52 放置腿] 0223 checkIfAABBIsClear 形：网格查询空=可放。player 已入镜像格
-     *  （重写腿一）=站自己位置被拒；box null=非碰撞块（原版查询腿同语义）。 */
-    static boolean gridClear(Object world, Object box) throws Exception {
+    /** [§52 放置腿] 0223 checkIfAABBIsClear 形：网格查询空=可放。box null=非碰撞块
+     *  （原版查询腿同语义）。[L-62 放宽] exclude=玩家实例则占位判定忽略之——原版
+     *  0223 形 preventEntitySpawning 门中 player=false 不挡放、0313+ 原生零占用检查
+     *  （§58 判词），旧腿"站自己位置被拒"严于原版（用户活体判词，账本 §62）。
+     *  mob/掉落物仍挡=安全网保留。 */
+    static boolean gridClear(Object world, Object box, Object exclude) throws Exception {
         resolve(world);
         if (emQueryM == null) {
             throw new WorldOps.UnsupportedOp("emQueryM not pinned for " + T.versionId);
         }
         Object em = worldMapF.get(world);
         List<?> l = (List<?>) emQueryM.invoke(em, null, box);
-        return l.isEmpty();
+        return occupancyFree(l, exclude);
+    }
+
+    /** 占位表→可放判定（exclude 实例不计）。包内=ReimplPlacement 原生腿共用形制。 */
+    static boolean occupancyFree(List<?> l, Object exclude) {
+        if (exclude == null) {
+            return l.isEmpty();
+        }
+        for (Object o : l) {
+            if (o != exclude) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 入双轨：权威表 + 网格镜像（同格重复入=幂等守卫）。仅游戏线程。 */

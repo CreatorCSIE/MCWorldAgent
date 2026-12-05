@@ -98,13 +98,21 @@ public final class ReimplPlacement {
     }
 
     /** 占用门分派：0316+ 原生 World.getEntities(null,box)（worldGetEntitiesM 钉在即走）；
-     *  0227/0313 维持 ReimplCore.gridClear EntityMap 查询腿（行为零变）。 */
+     *  0227/0313 维持 ReimplCore.gridClear EntityMap 查询腿。[L-62 放宽] 玩家实例不计
+     *  占位（原版 0223 preventEntitySpawning 形 player 不挡放、0313+ 零检查——用户活体
+     *  判词"严于原版"，账本 §62）；mob/掉落物仍拒=安全网。worldPlayer 面不可达=
+     *  保守维持旧全拒形制。 */
     private static boolean occupancyClear(Object world, Object box) throws Exception {
+        Object pl = null;
+        try {
+            pl = WorldOps.worldPlayer(world);
+        } catch (Exception ignore) {
+        }
         if (worldGetEntities != null) {
             java.util.List<?> l = (java.util.List<?>) worldGetEntities.invoke(world, null, box);
-            return l.isEmpty();
+            return ReimplCore.occupancyFree(l, pl);
         }
-        return ReimplCore.gridClear(world, box);
+        return ReimplCore.gridClear(world, box, pl);
     }
 
     /** 注入入口（Transformers.ReplaceMV ITEM_PLACE，7 参透传，返回=原版 boolean 语义）。 */
