@@ -43,9 +43,9 @@ import java.util.Map;
  *   循环 tick 列表→furnaceHandle 经 teAdd 登记后游戏自驱烧炼（nativeSmelt=true，
  *   tick() 跳过 agent smelt，避免双速）。
  */
-public final class EraContainers {
+public final class ReimplContainers {
 
-    private EraContainers() {
+    private ReimplContainers() {
     }
 
     private static final VersionTable T = VersionRegistry.current();

@@ -77,7 +77,7 @@ public final class HookTargets {
     // [E1 工程一容器 GUI 腿（账本 §52）] 0227/0313 BlockChest/BlockFurnace
     // .blockActivated(World,III,EntityPlayer)Z REPLACE——原版传 null TE 进
     // GuiChest/GuiFurnace 构造期解引用即 NPE（姊妹仓容器案 §1/§2）。改道 agent
-    // handler EraContainers.onActivate 供真 IInventory（chest=Proxy 27 槽、
+    // handler ReimplContainers.onActivate 供真 IInventory（chest=Proxy 27 槽、
     // 双箱拼 InventoryLargeChest；furnace=直构 TileEntityFurnace）再 displayGUI*。
     public static final String CHEST_ACTIVATE = "chest-activate";
     public static final String FURNACE_ACTIVATE = "furnace-activate";

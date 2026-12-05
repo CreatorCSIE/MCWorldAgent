@@ -29,9 +29,9 @@ import java.lang.reflect.Modifier;
  * 失败纪律：异常=拒放响亮（宁不放不错放），首因记 ERA_PLACE_FAIL。
  * 线程：游戏线程（右键交互链），与 ReimplCore 同侧，无锁。
  */
-public final class EraPlacement {
+public final class ReimplPlacement {
 
-    private EraPlacement() {
+    private ReimplPlacement() {
     }
 
     private static final VersionTable T = VersionRegistry.current();

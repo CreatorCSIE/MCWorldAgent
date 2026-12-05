@@ -1,6 +1,6 @@
 package com.mcworldagent.agent;
 
-import com.mcworldagent.agent.modules.earlyinfdev.EraContainers;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplContainers;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplExplosion;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplSpawn;
@@ -1709,8 +1709,8 @@ public final class WorldOps {
 
     /** 容器快照（op=getchest，IInventory 通用面=chest/furnace 皆可）：slots=N 槽=数量xID[ d伤害]；纯读。 */
     public static String getInv(Object world, int x, int y, int z) throws Exception {
-        if (M_TE_GET == null && EraContainers.active()) {
-            return EraContainers.opGet(world, x, y, z); // [E1] era 登记表面（§52）
+        if (M_TE_GET == null && ReimplContainers.active()) {
+            return ReimplContainers.opGet(world, x, y, z); // [E1] era 登记表面（§52）
         }
         Object te = teHandle(world, x, y, z);
         Method[] inv = resolveTe(te);
@@ -1725,8 +1725,8 @@ public final class WorldOps {
      */
     public static String setInv(Object world, int x, int y, int z, int slot,
             int itemId, int count, int damage, boolean clear) throws Exception {
-        if (M_TE_GET == null && EraContainers.active()) {
-            return EraContainers.opSet(world, x, y, z, slot, itemId, count, damage, clear);
+        if (M_TE_GET == null && ReimplContainers.active()) {
+            return ReimplContainers.opSet(world, x, y, z, slot, itemId, count, damage, clear);
         }
         Object te = teHandle(world, x, y, z);
         Method[] inv = resolveTe(te);
@@ -1763,8 +1763,8 @@ public final class WorldOps {
      * NoSuchField→Rejected not-furnace；输出 burn/cook/burning+3 槽（0 料/1 燃/2 产）。纯读。
      */
     public static String getFurnace(Object world, int x, int y, int z) throws Exception {
-        if (M_TE_GET == null && EraContainers.active()) {
-            return EraContainers.opFurnace(world, x, y, z); // [E1] era 登记表面（§52）
+        if (M_TE_GET == null && ReimplContainers.active()) {
+            return ReimplContainers.opFurnace(world, x, y, z); // [E1] era 登记表面（§52）
         }
         require("teBurnF", F_TE_BURN); // 0618 未钉→UNSUPPORTED（spec §3）
         require("teCookF", F_TE_COOK);
@@ -3473,9 +3473,9 @@ public final class WorldOps {
         }
         // [E1] 容器 TE 捕获段（账本 §52）：0227/0313 agent 登记表→export.tiles
         // →SaveAssemble 分桶进 chunk TileEntities(0415 形)。无件=省键。
-        if (EraContainers.active()) {
+        if (ReimplContainers.active()) {
             try {
-                String tiles = EraContainers.exportTiles(world);
+                String tiles = ReimplContainers.exportTiles(world);
                 if (tiles.length() > 0) {
                     sb.append(",\"tiles\":[").append(tiles).append(']');
                 }
@@ -3646,7 +3646,7 @@ public final class WorldOps {
         // （旧门只认双轨=0316+ 实体永不回灌，本轮活测实锤）。
         java.util.List<Object> eraEnts = (ReimplCore.active() || M_SPAWN_ENTITY != null)
                 ? new java.util.ArrayList<Object>() : null;
-        java.util.List<Object> eraTiles = EraContainers.active()
+        java.util.List<Object> eraTiles = ReimplContainers.active()
                 ? new java.util.ArrayList<Object>() : null;
         Map<Object, Object> cpgMap = null; // map 直塞（0227）：CPG.h 真图+惰性 ctor
         Constructor<?> posCtor = null;
@@ -3888,12 +3888,12 @@ public final class WorldOps {
         if (eraEnts != null || eraTiles != null) {
             try {
                 ReimplCore.onWorldSwitch();
-                EraContainers.onWorldSwitch();
+                ReimplContainers.onWorldSwitch();
                 if (eraEnts != null) {
                     eraEntsRead = eraReadbackEntities(world, eraEnts);
                 }
                 if (eraTiles != null) {
-                    eraTilesRead = EraContainers.readbackTiles(world, eraTiles);
+                    eraTilesRead = ReimplContainers.readbackTiles(world, eraTiles);
                 }
                 eraLeg = "ok";
             } catch (Exception e) {

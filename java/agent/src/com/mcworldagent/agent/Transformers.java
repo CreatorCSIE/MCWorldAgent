@@ -21,12 +21,12 @@ public final class Transformers implements ClassFileTransformer {
 
     private static final String HOOKS = "com/mcworldagent/agent/MCAHooks";
     private static final String GUIHIJACK = "com/mcworldagent/agent/GuiHijack";
-    private static final String ERACONTAINERS = "com/mcworldagent/agent/modules/earlyinfdev/EraContainers";
+    private static final String REIMPL_CONTAINERS = "com/mcworldagent/agent/modules/earlyinfdev/ReimplContainers";
     private static final String ERAMENTITIES = "com/mcworldagent/agent/modules/earlyinfdev/ReimplCore";
     private static final String REIMPL_EXPLOSION = "com/mcworldagent/agent/modules/earlyinfdev/ReimplExplosion";
     private static final String REIMPL_PICKUP = "com/mcworldagent/agent/modules/earlyinfdev/ReimplPickup";
     private static final String REIMPL_QUEUES = "com/mcworldagent/agent/modules/earlyinfdev/ReimplQueues";
-    private static final String ERAPLACEMENT = "com/mcworldagent/agent/modules/earlyinfdev/EraPlacement";
+    private static final String REIMPL_PLACEMENT = "com/mcworldagent/agent/modules/earlyinfdev/ReimplPlacement";
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,
@@ -205,7 +205,7 @@ public final class Transformers implements ClassFileTransformer {
                 out.visitVarInsn(Opcodes.ILOAD, 3);
                 out.visitVarInsn(Opcodes.ILOAD, 4);
                 out.visitVarInsn(Opcodes.ALOAD, 5);
-                out.visitMethodInsn(Opcodes.INVOKESTATIC, ERACONTAINERS,
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, REIMPL_CONTAINERS,
                         HookTargets.CHEST_ACTIVATE.equals(target.hookId)
                                 ? "onChestActivate" : "onFurnaceActivate",
                         "(Ljava/lang/Object;Ljava/lang/Object;IIILjava/lang/Object;)Z", false);
@@ -230,7 +230,7 @@ public final class Transformers implements ClassFileTransformer {
                 out.visitVarInsn(Opcodes.ILOAD, 4);
                 out.visitVarInsn(Opcodes.ILOAD, 5);
                 out.visitVarInsn(Opcodes.ILOAD, 6);
-                out.visitMethodInsn(Opcodes.INVOKESTATIC, ERAPLACEMENT, "place",
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, REIMPL_PLACEMENT, "place",
                         "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;IIII)Z", false);
                 out.visitInsn(Opcodes.IRETURN);
             } else if (HookTargets.BLOCK_DROP.equals(target.hookId)) {

@@ -1,6 +1,6 @@
 package com.mcworldagent.agent;
 
-import com.mcworldagent.agent.modules.earlyinfdev.EraContainers;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplContainers;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
 import java.io.File;
 import java.io.PrintWriter;
@@ -109,8 +109,8 @@ public final class MCAHooks {
             // [§52 修复批四] 0316（无 EntityMap 但钉爆炸面+苦力怕钩）=只排起爆收件箱。
             ReimplCore.tick(world);
         }
-        if (EraContainers.active()) {
-            EraContainers.tick(world);
+        if (ReimplContainers.active()) {
+            ReimplContainers.tick(world);
         }
     }
 
@@ -157,7 +157,7 @@ public final class MCAHooks {
             // [E1/E2] era 双轨/TE 登记随世界实例作废（账本 §52，游戏线程安全：
             // 本回调恒在 saveWorld/loadWorld 栈帧=游戏线程）。
             ReimplCore.onWorldSwitch();
-            EraContainers.onWorldSwitch();
+            ReimplContainers.onWorldSwitch();
             log("WORLD_SWITCHED old=@" + Integer.toHexString(System.identityHashCode(capturedWorld))
                     + " new=@" + Integer.toHexString(System.identityHashCode(world))
                     + " generation=" + capturedWorldGeneration);

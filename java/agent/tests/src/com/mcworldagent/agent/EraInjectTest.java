@@ -1,6 +1,6 @@
 package com.mcworldagent.agent;
 
-import com.mcworldagent.agent.modules.earlyinfdev.EraContainers;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplContainers;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
@@ -20,7 +20,7 @@ import java.net.URLClassLoader;
  * BlockChest/BlockFurnace.blockActivated(World,III,EntityPlayer)Z 经泛化
  * ReplaceMV 注入后——①指纹五项全中→REPLACED 日志；②产出字节非 null；
  * ③ASM 直读产出体：入口即 ALOAD0/1 ILOAD2/3/4 ALOAD5 → INVOKESTATIC
- * EraContainers.on{Chest,Furnace}Activate(Object,Object,III,Object)Z → IRETURN，
+ * ReimplContainers.on{Chest,Furnace}Activate(Object,Object,III,Object)Z → IRETURN，
  * 且原体指令全弃（无原 super/return 链）。不跑游戏循环（活体腿另窗）。
  */
 public final class EraInjectTest {
@@ -84,7 +84,7 @@ public final class EraInjectTest {
                         public void visitMethodInsn(int op, String owner, String m,
                                                     String d, boolean itf) {
                             if (op == Opcodes.INVOKESTATIC
-                                    && "com/mcworldagent/agent/modules/earlyinfdev/EraContainers".equals(owner)
+                                    && "com/mcworldagent/agent/modules/earlyinfdev/ReimplContainers".equals(owner)
                                     && face[2].equals(m)
                                     && "(Ljava/lang/Object;Ljava/lang/Object;IIILjava/lang/Object;)Z".equals(d)) {
                                 seen[0] = true;
@@ -102,7 +102,7 @@ public final class EraInjectTest {
                     };
                 }
             }, 0);
-            ok(seen[0], face[2] + " body INVOKESTATIC EraContainers." + face[2]);
+            ok(seen[0], face[2] + " body INVOKESTATIC ReimplContainers." + face[2]);
             ok(seen[1], face[2] + " body IRETURN present");
             ok(seen[2], face[2] + " 原体全弃（无其它 invoke）");
         }

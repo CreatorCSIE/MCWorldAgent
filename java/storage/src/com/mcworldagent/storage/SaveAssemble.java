@@ -159,7 +159,7 @@ public final class SaveAssemble {
         int n = 0;
         int entitiesWritten = 0;
         // [E1] export.tiles 分桶（账本 §52）：0227/0313 saveExport 容器登记表面
-        // （EraContainers.exportTiles）→chunk TileEntities 0415 键形值腿。形制不符=响亮拒。
+        // （ReimplContainers.exportTiles）→chunk TileEntities 0415 键形值腿。形制不符=响亮拒。
         Map<Long, List<Map<String, Object>>> tileBuckets =
                 new LinkedHashMap<Long, List<Map<String, Object>>>();
         int tileTotal = 0;
@@ -236,7 +236,7 @@ public final class SaveAssemble {
     /** [E1] export.tiles 元素→0415 chunk TileEntities compound（账本 §52，键形
      *  取证=案卷 era-save-entity-player-forensics §1.5：基类 id String + x/y/z
      *  Integer；Chest=Items List<Compound{Slot Byte,id/Count/Damage}>；Furnace=
-     *  同 Items+BurnTime/CookTime Short）。export 侧形制见 EraContainers.exportTiles。 */
+     *  同 Items+BurnTime/CookTime Short）。export 侧形制见 ReimplContainers.exportTiles。 */
     @SuppressWarnings("unchecked")
     private static Map<String, Object> tileCompound(Object o) throws IOException {
         if (!(o instanceof Map)) {
