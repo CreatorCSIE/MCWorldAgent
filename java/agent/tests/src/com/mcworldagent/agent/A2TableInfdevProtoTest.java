@@ -324,6 +324,59 @@ public class A2TableInfdevProtoTest {
                 "0327 ITEM_PLACE REPLACE woven");
         // 占用查询路分派断言：0327 钉 worldGetEntitiesM=原生路，EntityMap 面保持 null
         ok(t327.entityMapClassG == null, "0327 no EntityMap grid (native getEntities route)");
+        // [L-64 0330 onboarding，账本 §64] JSON 路表（mca-runtime-v1，镜像 0327 硬编码
+        // 形制）：锚=retromcp client.tiny 正查×实 jar javap 双路对榫，全槽与 0327 同带
+        // 零漂移；姊妹仓无 0330 树（0327→0413 跳空），1203 件=mod 还原件不可作事实依据。
+        VersionTable t330 = VersionRegistry.byVersionId("inf-20100330");
+        ok(t330 != null, "0330 JSON present");
+        ok(VersionRegistry.byJarSha1("a74c8ee1ecd57999e242952697bbde6cc0904f99") == t330,
+                "0330 BY_SHA1 same-object");
+        ok(VersionRegistry.activate("inf-20100330"), "0330 activate");
+        eq("0330 current", "inf-20100330", VersionRegistry.currentVersionId());
+        eq("0330 saveWorldM", "a", t330.saveWorldM);
+        eq("0330 saveWorldDesc", "(Z)V", t330.saveWorldDesc);
+        eq("0330 setBlockM", "c", t330.setBlockM);
+        eq("0330 getBlockM", "a", t330.getBlockM);
+        eq("0330 playerF", "c", t330.playerF);
+        eq("0330 healthF", "W", t330.healthF);
+        eq("0330 iframesF", "K", t330.iframesF);
+        eq("0330 blockClassG", "net.minecraft.a.a.b.x", t330.blockClassG);
+        eq("0330 place chain", "c/a/c/a/a/g/ay/b/a/b",
+                t330.blockBlocksListF + "/" + t330.placeGetBlockIdM + "/"
+                        + t330.worldSetBlockMetaM + "/" + t330.blockCanPlaceM + "/"
+                        + t330.blockCollisionBoxM + "/" + t330.blockOnPlacedM + "/"
+                        + t330.blockStepSoundF + "/" + t330.ssGetStepM + "/"
+                        + t330.ssVolumeF + "/" + t330.ssPitchF);
+        eq("0330 ibBlockIDF", "au", t330.ibBlockIDF);
+        eq("0330 worldGetEntitiesM", "a", t330.worldGetEntitiesM);
+        ok(t330.entityMapClassG == null, "0330 no EntityMap grid (native getEntities route)");
+        eq("0330 hookSpecs size", Integer.valueOf(8), Integer.valueOf(t330.hookSpecs.size()));
+        eq("0330 RUN_TICK", "net/minecraft/client/d|h|()V|2|1|ENTRY",
+                t330.hookSpecs.get("RUN_TICK"));
+        eq("0330 HUD_RENDER", "net/minecraft/client/c/m|a|(F)V|17|1|EXIT",
+                t330.hookSpecs.get("HUD_RENDER"));
+        eq("0330 SAVE_WORLD", "net/minecraft/a/a/f|a|(Z)V|2|1|ENTRY",
+                t330.hookSpecs.get("SAVE_WORLD"));
+        eq("0330 WORLD_CTOR", "net/minecraft/a/a/f|<init>|"
+                + "(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY",
+                t330.hookSpecs.get("WORLD_CTOR"));
+        eq("0330 GIANT_CTOR", "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V"
+                + "|1|0|NEW_CTOR|net/minecraft/a/c/a/e", t330.hookSpecs.get("GIANT_CTOR"));
+        eq("0330 ITEM_PLACE", "net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;"
+                + "Lnet/minecraft/a/a/f;IIII)Z|17|1|REPLACE",
+                t330.hookSpecs.get("ITEM_PLACE"));
+        HookTargets.activate("inf-20100330");
+        HookTargets.Target[] pl330 = HookTargets.forClass("net/minecraft/a/b/d");
+        ok(pl330.length == 1 && HookTargets.ITEM_PLACE.equals(pl330[0].hookId)
+                && "a".equals(pl330[0].methodName)
+                && "(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/f;IIII)Z".equals(pl330[0].desc)
+                && pl330[0].access == 0x0011 && pl330[0].expectedHits == 1
+                && pl330[0].injectMode == HookTargets.REPLACE,
+                "0330 ITEM_PLACE REPLACE woven");
+        ok(HookTargets.forClass("net/minecraft/a/a/f").length == 2,
+                "0330 World group SAVE_WORLD+WORLD_CTOR");
+        ok(HookTargets.forClass("net/minecraft/client/c/l").length == 0,
+                "0330 no era c/l HUD leak");
         System.out.println("A2TableInfdevProtoTest PASS (" + checks + " checks)");
     }
 }
