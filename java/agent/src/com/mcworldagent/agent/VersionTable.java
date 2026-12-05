@@ -345,6 +345,14 @@ public final class VersionTable {
     public Integer idChest;             // BlockChest id（两版=54，实 jar Block 静态块 sipush 实锤）
     public Integer idFurnace1;          // BlockFurnace 灭 id（61）
     public Integer idFurnace2;          // BlockFurnace 燃 id（62）
+    // [L-57 原生模式] 0316+ 容器接入批（账本 §57）：0316 无箱类=沿用 Proxy 路（本组槽 null）；
+    // 0320/0321/0325 箱类俱在→真实例替代 Proxy；0325 基类带 world+xyz+d()、World.b() 循环 tick
+    // TE.d()=原生烧炼自驱（nativeSmelt=true，agent 勿重复 smelt）；0320/0321 基类空壳无 d()=
+    // 仍靠 agent 自实现烧炼。teGetM/teAddM=World.getBlockTileEntity/addTileEntity 字母（0316 null）。
+    public String chestClassG;          // 真箱容器类名（0320/0321=a.a.b.a.c / 0325=a.a.c.a.c；null=Proxy）
+    public String chestStacksF;         // 真箱 ItemStack[] 字段（0320/0321="a" / 0325="e"）
+    public String teAddM;               // World addTileEntity(III,TE)V 字母（三版="a"；null=无）
+    public Boolean nativeSmelt;         // 炉有原生 d() 且 World.b() 驱动（仅 0325）→agent 跳过自实现 smelt
 
     // [§52 放置腿] ItemBlock.onItemUse REPLACE（0227/0313；账本 §52 修复批三·放置案）。
     public String ibBlockIDF;           // ItemBlock.blockID（"at"，两版 tiny 同形）

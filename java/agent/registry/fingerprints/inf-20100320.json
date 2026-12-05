@@ -42,7 +42,27 @@
                 "setPosRotDesc":  "(DDDFF)V",
                 "setPosRotM":  "b",
                 "spawnEntityM":  "a",
-                "yawF":  "m"
+                "yawF":  "m",
+                "itemStackClassG":  "net.minecraft.a.b.k",
+                "isIdF":  "c",
+                "isCountF":  "a",
+                "isDmgF":  "d",
+                "iinventoryClassG":  "net.minecraft.a.b",
+                "displayGuiChestM":  "a",
+                "displayGuiFurnaceM":  "a",
+                "invLargeChestClassG":  "net.minecraft.a.a",
+                "tileEntityFurnaceClassG":  "net.minecraft.a.a.b.a.b",
+                "furnaceStacksF":  "a",
+                "teBurnF":  "b",
+                "furnaceBurnTotalF":  "c",
+                "teCookF":  "d",
+                "chestClassG":  "net.minecraft.a.a.b.a.c",
+                "chestStacksF":  "a",
+                "teBlockIdM":  "a",
+                "invSizeM":  "a",
+                "idChest":  54,
+                "idFurnace1":  61,
+                "idFurnace2":  62
             },
     "mobs":  {
                  "creeper":  "net.minecraft.a.c.a.d",
@@ -62,7 +82,9 @@
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                   "GUI_SCREEN":  "net/minecraft/client/c/e|e_|()V|17|1|ENTRY",
-                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE"
+                  "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
+                  "CHEST_ACTIVATE":  "net/minecraft/a/a/b/a|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
+                  "FURNACE_ACTIVATE":  "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE"
               },
-    "provenance":  "L-34 entity: World=a.a.f pos g/h/i mot j/k/l healthF=W entityListM=f etM=p tex(§30); Giant no-ctor h=20; RUN_TICK f onUpdate=b_; L-37 five-leg §30; L-44 HUD f/n/w/d+hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui e_/a(r)R"
+    "provenance":  "L-34 entity: World=a.a.f pos g/h/i mot j/k/l healthF=W entityListM=f etM=p tex(§30); Giant no-ctor h=20; RUN_TICK f onUpdate=b_; L-37 five-leg §30; L-44 HUD f/n/w/d+hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui e_/a(r)R; L-57 容器接入(§57): 真箱 a.a.b.a.c(k[]a 27)+真炉 a.a.b.a.b(a/b/c/d)+IInventory a.b+大件 a.a+ItemStack a.b.k c/a/d，World a.a.f 有 g/a(III,TE) 腿但基类 a.a.b.a.a 空壳无 d()=无原生 tick→agent 自烧(nativeSmelt 未置)；BlockChest a.a.b.a·BlockFurnace a.a.b.s blockActivated a(W=a.a.f,III,a.c.e.a)Z→CHEST/FURNACE_ACTIVATE REPLACE；teGetM 留 null=op 走 agent 登记册"
 }

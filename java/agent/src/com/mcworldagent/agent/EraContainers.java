@@ -27,7 +27,16 @@ import java.util.Map;
  * - 持久化=saveExport tiles 腿→SaveAssemble TileEntities(0415 形)→saveimport 读回。
  *
  * 线程纪律：全游戏线程（REPLACE 注入体=blockActivated 调用栈、tick=onTick、
- * op=drain），无锁。仅 0227/0313 激活（iinventoryClassG 门）。
+ * op=drain），无锁。激活门=iinventoryClassG（0227/0313/0316/0320/0321/0325）。
+ *
+ * [L-57 0316+ 容器接入批，账本 §57] 四版形制分两类：
+ * - 0316：容器包 a.a.b.a 仅 {基 a, 炉 b}，无箱类、World/chunk 零 TE 存储——与
+ *   0227/0313 完全同路线（Proxy 箱 + 真炉 a.a.b.a.b + agent 登记册 + agent 自烧），
+ *   纯数据接入（JSON 槽+钩），本类零改动即活。
+ * - 0320/0321/0325：真箱类俱在（chestClassG）→chestHandle 建真实例替代 Proxy；
+ *   0320/0321 基类空壳无 d()=仍 agent 自烧；0325 基类带 world+xyz+d()、World.b()
+ *   循环 tick 列表→furnaceHandle 经 teAdd 登记后游戏自驱烧炼（nativeSmelt=true，
+ *   tick() 跳过 agent smelt，避免双速）。
  */
 public final class EraContainers {
 
@@ -66,6 +75,11 @@ public final class EraContainers {
     private static Field fStacks, fBurn, fBurnTotal, fCook;
     private static Method getBlock;          // World a(III)I
     private static Method dispChest, dispFurnace;
+    // [L-57 原生模式] 0320/0321/0325 真箱类（null=0227/0313/0316 走 Proxy）；
+    // teAdd=World.addTileEntity(III,TE)V（仅 0325 用，登记后 World.b() 自驱炉 d() 烧炼）。
+    private static Class<?> chestClass;
+    private static Field chestStacksF;
+    private static Method teAdd;
 
     private static void resolve(Object world) throws Exception {
         if (resolved) {
@@ -93,6 +107,23 @@ public final class EraContainers {
         fCook.setAccessible(true);
         Class<?> wc = world.getClass();
         getBlock = wc.getMethod(T.teBlockIdM, int.class, int.class, int.class);
+        if (T.chestClassG != null) {
+            chestClass = Class.forName(T.chestClassG, false, cl);
+            chestStacksF = chestClass.getDeclaredField(T.chestStacksF);
+            chestStacksF.setAccessible(true);
+        }
+        if (Boolean.TRUE.equals(T.nativeSmelt) && T.teAddM != null) {
+            // World.addTileEntity 声明参数=TE 基类（0325 a.a.c.a.a），非炉子类——
+            // getMethod(III,teFurnaceClass) 精确匹配会 NoSuchMethodException。
+            // 按 (name, 4 参, 末参 isAssignableFrom(炉类)) 扫描定位。
+            for (Method mm : wc.getMethods()) {
+                if (T.teAddM.equals(mm.getName()) && mm.getParameterTypes().length == 4
+                        && mm.getParameterTypes()[3].isAssignableFrom(teFurnaceClass)) {
+                    teAdd = mm;
+                    break;
+                }
+            }
+        }
         resolved = true;
     }
 
@@ -192,7 +223,9 @@ public final class EraContainers {
         return m;
     }
 
-    /** chest handle=Object[]{proxy, stacksRef}。存在即取，缺则建。 */
+    /** chest handle=Object[]{inv, stacksRef}。存在即取，缺则建。
+     *  原生模式（chestClassG≠null，0320/0321/0325）=真容器实例（GUI 直接读写其 k[] 字段）；
+     *  Proxy 模式（0227/0313/0316）=动态代理 27 槽。 */
     static Object[] chestHandle(Object world, int x, int y, int z) throws Exception {
         resolve(world);
         Map<String, Object> m = teMap(world, true);
@@ -200,16 +233,24 @@ public final class EraContainers {
         Object h = m.get(k);
         if (h == null) {
             Object[] pair = new Object[2];
-            pair[1] = new Object[27];
-            pair[0] = Proxy.newProxyInstance(iiClass.getClassLoader(),
-                    new Class<?>[]{iiClass}, new ChestHandler("Chest", (Object[]) pair[1]));
+            if (chestClass != null) {
+                Object inv = chestClass.getConstructor().newInstance();
+                pair[1] = chestStacksF.get(inv);
+                pair[0] = inv;
+            } else {
+                pair[1] = new Object[27];
+                pair[0] = Proxy.newProxyInstance(iiClass.getClassLoader(),
+                        new Class<?>[]{iiClass}, new ChestHandler("Chest", (Object[]) pair[1]));
+            }
             m.put(k, pair);
             return pair;
         }
         return (Object[]) h;
     }
 
-    /** 真 TileEntityFurnace。存在即取，缺则建。 */
+    /** 真 TileEntityFurnace。存在即取，缺则建。
+     *  原生烧炼版（0325）：建后经 World.addTileEntity 登记——Chunk 腿置 world/xyz 字段
+     *  并入 World.a 列表，World.b() 每 tick 调炉 d() 自烧（agent 不再 smelt，见 tick）。 */
     static Object furnaceHandle(Object world, int x, int y, int z) throws Exception {
         resolve(world);
         Map<String, Object> m = teMap(world, true);
@@ -217,6 +258,10 @@ public final class EraContainers {
         Object te = m.get(k);
         if (te == null) {
             te = teFurnaceClass.getConstructor().newInstance();
+            if (teAdd != null) {
+                teAdd.invoke(world, Integer.valueOf(x), Integer.valueOf(y),
+                        Integer.valueOf(z), te);
+            }
             m.put(k, te);
         }
         return te;
@@ -349,7 +394,9 @@ public final class EraContainers {
                         drop.add(e.getKey());
                         continue;
                     }
-                    smelt(h);
+                    if (!Boolean.TRUE.equals(T.nativeSmelt)) {
+                        smelt(h);
+                    }
                 }
             } catch (Throwable t) {
                 MCAHooks.log("ERA_TE_TICK_ERROR " + e.getKey() + " " + t);

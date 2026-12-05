@@ -125,6 +125,34 @@ public class A2TableInfdevEntityTest {
                 eq(id + " creeperFuseF", "Q", t.creeperFuseF);
                 eq(id + " creeperTsiF", "O", t.creeperTsiF);
             }
+            // [L-57 容器接入批] 四版 +CHEST_ACTIVATE+FURNACE_ACTIVATE（REPLACE 泛化，账本 §57）。
+            // 0316 World=a.a.e 容器包 a.a.b.a；0320/0321 World=a.a.f 同包；0325 World=a.a.g
+            // 容器包 a.a.c.a（BlockChest a.a.c.a·BlockFurnace a.a.c.s）。
+            hooks += 2;
+            String cw = id.equals("inf-20100316") ? "a/a/e"
+                    : id.equals("inf-20100325") ? "a/a/g" : "a/a/f";
+            String cpkg = id.equals("inf-20100325") ? "a/a/c" : "a/a/b";
+            eq(id + " CHEST_ACTIVATE", "net/minecraft/" + cpkg + "/a|a|(Lnet/minecraft/"
+                    + cw + ";IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
+                    t.hookSpecs.get("CHEST_ACTIVATE"));
+            eq(id + " FURNACE_ACTIVATE", "net/minecraft/" + cpkg + "/s|a|(Lnet/minecraft/"
+                    + cw + ";IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
+                    t.hookSpecs.get("FURNACE_ACTIVATE"));
+            eq(id + " iinventoryClassG", "net.minecraft.a.b", t.iinventoryClassG);
+            eq(id + " invLargeChestClassG", "net.minecraft.a.a", t.invLargeChestClassG);
+            eq(id + " idChest", Integer.valueOf(54), t.idChest);
+            // 0316 无箱类=Proxy 路（chestClassG null）；0320/0321/0325 真箱类俱在。
+            // 仅 0325 基类带 d()+World.b() 驱动=nativeSmelt。
+            String chestCls = id.equals("inf-20100316") ? null
+                    : id.equals("inf-20100325") ? "net.minecraft.a.a.c.a.c"
+                    : "net.minecraft.a.a.b.a.c";
+            eq(id + " chestClassG", chestCls, t.chestClassG);
+            eq(id + " nativeSmelt", id.equals("inf-20100325") ? Boolean.TRUE : null,
+                    t.nativeSmelt);
+            if (chestCls != null) {
+                eq(id + " chestStacksF", id.equals("inf-20100325") ? "e" : "a",
+                        t.chestStacksF);
+            }
             eq(id + " hookSpecs size", Integer.valueOf(hooks),
                     Integer.valueOf(t.hookSpecs.size()));
             if (id.equals("inf-20100321")) {
