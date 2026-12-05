@@ -68,14 +68,12 @@ public class A2TableInfdevEntityTest {
             // [L-43] 方块面仅 0316 转正（a/b/d，jar -c=b(IIII)Z 自通知）；
             // [L-58 放置接入批] 0320+ 三件翻案转正：setBlockM=c（c(IIII)Z=setBlockWithNotify
             // 等价=onItemUse 写块调用点 javap -c 实锤，a(IIII)Z=裸腿留档不取）、
-            // getBlockM=a（同调用点）；getMetaM 仍 null=未取证响亮维持（账本 §58）。
+            // getBlockM=a（同调用点）；[L-59 op面盘点批] getMetaM=d 四件全转正
+            // （javap -c 实锤 World.d(III)I→Chunk.b(III)I→NibbleArray.a(III)I=data 半字节读，
+            // 0316 同形；0320/0321/0325 越界返回 0 vs 0316 返回 15=形制差不影响语义，账本 §59）。
             eq(id + " getBlockM", "a", t.getBlockM);
             eq(id + " setBlockM", "inf-20100316".equals(id) ? "b" : "c", t.setBlockM);
-            if ("inf-20100316".equals(id)) {
-                eq(id + " getMetaM", "d", t.getMetaM);
-            } else {
-                ok(t.getMetaM == null, id + " getMetaM 未取证=null 响亮");
-            }
+            eq(id + " getMetaM", "d", t.getMetaM);
             eq(id + " healthF", "W", t.healthF);
             eq(id + " spawnEntityM", "a", t.spawnEntityM);
             eq(id + " setEntityDeadM", "b", t.setEntityDeadM);

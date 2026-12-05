@@ -43,6 +43,7 @@
                 "setPosRotM":  "b",
                 "spawnEntityM":  "a",
                 "getBlockM":  "a",
+                "getMetaM":  "d",
                 "setBlockM":  "c",
                 "blockClassG":  "net.minecraft.a.a.b.x",
                 "blockBlocksListF":  "c",
