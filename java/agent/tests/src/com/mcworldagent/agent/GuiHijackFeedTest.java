@@ -354,6 +354,11 @@ public final class GuiHijackFeedTest {
         List<?> btns = scr.e;
         r b4 = (r) btns.get(4);
         ok("- empty -".equals(b4.a) && b4.c, "save empty slot enabled (create semantics)");
+        // [L-55 用户 bug 报"0325 save file... 再次不可见"] save 屏 [5] 压隐腿弃用
+        // =统一可见+改文 "(off)"（判别成功窗旧腿整钮消失=0313 截图 UX 不一致）。
+        r b5s = (r) btns.get(5);
+        ok(b5s.d, "save btn5 stays visible (压隐弃用)");
+        ok("Save file... (off)".equals(b5s.a), "save btn5 '(off)' text marker");
 
         // save 冲突槽（World2 foreign）→ 拒写+改题预警，屏留开（无新 SUBMIT）
         int submits0 = countSubmits(sw);

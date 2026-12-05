@@ -207,15 +207,15 @@ public final class GuiHijack {
         }
         // button[5] 处置（L-48f 三级稳健 + [L-48j] Delete World 改挂）：
         // REPLACE onAction 已让 FileDialog/EDT 腿死亡=零危害。save 屏维持弃用
-        // （压隐/改文 "(off)"）；load 屏 [5]=**Delete World 入口**（用户判决
+        // [L-55 用户 bug 报"0325 save file... 再次不可见"=压隐腿弃用] 统一
+        // **可见+改文 "(off)"** 形制——旧压隐腿（btnVisibleF FALSE）在判别成功窗
+        // （0325 活体）=整钮消失，与 0313 活体截图 "(off)" UX 不一致=用户拒；
+        // 可见性零额外码=c.o.setLevels 每帧自带 get(5).d=true 背书（§42⑨ 实锤）。
+        // load 屏 [5]=**Delete World 入口**（用户判决
         // §41=0327 语义+零新对象）——文本随三击状态机：idle "Delete World" →
         // 选靶 "pick a slot" → CONFIRM "WorldN? again!"。
         if (isSave) {
-            if (s.btnVisibleF != null) {
-                s.btnVisibleF.set(btnAt(btns, SLOTS), Boolean.FALSE);
-            } else {
-                s.btnTextF.set(btnAt(btns, SLOTS), "Save file... (off)");
-            }
+            s.btnTextF.set(btnAt(btns, SLOTS), "Save file... (off)");
         } else {
             // [L-48k 0327 确认屏移植，用户判决] 选靶后进**确认态**（非再点同槽）：
             // 屏题 "Are you sure you want to delete WorldN?" + [5]=Yes! Delete +
