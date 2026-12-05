@@ -2,6 +2,7 @@
 gen-height|net/minecraft/a/a/e/d|a|()V|17|1|1|Chunk.generateHeightMap()|null
 giant-ctor|net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|3|EntityGiant.<init>(World) resurrect|net/minecraft/a/c/a/e
 hud-render|net/minecraft/client/c/m|a|(F)V|17|1|4|GuiIngame.renderGameOverlay(float)|null
+item-place|net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/f;IIII)Z|17|1|5|ItemBlock.onItemUse(ItemStack,World,int,int,int,int)|null
 load-chunk|net/minecraft/a/a/e/c|d|(II)Lnet/minecraft/a/a/e/d;|2|1|2|ChunkProviderLoadOrGenerate.loadChunk(int,int)|null
 run-tick|net/minecraft/client/d|h|()V|2|1|1|Minecraft.runTick()|null
 save-world|net/minecraft/a/a/f|a|(Z)V|2|1|1|World.saveWorld(boolean)|null
@@ -13,6 +14,8 @@ world-ctor|net/minecraft/a/a/f|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|1|
   forClass net/minecraft/a/a/f n=2
     save-world|net/minecraft/a/a/f|a|(Z)V|2|1|1|World.saveWorld(boolean)|null
     world-ctor|net/minecraft/a/a/f|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|1|World.<init>(File,String)|null
+  forClass net/minecraft/a/b/d n=1
+    item-place|net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/f;IIII)Z|17|1|5|ItemBlock.onItemUse(ItemStack,World,int,int,int,int)|null
   forClass net/minecraft/a/c/a/a n=1
     giant-ctor|net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|3|EntityGiant.<init>(World) resurrect|net/minecraft/a/c/a/e
   forClass net/minecraft/client/c/m n=1

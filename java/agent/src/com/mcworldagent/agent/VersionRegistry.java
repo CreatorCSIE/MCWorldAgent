@@ -300,6 +300,33 @@ public final class VersionRegistry {
         // per-instance a() 已活体全绿（et327-1：Pig/PrimedTnt/LocalPlayer/Item），零行为变化。
         t.playSoundM = "a";      // (DDD,String,F,F)V，不存在音效=静默 no-op
 
+        // [L-63 放置补链，账本 §63] 0327 放置面+0415 形占用门查询腿——全槽=正身
+        // jar javap -c 调用点逐字钉（net.minecraft.a.b.d onItemUse 体实锤，邻版严禁
+        // 互抄）：ItemBlock=a.b/d（public final a(ItemStack,World,IIII)Z 0x0011，
+        // blockID=au）；读腿 f.a(III)I / 写腿 f.c(IIII)Z=setBlockM 同面（0227 形
+        // setBlockWithNotify，非 0313 裸腿）；Block=a.a.b.x blocksList=c；
+        // canPlace=x.a(W,III)Z / collbox=x.a(III)AABB 实例非静（b=selected final
+        // 撞车位勿混）/ onPlaced=x.g(W,IIII)V（非六件 e——0325 g 先例同带）/
+        // stepSound=x.ay，StepSound=a.a.b.n getStep=b/vol=a/pitch=b。
+        // 占用查询腿=World 原生 a(Entity,AABB)List（树 L1177 体=loadedEntityList
+        // 全扫 intersectsWith，同 0316+ 路，非 0227/0313 EntityMap 网格）；
+        // AABB=net.minecraft.a.d.b。可替换目标=水8/9 岩10/11 火51（调用点
+        // x.p/q/r/s + x.ag=BlockFire 常量比对实锤）。
+        t.entityClassG = "net.minecraft.a.c.b";
+        t.ibBlockIDF = "au";
+        t.placeGetBlockIdM = "a";
+        t.worldSetBlockMetaM = "c";
+        t.blockBlocksListF = "c";
+        t.blockCanPlaceM = "a";
+        t.blockCollisionBoxM = "a";
+        t.blockOnPlacedM = "g";
+        t.blockStepSoundF = "ay";
+        t.ssGetStepM = "b";
+        t.ssVolumeF = "a";
+        t.ssPitchF = "b";
+        t.placeTargetIds = "8,9,10,11,51";
+        t.worldGetEntitiesM = "a";
+
         // 方块 meta/光面（可读树名 setBlockMetadataWithNotify 系 deobf 误猜——b(IIII)V 实为静默写；
         // getBrightness=SkyLight 减环境值与 BlockLight 取 max 纯读；散布器=椭球矿石团生成器，
         // 命中格仅现为 stone 时写入，恒返 true）

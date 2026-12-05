@@ -180,6 +180,12 @@ public final class HookTargets {
         // renderGameOverlay(F)V public final——EXIT 注入 onHud(gui)：投影就绪+全 HUD 顶层。
         new Target("net/minecraft/client/c/m", "a", "(F)V",
                 0x0011, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float)"),
+        // [L-63 放置补链，账本 §63] ItemBlock.onItemUse REPLACE：0327 树 L47 孤儿
+        // AABB=占用门原生删腿同 0313 病（非 0415 修复带），REPLACE 改道
+        // ReimplPlacement（原体复刻+0415 形占用门）。字母=正身 jar javap 实锤
+        // （a.b/d 类、a 法、public final 0x0011、单命中）。
+        new Target("net/minecraft/a/b/d", "a", "(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/f;IIII)Z",
+                0x0011, 1, REPLACE, ITEM_PLACE, "ItemBlock.onItemUse(ItemStack,World,int,int,int,int)"),
     };
 
     /**

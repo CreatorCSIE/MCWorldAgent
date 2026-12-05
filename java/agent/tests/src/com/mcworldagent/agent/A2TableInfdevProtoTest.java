@@ -301,6 +301,29 @@ public class A2TableInfdevProtoTest {
         VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
         ok(t327 != null, "0327 hardcoded present");
         eq("0327 setBlockM", "c", t327.setBlockM);
+        // [L-63 放置补链，账本 §63] 0327 放置槽群+ITEM_PLACE 钩（硬编码表+硬编码
+        // 钩组，非 JSON 路）——字母=正身 jar javap 调用点实锤（勿与六件 JSON 互抄）。
+        eq("0327 place chain", "c/a/c/a/a/g/ay/b/a/b",
+                t327.blockBlocksListF + "/" + t327.placeGetBlockIdM + "/"
+                        + t327.worldSetBlockMetaM + "/" + t327.blockCanPlaceM + "/"
+                        + t327.blockCollisionBoxM + "/" + t327.blockOnPlacedM + "/"
+                        + t327.blockStepSoundF + "/" + t327.ssGetStepM + "/"
+                        + t327.ssVolumeF + "/" + t327.ssPitchF);
+        eq("0327 ibBlockIDF", "au", t327.ibBlockIDF);
+        eq("0327 entityClassG", "net.minecraft.a.c.b", t327.entityClassG);
+        eq("0327 worldGetEntitiesM", "a", t327.worldGetEntitiesM);
+        eq("0327 placeTargetIds", "8,9,10,11,51", t327.placeTargetIds);
+        eq("0327 tnt", "net.minecraft.a.c.c.a", t327.mobClasses.get("tnt"));
+        HookTargets.activate("inf-20100327");
+        HookTargets.Target[] pl327 = HookTargets.forClass("net/minecraft/a/b/d");
+        ok(pl327.length == 1 && HookTargets.ITEM_PLACE.equals(pl327[0].hookId)
+                && "a".equals(pl327[0].methodName)
+                && "(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/f;IIII)Z".equals(pl327[0].desc)
+                && pl327[0].access == 0x0011 && pl327[0].expectedHits == 1
+                && pl327[0].injectMode == HookTargets.REPLACE,
+                "0327 ITEM_PLACE REPLACE woven");
+        // 占用查询路分派断言：0327 钉 worldGetEntitiesM=原生路，EntityMap 面保持 null
+        ok(t327.entityMapClassG == null, "0327 no EntityMap grid (native getEntities route)");
         System.out.println("A2TableInfdevProtoTest PASS (" + checks + " checks)");
     }
 }

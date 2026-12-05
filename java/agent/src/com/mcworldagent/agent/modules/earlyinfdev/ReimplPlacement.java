@@ -12,7 +12,9 @@ import java.lang.reflect.Modifier;
 /**
  * [§52 放置腿] ItemBlock.onItemUse REPLACE（0227/0313，账本 §52 放置案；
  * [L-58] 0316/0320/0321/0325 接入，账本 §58——四版 onItemUse 反汇编逐字同 0313 形
- * =零原生修复。[L-62c 二翻] 占用门按 0415 checkIfAABBIsClear1 形制接回，账本 §62 补记二）。
+ * =零原生修复。[L-62c 二翻] 占用门按 0415 checkIfAABBIsClear1 形制接回，账本 §62 补记二。
+ * [L-63] 0327 补链=放置门全链 0227~0327 收口（0330 未支持挂账，账本 §63）——
+ * 占用查询走原生 getEntities 路（T.worldGetEntitiesM 钉，同 0316+ 形）。
  *
  * 判决依据（可读树对比实锤，2026-12-04）：
  * - 0223 树 ItemBlock L48-49：getCollisionBoundingBoxFromPool → World.checkIfAABBIsClear
