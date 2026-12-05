@@ -27,6 +27,7 @@ tinyDiff       预留（B2 tiny 对账用，本批一律 null）
 - 字段槽的 `descriptor` = 字段描述符（`I/J/F/D/[L…;/L…;`）；方法槽 = 方法描述符；纯类槽 `name=null、descriptor=null`。
 - **0327 件与 WorldOps.java 常量逐字段一致**（B1 自洽验收基准）：方法/字段槽 `name` = 对应常量值，类槽 `class` = 对应 G_* 常量值。注：A1 迁移批后 WorldOps 常量=VersionRegistry 表值的别名；**L-65 起 `inf-20100327.json` 已改写为运行时 schema（`mca-runtime-v1`，ops/mobs/hooks 全谱，本目录旧 targets-schema 件由 git 历史归档）**，权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §65）。
 - **L-65 二刀起 `inf-20100618.json` 同法改写为运行时 schema**（`mca-runtime-v1`，ops 34+hooks 4 六元组，旧 targets/capabilities/confidence 三件套锚件由 git 历史归档），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §66）。
+- **L-65 三刀起 `inf-20100629.json` 同法改写为运行时 schema**（`mca-runtime-v1`，ops 42+mobs 10+hooks 4 六元组，旧三件套锚件由 git 历史归档），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §67）。
 - verscan 详表未钉出 name+descriptor 的槽位**不收录**（宁缺毋滥，收录=已钉）。
 
 ## capabilities 判据（35 op 清单 = CommandChannel.java KNOWN_OPS）

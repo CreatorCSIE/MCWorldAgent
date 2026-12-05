@@ -3,7 +3,7 @@
 #   old 11 (A2 0618/0629/1121 + F1 RegistryEquals + VersionResolver)
 #   a1.2.0 trio, b1.2_02 trio, b1.7.3 trio, b1.8.1 trio
 #   B5LoaderTest x2 branches (classes-dir + jar resources), 218 assertions each
-#   HookSnapshot byte-compare vs baseline\hook-snapshot.txt (7 hardcoded groups;
+#   HookSnapshot byte-compare vs baseline\hook-snapshot.txt (6 hardcoded groups;
 #   inf-20100327/inf-20100618 retired to runtime JSON in L-65)
 #   storage module StorageTest (skipped if java\storage\out\classes absent)
 #   A2Table19pre3Test (potion live-landing batch 2026-11-28: b1.9-pre3-1402 minimal

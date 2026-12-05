@@ -154,7 +154,7 @@ public class A2TableInfdevFamilyTest {
         HookTargets.activate("inf-20100630-1");
         ok(HookTargets.forClass("fe").length > 0, "0630 World hooked");
         ok(HookTargets.forClass("gl").length > 0, "0630 GuiIngame hooked");
-        // 基线不回退：0618（L-65 二刀起 JSON 承接，账本 §66）/0624/0629 既有件
+        // 基线不回退：0618/0629（L-65 二/三刀起 JSON 承接，账本 §66/§67）/0624 既有件
         VersionTable t618 = VersionRegistry.byVersionId("inf-20100618");
         ok(t618 != null, "0618 JSON present");
         eq("0618 setBlockM", "c", t618.setBlockM);
@@ -162,7 +162,9 @@ public class A2TableInfdevFamilyTest {
         ok(t624 != null, "0624 present");
         eq("0624 saveWorldDesc", "(La.b;)V", t624.saveWorldDesc);
         VersionTable t629 = VersionRegistry.byVersionId("inf-20100629");
-        ok(t629 != null, "0629 hardcoded present");
+        ok(t629 != null, "0629 JSON present");
+        eq("0629 setBlockM", "c", t629.setBlockM);
+        eq("0629 saveWorldDesc", "(Liw;)V", t629.saveWorldDesc);
         System.out.println("A2TableInfdevFamilyTest PASS (" + checks + " checks)");
     }
 }

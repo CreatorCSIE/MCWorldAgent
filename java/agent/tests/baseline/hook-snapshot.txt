@@ -1,15 +1,3 @@
-== inf-20100629
-hud-render|gf|a|(F)V|17|1|4|GuiIngame.renderGameOverlay(float)|null
-load-world|at|a|(Lez;Ljava/lang/String;)V|2|1|1|Minecraft.loadWorld(World,String)|null
-run-tick|at|m|()V|2|1|1|Minecraft.runTick()|null
-save-world|ez|a|(Liw;)V|17|1|1|World.saveWorld(progress) public wrapper|null
-  forClass at n=2
-    load-world|at|a|(Lez;Ljava/lang/String;)V|2|1|1|Minecraft.loadWorld(World,String)|null
-    run-tick|at|m|()V|2|1|1|Minecraft.runTick()|null
-  forClass ez n=1
-    save-world|ez|a|(Liw;)V|17|1|1|World.saveWorld(progress) public wrapper|null
-  forClass gf n=1
-    hud-render|gf|a|(F)V|17|1|4|GuiIngame.renderGameOverlay(float)|null
 == a1.1.2_01
 hud-render|lu|a|(FZII)V|1|1|4|GuiIngame.renderGameOverlay(float,boolean,int,int)|null
 load-world|net/minecraft/client/Minecraft|a|(Lcn;Ljava/lang/String;)V|1|1|1|Minecraft.loadWorld(World,String)|null

@@ -6,9 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Hook 指纹表（A2 起按版本分组：TARGETS_0629 以下，activate(versionId) 切换）。
- * inf-20100327/inf-20100618 组=L-65 数据化退役（运行时 JSON hooks 八件/四件=
- * 旧 TARGETS_0327/TARGETS_0618 同形制，反射转写+逐字段等值校验在案，账本 §65/§66）；premain
+ * Hook 指纹表（A2 起按版本分组：TARGETS_1121 以下，activate(versionId) 切换）。
+ * inf-20100327/inf-20100618/inf-20100629 组=L-65 数据化退役（运行时 JSON hooks
+ * 八件/四件/四件=旧 TARGETS_0327/TARGETS_0618/TARGETS_0629 同形制，
+ * 反射转写+逐字段等值校验在案，账本 §65/§66/§67）；premain
  * 默认钩组=空组（resolver 必以已知 id 或 DEFAULT_ID 调 activate=JSON 组承接）。
  * 0327 原始 jar（SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描
  * 钉死的混淆实名。
@@ -145,31 +146,6 @@ public final class HookTargets {
             this.superOwner = superOwner;
         }
     }
-
-    /**
-     * 0629 钩组（第三版，G3 扁平散件族首例——类名为根类无包路径）。
-     * SAVE_WORLD 活体二次翻案（el0629-2 实跑）：iw=**具体类**（public class iw，构造器 iw(at)）
-     * 非接口——Proxy no-op 方案作废（无头假类 iw 误写成 interface=假绿，教训 20）；
-     * 本体 a(boolean,iw) 有完整 null 守卫（ifnull@13/25）且游戏构造器尾 490 处裸传 null——
-     * ops 直调 public 包装 a(null) 即可。钩回挂 public 包装 a(Liw;)V 0x0011
-     * （InjectMV else 分支 ICONST_0：包装无布尔参，indirect 观察位=常量 0，
-     * 包装恒直调本体）。游戏内部 UI 进度调用亦经包装→钩会记录之（观察面更全，无害）。
-     * LOAD_WORLD：Minecraft(at).a(ez,String) private（与 0618 同形态，slot1=活体 World）。
-     * RUN_TICK：at.m()V private（详表 §2，run() 内 invokespecial）。
-     * HUD_RENDER：gf.a(F)V public final 0x0011（详表 §6 与 0327/0618 全同形）。
-     * 省略：WORLD_CTOR（cmd= 覆盖，同 0618 判决）、LOAD_CHUNK/GEN_HEIGHT（未钉）、
-     * GIANT_CTOR（aa 构造健在，G3 无复活需求）。
-     */
-    public static final Target[] TARGETS_0629 = {
-        new Target("ez", "a", "(Liw;)V",
-                0x0011, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("at", "a", "(Lez;Ljava/lang/String;)V",
-                0x0002, 1, ENTRY, LOAD_WORLD, "Minecraft.loadWorld(World,String)"),
-        new Target("at", "m", "()V",
-                0x0002, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("gf", "a", "(F)V",
-                0x0011, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float)"),
-    };
 
     /**
      * a1.1.2_01 钩组（Alpha 首例，G3-alpha：扁平散件 World=cn/Gui=lu，但主类未混淆
@@ -646,7 +622,6 @@ public final class HookTargets {
     private static final Map<String, Target[]> GROUPS = new HashMap<String, Target[]>();
 
     static {
-        GROUPS.put("inf-20100629", TARGETS_0629);
         GROUPS.put("a1.1.2_01", TARGETS_1121);
         GROUPS.put("a1.2.0", TARGETS_120);
         GROUPS.put("b1.2_02", TARGETS_1202);
