@@ -141,8 +141,17 @@ public final class GuiHijack {
         savesDir.put(screen, saves);
         probeAndApply(screen, s, true);
         if (savesDir.size() > 8) {
+            // [L-62 NPE 修复] 旧腿 clear 把**当前屏**条目一并清光：tick() 同屏路径
+            // 只重算局部 saves 不回写 savesDir → 第 9+ 个屏实例点击腿
+            // new File(null,...)=NPE（活体 GuiHijack:349 栈实锤）→ 整劫持面
+            // 永久 DISABLED。清账必须保留当前屏两份条目。
+            boolean[][] cur = slotState.get(screen);
             savesDir.clear();
             slotState.clear();
+            savesDir.put(screen, saves);
+            if (cur != null) {
+                slotState.put(screen, cur);
+            }
         }
     }
 
@@ -264,6 +273,17 @@ public final class GuiHijack {
         return btns.get(i);
     }
 
+    /** [L-62] savesDir 自愈腿：条目缺失（清账/reset 窗）=按 shape 重算回写，
+     *  点击腿绝不再走 new File(null)=NPE 打死整面（双保险）。 */
+    private static File savesFor(Object screen, Shape s, Object mc) throws Exception {
+        File d = savesDir.get(screen);
+        if (d == null) {
+            d = new File((File) s.mcDataDirF.get(mc), "saves");
+            savesDir.put(screen, d);
+        }
+        return d;
+    }
+
     /** level.dat 探针：可读+Data 在 → {Origin 或 ""}；不可读/缺 → null。 */
     private static String[] probeSlot(File dir) {
         File ld = new File(dir, "level.dat");
@@ -328,11 +348,23 @@ public final class GuiHijack {
             if (arm != null && arm.intValue() >= 0) {
                 disarm(s, screen);
                 slotState.remove(screen); // 下帧 reprobe 刷盘态
-                final File dirRef = new File(savesDir.get(screen),
+                final File dirRef = new File(savesFor(screen, s, mc),
                         "World" + (arm.intValue() + 1));
+                final Shape sRef = s;
+                final Object screenRef = screen;
                 MCAHooks.submit(new Runnable() {
                     public void run() {
-                        doDelete(dirRef);
+                        String refuse = doDelete(dirRef);
+                        if (refuse == null) {
+                            return; // 成功=下帧 reprobe 自然刷槽（既有腿）
+                        }
+                        // [L-62d 拒删回显]（账本 §62，活体"拒删时无提示"）：旧腿
+                        // 三处拒因只进 log=静默失败。屏留开态回写屏题=可见提示；
+                        // 屏已弃/字段不可写=静默（绝不打崩 drain 腿）。
+                        try {
+                            sRef.titleF.set(screenRef, "Delete refused: " + refuse);
+                        } catch (Throwable ignore) {
+                        }
                     }
                 });
             } else if (arm != null) {
@@ -346,7 +378,7 @@ public final class GuiHijack {
             }
             return;
         }
-        File dir = new File(savesDir.get(screen), "World" + (id + 1));
+        File dir = new File(savesFor(screen, s, mc), "World" + (id + 1));
         Integer arm = armState.get(screen);
         if (arm != null && !isSave) {
             // Delete 态槽点击（[L-48k]）：选靶→进 0327 确认屏态；确认态点槽=换靶
@@ -405,13 +437,14 @@ public final class GuiHijack {
      *  （0316 javap 实锤=World 无任何 File 字段）旧腿恒走"check failed"=永拒删
      *  （活体实锤：已去新界仍拒删 World4）；新腿=两锚皆不可判=放行（当前界
      *  无从等于他槽）；删他槽合法=0327 语义，防 provider 悬空只钉当前）；
-     *  执行=递归删 saves/WorldN（foreign 件照删=用户对自己盘的自由，三击已确认）。 */
-    private static void doDelete(File dir) {
+     *  执行=递归删 saves/WorldN（foreign 件照删=用户对自己盘的自由，三击已确认）。
+     *  [L-62d] 返回=null 成功，非 null=拒因/错因短串（act() 回显屏题，绝不再静默）。 */
+    private static String doDelete(File dir) {
         try {
             if (dir.equals(MCAHooks.guiLoadedDir)) {
                 MCAHooks.log("GUI_DELETE_REJECT dir=" + dir.getName()
                         + " is current world (gui-loaded)");
-                return;
+                return "current world";
             }
             Object w = MCAHooks.capturedWorld;
             if (w != null && MCAHooks.guiLoadedDir == null) {
@@ -424,13 +457,13 @@ public final class GuiHijack {
                                 .equals(dir.getCanonicalFile())) {
                             MCAHooks.log("GUI_DELETE_REJECT dir=" + dir.getName()
                                     + " is current world");
-                            return;
+                            return "current world";
                         }
                     } catch (Throwable ignore) {
                         // 目录字段读不到=保守拒删（宁可不删不可删错）
                         MCAHooks.log("GUI_DELETE_REJECT dir=" + dir.getName()
                                 + " current-world check failed");
-                        return;
+                        return "check failed";
                     }
                 }
                 // df==null=该代 World 无目录字段（0316 形制）：无 GUI 载图记账时
@@ -438,8 +471,10 @@ public final class GuiHijack {
             }
             deleteTree(dir);
             MCAHooks.log("GUI_DELETE_OK dir=" + dir.getAbsolutePath());
+            return null;
         } catch (Throwable t) {
             MCAHooks.log("GUI_DELETE_ERROR dir=" + dir.getName() + " " + t);
+            return "error " + t;
         }
     }
 

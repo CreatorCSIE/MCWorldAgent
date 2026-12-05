@@ -215,8 +215,33 @@ public final class GuiHijackFeedTest {
             MCAHooks.onTick();
             ok(sw.toString().contains("GUI_DELETE_REJECT"), "guiLoadedDir anchor rejects");
             ok(new File(saves, "World2").exists(), "protected dir survives");
+            // [L-62d 拒删回显] 活体"拒删时无提示"=旧腿静默失败。新腿=Yes! 执行被拒
+            // 时回写屏题 "Delete refused: <原因>"（屏留开态可见）。
+            ok(String.valueOf(scrz.a).contains("Delete refused: current world"),
+                    "refused delete echoes on screen title");
             MCAHooks.capturedWorld = null;
             MCAHooks.guiLoadedDir = null;
+
+            // [L-62 NPE 回归腿] 活体栈=GuiHijack:349 new File(null)：旧 feed 清账腿
+            // size>8 时 savesDir.clear() 连当前屏一起清，tick 同屏路径不回写 →
+            // 第 9+ 个屏实例点击必 NPE → 整劫持面 DISABLED。新腿=清账保当前屏。
+            GuiHijack.resetForTest();
+            net.minecraft.client.d mcn = mkMc(tmp);
+            net.minecraft.client.c.i parn = new net.minecraft.client.c.i();
+            net.minecraft.client.c.e scrn = null;
+            for (int i = 0; i < 9; i++) { // 每轮新实例=每轮 feed+触发上限清账
+                scrn = new net.minecraft.client.c.e(parn);
+                scrn.b = mcn;
+                scrn.c = 854;
+                scrn.d = 480;
+                scrn.e = new ArrayList<Object>();
+                scrn.initGuiFake();
+                GuiHijack.onScreenTick(scrn);
+            }
+            int submitsN = countSubmits(sw);
+            GuiHijack.onAction(scrn, (r) scrn.e.get(0)); // 点占用槽 World1
+            ok(countSubmits(sw) == submitsN + 1, "slot click after 9-screen churn submits");
+            ok(!sw.toString().contains("GUI_HIJACK_DISABLED"), "cap-clear keeps current screen (no NPE)");
 
             // [L-5x 0325 载体退路腿] discoverLoadWorld 结构发现（World 形状=public
             // 无参构造+Random+List 声明；c.i 屏基类无 Random=零假阳）+carrierEnter
