@@ -118,6 +118,7 @@
                 "isGetItemM":  "a",
                 "itemLimitM":  "c",
                 "worldSoundM":  "a",
+                "playSoundM":  "a",
                 "rayTraceM":  "a",
                 "entAttackM":  "a",
                 "blockResistF":  "aJ",

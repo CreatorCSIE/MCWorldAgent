@@ -171,6 +171,10 @@ public class A2TableInfdevEntityTest {
                     t.worldSetBlockMetaM);
             eq(id + " setBlockM", id.equals("inf-20100316") ? "b" : "c", t.setBlockM);
             eq(id + " getBlockM", "a", t.getBlockM);
+            // [L-61 档二] playsound 四版统一形 a(DDD,String,F,F)V（javap -s 全类唯一）；
+            // clear 面 itemEntityG 转正（EntityItem=a.c.c.b 四版恒定，ctor (W,DDD,IS)V 唯一命中）
+            eq(id + " playSoundM", "a", t.playSoundM);
+            eq(id + " itemEntityG", "net.minecraft.a.c.c.b", t.itemEntityG);
             eq(id + " worldGetEntitiesM", "a", t.worldGetEntitiesM);
             eq(id + " placeTargetIds", "8,9,10,11,51", t.placeTargetIds);
             eq(id + " hookSpecs size", Integer.valueOf(hooks),

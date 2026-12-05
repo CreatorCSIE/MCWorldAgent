@@ -45,6 +45,8 @@
                 "getBlockM":  "a",
                 "getMetaM":  "d",
                 "setBlockM":  "c",
+                "playSoundM":  "a",
+                "itemEntityG":  "net.minecraft.a.c.c.b",
                 "blockClassG":  "net.minecraft.a.a.c.x",
                 "blockBlocksListF":  "c",
                 "placeGetBlockIdM":  "a",

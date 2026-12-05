@@ -116,6 +116,10 @@ public class A2TableInfdevProtoTest {
                 eq(id + " setBlockM", "a", t.setBlockM);
                 ok(t.getMetaM == null, id + " getMetaM null（0227 无 data 数组）");
             }
+            // [L-61 档二] playsound 六件统一形 a(DDD,String,F,F)V（javap -s 全类唯一）；
+            // itemEntityG 两件本已钉（drop 面消费），随本批显式对榫。
+            eq(id + " playSoundM", "a", t.playSoundM);
+            eq(id + " itemEntityG", "net.minecraft.a.c.c.b", t.itemEntityG);
             // [E2/E1] era 实体+容器面（账本 §52，两版成员字母全同、类字母 World/
             // EntityMap/EntityMapSlot 断代）：EntityMap 网格镜像注入=渲染零注入。
             eq(id + " entityMapClassG", "inf-20100227".equals(id)

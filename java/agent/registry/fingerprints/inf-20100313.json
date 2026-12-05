@@ -127,6 +127,7 @@
                 "isGetItemM":  "a",
                 "itemLimitM":  "c",
                 "worldSoundM":  "a",
+                "playSoundM":  "a",
                 "worldSoundPosM":  "a",
                 "worldMetaGetM":  "c",
                 "rayTraceM":  "a",

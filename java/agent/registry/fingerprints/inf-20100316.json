@@ -71,6 +71,7 @@
                 "worldGetEntitiesM":  "a",
                 "worldSoundPosM":  "a",
                 "worldSoundM":  "a",
+                "playSoundM":  "a",
                 "worldMetaGetM":  "c",
                 "rayTraceM":  "a",
                 "entAttackM":  "a",
