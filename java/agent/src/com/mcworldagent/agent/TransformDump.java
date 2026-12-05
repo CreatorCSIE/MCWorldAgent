@@ -25,7 +25,13 @@ public final class TransformDump {
         outDir.mkdirs();
         JarFile jar = new JarFile(new File(argv[0]));
         try {
-            for (HookTargets.Target t : HookTargets.TARGETS_0327) {
+            // [L-65] 0327 组=运行时 JSON（旧 TARGETS_0327 硬编码已退役）
+            HookTargets.Target[] g = HookTargets.groupFor("inf-20100327");
+            if (g == null) {
+                System.out.println("NO GROUP for inf-20100327 (runtime JSON absent?)");
+                return;
+            }
+            for (HookTargets.Target t : g) {
                 dumpOne(jar, t.className, outDir);
             }
         } finally {

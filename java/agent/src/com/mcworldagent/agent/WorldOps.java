@@ -50,7 +50,7 @@ public final class WorldOps {
     }
 
     // 版本契约表（A1 迁移批 + A2 双表）：全部混淆实名/游戏 id 已迁入
-    // VersionRegistry.build0327()/build0618()（取证注释随值迁移，案卷指针在该文件头）。
+    // VersionRegistry 表（0327=L-65 起运行时 JSON 件）/build0618()（取证注释随值迁移，案卷指针在该文件头）。
     // 以下常量=表值别名，引用点零改动；零行为变化验收=无头逐字段等值断言。
     // A2 激活时序：VersionResolver 在 premain 跑，本类首触在 op 执行期（激活之后），
     // static final 捕获的即激活表（0327 现行为零变化）。

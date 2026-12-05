@@ -1,9 +1,10 @@
-﻿﻿# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no chained separators)
+﻿# run.ps1 - MCWorldAgent headless test master entry (ASCII only, PS5, no chained separators)
 # Archived 2026-11-22 from %TEMP%\mcaut (B5 test-infra archival batch). Suites:
 #   old 11 (A2 0618/0629/1121 + F1 RegistryEquals + VersionResolver)
 #   a1.2.0 trio, b1.2_02 trio, b1.7.3 trio, b1.8.1 trio
 #   B5LoaderTest x2 branches (classes-dir + jar resources), 218 assertions each
-#   HookSnapshot byte-compare vs baseline\hook-snapshot.txt (9 hardcoded groups)
+#   HookSnapshot byte-compare vs baseline\hook-snapshot.txt (8 hardcoded groups;
+#   inf-20100327 retired to runtime JSON in L-65)
 #   storage module StorageTest (skipped if java\storage\out\classes absent)
 #   A2Table19pre3Test (potion live-landing batch 2026-11-28: b1.9-pre3-1402 minimal
 #   promotion - SHA1 reverse + potion-chain slots vs T1 forensics + TARGETS_19pre3

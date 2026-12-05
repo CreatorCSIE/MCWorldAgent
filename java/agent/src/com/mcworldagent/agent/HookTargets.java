@@ -6,9 +6,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Hook 指纹表（A2 起按版本分组：TARGETS_0327/TARGETS_0618，activate(versionId) 切换，
- * premain 前默认 0327 组=现行为零变化）。0327 组=infdev 20100327 原始 jar
- * （SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描钉死的混淆实名。
+ * Hook 指纹表（A2 起按版本分组：TARGETS_0618 以下，activate(versionId) 切换）。
+ * inf-20100327 组=L-65 数据化退役（运行时 JSON inf-20100327.json hooks 八件=
+ * 旧 TARGETS_0327 同形制，反射转写+逐字段等值校验在案，账本 §65）；premain
+ * 默认钩组=空组（resolver 必以已知 id 或 DEFAULT_ID 调 activate=JSON 组承接）。
+ * 0327 原始 jar（SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描
+ * 钉死的混淆实名。
  * 可读名对榫：姊妹仓 minecraft-verification-analysis 的
  * src-minecraft/src-minecraft-infdev-20100327 可读树（本地位置随环境；
  * World.java L93/L131、Minecraft.java L578、
@@ -142,51 +145,6 @@ public final class HookTargets {
             this.superOwner = superOwner;
         }
     }
-
-    /** 0327 钩组（原始 jar SHA1 47b1b324…，全量 confirmed）。 */
-    public static final Target[] TARGETS_0327 = {
-        // G1 autosave + 把手①前半：World.saveWorld(boolean) 入口。
-        // 构造器尾部 this 尚未通过 old_verifier 的 initialized 状态机（ALOAD 0 作
-        // INVOKESTATIC 实参触发 VerifyError "Incompatible argument to function"），
-        // 故活体 World 引用改由本钩捕获（0327 构造器尾必调 saveWorld(false)，
-        // 树 World.java L120；saveWorld 为普通方法，this 已初始化）。
-        new Target("net/minecraft/a/a/f", "a", "(Z)V",
-                0x0002, 1, ENTRY, SAVE_WORLD, "World.saveWorld(boolean)"),
-        // 把手①后半：构造器 (File,String) 入口只记存档目录（ILOAD 1 = 引用槽，
-        // 不经 initialized 状态机，old verifier 合法；构造器尾 saveWorld 补上 this）。
-        new Target("net/minecraft/a/a/f", "<init>", "(Ljava/io/File;Ljava/lang/String;)V",
-                0x0001, 1, ENTRY, WORLD_CTOR, "World.<init>(File,String)"),
-        // tick 汇线：Minecraft.runTick()
-        new Target("net/minecraft/client/d", "h", "()V",
-                0x0002, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        // G2：ChunkProviderLoadOrGenerate.loadChunk(x,z)（磁盘命中/未命中计数）
-        new Target("net/minecraft/a/a/e/c", "d", "(II)Lnet/minecraft/a/a/e/d;",
-                0x0002, 1, ENTRY_AND_RESULT, LOAD_CHUNK, "ChunkProviderLoadOrGenerate.loadChunk(int,int)"),
-        // G2：Chunk.generateHeightMap()（light/height 回退重算事件计数）
-        new Target("net/minecraft/a/a/e/d", "a", "()V",
-                0x0011, 1, ENTRY, GEN_HEIGHT, "Chunk.generateHeightMap()"),
-        // 受限构造器补全（NEW_CTOR 首例）：EntityGiant=a.c.a.a，混淆管线剥掉 <init>
-        // （javap 全量实锤，类仅存 a(III)F+a()String 两方法）；父=EntityMonster=a.c.a.e
-        // 其 (World)V 构造健在（javap 实锤）；渲染面 RenderGiantZombie(scale 6.0) 已注册
-        // （RenderManager L53）——复活后=可生成的 10 倍巨僵尸。
-        new Target("net/minecraft/a/c/a/a", "<init>", "(Lnet/minecraft/a/a/f;)V",
-                0x0001, 0, NEW_CTOR, GIANT_CTOR, "EntityGiant.<init>(World) resurrect",
-                "net/minecraft/a/c/a/e"),
-        // HUD 调试面（hud-overlay 批，EXIT 首例）：GuiIngame=client.c.m（hud-1 实跑
-        // 教训：d.b 是无关计时类——a(F)V 仅 49 字节写 mc.e.a 浮点，钩上后绘制调用
-        // 全成功但画面无字=挂在 tick 路径非渲染路径；c.m 才是真身：extends c.l(Gui)、
-        // 唯一构造 c.m(client.d)、a(F)V 30KB 字节码 18×GL11+13×FontRenderer+1×RETURN、
-        // 含 "Minecraft Infdev" 字符串常量——javap 实锤）。
-        // renderGameOverlay(F)V public final——EXIT 注入 onHud(gui)：投影就绪+全 HUD 顶层。
-        new Target("net/minecraft/client/c/m", "a", "(F)V",
-                0x0011, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float)"),
-        // [L-63 放置补链，账本 §63] ItemBlock.onItemUse REPLACE：0327 树 L47 孤儿
-        // AABB=占用门原生删腿同 0313 病（非 0415 修复带），REPLACE 改道
-        // ReimplPlacement（原体复刻+0415 形占用门）。字母=正身 jar javap 实锤
-        // （a.b/d 类、a 法、public final 0x0011、单命中）。
-        new Target("net/minecraft/a/b/d", "a", "(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/f;IIII)Z",
-                0x0011, 1, REPLACE, ITEM_PLACE, "ItemBlock.onItemUse(ItemStack,World,int,int,int,int)"),
-    };
 
     /**
      * 0618 钩组（A2，锚库 java/agent/registry/fingerprints/inf-20100618.json）。
@@ -727,7 +685,6 @@ public final class HookTargets {
     private static final Map<String, Target[]> GROUPS = new HashMap<String, Target[]>();
 
     static {
-        GROUPS.put("inf-20100327", TARGETS_0327);
         GROUPS.put("inf-20100618", TARGETS_0618);
         GROUPS.put("inf-20100629", TARGETS_0629);
         GROUPS.put("a1.1.2_01", TARGETS_1121);
@@ -793,7 +750,7 @@ public final class HookTargets {
         GROUPS.put("a1.1.2", TARGETS_1121);
     }
 
-    private static volatile Map<String, List<Target>> BY_CLASS = index(TARGETS_0327);
+    private static volatile Map<String, List<Target>> BY_CLASS = index(new Target[0]);
 
     private static Map<String, List<Target>> index(Target[] group) {
         Map<String, List<Target>> m = new HashMap<String, List<Target>>();
@@ -808,21 +765,29 @@ public final class HookTargets {
         return m;
     }
 
-    /** premain 期版本激活（未知 id=保持 0327 组=现行为零变化；A2 后按 GROUPS 表扩展。
-     *  B5：GROUPS 未收录且激活表带 JSON hookSpecs=数据驱动组（0624/a1.0.3 起）；
-     *  硬编码 8 组命中路径零改动。 */
+    /** premain 期版本激活（B5：GROUPS 未收录且激活表带 JSON hookSpecs=数据驱动组；
+     *  L-65：0327 组亦入 JSON 路——未知 id/无钩组=空组+HOOK-ACTIVATE-MISS 响亮，
+     *  旧「未知回退 0327 组」由五项指纹全中门保证实质等价=错版绝不错钩）。 */
     public static synchronized void activate(String versionId) {
-        Target[] group = GROUPS.get(versionId);
+        Target[] group = groupFor(versionId);
         if (group == null) {
-            group = fromTable(VersionRegistry.byVersionId(versionId));
+            MCWorldAgent.logTransform("HOOK-ACTIVATE-MISS " + versionId + " -> empty group");
+            group = new Target[0];
         }
-        BY_CLASS = index(group == null ? TARGETS_0327 : group);
+        BY_CLASS = index(group);
+    }
+
+    /** 版本钩组解析（激活路径与离线调试工具共用）：硬编码 GROUPS 优先，
+     *  未收录=运行时表 JSON hookSpecs（无表/无钩/校验违例=null）。 */
+    static Target[] groupFor(String versionId) {
+        Target[] group = GROUPS.get(versionId);
+        return group != null ? group : fromTable(VersionRegistry.byVersionId(versionId));
     }
 
     /** JSON hookSpecs→钩组（class|name|desc|access|hits|mode 六元组逐条解析，
      *  key 升序=确定性）。GIANT_CTOR 例外七元组（末位 superOwner，NEW_CTOR
      *  补构造器=0327 resurrect 配方运行时化，0413/0414 复缺窗口件）；其余
-     *  NEW_CTOR 违例=响亮跳过整组返回 null（回退 0327=改前行为）。 */
+     *  NEW_CTOR 违例=响亮跳过整组返回 null（调用方=空组+响亮日志，L-65 起）。 */
     static Target[] fromTable(VersionTable t) {
         if (t == null || t.hookSpecs.isEmpty()) {
             return null;

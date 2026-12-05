@@ -1,6 +1,6 @@
 // [全覆盖批产 Infdev 早期段批 2026-11-28 L-20] inf-20100413~0420 四版运行时 JSON
 // 转正对榫（B5 数据路线=registry/fingerprints/*.json mca-runtime-v1，零 Java 表；
-// TinyAnchor 直建+实 jar ASM 核验；0327=既有硬编码基线不重复入列；
+// TinyAnchor 直建+实 jar ASM 核验；0327=L-65 JSON 基线不重复入列；
 // 0227-0325 六件=结构断代留案：worldTime int/spawn float/setBlock 6 参形/
 // saveWorld+EntityList tiny 无名，B5 ops 语义面不承载，见 plan.md L-20 详账）
 package com.mcworldagent.agent;
@@ -14,7 +14,7 @@ package com.mcworldagent.agent;
  *    + client/d h()V；HUD=c/m→c/n 断代腿；早期段无 WORLD_CTOR 钩=四钩）；
  * 4. mobs 8 键在册（tnt=EntityTNT、giant=EntityGiant 别名断代腿）；
  * 5. 跨组隔离（激活早期版后 alpha cn 零钩、自身 World g 命中）；
- * 6. 基线不回退腿（0327 硬编码优先，JSON 不覆盖）。
+ * 6. 基线不回退腿（0327=L-65 JSON 件，硬编码已退役）。
  */
 public class A2TableInfdevEarlyTest {
     static int checks = 0;
@@ -116,9 +116,9 @@ public class A2TableInfdevEarlyTest {
         ok(HookTargets.forClass("net/minecraft/client/c/n").length > 0, "0420 GuiIngame hooked");
         ok(HookTargets.forClass("net/minecraft/a/c/a/a").length == 0,
                 "0420 免补窗口无 GIANT_CTOR");
-        // 基线不回退：0327 硬编码优先
+        // 基线不回退：0327=L-65 JSON 数据化件
         VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
-        ok(t327 != null, "0327 hardcoded present");
+        ok(t327 != null, "0327 JSON present");
         eq("0327 setBlockM", "c", t327.setBlockM);
         System.out.println("A2TableInfdevEarlyTest PASS (" + checks + " checks)");
     }

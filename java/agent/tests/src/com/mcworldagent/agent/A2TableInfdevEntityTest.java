@@ -270,9 +270,9 @@ public class A2TableInfdevEntityTest {
         java.lang.reflect.Field ef = fc.getDeclaredField("E");
         ef.setAccessible(Boolean.TRUE);
         eq("0321 lease E=ticksRan K", Long.valueOf(777), ef.get(null));
-        // 基线不回退：0327 硬编码优先 + kind 正名批 monster 入册（a.c.a.e 隐形保真）
+        // 基线不回退：0327=L-65 JSON 数据化件 + kind 正名批 monster 入册（a.c.a.e 隐形保真）
         VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
-        ok(t327 != null, "0327 hardcoded present");
+        ok(t327 != null, "0327 JSON present");
         eq("0327 setBlockM", "c", t327.setBlockM);
         eq("0327 monster", "net.minecraft.a.c.a.e", t327.mobClasses.get("monster"));
         eq("0327 mob compat", "net.minecraft.a.c.c", t327.mobClasses.get("mob"));

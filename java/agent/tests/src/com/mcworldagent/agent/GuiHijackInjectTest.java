@@ -30,7 +30,7 @@ public final class GuiHijackInjectTest {
     }
 
     public static void main(String[] args) throws Exception {
-        ok(HookTargets.TARGETS_0327.length >= 0, "warm");
+        ok(HookTargets.forClass("net/minecraft/a/a/f").length >= 0, "warm");
         HookTargets.Target[] g = new HookTargets.Target[] {
                 new HookTargets.Target("net/minecraft/client/c/e", "e_", "()V",
                         0x0011, 1, HookTargets.ENTRY, HookTargets.GUI_SCREEN, "fake updateScreen"),

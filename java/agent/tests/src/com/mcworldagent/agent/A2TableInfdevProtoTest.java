@@ -26,7 +26,7 @@ package com.mcworldagent.agent;
  * 5. mobs 10 键（8 叶+kind，串锚 bow/fuse/sheep/pig/smoke+spider a()Entity 定名；
  *    [L-48k] 翻案：叶构造器复缺=NEW_CTOR 复活面挂七钩（GIANT+六叶，判决③），
  *    spawn 值腿仍 §25 三重死（spawnEntityM null）待工程二接通）；
- * 6. 跨组隔离+基线不回退（0327 硬编码优先）。
+ * 6. 跨组隔离+基线不回退（0327=L-65 JSON 数据化路）。
  */
 public class A2TableInfdevProtoTest {
     static int checks = 0;
@@ -297,12 +297,15 @@ public class A2TableInfdevProtoTest {
         HookTargets.activate("inf-20100313");
         ok(HookTargets.forClass("net/minecraft/client/d").length > 0, "0313 client/d hooked");
         ok(HookTargets.forClass("net/minecraft/client/c/l").length == 1, "0313 c/l HUD woven");
-        // 基线不回退：0327 硬编码优先
+        // [L-65] 0327 JSON 数据化（账本 §65）：硬编码 build0327/TARGETS_0327 已退役，
+        // 运行时件 inf-20100327.json（mca-runtime-v1）承接——断言群=JSON 路形制。
         VersionTable t327 = VersionRegistry.byVersionId("inf-20100327");
-        ok(t327 != null, "0327 hardcoded present");
+        ok(t327 != null, "0327 JSON present");
+        ok(VersionRegistry.byJarSha1("47b1b32430a211520993552ba0a5e00c1af44724") == t327,
+                "0327 BY_SHA1 same-object");
         eq("0327 setBlockM", "c", t327.setBlockM);
-        // [L-63 放置补链，账本 §63] 0327 放置槽群+ITEM_PLACE 钩（硬编码表+硬编码
-        // 钩组，非 JSON 路）——字母=正身 jar javap 调用点实锤（勿与六件 JSON 互抄）。
+        // [L-63 放置补链，账本 §63] 0327 放置槽群+ITEM_PLACE 钩（字母=正身 jar
+        // javap 调用点实锤，L-65 转写入 JSON 件）。
         eq("0327 place chain", "c/a/c/a/a/g/ay/b/a/b",
                 t327.blockBlocksListF + "/" + t327.placeGetBlockIdM + "/"
                         + t327.worldSetBlockMetaM + "/" + t327.blockCanPlaceM + "/"
@@ -314,6 +317,26 @@ public class A2TableInfdevProtoTest {
         eq("0327 worldGetEntitiesM", "a", t327.worldGetEntitiesM);
         eq("0327 placeTargetIds", "8,9,10,11,51", t327.placeTargetIds);
         eq("0327 tnt", "net.minecraft.a.c.c.a", t327.mobClasses.get("tnt"));
+        // [L-65] JSON 路八钩六元组断言（策略 a：迁移即换轨，硬编码九组快照除名）
+        eq("0327 hookSpecs size", Integer.valueOf(8), Integer.valueOf(t327.hookSpecs.size()));
+        eq("0327 SAVE_WORLD", "net/minecraft/a/a/f|a|(Z)V|2|1|ENTRY",
+                t327.hookSpecs.get("SAVE_WORLD"));
+        eq("0327 WORLD_CTOR", "net/minecraft/a/a/f|<init>|"
+                + "(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY",
+                t327.hookSpecs.get("WORLD_CTOR"));
+        eq("0327 RUN_TICK", "net/minecraft/client/d|h|()V|2|1|ENTRY",
+                t327.hookSpecs.get("RUN_TICK"));
+        eq("0327 LOAD_CHUNK", "net/minecraft/a/a/e/c|d|(II)Lnet/minecraft/a/a/e/d;"
+                + "|2|1|ENTRY_AND_RESULT", t327.hookSpecs.get("LOAD_CHUNK"));
+        eq("0327 GEN_HEIGHT", "net/minecraft/a/a/e/d|a|()V|17|1|ENTRY",
+                t327.hookSpecs.get("GEN_HEIGHT"));
+        eq("0327 GIANT_CTOR", "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V"
+                + "|1|0|NEW_CTOR|net/minecraft/a/c/a/e", t327.hookSpecs.get("GIANT_CTOR"));
+        eq("0327 HUD_RENDER", "net/minecraft/client/c/m|a|(F)V|17|1|EXIT",
+                t327.hookSpecs.get("HUD_RENDER"));
+        eq("0327 ITEM_PLACE", "net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;"
+                + "Lnet/minecraft/a/a/f;IIII)Z|17|1|REPLACE",
+                t327.hookSpecs.get("ITEM_PLACE"));
         HookTargets.activate("inf-20100327");
         HookTargets.Target[] pl327 = HookTargets.forClass("net/minecraft/a/b/d");
         ok(pl327.length == 1 && HookTargets.ITEM_PLACE.equals(pl327[0].hookId)

@@ -7,7 +7,7 @@ import java.util.Map;
  * 版本兼容契约表（案卷 version-expansion-pilot §8 + 审议 A1 判决）。
  * 一个具体 JAR 一张表：混淆实名/描述符面名/游戏 id 常量全部数据化于此，
  * WorldOps 只消费表值（A1 迁移批=零行为变化）。
- * 取证注释随值迁移在 VersionRegistry.build0327()。
+ * 取证注释随值迁移在 VersionRegistry（0327=L-65 起运行时 JSON 件）。
  * 戒律 15：G1 Classic 是结构差异非换名差异——方法缺失/签名差异/语义差异三档
  * 建模待 A2 有第二版实测时引入（戒律 10：不做无第二用例的抽象），本类字段
  * 为 null 即"缺失"预留表达位，A1 不使用。
