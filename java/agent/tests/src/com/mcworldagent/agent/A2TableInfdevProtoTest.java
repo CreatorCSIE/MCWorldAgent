@@ -5,7 +5,12 @@
 // L-40 活体：双钩 HOOKED+WORLD_CREATED 字母实锤（0227=a.a.e/0313=a.a.f）
 // +gp/tp/look 正腿+负腿五连响亮（含 L-39 补闸 getblock/getmeta 复验）；
 // L-43 0313 方块面转正 a/b/d——jar -c 实锤 b(IIII)Z 自通知（§20 六参 notify
-// 案翻正：a(IIIIII)V=纯广播不写块），0227 维持 block 面不承载）
+// 案翻正：a(IIIIII)V=纯广播不写块）；
+// [L-61 档一] 0227 方块面转正 a/a——实 jar javap -c 双唯一形实锤：
+// a(III)I=getfield k(La/a/f;)→invokevirtual f.a(III)I 纯委托 CPG=getBlockId；
+// a(IIII)Z=k.a(IIII)Z 写成功后 j:List 观察者循环 a.a.b.a(III)V=setBlockWithNotify
+// （§12 候选→§13 CPG 诱饵翻案→§35 挂账→本批 -c 定谳）。getMetaM 维持 null=
+// 0227 chunk 仅 blocks 单数组无 data 半字节面=结构性无 meta 非欠账）
 package com.mcworldagent.agent;
 
 /**
@@ -14,7 +19,8 @@ package com.mcworldagent.agent;
  * 2. ops entity 面钉值（两件同形：Entity=a.c.b pos g/h/i mot j/k/l yaw m/n
  *    setPosRot=b(DDDFF)V healthF=W entityTypeM=o 死桩 playerF=b）；
  * 3. 负腿响亮（spawnEntityM/setEntityDeadM/entityListM/saveWorldM/worldTimeF/
- *    spawnXF 全 null=§25 三重死+§20 结构断代，get/setBlock 面不承载）；
+ *    spawnXF 全 null=§25 三重死+§20 结构断代；[L-61] 0227 get/setBlock 面转正
+ *    a/a 后仅 getMeta 维持结构性响亮）；
  * 4. hooks 双钩（RUN_TICK=client/d f()V access2 run@1397/1411 调用位实锤；
  *    LOAD_WORLD=client/d a(World)V access 0x11，World 字母断代 e→f）；
  * 5. mobs 10 键（8 叶+kind，串锚 bow/fuse/sheep/pig/smoke+spider a()Entity 定名；
@@ -104,8 +110,11 @@ public class A2TableInfdevProtoTest {
                 eq(id + " setBlockM", "b", t.setBlockM);
                 eq(id + " getMetaM", "d", t.getMetaM);
             } else {
-                ok(t.getBlockM == null && t.setBlockM == null, id + " block 面不承载");
-                ok(t.getMetaM == null, id + " getMetaM null");
+                // [L-61 档一] 0227 方块面转正 a/a（javap -c 双唯一形实锤，文件头注）；
+                // getMetaM 维持 null=无 data 数组（结构性，非欠账）。
+                eq(id + " getBlockM", "a", t.getBlockM);
+                eq(id + " setBlockM", "a", t.setBlockM);
+                ok(t.getMetaM == null, id + " getMetaM null（0227 无 data 数组）");
             }
             // [E2/E1] era 实体+容器面（账本 §52，两版成员字母全同、类字母 World/
             // EntityMap/EntityMapSlot 断代）：EntityMap 网格镜像注入=渲染零注入。
@@ -252,31 +261,10 @@ public class A2TableInfdevProtoTest {
             eq(id + " tnt", "net.minecraft.a.c.c.a", t.mobClasses.get("tnt"));
             eq(id + " giant", "net.minecraft.a.c.a.a", t.mobClasses.get("giant"));
         }
-        // [L-39 补闸腿] draft 画像件方块面三 helper 必响亮 UnsupportedOp 非 NPE
-        // （0227 活体抓获 getblock NPE=静态预解名 null 直通 invoke 的 op 层缺闸）。
+        // [L-39 补闸腿→L-61 收窄] 0227 get/setBlock 面转正后两负腿退役
+        // （原案=null 直通 invoke NPE 的补闸实证，现槽已钉 a/a=正向腿，活测对账收口）；
+        // 仅 getMeta 维持响亮 UnsupportedOp 非 NPE（getMetaM null=无 data 数组）。
         VersionRegistry.activate("inf-20100227");
-        gateLoud("getBlockId", new Runnable() {
-            public void run() {
-                try {
-                    WorldOps.getBlockId(null, 0, 64, 0);
-                } catch (WorldOps.UnsupportedOp loud) {
-                    throw new IllegalStateException("loud", loud);
-                } catch (Exception other) {
-                    throw new RuntimeException(other);
-                }
-            }
-        });
-        gateLoud("setBlock", new Runnable() {
-            public void run() {
-                try {
-                    WorldOps.setBlock(null, 0, 64, 0, 1);
-                } catch (WorldOps.UnsupportedOp loud) {
-                    throw new IllegalStateException("loud", loud);
-                } catch (Exception other) {
-                    throw new RuntimeException(other);
-                }
-            }
-        });
         gateLoud("getMeta", new Runnable() {
             public void run() {
                 try {
@@ -288,19 +276,8 @@ public class A2TableInfdevProtoTest {
                 }
             }
         });
-        // [L-42] 0227 无闸负腿：writeYMax=null 版 y=127 仍走 require UNSUPPORTED
-        // （若闸误挂必得 Rejected=wrong throwable FAIL）
-        gateLoud("setBlock y127 no-gate", new Runnable() {
-            public void run() {
-                try {
-                    WorldOps.setBlock(null, 0, 127, 0, 1);
-                } catch (WorldOps.UnsupportedOp loud) {
-                    throw new IllegalStateException("loud", loud);
-                } catch (Exception other) {
-                    throw new RuntimeException(other);
-                }
-            }
-        });
+        // [L-42→L-61] 原"setBlock y127 no-gate"负腿随方块面转正退役（setBlockM 已钉
+        // =不再走 require 响亮；无闸判决由 writeYMax null 钉值断言承载，见主循环）。
         // 跨组隔离：激活 0227 后 client/d 命中、alpha cn 零钩
         HookTargets.activate("inf-20100227");
         ok(HookTargets.forClass("net/minecraft/client/d").length > 0, "0227 client/d hooked");

@@ -90,6 +90,8 @@
                 "blockClassG":  "net.minecraft.a.a.b.x",
                 "ibBlockIDF":  "at",
                 "worldSetBlockMetaM":  "a",
+                "getBlockM":  "a",
+                "setBlockM":  "a",
                 "blockBlocksListF":  "c",
                 "blockCanPlaceM":  "a",
                 "blockCollisionBoxM":  "a",
