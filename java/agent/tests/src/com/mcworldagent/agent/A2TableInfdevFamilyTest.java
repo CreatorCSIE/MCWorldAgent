@@ -15,7 +15,7 @@ import java.util.Map;
  *    fe.a(Ljd;)V；HUD=0630 起 a(FZII)V 与 beta 带同形；WORLD_CTOR=0625+ 五钩）；
  * 4. mobs 8 键在册（giant 0627+ 简名 EntityGiant 回退）；
  * 5. 跨组隔离（infdev World 类不命中 alpha cn/beta 组钩）；
- * 6. 基线不回退腿（0618/0624/0629 硬编码/既有件优先，JSON 不覆盖）。
+ * 6. 基线不回退腿（0618 JSON 承接件/L-65 后/0624/0629 既有件优先，JSON 不覆盖）。
  */
 public class A2TableInfdevFamilyTest {
     static int checks = 0;
@@ -154,9 +154,9 @@ public class A2TableInfdevFamilyTest {
         HookTargets.activate("inf-20100630-1");
         ok(HookTargets.forClass("fe").length > 0, "0630 World hooked");
         ok(HookTargets.forClass("gl").length > 0, "0630 GuiIngame hooked");
-        // 基线不回退：0618/0624/0629 硬编码与既有活体件
+        // 基线不回退：0618（L-65 二刀起 JSON 承接，账本 §66）/0624/0629 既有件
         VersionTable t618 = VersionRegistry.byVersionId("inf-20100618");
-        ok(t618 != null, "0618 hardcoded present");
+        ok(t618 != null, "0618 JSON present");
         eq("0618 setBlockM", "c", t618.setBlockM);
         VersionTable t624 = VersionRegistry.byVersionId("inf-20100624");
         ok(t624 != null, "0624 present");

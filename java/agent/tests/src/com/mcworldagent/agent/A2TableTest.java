@@ -1,4 +1,5 @@
 // [B5-ARCHIVE 2026-11-22] headless test archived from %TEMP%\mcaut (source batch: A2 (0618/0629/1121)); run via java/agent/tests/run.ps1
+// [L-65 二刀 2026-12-05] build0618/TARGETS_0618 硬编码退役（账本 §66）——本测改轨运行时 JSON 对榫。
 package com.mcworldagent.agent;
 
 import java.lang.reflect.Field;
@@ -8,9 +9,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A2 验收 1+2：build0618 逐字段对锚库 JSON（targets/confidence/capabilities 三面）
- * + capabilities 16 OK/19 unconfirmed 对 null 槽映射逐一对榫（spec §6.1/§6.2）。
- * 锚库三层嵌套超 MiniJson 深度限（协议面一层），本测试自带宽松递归 JSON 读。
+ * A2 验收 1+2（L-65 二刀改轨，账本 §66）：0618 运行时 JSON（mca-runtime-v1）
+ * 逐字段对榫——文件 ops/hooks vs 期望值 literal vs 登记表（BY_ID/BY_SHA1 三路合榫）。
+ * 期望值=旧 mca-anchor 锚件 targets/confidence/capabilities 三面终账（三档建模
+ * spec §6.1/§6.2；16 unconfirmed ⇔ null 槽、19 OK ⇔ 非 null 槽、entityType
+ * rejected 已固化为表值，旧锚件存 git 史）。本测自带宽松递归 JSON 读（兜底）。
  */
 public class A2TableTest {
 
@@ -152,84 +155,43 @@ public class A2TableTest {
         byte[] buf = java.nio.file.Files.readAllBytes(new java.io.File(path).toPath());
         Map<String, Object> j = obj(parseJson(new String(buf, "UTF-8")));
 
+        ok("mca-runtime-v1".equals(str(j.get("schema"))), "runtime schema");
+        ok("inf-20100618".equals(str(j.get("versionId"))), "versionId");
+        ok("G2".equals(str(j.get("family"))), "family G2");
+        ok("89eab2c1a353707cc00f074dffba9cb7a4f5e304".equals(str(j.get("jarSha1"))), "anchor sha");
+
         VersionTable t = VersionRegistry.byJarSha1(str(j.get("jarSha1")));
-        ok(t != null, "byJarSha1 finds 0618 table");
-        ok(t.versionId.equals(str(j.get("versionId"))), "versionId");
-        ok("G2".equals(t.family), "family G2");
-        ok(str(j.get("jarSha1")).equals("89eab2c1a353707cc00f074dffba9cb7a4f5e304"), "anchor sha");
+        ok(t != null, "byJarSha1 finds 0618 table (JSON-loaded)");
+        ok(t == VersionRegistry.byVersionId("inf-20100618"), "BY_ID/BY_SHA1 same-object");
+        ok("inf-20100618".equals(t.versionId), "table versionId");
+        ok("G2".equals(t.family), "table family G2");
         ok(t.jarSha1.equals(str(j.get("jarSha1"))), "table jarSha1==anchor");
 
-        Map<String, Object> targets = obj(j.get("targets"));
-
-        // 消费槽：表值==锚库 name（+desc 对榫两处）
+        Map<String, Object> ops = obj(j.get("ops"));
+        // 消费槽 34 件（旧锚 targets 三面终账值；文件 ops==期望==表槽 三路合榫）
         String[][] consumed = {
-                {"setBlockM", "setBlock", null},
-                {"getBlockM", "getBlockId", null},
-                {"getMetaM", "getMeta", null},
-                {"saveWorldM", "saveWorld", "saveWorldDesc"},
-                {"worldTimeF", "worldTime", null},
-                {"randSeedF", "randSeed", null},
-                {"spawnXF", "spawnX", null},
-                {"spawnYF", "spawnY", null},
-                {"spawnZF", "spawnZ", null},
-                {"playerF", "playerField", null},
-                {"teGetM", "teGet", null},
-                {"setPosRotM", "setPosRot", "setPosRotDesc"},
-                {"posXF", "posX", null},
-                {"posYF", "posY", null},
-                {"posZF", "posZ", null},
-                {"motXF", "motX", null},
-                {"motYF", "motY", null},
-                {"motZF", "motZ", null},
-                {"yawF", "yaw", null},
-                {"pitchF", "pitch", null},
-                {"invF", "invField", null},
-                {"invMainF", "invMain", null},
-                {"invArmorF", "invArmor", null},
-                {"invCurF", "invCur", null},
-                {"isCountF", "isCount", null},
-                {"isIdF", "isId", null},
-                {"isDmgF", "isDmg", null},
+                {"setBlockM", "c"}, {"getBlockM", "a"}, {"getMetaM", "d"},
+                {"saveWorldM", "b"}, {"saveWorldDesc", "(Z)V"},
+                {"worldTimeF", "b"}, {"randSeedF", "m"},
+                {"spawnXF", "i"}, {"spawnYF", "j"}, {"spawnZF", "k"},
+                {"playerF", "e"}, {"teGetM", "i"},
+                {"setPosRotM", "b"}, {"setPosRotDesc", "(DDDFF)V"},
+                {"posXF", "h"}, {"posYF", "i"}, {"posZF", "j"},
+                {"motXF", "k"}, {"motYF", "l"}, {"motZF", "m"},
+                {"yawF", "n"}, {"pitchF", "o"}, {"healthF", "Z"},
+                {"invF", "b"}, {"invMainF", "a"}, {"invArmorF", "b"}, {"invCurF", "c"},
+                {"isCountF", "a"}, {"isIdF", "c"}, {"isDmgF", "d"},
+                {"entityListM", "j"}, {"entityListClassG", "net.minecraft.a.c.e"},
+                {"entityListLookupM", "a"}, {"blockClassG", "net.minecraft.a.a.b.aa"},
         };
         for (String[] c : consumed) {
-            Map<String, Object> tg = obj(targets.get(c[1]));
-            ok(tg != null, "anchor target " + c[1]);
-            ok(str(tg.get("name")).equals(slot(t, c[0])), c[0] + " name");
-            if (c[2] != null) {
-                ok(str(tg.get("descriptor")).equals(slot(t, c[2])), c[2] + " desc");
-            }
+            ok(c[1].equals(str(ops.get(c[0]))), c[0] + " json");
+            ok(c[1].equals(slot(t, c[0])), c[0] + " table");
         }
-
-        // EntityList 双轨批四槽（类名槽对榫 class 节，方法槽对榫 name 节）
-        ok("j".equals(str(obj(targets.get("entityList")).get("name")))
-                && "j".equals(slot(t, "entityListM")), "entityListM 对榫");
-        ok("()Ljava/util/List;".equals(str(obj(targets.get("entityList")).get("descriptor"))),
-                "entityList desc");
         // entityType rejected（el0618-1 活体翻案：o()=EntityLiving 皮肤路径 Y，贴图陷阱）
-        // ——锚 target 留档但表槽必须 null，未注册件走类简名保底
-        ok(obj(targets.get("entityType")) != null && slot(t, "entityTypeM") == null,
-                "entityType rejected→槽 null");
-        ok("net.minecraft.a.c.e".equals(str(obj(targets.get("entityListClass")).get("class")))
-                && "net.minecraft.a.c.e".equals(slot(t, "entityListClassG")), "entityListClassG 对榫");
-        ok("a".equals(str(obj(targets.get("entityListLookup")).get("name")))
-                && "a".equals(slot(t, "entityListLookupM")), "entityListLookupM 对榫");
-        ok("(Lnet/minecraft/a/c/b;)Ljava/lang/String;".equals(
-                str(obj(targets.get("entityListLookup")).get("descriptor"))), "entityListLookup desc");
-        // healthF 补钉批（2026-11-14 javap 三重实锤：NBT "Health" 读写配对+构造器默认 10）
-        ok("net.minecraft.a.c.f".equals(str(obj(targets.get("health")).get("class")))
-                && "Z".equals(str(obj(targets.get("health")).get("name")))
-                && "I".equals(str(obj(targets.get("health")).get("descriptor")))
-                && "Z".equals(slot(t, "healthF")), "health 对榫+槽已钉");
-
-        // L-35 candidate 转正批：四槽 javap 实 jar 对榫升 confirmed（saveWorld/setPosRot/
-        // invArmor 入表消费；itemClass 仍不消费=addStackM null 连坐）
-        Map<String, Object> conf = obj(j.get("confidence"));
-        ok("confirmed".equals(str(conf.get("saveWorld"))), "saveWorld confirmed");
-        ok("confirmed".equals(str(conf.get("setPosRot"))), "setPosRot confirmed");
-        ok("confirmed".equals(str(conf.get("invArmor"))), "invArmor confirmed");
-        ok("confirmed".equals(str(conf.get("itemClass"))), "itemClass confirmed");
-
-        // 档位一 null 槽
+        // ——旧锚 target 留 git 史，表槽必须 null，未注册件走类简名保底
+        ok(!ops.containsKey("entityTypeM"), "entityType rejected -> absent in ops");
+        // 档位一 null 槽（16 unconfirmed ⇔ null，spec §3；getplayer/sethealth 已随 healthF 转正）
         String[] nullSlots = {"iframesF", "addStackM", "itemClassG", "itemsF",
                 "explodeM", "spawnEntityM", "setEntityDeadM", "entityTypeM",
                 "playSoundM", "setMetaSilentM", "light6M", "getLightM", "observersF",
@@ -237,59 +199,27 @@ public class A2TableTest {
                 "teBurnF", "teCookF", "itemEntityG", "idCrops", "idSapling", "cropsRipeMeta"};
         for (String s : nullSlots) {
             ok(slot(t, s) == null, s + " null");
+            ok(!ops.containsKey(s), s + " absent in ops");
         }
+        ok(ops.size() == consumed.length, "ops size == consumed (" + ops.size() + ")");
         ok(t.mobClasses.isEmpty(), "mobClasses empty");
-        // itemClass candidate 不消费（spec §3 判决：addStackM null 连坐 give 面）
-        ok(targets.get("itemClass") != null, "itemClass candidate exists in anchor");
+        ok(!j.containsKey("mobs"), "no mobs section");
 
-        // capabilities 三面
-        Map<String, Object> caps = obj(j.get("capabilities"));
-        int okN = 0;
-        int unN = 0;
-        for (Map.Entry<String, Object> e : caps.entrySet()) {
-            String v = str(e.getValue());
-            if ("OK".equals(v)) {
-                okN++;
-            } else if ("fingerprint-unconfirmed".equals(v)) {
-                unN++;
-            } else {
-                throw new AssertionError("bad cap " + e.getKey() + "=" + v);
-            }
-        }
-        ok(okN == 19, "19 OK, got " + okN);
-        ok(unN == 16, "16 unconfirmed, got " + unN);
-
-        // unconfirmed ⇔ null 槽对榫（spec §3 表；getplayer/sethealth 已随 healthF 补钉转 OK）
-        String[][] unPairs = {
-                {"getinfo", "difficultyF"},
-                {"give", "addStackM"}, {"setarmor", "addStackM"}, {"spawn", "spawnEntityM"},
-                {"drop", "spawnEntityM"}, {"explode", "explodeM"}, {"invulnerable", "iframesF"},
-                {"getchest", "invSizeM"}, {"setchest", "invSizeM"}, {"getfurnace", "invSizeM"},
-                {"playsound", "playSoundM"},
-                {"genscatter", "scatterClassG"}, {"getlight", "getLightM"},
-                {"setmeta", "setMetaSilentM"}, {"grow", "idCrops"}, {"clear", "setEntityDeadM"},
+        // 钩六元组（旧 TARGETS_0618 同形制；SAVE_WORLD=F1 裁决 2026-11-21 core b(Z)V，
+        // LOAD_WORLD=A3 实跑终审装载即捕获，HUD_RENDER=A3 补钉 EXIT 0x0011）
+        Map<String, Object> hooks = obj(j.get("hooks"));
+        ok(hooks.size() == 4, "hooks size 4");
+        String[][] hookSpecs = {
+                {"SAVE_WORLD", "net/minecraft/a/a/g|b|(Z)V|2|1|ENTRY"},
+                {"LOAD_WORLD", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V|2|1|ENTRY"},
+                {"RUN_TICK", "net/minecraft/client/d|l|()V|2|1|ENTRY"},
+                {"HUD_RENDER", "net/minecraft/client/c/m|a|(F)V|17|1|EXIT"},
         };
-        ok(unPairs.length == 16, "16 pairs");
-        for (String[] p : unPairs) {
-            ok("fingerprint-unconfirmed".equals(str(caps.get(p[0]))), "unconfirmed " + p[0]);
-            ok(slot(t, p[1]) == null, p[0] + " slot " + p[1] + " null");
+        for (String[] h : hookSpecs) {
+            ok(h[1].equals(str(hooks.get(h[0]))), "json hook " + h[0]);
+            ok(h[1].equals(t.hookSpecs.get(h[0])), "table hookSpecs " + h[0]);
         }
-
-        // OK ⇔ 依赖槽非 null
-        String[][] okPairs = {
-                {"place", "setBlockM"}, {"dig", "setBlockM"}, {"getblock", "getBlockM"},
-                {"getblocks", "getBlockM"}, {"fill", "setBlockM"}, {"replace", "getBlockM"},
-                {"getmeta", "getMetaM"}, {"settime", "worldTimeF"}, {"setspawn", "spawnXF"},
-                {"setlook", "yawF"}, {"setmotion", "motXF"}, {"tp", "setPosRotM"},
-                {"inv", "invF"}, {"clearinv", "invMainF"}, {"save", "saveWorldM"},
-                {"entitylist", "entityListM"},
-                {"getplayer", "healthF"}, {"sethealth", "healthF"},
-        };
-        for (String[] p : okPairs) {
-            ok("OK".equals(str(caps.get(p[0]))), "OK " + p[0]);
-            ok(slot(t, p[1]) != null, p[0] + " slot " + p[1] + " non-null");
-        }
-        ok("OK".equals(str(caps.get("listops"))), "listops OK"); // 通道级，无表槽
+        ok(t.hookSpecs.size() == 4, "table hookSpecs size 4");
 
         // 0327 表新字段（A1 回归配套）
         VersionTable t327 = VersionRegistry.byJarSha1("47b1b32430a211520993552ba0a5e00c1af44724");

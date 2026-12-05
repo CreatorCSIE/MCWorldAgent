@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Hook 指纹表（A2 起按版本分组：TARGETS_0618 以下，activate(versionId) 切换）。
- * inf-20100327 组=L-65 数据化退役（运行时 JSON inf-20100327.json hooks 八件=
- * 旧 TARGETS_0327 同形制，反射转写+逐字段等值校验在案，账本 §65）；premain
+ * Hook 指纹表（A2 起按版本分组：TARGETS_0629 以下，activate(versionId) 切换）。
+ * inf-20100327/inf-20100618 组=L-65 数据化退役（运行时 JSON hooks 八件/四件=
+ * 旧 TARGETS_0327/TARGETS_0618 同形制，反射转写+逐字段等值校验在案，账本 §65/§66）；premain
  * 默认钩组=空组（resolver 必以已知 id 或 DEFAULT_ID 调 activate=JSON 组承接）。
  * 0327 原始 jar（SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描
  * 钉死的混淆实名。
@@ -145,45 +145,6 @@ public final class HookTargets {
             this.superOwner = superOwner;
         }
     }
-
-    /**
-     * 0618 钩组（A2，锚库 java/agent/registry/fingerprints/inf-20100618.json）。
-     * A3 实跑终审（run a3-0618-1，2026-11-14）发现：**0618 无游戏内周期 autosave**——
-     * 全 jar 仅一个 saveWorld 调用点（Minecraft.a(World,String) 换世界流程 + b() 停机），
-     * 游玩期间 SAVE_WORLD 钩永不触发 → 把手只靠它会通道永久 not-ready。
-     * 故补 LOAD_WORLD 装载即捕获钩（指纹=实跑字节码实锤：a(String) 内
-     * new g(File,String) 后 invokespecial a(g,String)，private，slot1=已构造世界实参，
-     * 非构造期 this 无 old-verifier 风险）；构造器描述符缺口同场钉死
-     * =(Ljava/io/File;Ljava/lang/String;)V 与 0327 同，但 WORLD_CTOR 仍不启用
-     * （0327 该钩仅记 dir，0618 通道走 cmd= 覆盖，dir 面非必需）。
-     * 省略（未钉）：LOAD_CHUNK/GEN_HEIGHT（类未钉）、GIANT_CTOR（类未钉）。
-     * HUD_RENDER 曾列"access 未钉"，A3 后续补钉（见下）：javap 全量反汇编实锤
-     * GuiIngame=client.c.m a(F)V public final 0x0011 与 0327 同形，且调用点
-     * 441: invokevirtual c.m.a:(F)V 在渲染路径（非 hud-1 误钩的计时类）。
-     * SAVE_WORLD 对齐 F1 裁决 2026-11-21（锚库 inf-20100618.json provenance
-     * "F1 批层级统一"）：包装 f()V→core b(Z)V（javap 实锤：g.b(boolean) 唯一
-     * (Z)V 重载 private，体写 level.dat/RandomSeed NBT；构造器尾 468 iconst_0
-     * 直调+周期检查 i()V 124 处 iconst_0 直调+f()V 壳 iconst_1——core 钩三径
-     * 全汇，0327 把手①同配方；0618 无在册活体线，phase2-0618 历史集成件为
-     * 旧 f()V 形态）。
-     */
-    public static final Target[] TARGETS_0618 = {
-        // World.saveWorld(boolean) private core（F1 裁决统一 core (Z)V，0327 先例同型）。
-        new Target("net/minecraft/a/a/g", "b", "(Z)V",
-                0x0002, 1, ENTRY, SAVE_WORLD, "World.saveWorld(boolean) core"),
-        // Minecraft 换世界流程 a(World,String) 入口：slot1=活体 World（a3-0618-1 字节码实锤）。
-        new Target("net/minecraft/client/d", "a", "(Lnet/minecraft/a/a/g;Ljava/lang/String;)V",
-                0x0002, 1, ENTRY, LOAD_WORLD, "Minecraft.loadWorld(World,String)"),
-        // tick 汇线：Minecraft.runTick()（verscan §2 private void l()V，run() 内 invokespecial 钉）
-        new Target("net/minecraft/client/d", "l", "()V",
-                0x0002, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        // HUD 调试面补钉（A3 实跑派生修复，用户判决 2026-11-14）：与 0327 同形同字母。
-        // onHud 反射链字母两版全同（thePlayer=f、font=m、settings=u、showFPS=d），
-        // 唯一差异=Entity pos 字母（0327 g/h/i vs 0618 h/i/j）——已由
-        // MCAHooks.onHud 走 VersionRegistry.current().posXF/Y/Z 表化兜住。
-        new Target("net/minecraft/client/c/m", "a", "(F)V",
-                0x0011, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float)"),
-    };
 
     /**
      * 0629 钩组（第三版，G3 扁平散件族首例——类名为根类无包路径）。
@@ -685,7 +646,6 @@ public final class HookTargets {
     private static final Map<String, Target[]> GROUPS = new HashMap<String, Target[]>();
 
     static {
-        GROUPS.put("inf-20100618", TARGETS_0618);
         GROUPS.put("inf-20100629", TARGETS_0629);
         GROUPS.put("a1.1.2_01", TARGETS_1121);
         GROUPS.put("a1.2.0", TARGETS_120);

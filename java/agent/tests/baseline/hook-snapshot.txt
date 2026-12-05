@@ -1,15 +1,3 @@
-== inf-20100618
-hud-render|net/minecraft/client/c/m|a|(F)V|17|1|4|GuiIngame.renderGameOverlay(float)|null
-load-world|net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V|2|1|1|Minecraft.loadWorld(World,String)|null
-run-tick|net/minecraft/client/d|l|()V|2|1|1|Minecraft.runTick()|null
-save-world|net/minecraft/a/a/g|b|(Z)V|2|1|1|World.saveWorld(boolean) core|null
-  forClass net/minecraft/a/a/g n=1
-    save-world|net/minecraft/a/a/g|b|(Z)V|2|1|1|World.saveWorld(boolean) core|null
-  forClass net/minecraft/client/c/m n=1
-    hud-render|net/minecraft/client/c/m|a|(F)V|17|1|4|GuiIngame.renderGameOverlay(float)|null
-  forClass net/minecraft/client/d n=2
-    load-world|net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V|2|1|1|Minecraft.loadWorld(World,String)|null
-    run-tick|net/minecraft/client/d|l|()V|2|1|1|Minecraft.runTick()|null
 == inf-20100629
 hud-render|gf|a|(F)V|17|1|4|GuiIngame.renderGameOverlay(float)|null
 load-world|at|a|(Lez;Ljava/lang/String;)V|2|1|1|Minecraft.loadWorld(World,String)|null

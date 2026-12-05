@@ -5,12 +5,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327=L-65 数据化批退役硬编码
- * （运行时 JSON=java/agent/registry/fingerprints/inf-20100327.json，
- * mca-runtime-v1 全谱 70 ops+10 mobs+8 hooks，转写=反射 dump 不手抄，
- * 删码前逐字段等值校验 0 diff 在案，账本 §65）；表=inf-20100618（锚库
- * java/agent/registry/fingerprints/inf-20100618.json 数据化，三档建模见 spec
- * .trae/specs/version-registry-a2/spec.md）。
+ * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327/inf-20100618=L-65 数据化批退役硬编码
+ * （运行时 JSON=java/agent/registry/fingerprints/inf-20100327.json 全谱 70 ops+10 mobs+8 hooks、
+ * inf-20100618.json 34 ops+4 hooks（覆盖旧 mca-anchor 锚件，原件存 git 史），
+ * 转写=反射 dump 不手抄，删码前逐字段等值校验 0 diff 在案，账本 §65/§66；
+ * 三档建模见 spec .trae/specs/version-registry-a2/spec.md）。
  * A2 激活模型：premain 期 VersionResolver 选表 → activate(versionId)；
  * WorldOps 类初始化在其后，static final 表值别名即取激活表（现网时序天然保证；
  * 0327 默认表 L-65 起由运行时 JSON 件承接，缺失=VERSION-DEFAULT-MISS 响亮）。
@@ -32,7 +31,6 @@ public final class VersionRegistry {
     private VersionRegistry() {
     }
 
-    private static final VersionTable T_0618 = build0618();
     private static final VersionTable T_0629 = build0629();
     private static final VersionTable T_1121 = build1121();
     private static final VersionTable T_120 = build120();
@@ -171,7 +169,7 @@ public final class VersionRegistry {
     private static final Map<String, VersionTable> BY_SHA1 = new HashMap<String, VersionTable>();
 
     static {
-        VersionTable[] tables = { T_0618, T_0629, T_1121, T_120, T_1202, T_173, T_181, T_19pre2, T_19pre3, T_1501, T_1401, T_16,
+        VersionTable[] tables = { T_0629, T_1121, T_120, T_1202, T_173, T_181, T_19pre2, T_19pre3, T_1501, T_1401, T_16,
                 T_161, T_162, T_163, T_164, T_165, T_166, T_17, T_17_01, T_172, T_18, T_18pre2,
                 T_19pre1, T_19pre3_1350, T_19pre5, T_19pre6, T_18pre1_1, T_18pre1_2,
                 T_100rc1, T_100rc2, T_100rc2_1649, T_100rc2_1656,
@@ -247,94 +245,6 @@ public final class VersionRegistry {
     /** B5：按版本 id 查表（HookTargets JSON 钩组构造消费；无表=null）。 */
     public static VersionTable byVersionId(String versionId) {
         return versionId == null ? null : BY_ID.get(versionId);
-    }
-
-    /**
-     * 0618 表（A2）。值源=锚库 java/agent/registry/fingerprints/inf-20100618.json
-     * （逐字段对榫=无头验收之一）；取证=docs/compatibility/verscan/inf-20100618.md。
-     * 三档建模（spec §3）：null 槽=档位一缺失/未钉（op 入口响亮 UnsupportedOp）；
-     * saveWorldDesc/setPosRotDesc=档位二签名差异显式建模；档位三语义差异（a(DDD)V
-     * 直写 h/i/j、AABB 重建未钉，依赖 mover 每 tick 自愈）=A3 实跑终审。
-     * candidate 槽（saveWorld/setPosRot/invArmor）照常入表消费——严格签名匹配即保底。
-     */
-    private static VersionTable build0618() {
-        VersionTable t = new VersionTable();
-        t.versionId = "inf-20100618";
-        t.blockClassG = "net.minecraft.a.a.b.aa"; // Block 类（static aa[] 字段=b，57 实例字段；0618 无 itemClassG 锚，靠 final 性+256/1024 长度闭合）
-        t.family = "G2";
-        t.jarSha1 = "89eab2c1a353707cc00f074dffba9cb7a4f5e304"; // 主卷 §0 对榫表
-
-        // World 写读面（verscan §1；⚠️ 本版 a.a.g=World，a.a.f=光照队列条目——同字母异义陷阱）
-        t.setBlockM = "c";        // (IIII)Z=setBlockWithNotify 等价（a(IIII)Z+h(IIII)V 通知）
-        t.getBlockM = "a";        // (III)I
-        t.getMetaM = "d";         // (III)I getBlockData
-        t.saveWorldM = "b";       // private b(Z)V core——对齐 F1 裁决 2026-11-21（0618 与 0327
-        t.saveWorldDesc = "(Z)V"; //  saveWorld 调用图同型，统一 core (Z)V 从 0327 先例；javap
-        //  实锤 g.b(boolean) 唯一 (Z)V 重载，体写 level.dat/RandomSeed；构造器尾 468 处
-        //  iconst_0 直调=0327 把手①同配方。0618 无在册活体线，phase2-0618 历史集成件为
-        //  旧包装 f()V 形态。ops 传 false=游戏自身构造尾同参，语义无破坏）
-        t.worldTimeF = "b";       // long=time
-        t.randSeedF = "m";        // long=seed
-        t.spawnXF = "i";          // i/j/k=spawn（⚠️ 与 teGetM=i 方法同名合法——Java 字段/方法分命名空间）
-        t.spawnYF = "j";
-        t.spawnZF = "k";
-        t.playerF = "e";          // 声明 Entity=a.c.b，运行时 client.g.a
-        t.teGetM = "i";           // (III)ITE（a.a.b.a.a 基类）
-
-        // 实体定位面（verscan §3；pos=h/i/j ⚠️ 非 0327 g/h/i，独立钉）
-        t.setPosRotM = "b";       // setPositionAndRotation b(DDDFF)V public final——对齐 F1 扩面
-        t.setPosRotDesc = "(DDDFF)V"; // 翻案 2026-11-20（原钉 a(DDD)V 纯 setPosition，与 a1.2.6
-                                      // 同型重载错位；javap 实锤 b(DDDFF)V 唯一 5 参重载）
-        t.posXF = "h";
-        t.posYF = "i";
-        t.posZF = "j";
-        t.motXF = "k";
-        t.motYF = "l";
-        t.motZF = "m";
-        t.yawF = "n";
-        t.pitchF = "o";
-        t.healthF = "Z";     // EntityLiving(a.c.f).Z——healthF 补钉批 2026-11-14 javap 三重实锤：
-        // 写点 a(c)V: ldc "Health"←getfield Z:I(i2s)；读点 b(c)V: "Health"→putfield Z，
-        // 缺 tag 保底 bipush 10；构造器默认 bipush 10→Z（与 0327 W 同语义）。
-        // public int 声明于 a.c.f 本类——getPlayer/setHealth 的 per-instance getField 可中。
-
-        // 物品栏面（verscan §4；inv/clearinv=OK。⚠️ 本版 ItemStack=a.b.o 非 0327 k；
-        // a.b.k=Item 基类=高危陷阱。invArmor=candidate b——盔甲尺寸未钉但数组面存在）
-        t.invF = "b";             // EntityHuman(a.c.e.a).b=InventoryPlayer(a.c.e.b)
-        t.invMainF = "a";         // o[] 主库存
-        t.invArmorF = "b";        // o[]（candidate）
-        t.invCurF = "c";          // int 槽位
-        t.isCountF = "a";         // ItemStack a=Count（NBT 实证）
-        t.isIdF = "c";
-        t.isDmgF = "d";
-
-        // 实体命名面（EntityList 双轨批 2026-11-14，javap 解包复核）：
-        // j()List 返字段 p=loadedEntityList 三重实锤——构造器 new ArrayList 赋 p、
-        // a(Entity)V spawn 处 p.add、tick 遍历 p 移除死实体、"All:"+p.size() 调试串。
-        t.entityListM = "j";
-        // EntityList 查表主面：a(Entity)String=Map b.get(getClass())，static{} 注册 15 件
-        // （Arrow/Item/Painting/Mob/Monster/Creeper/Skeleton/Spider/Giant/Zombie/Pig/
-        // Sheep/PrimedTnt/FallingSand/Minecart）。⚠️ 本版 a.c.e=EntityList（非 0327 EntityLiving）。
-        t.entityListClassG = "net.minecraft.a.c.e";
-        t.entityListLookupM = "a";
-        // per-instance fallback 面**不钉**（el0618-1 活体翻案 2026-11-14）：javap 实锤
-        // EntityLiving.o()=return 字段 Y，Y 构造器默认 ldc "/char.png"（皮肤路径）——
-        // 活体玩家 kind=/char.png 铁证，与 0327 旧 q 贴图陷阱同族。0618 实体族无注册名
-        // per-instance 面；正典命名面=EntityList 查表（游戏 NBT 存档 Entity.c(Tag) 同路）。
-        // 查表 miss（玩家等未注册件）→类简名保底。
-
-        // 档位一 null 槽（锚库 capabilities 16 件 unconfirmed 对榫，spec §3；
-        // healthF 已于补钉批钉 Z=getplayer/sethealth 恢复，entitylist 带 [h=] 段）：
-        // iframesF（invulnerable）、
-        // addStackM/itemClassG/itemsF（give/setarmor/drop 注册表面——itemClass candidate
-        // 不消费：addStackM null 连坐 give 面，宁缺毋滥）、
-        // explodeM/spawnEntityM（explode/spawn/drop）、setEntityDeadM
-        // （clear；entitylist 已于双轨批钉 j+o+查表）、playSoundM、setMetaSilentM/light6M/getLightM/observersF
-        // （setmeta/getlight/grow 通知段）、difficultyF（getinfo）、scatterClassG（genscatter）、
-        // invSizeM/invGetM/invSetM（getchest/setchest/getfurnace 在 resolveTe 响亮）、
-        // teBurnF/teCookF（getfurnace）、itemEntityG（EntityItem 构造器未钉）、
-        // idCrops/idSapling/cropsRipeMeta（grow）。mobClasses 空=spawn 版本面无。
-        return t;
     }
 
     /**
