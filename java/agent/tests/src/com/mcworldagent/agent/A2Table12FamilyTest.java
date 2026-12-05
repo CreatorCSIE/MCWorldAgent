@@ -20,7 +20,7 @@ import org.objectweb.asm.Opcodes;
  * 4. ASM 合成织入冒烟（World 包装+ctor/GuiIngame/Minecraft 三件实形）；
  * 5. alpha 结构缺位腿：capSleep/capXp/capEffect/capHunger/capWeather/
  *    capGamemode=FALSE+saveNullArgOk=null（禁假绿）+hud 四槽 null；
- * 6. a1.2.0 基线不回退腿（build120 原值 lk/cu/ph/mz）。
+ * 6. a1.2.0 基线不回退腿（L-65 五刀起=JSON 表值 lk/cu/ph/mz，账本 §71）。
  */
 public class A2Table12FamilyTest {
     static int checks = 0;

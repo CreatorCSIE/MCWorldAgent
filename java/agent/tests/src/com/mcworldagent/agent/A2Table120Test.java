@@ -1,231 +1,173 @@
 // [B5-ARCHIVE 2026-11-22] headless test archived from %TEMP%\mcaut (source batch: A2 a1.2.0); run via java/agent/tests/run.ps1
+// [L-65 五刀 2026-12-05] build120/TARGETS_120 硬编码退役（账本 §71）——本测改轨运行时 JSON 对榫。
 package com.mcworldagent.agent;
 
 import java.util.Map;
 
+/**
+ * a1.2.0 接入批验收 1（L-65 五刀改轨，账本 §71）：a1.2.0 运行时 JSON
+ * （mca-runtime-v1）逐字段对榫——文件 ops/mobs/hooks vs 期望值 literal vs 登记表
+ * （BY_ID/BY_SHA1+duplicate 陷阱别名件 43ffc4de 三路合榫）+ HookTargets.groupFor
+ * JSON 路消费腿。期望值=旧 mca-anchor 锚件 targets/confidence/capabilities 三面
+ * 终账（el1257-* 活体旁证=双件映射无偏移、biome 三锚链、snowCovered 删除面已
+ * 固化为表值/provenance，旧锚件存 git 史；capabilities 30 OK/6 unconfirmed ⇔
+ * 槽 null 性由 nullSlots/consumed 覆盖）。
+ * 本批特有面期望值对榫保留：字母漂移群 vs a1.1.2_01（cu/lk/gx→J/dv→e/ph/mz）、
+ * 钩五件全 public 0x0001（SAVE_WORLD=cu.a(Lph;)V 包装 ENTRY、LOAD_WORLD=
+ * Minecraft.a(cu,String,dv) EXIT 三参实体判决 B、HUD=mz.a(FZII)V EXIT 换形）。
+ * 宽松递归 JSON 读复用 A2TableTest 解析器（同包，包级 static）。
+ */
 public class A2Table120Test {
     static int checks = 0;
+
     static void ok(boolean c, String n) {
         checks++;
-        if (!c) { System.out.println("FAIL: " + n); throw new RuntimeException("check failed: " + n); }
+        if (!c) {
+            System.out.println("FAIL: " + n);
+            throw new RuntimeException("check failed: " + n);
+        }
+    }
+
+    static String str(Object o) {
+        return A2TableTest.str(o);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> obj(Object o) {
+        return A2TableTest.obj(o);
+    }
+
+    static Object slot(VersionTable t, String name) throws Exception {
+        return A2TableTest.slot(t, name);
     }
 
     public static void main(String[] args) throws Exception {
-        byte[] buf = java.nio.file.Files.readAllBytes(new java.io.File(
-                "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/a1.2.0.json").toPath());
-        Map j = A2TableTest.obj(A2TableTest.parseJson(new String(buf, "UTF-8")));
-        String sha = "8632ea716fd083c2975f16d612306fd80bee46db";
-        VersionTable bySha = VersionRegistry.byJarSha1(sha);
-        ok(bySha != null && "a1.2.0".equals(bySha.versionId), "byJarSha1");
-        ok(VersionRegistry.activate("a1.2.0"), "activate");
-        VersionTable t = VersionRegistry.current();
-        ok(t != null && "a1.2.0".equals(t.versionId), "current");
-        ok("G3".equals(t.family), "family");
-        Map targets = A2TableTest.obj(j.get("targets"));
-        Map caps = A2TableTest.obj(j.get("capabilities"));
+        String path = args.length > 0 ? args[0]
+                : "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/a1.2.0.json";
+        byte[] buf = java.nio.file.Files.readAllBytes(new java.io.File(path).toPath());
+        Map<String, Object> j = obj(A2TableTest.parseJson(new String(buf, "UTF-8")));
 
-        // 消费槽位（42 槽 = 1121 的 39 + biome 三槽）：表值==锚库 name/desc 逐一对榫
-        String[] consumed = {
-            "setBlockM", "getBlockM", "getMetaM", "saveWorldM", "worldTimeF",
-            "randSeedF", "spawnXF", "spawnYF", "spawnZF", "teGetM",
-            "setPosRotM", "posXF", "posYF", "posZF", "motXF", "motYF", "motZF",
-            "yawF", "pitchF", "healthF", "iframesF", "invF", "invMainF", "invArmorF",
-            "invCurF", "isCountF", "isIdF", "isDmgF", "addStackM", "itemsF",
-            "explodeM", "spawnEntityM", "setEntityDeadM", "entityListM", "playSoundM",
-            "entityListLookupM", "difficultyF", "getLightM", "setMetaSilentM",
-            "biomeWcmM", "biomeAtM", "biomeNameF",
+        ok("mca-runtime-v1".equals(str(j.get("schema"))), "runtime schema");
+        ok("a1.2.0".equals(str(j.get("versionId"))), "versionId");
+        ok("G3".equals(str(j.get("family"))), "family G3");
+        ok("8632ea716fd083c2975f16d612306fd80bee46db".equals(str(j.get("jarSha1"))), "anchor sha");
+
+        VersionTable t = VersionRegistry.byJarSha1(str(j.get("jarSha1")));
+        ok(t != null, "byJarSha1 finds a1.2.0 table (JSON-loaded)");
+        ok(t == VersionRegistry.byVersionId("a1.2.0"), "BY_ID/BY_SHA1 same-object");
+        // duplicate 陷阱别名面（详表 a1.2.0_02.md §0）：原始 2057 候选件 43ffc4de
+        // 与 manifest 件同表（签名级零 diff，el1257-* 活体旁证无偏移）
+        VersionTable alias = VersionRegistry.byJarSha1("43ffc4de410512c3ca10dd5cd9812ea5df5dc0ed");
+        ok(alias == t, "BY_SHA1 alias 43ffc4de same table");
+        ok("a1.2.0".equals(t.versionId), "table versionId");
+        ok("G3".equals(t.family), "table family G3");
+        ok(t.jarSha1.equals(str(j.get("jarSha1"))), "table jarSha1==anchor");
+        ok(VersionRegistry.activate("a1.2.0"), "activate by id");
+        ok(VersionRegistry.current() == t, "current==a1.2.0 table");
+
+        Map<String, Object> ops = obj(j.get("ops"));
+        // 消费槽 50 件（旧锚 targets 三面终账值；文件 ops==期望==表槽 三路合榫。
+        // healthF=J=el 链 NBT Health 写读配对 E 猜测翻案、invF=e 字母漂移、
+        // biome 三槽=本批核心增量 a/a/m）
+        String[][] consumed = {
+                {"setBlockM", "d"}, {"getBlockM", "a"}, {"getMetaM", "e"},
+                {"saveWorldM", "a"}, {"saveWorldDesc", "(Lph;)V"},
+                {"worldTimeF", "e"}, {"randSeedF", "v"},
+                {"spawnXF", "n"}, {"spawnYF", "o"}, {"spawnZF", "p"},
+                {"teGetM", "b"},
+                {"playerListF", "d"}, {"entityClassG", "lk"},
+                {"setPosRotM", "b"}, {"setPosRotDesc", "(DDDFF)V"},
+                {"posXF", "ap"}, {"posYF", "aq"}, {"posZF", "ar"},
+                {"motXF", "as"}, {"motYF", "at"}, {"motZF", "au"},
+                {"yawF", "av"}, {"pitchF", "aw"},
+                {"healthF", "J"}, {"iframesF", "aW"},
+                {"invF", "e"}, {"invMainF", "a"}, {"invArmorF", "b"}, {"invCurF", "d"},
+                {"isCountF", "a"}, {"isIdF", "c"}, {"isDmgF", "d"},
+                {"addStackM", "a"}, {"itemClassG", "dr"}, {"itemsF", "c"},
+                {"itemEntityG", "ei"},
+                {"explodeM", "a"}, {"spawnEntityM", "a"}, {"setEntityDeadM", "d"},
+                {"entityListM", "k"}, {"entityListClassG", "fj"}, {"entityListLookupM", "b"},
+                {"playSoundM", "a"}, {"difficultyF", "k"},
+                {"setMetaSilentM", "b"}, {"getLightM", "j"}, {"blockClassG", "ne"},
+                {"biomeWcmM", "a"}, {"biomeAtM", "a"}, {"biomeNameF", "m"},
         };
-        String[] consumedAnchor = {
-            "setBlock", "getBlockId", "getMeta", "saveWorld", "worldTime",
-            "randSeed", "spawnX", "spawnY", "spawnZ", "teGet",
-            "setPosRot", "posX", "posY", "posZ", "motX", "motY", "motZ",
-            "yaw", "pitch", "health", "iframes", "invField", "invMain", "invArmor",
-            "invCur", "isCount", "isId", "isDmg", "addStack", "itemRegistry",
-            "explode", "spawnEntity", "setEntityDead", "entityList", "playSound",
-            "entityListLookup", "difficulty", "getLight", "setMetaSilent",
-            "getWorldChunkManager", "biomeAt", "biomeNameField",
-        };
-        ok(consumed.length == 42 && consumed.length == consumedAnchor.length, "consumed 42");
-        for (int i = 0; i < consumed.length; i++) {
-            Map tg = A2TableTest.obj(targets.get(consumedAnchor[i]));
-            ok(tg != null, "anchor " + consumedAnchor[i]);
-            ok(A2TableTest.str(tg.get("name")).equals(A2TableTest.slot(t, consumed[i])),
-                    consumed[i] + "==" + consumedAnchor[i]);
+        ok(consumed.length == 50, "50 consumed slots");
+        for (String[] c : consumed) {
+            ok(c[1].equals(str(ops.get(c[0]))), c[0] + " json");
+            ok(c[1].equals(slot(t, c[0])), c[0] + " table");
         }
-        // biome 三槽字母实钉（getbiome 批新增面）
-        ok("a".equals(t.biomeWcmM), "biomeWcmM a");
-        ok("a".equals(t.biomeAtM), "biomeAtM a");
-        ok("m".equals(t.biomeNameF), "biomeNameF m");
-
-        // 描述符对榫
-        ok("(Lph;)V".equals(t.saveWorldDesc), "saveWorldDesc");
-        ok("(DDDFF)V".equals(t.setPosRotDesc), "setPosRotDesc");
-        ok("(Lph;)V".equals(A2TableTest.str(A2TableTest.obj(targets.get("saveWorld")).get("descriptor"))),
-                "saveWorld desc anchor");
-        ok("(DDDFF)V".equals(A2TableTest.str(A2TableTest.obj(targets.get("setPosRot")).get("descriptor"))),
-                "setPosRot desc anchor");
-        ok("(III)Liz;".equals(A2TableTest.str(A2TableTest.obj(targets.get("teGet")).get("descriptor"))),
-                "teGet desc");
-        ok("(Llk;)Z".equals(A2TableTest.str(A2TableTest.obj(targets.get("spawnEntity")).get("descriptor"))),
-                "spawnEntity desc");
-        ok("(Llk;)V".equals(A2TableTest.str(A2TableTest.obj(targets.get("setEntityDead")).get("descriptor"))),
-                "setEntityDead desc");
-        ok("()Ljava/util/List;".equals(A2TableTest.str(A2TableTest.obj(targets.get("entityList")).get("descriptor"))),
-                "entityList desc");
-        ok("(DDDLjava/lang/String;FF)V".equals(A2TableTest.str(A2TableTest.obj(targets.get("playSound")).get("descriptor"))),
-                "playSound desc");
-        ok("(Llk;DDDF)V".equals(A2TableTest.str(A2TableTest.obj(targets.get("explode")).get("descriptor"))),
-                "explode desc");
-        ok("(Llk;)Ljava/lang/String;".equals(A2TableTest.str(A2TableTest.obj(targets.get("entityListLookup")).get("descriptor"))),
-                "entityListLookup desc");
-        ok("(III)I".equals(A2TableTest.str(A2TableTest.obj(targets.get("getBlockId")).get("descriptor"))),
-                "getBlockId desc");
-        ok("(IIII)Z".equals(A2TableTest.str(A2TableTest.obj(targets.get("setBlock")).get("descriptor"))),
-                "setBlock desc");
-        ok("(III)I".equals(A2TableTest.str(A2TableTest.obj(targets.get("getMeta")).get("descriptor"))),
-                "getMeta desc");
-        ok("(IIII)V".equals(A2TableTest.str(A2TableTest.obj(targets.get("setMetaSilent")).get("descriptor"))),
-                "setMetaSilent desc");
-        ok("(III)I".equals(A2TableTest.str(A2TableTest.obj(targets.get("getLight")).get("descriptor"))),
-                "getLight desc");
-        ok("[Ldr;".equals(A2TableTest.str(A2TableTest.obj(targets.get("itemRegistry")).get("descriptor"))),
-                "itemRegistry desc");
-        ok("Lfh;".equals(A2TableTest.str(A2TableTest.obj(targets.get("invField")).get("descriptor"))),
-                "invField desc");
-        ok("[Lfi;".equals(A2TableTest.str(A2TableTest.obj(targets.get("invMain")).get("descriptor"))),
-                "invMain desc");
-        ok("[Lfi;".equals(A2TableTest.str(A2TableTest.obj(targets.get("invArmor")).get("descriptor"))),
-                "invArmor desc");
-        ok("I".equals(A2TableTest.str(A2TableTest.obj(targets.get("isCount")).get("descriptor"))),
-                "isCount desc");
-        ok("I".equals(A2TableTest.str(A2TableTest.obj(targets.get("isId")).get("descriptor"))),
-                "isId desc");
-        ok("I".equals(A2TableTest.str(A2TableTest.obj(targets.get("isDmg")).get("descriptor"))),
-                "isDmg desc");
-
-        // 类面锚（worldClass/构造器、Entity 族、biome 三件）
-        ok("cu".equals(A2TableTest.str(A2TableTest.obj(targets.get("worldClass")).get("class"))), "worldClass cu");
-        ok("(Ljava/io/File;Ljava/lang/String;)V".equals(
-                A2TableTest.str(A2TableTest.obj(targets.get("worldCtor")).get("descriptor"))), "worldCtor desc");
-        ok("lk".equals(A2TableTest.str(A2TableTest.obj(targets.get("entityClass")).get("class"))), "entityClass lk");
-        ok("lk".equals(t.entityClassG), "entityClassG");
-        ok("iz".equals(A2TableTest.str(A2TableTest.obj(targets.get("tileEntityClass")).get("class"))), "tileEntity iz");
-        ok("gx".equals(A2TableTest.str(A2TableTest.obj(targets.get("entityLivingClass")).get("class"))), "entityLiving gx");
-        ok("dv".equals(A2TableTest.str(A2TableTest.obj(targets.get("entityPlayerClass")).get("class"))), "entityPlayer dv");
-        ok("fh".equals(A2TableTest.str(A2TableTest.obj(targets.get("inventoryPlayerClass")).get("class"))), "inventoryPlayer fh");
-        ok("fi".equals(A2TableTest.str(A2TableTest.obj(targets.get("itemStackClass")).get("class"))), "itemStack fi");
-        ok("dr".equals(t.itemClassG), "itemClassG dr");
-        ok("ei".equals(t.itemEntityG), "itemEntityG ei");
-        ok("fj".equals(t.entityListClassG), "entityListClassG fj");
-
-        // biome 三锚类面 + 假件链可解析性（cu.a()pb / pb.a(II)fy / fy.m String）
-        ok("pb".equals(A2TableTest.str(A2TableTest.obj(targets.get("worldChunkManagerClass")).get("class"))), "wcm class pb");
-        ok("fy".equals(A2TableTest.str(A2TableTest.obj(targets.get("biomeClass")).get("class"))), "biome class fy");
-        ok("()Lpb;".equals(A2TableTest.str(A2TableTest.obj(targets.get("getWorldChunkManager")).get("descriptor"))), "biomeWcm desc");
-        ok("(II)Lfy;".equals(A2TableTest.str(A2TableTest.obj(targets.get("biomeAt")).get("descriptor"))), "biomeAt desc");
-        ok("Ljava/lang/String;".equals(A2TableTest.str(A2TableTest.obj(targets.get("biomeNameField")).get("descriptor"))), "biomeName desc");
-        ok(Class.forName("cu").getMethod("a").getReturnType() == Class.forName("pb"), "fake cu.a()Lpb;");
-        ok(Class.forName("pb").getMethod("a", int.class, int.class).getReturnType() == Class.forName("fy"), "fake pb.a(II)Lfy;");
-        ok(Class.forName("fy").getField("m").getType() == String.class, "fake fy.m String");
-
-        // playerField 删除面（120 无 EntityClientPlayerMP 等价物）：锚 null ⇔ 表槽 null
-        ok(targets.get("playerField") == null, "anchor playerField null");
-        ok(t.playerF == null, "playerF null");
-        ok("d".equals(t.playerListF), "playerListF d");
-        ok("Ljava/util/List;".equals(A2TableTest.str(A2TableTest.obj(targets.get("playerListField")).get("descriptor"))),
-                "playerListField desc");
-        // snowCovered 同批删除面：锚 null（VersionTable 无 snowCoveredF 字段，1121 先例同）
-        ok(targets.get("snowCovered") == null, "anchor snowCovered null");
-
-        // hook 面锚
-        ok("net/minecraft/client/Minecraft".equals(A2TableTest.str(A2TableTest.obj(targets.get("minecraftClass")).get("class"))), "mc class");
-        ok("e".equals(A2TableTest.str(A2TableTest.obj(targets.get("theWorldField")).get("name"))), "theWorld e");
-        ok("Lcu;".equals(A2TableTest.str(A2TableTest.obj(targets.get("theWorldField")).get("descriptor"))), "theWorld desc");
-        ok("g".equals(A2TableTest.str(A2TableTest.obj(targets.get("thePlayerField")).get("name"))), "thePlayer g");
-        ok("Lbo;".equals(A2TableTest.str(A2TableTest.obj(targets.get("thePlayerField")).get("descriptor"))), "thePlayer desc");
-        ok("u".equals(A2TableTest.str(A2TableTest.obj(targets.get("ingameGuiField")).get("name"))), "ingameGui u");
-        ok("Lmz;".equals(A2TableTest.str(A2TableTest.obj(targets.get("ingameGuiField")).get("descriptor"))), "ingameGui desc");
-        ok("a".equals(A2TableTest.str(A2TableTest.obj(targets.get("loadWorld")).get("name"))), "loadWorld a");
-        ok("(Lcu;Ljava/lang/String;Ldv;)V".equals(A2TableTest.str(A2TableTest.obj(targets.get("loadWorld")).get("descriptor"))), "loadWorld desc（判决 B 移植批=3 参实体）");
-        ok("i".equals(A2TableTest.str(A2TableTest.obj(targets.get("runTick")).get("name"))), "runTick i");
-        ok("()V".equals(A2TableTest.str(A2TableTest.obj(targets.get("runTick")).get("descriptor"))), "runTick desc");
-        ok("mz".equals(A2TableTest.str(A2TableTest.obj(targets.get("guiIngame")).get("class"))), "guiIngame mz");
-        ok("a".equals(A2TableTest.str(A2TableTest.obj(targets.get("guiIngame")).get("name"))), "guiIngame a");
-        ok("(FZII)V".equals(A2TableTest.str(A2TableTest.obj(targets.get("guiIngame")).get("descriptor"))), "guiIngame desc");
-        ok("kg".equals(A2TableTest.str(A2TableTest.obj(targets.get("mobTntCtor")).get("class"))), "mobTntCtor kg");
-        ok("(Lcu;FFF)V".equals(A2TableTest.str(A2TableTest.obj(targets.get("mobTntCtor")).get("descriptor"))), "mobTntCtor desc");
-        // itemEntityCtor：JSON targets 行 descriptor "(Lcu;DDDLei;)V" 与其 provenance
-        // "javap -p ei(cu,DDD,fi)V" 自相矛盾——本批对真 jar javap 实锤为 (cu,DDD,fi)V，
-        // 即 targets 行 "Lei;" 系 "Lfi;" 笔误（数据面问题；runtime drop 面不消费该 descriptor 行，
-        // WorldOps.drop 以 G_ITEM_ENTITY=ei + 反射 getConstructor(cu,DDD,fi) 实构）。
-        // 此处按真值对榫假件构造器存在性；JSON 笔误只入报告，不改仓。
-        ok("ei".equals(A2TableTest.str(A2TableTest.obj(targets.get("itemEntityCtor")).get("class"))), "itemEntityCtor class ei");
-        ok("<init>".equals(A2TableTest.str(A2TableTest.obj(targets.get("itemEntityCtor")).get("name"))), "itemEntityCtor name");
-        Class eiC = Class.forName("ei");
-        eiC.getConstructor(Class.forName("cu"), double.class, double.class, double.class, Class.forName("fi"));
-        checks++;
-
-        // mob 白名单 9 项对榫
-        ok(t.mobClasses.size() == 9, "mobClasses 9");
-        String[][] mobs = {
-            {"pig", "oc", "mobPig"}, {"sheep", "bu", "mobSheep"}, {"creeper", "dl", "mobCreeper"},
-            {"skeleton", "dd", "mobSkeleton"}, {"zombie", "nh", "mobZombie"}, {"spider", "bc", "mobSpider"},
-            {"tnt", "kg", "mobTnt"}, {"giant", "ig", "mobGiant"}, {"mob", "ex", "mobCreatureClass"},
-        };
-        for (int i = 0; i < mobs.length; i++) {
-            ok(mobs[i][1].equals(t.mobClasses.get(mobs[i][0])), "mob " + mobs[i][0]);
-            ok(mobs[i][1].equals(A2TableTest.str(A2TableTest.obj(targets.get(mobs[i][2])).get("class"))),
-                    "mob anchor " + mobs[i][0]);
+        // 档位一 null 槽 13 件（playerF 单列=档位三：World 无玩家直字段，
+        // playerListF=d+entityClassG=lk 回退已入 consumed 对榫面；
+        // snowCovered 删除面=VersionTable 无此字段，旧锚 null 断言固化 provenance）
+        String[] nullSlots = {"light6M", "observersF", "scatterClassG", "entityTypeM",
+                "invSizeM", "invGetM", "invSetM", "teBurnF", "teCookF",
+                "idCrops", "idSapling", "cropsRipeMeta", "playerF"};
+        for (String s : nullSlots) {
+            ok(slot(t, s) == null, s + " null");
+            ok(!ops.containsKey(s), s + " absent in ops");
         }
-        // 未入白名单仅留档：cow=aq chicken=oh
-        ok("aq".equals(A2TableTest.str(A2TableTest.obj(targets.get("mobCow")).get("class"))), "mobCow aq record");
-        ok("oh".equals(A2TableTest.str(A2TableTest.obj(targets.get("mobChicken")).get("class"))), "mobChicken oh record");
+        ok(ops.size() == consumed.length, "ops size == consumed (" + ops.size() + ")");
 
-        // capabilities：30 OK / 6 unconfirmed（getbiome 新增后 OK=30）
-        int okN = 0;
-        int unN = 0;
-        for (Object v : caps.values()) {
-            String s = A2TableTest.str(v);
-            if ("OK".equals(s)) { okN++; }
-            else if ("fingerprint-unconfirmed".equals(s)) { unN++; }
-            else { throw new RuntimeException("bad cap value " + s); }
-        }
-        ok(okN == 30, "caps 30 OK got " + okN);
-        ok(unN == 6, "caps 6 unconfirmed got " + unN);
-        String[][] unPairs = {
-            {"setmeta", "observersF"}, {"grow", "idCrops"}, {"genscatter", "scatterClassG"},
-            {"getchest", "invSizeM"}, {"setchest", "invSizeM"}, {"getfurnace", "teBurnF"},
+        // spawn 白名单 9 件（fj 注册表+javap 构造器 (cu)V 逐个实锤；tnt=kg
+        // (cu,FFF)V fuse 内置历代配方；giant=ig=EntityZombieSimple 存活注册 53；
+        // mob=ex=EntityCreature；cow=aq/chicken=oh 旧锚留档不入白名单）
+        Map<String, Object> mobs = obj(j.get("mobs"));
+        String[][] mobSpecs = {
+                {"pig", "oc"}, {"sheep", "bu"}, {"creeper", "dl"}, {"skeleton", "dd"},
+                {"zombie", "nh"}, {"spider", "bc"}, {"tnt", "kg"}, {"giant", "ig"},
+                {"mob", "ex"},
         };
-        for (int i = 0; i < unPairs.length; i++) {
-            ok("fingerprint-unconfirmed".equals(A2TableTest.str(caps.get(unPairs[i][0]))), "unconfirmed " + unPairs[i][0]);
-            ok(A2TableTest.slot(t, unPairs[i][1]) == null, unPairs[i][0] + " slot " + unPairs[i][1] + " null");
+        ok(mobs.size() == 9, "json mobs 9, got " + mobs.size());
+        ok(t.mobClasses.size() == 9, "table mobClasses 9, got " + t.mobClasses.size());
+        for (String[] m : mobSpecs) {
+            ok(m[1].equals(str(mobs.get(m[0]))), "json mob " + m[0]);
+            ok(m[1].equals(t.mobClasses.get(m[0])), "table mob " + m[0]);
         }
-        String[][] okPairs = {
-            {"place", "setBlockM"}, {"dig", "setBlockM"}, {"getblock", "getBlockM"},
-            {"getblocks", "getBlockM"}, {"fill", "setBlockM"}, {"replace", "getBlockM"},
-            {"save", "saveWorldM"}, {"give", "addStackM"}, {"inv", "invF"},
-            {"setarmor", "addStackM"}, {"clearinv", "invMainF"}, {"entitylist", "entityListM"},
-            {"playsound", "playSoundM"}, {"getmeta", "getMetaM"}, {"settime", "worldTimeF"},
-            {"setspawn", "spawnXF"}, {"getinfo", "difficultyF"}, {"getlight", "getLightM"},
-            {"invulnerable", "iframesF"}, {"tp", "setPosRotM"}, {"setlook", "yawF"},
-            {"setmotion", "motXF"}, {"getplayer", "healthF"}, {"sethealth", "healthF"},
-            {"spawn", "spawnEntityM"}, {"drop", "spawnEntityM"}, {"explode", "explodeM"},
-            {"clear", "setEntityDeadM"}, {"getbiome", "biomeWcmM"},
-        };
-        for (int i = 0; i < okPairs.length; i++) {
-            ok("OK".equals(A2TableTest.str(caps.get(okPairs[i][0]))), "OK " + okPairs[i][0]);
-            ok(A2TableTest.slot(t, okPairs[i][1]) != null, okPairs[i][0] + " slot " + okPairs[i][1] + " non-null");
-        }
-        ok("OK".equals(A2TableTest.str(caps.get("listops"))), "listops OK"); // 通道级，无表槽
+        ok(!t.mobClasses.containsKey("cow"), "mobCow 留档不入白名单");
+        ok(!t.mobClasses.containsKey("chicken"), "mobChicken 同上");
 
-        // null 槽断言（13 件；snowCoveredF 非 VersionTable 字段，删除面以锚 JSON null 断言）
-        String[] nullSlots = {
-            "light6M", "observersF", "scatterClassG", "entityTypeM", "invSizeM",
-            "invGetM", "invSetM", "teBurnF", "teCookF", "idCrops",
-            "idSapling", "cropsRipeMeta", "playerF",
+        // 钩六元组（旧 TARGETS_120 同形制，五钩全 public 0x0001 档位二：
+        // SAVE_WORLD=cu.a(Lph;)V 包装 ENTRY（a(Z)Z=TickUpdates 禁钩同字母预避）；
+        // LOAD_WORLD=Minecraft.a(cu,String,dv) EXIT 三参实体（判决 B 移植批）；
+        // HUD_RENDER=mz.a(FZII)V EXIT（onHud 链未钉→HUD_HOOK_DISABLED 优雅降级））
+        Map<String, Object> hooks = obj(j.get("hooks"));
+        ok(hooks.size() == 5, "hooks size 5");
+        String[][] hookSpecs = {
+                {"SAVE_WORLD", "cu|a|(Lph;)V|1|1|ENTRY"},
+                {"WORLD_CTOR", "cu|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY"},
+                {"LOAD_WORLD", "net/minecraft/client/Minecraft|a|(Lcu;Ljava/lang/String;Ldv;)V|1|1|EXIT"},
+                {"RUN_TICK", "net/minecraft/client/Minecraft|i|()V|1|1|ENTRY"},
+                {"HUD_RENDER", "mz|a|(FZII)V|1|1|EXIT"},
         };
-        for (int i = 0; i < nullSlots.length; i++) {
-            ok(A2TableTest.slot(t, nullSlots[i]) == null, nullSlots[i] + " null");
+        for (String[] h : hookSpecs) {
+            ok(h[1].equals(str(hooks.get(h[0]))), "json hook " + h[0]);
+            ok(h[1].equals(t.hookSpecs.get(h[0])), "table hookSpecs " + h[0]);
+        }
+        ok(t.hookSpecs.size() == 5, "table hookSpecs size 5");
+
+        // JSON 路消费腿：GROUPS 已删 120 组，groupFor 必走 fromTable（八字段对榫，
+        // label 不比；NEW_CTOR 无=superOwner 全 null）
+        HookTargets.Target[] g = HookTargets.groupFor("a1.2.0");
+        ok(g != null && g.length == 5, "groupFor JSON path 5 targets");
+        for (String[] h : hookSpecs) {
+            HookTargets.Target found = null;
+            for (int i = 0; i < g.length; i++) {
+                if (HookTargets.hookIdOf(h[0]).equals(g[i].hookId)) {
+                    found = g[i];
+                }
+            }
+            ok(found != null, "groupFor has " + h[0]);
+            if (found == null) {
+                continue;
+            }
+            String[] p = h[1].split("\\|", -1);
+            ok(p[0].equals(found.className), h[0] + " class");
+            ok(p[1].equals(found.methodName), h[0] + " method");
+            ok(p[2].equals(found.desc), h[0] + " desc");
+            ok(Integer.parseInt(p[3]) == found.access, h[0] + " access");
+            ok(Integer.parseInt(p[4]) == found.expectedHits, h[0] + " hits");
+            ok(HookTargets.modeOf(p[5]) == found.injectMode, h[0] + " mode");
+            ok(found.superOwner == null, h[0] + " superOwner null");
         }
 
         System.out.println("A2Table120Test PASS (" + checks + " checks)");

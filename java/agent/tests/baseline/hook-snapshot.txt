@@ -1,31 +1,3 @@
-== a1.2.0
-hud-render|mz|a|(FZII)V|1|1|4|GuiIngame.renderGameOverlay(float,boolean,int,int)|null
-load-world|net/minecraft/client/Minecraft|a|(Lcu;Ljava/lang/String;Ldv;)V|1|1|4|Minecraft.changeWorld(World,String,Entity)|null
-run-tick|net/minecraft/client/Minecraft|i|()V|1|1|1|Minecraft.runTick()|null
-save-world|cu|a|(Lph;)V|1|1|1|World.saveWorld(progress) public wrapper|null
-world-ctor|cu|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|1|World.<init>(File,String)|null
-  forClass cu n=2
-    save-world|cu|a|(Lph;)V|1|1|1|World.saveWorld(progress) public wrapper|null
-    world-ctor|cu|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|1|World.<init>(File,String)|null
-  forClass mz n=1
-    hud-render|mz|a|(FZII)V|1|1|4|GuiIngame.renderGameOverlay(float,boolean,int,int)|null
-  forClass net/minecraft/client/Minecraft n=2
-    load-world|net/minecraft/client/Minecraft|a|(Lcu;Ljava/lang/String;Ldv;)V|1|1|4|Minecraft.changeWorld(World,String,Entity)|null
-    run-tick|net/minecraft/client/Minecraft|i|()V|1|1|1|Minecraft.runTick()|null
-== b1.2_02
-hud-render|pe|a|(FZII)V|1|1|4|GuiIngame.renderGameOverlay(float,boolean,int,int)|null
-load-world|net/minecraft/client/Minecraft|a|(Ldn;Ljava/lang/String;Leu;)V|1|1|4|Minecraft.changeWorld(World,String,Entity)|null
-run-tick|net/minecraft/client/Minecraft|i|()V|1|1|1|Minecraft.runTick()|null
-save-world|dn|a|(Lru;)V|1|1|1|World.saveWorld(progress) public wrapper|null
-world-ctor|dn|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|1|World.<init>(File,String)|null
-  forClass dn n=2
-    save-world|dn|a|(Lru;)V|1|1|1|World.saveWorld(progress) public wrapper|null
-    world-ctor|dn|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|1|World.<init>(File,String)|null
-  forClass net/minecraft/client/Minecraft n=2
-    load-world|net/minecraft/client/Minecraft|a|(Ldn;Ljava/lang/String;Leu;)V|1|1|4|Minecraft.changeWorld(World,String,Entity)|null
-    run-tick|net/minecraft/client/Minecraft|i|()V|1|1|1|Minecraft.runTick()|null
-  forClass pe n=1
-    hud-render|pe|a|(FZII)V|1|1|4|GuiIngame.renderGameOverlay(float,boolean,int,int)|null
 == b1.7.3
 hud-render|uq|a|(FZII)V|1|1|4|GuiIngame.renderGameOverlay(float,boolean,int,int)|null
 load-world|net/minecraft/client/Minecraft|a|(Lfd;Ljava/lang/String;Lgs;)V|1|1|4|Minecraft.changeWorld(World,String,Entity)|null

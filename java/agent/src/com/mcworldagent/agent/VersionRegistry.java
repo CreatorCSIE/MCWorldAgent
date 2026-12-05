@@ -5,12 +5,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327/inf-20100618/inf-20100629/a1.1.2_01=L-65 数据化批退役硬编码
+ * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02=L-65 数据化批退役硬编码
  * （运行时 JSON=java/agent/registry/fingerprints/inf-20100327.json 全谱 70 ops+10 mobs+8 hooks、
  * inf-20100618.json 34 ops+4 hooks、inf-20100629.json 42 ops+10 mobs+4 hooks、
- * a1.1.2_01.json 47 ops+9 mobs+5 hooks
+ * a1.1.2_01.json 47 ops+9 mobs+5 hooks、a1.2.0.json 50 ops+9 mobs+5 hooks、
+ * b1.2_02.json 49 ops+9 mobs+5 hooks
  * （覆盖旧 mca-anchor 锚件，原件存 git 史），
- * 转写=反射 dump 不手抄，删码前逐字段等值校验 0 diff 在案，账本 §65/§66/§67/§68；
+ * 转写=反射 dump 不手抄，删码前逐字段等值校验 0 diff 在案，账本 §65/§66/§67/§68/§71；
  * 三档建模见 spec .trae/specs/version-registry-a2/spec.md）。
  * A2 激活模型：premain 期 VersionResolver 选表 → activate(versionId)；
  * WorldOps 类初始化在其后，static final 表值别名即取激活表（现网时序天然保证；
@@ -33,8 +34,6 @@ public final class VersionRegistry {
     private VersionRegistry() {
     }
 
-    private static final VersionTable T_120 = build120();
-    private static final VersionTable T_1202 = build1202();
     private static final VersionTable T_173 = build173();
     private static final VersionTable T_181 = build181();
     private static final VersionTable T_19pre2 = build19pre2();
@@ -170,7 +169,7 @@ public final class VersionRegistry {
     private static final Map<String, VersionTable> BY_SHA1 = new HashMap<String, VersionTable>();
 
     static {
-        VersionTable[] tables = { T_120, T_1202, T_173, T_181, T_19pre2, T_19pre3, T_1501, T_1401, T_16,
+        VersionTable[] tables = { T_173, T_181, T_19pre2, T_19pre3, T_1501, T_1401, T_16,
                 T_161, T_162, T_163, T_164, T_165, T_166, T_17, T_17_01, T_172, T_18, T_18pre2,
                 T_19pre1, T_19pre3_1350, T_19pre5, T_19pre6, T_18pre1_1, T_18pre1_2,
                 T_100rc1, T_100rc2, T_100rc2_1649, T_100rc2_1656,
@@ -180,16 +179,8 @@ public final class VersionRegistry {
             BY_ID.put(t.versionId, t);
             BY_SHA1.put(t.jarSha1, t);
         }
-        // a1.2.0 duplicate 陷阱（详表 a1.2.0_02.md §0）：原始 2057 候选件（betacraft
-        // 43ffc4de，内嵌 stamp=v1.2.0）与 manifest 件（8632ea71=_02）7 class 签名级
-        // diff 零——BY_SHA1 别名让两件自动同表；活体旁证批 el1257-* 验证映射无偏移。
-        BY_SHA1.put("43ffc4de410512c3ca10dd5cd9812ea5df5dc0ed", T_120);
-        // b1.2_02 两态同名版（详表 b1.2_02.md §0）：纯独立构建件 551be326（内嵌
-        // stamp=Minecraft Beta 1.2_02，主表 jarSha1）与官方 manifest LW 重打包件
-        // 093f371e（mainClass=Launch，1136276B，sidecar 实拉件）——BY_SHA1 别名两件
-        // 同表；游戏类表同形已由借 b1.2 tiny 15/15 classlist 核验+方法级对榫实锤，
-        // 活体冒烟 el1202-* 复核。
-        BY_SHA1.put("093f371e1a05d89664cfb8068d607953687d5d94", T_1202);
+        // [L-65 五刀，账本 §71] a1.2.0/b1.2_02 双态别名腿随 T_120/T_1202 硬编码
+        // 退役迁至 JSON 装载后补挂（见下），主 sha 登记由装载循环承接。
         // B5：JSON 运行时装载（agent 资源 fingerprints/*.json，schema=mca-runtime-v1，
         // 见 FingerprintLoader）。硬编码优先——已有硬编码表的 versionId/SHA1 不采纳
         // JSON 表（防回归）；未知版行为不变（无表=activate false→回退默认）。
@@ -205,6 +196,22 @@ public final class VersionRegistry {
             BY_SHA1.put(t.jarSha1, t);
             MCWorldAgent.logTransform("VERSION-JSON-LOADED id=" + t.versionId
                     + " sha=" + t.jarSha1);
+        }
+        // [L-65 五刀，账本 §71] 两态别名腿 JSON 承接后补挂：a1.2.0 duplicate 陷阱
+        // （详表 a1.2.0_02.md §0）=原始 2057 候选件 43ffc4de（内嵌 stamp=v1.2.0）
+        // 与 manifest 件 8632ea71（_02，JSON 主表 jarSha1）7 class 签名级 diff 零
+        // =两件同表，活体旁证批 el1257-* 验证映射无偏移；b1.2_02 两态同名版
+        // （详表 b1.2_02.md §0）=LW 重打包件 093f371e（mainClass=Launch，1136276B，
+        // sidecar 实拉）与纯独立构建件 551be326（JSON 主表 jarSha1）游戏类表同形
+        // （借 b1.2 tiny 15/15 classlist 核验+方法级对榫+活体冒烟 el1202-* 复核）。
+        // JSON 缺件=BY_ID null 跳过=主表同缺，响亮面由 GuardTest 资源闸兜底。
+        VersionTable t120 = BY_ID.get("a1.2.0");
+        if (t120 != null) {
+            BY_SHA1.put("43ffc4de410512c3ca10dd5cd9812ea5df5dc0ed", t120);
+        }
+        VersionTable t1202 = BY_ID.get("b1.2_02");
+        if (t1202 != null) {
+            BY_SHA1.put("093f371e1a05d89664cfb8068d607953687d5d94", t1202);
         }
         // [L-65] 0327 硬编码退役：默认表=运行时 JSON 件（VersionResolver 的
         // DEFAULT_ID 回退同走此表；未知 jar 指纹五项全中门仍在，错版错钩不可能）。
@@ -246,220 +253,6 @@ public final class VersionRegistry {
     /** B5：按版本 id 查表（HookTargets JSON 钩组构造消费；无表=null）。 */
     public static VersionTable byVersionId(String versionId) {
         return versionId == null ? null : BY_ID.get(versionId);
-    }
-
-    /**
-     * a1.2.0 表（G3-alpha 第二版，生物群系带接入批；verscan/a1.2.0_02.md 全量取证）。
-     * 原生 tiny 直钉（不再借最近版本映射）——字母大漂移于 a1.1.2_01：
-     * World cn→cu、Entity kh→lk、EntityLiving ge→gx（health **E→J**，NBT "Health"
-     * 写读配对翻案 E 猜测）、EntityPlayer dm→dv（invF **b→e** 漂移⚠️）、
-     * InventoryPlayer eu→fh、ItemStack ev→fi、Item di→dr、EntityList ew→fj、
-     * TE ic→iz、NBT hm→ih、IProgressUpdate nu→ph、GuiIngame lu→mz。
-     * 同形面（描述符骨架与字母全同）：getBlock a(III)I、setBlockWithNotify d(IIII)Z、
-     * getMeta e(III)I、setMetaSilent b(IIII)V、getLight j(III)I、setPosRot b(DDDFF)V、
-     * ItemStack a/c/d、inv a/b/d、addStack a、Item 注册表 c[]、explode/spawnEntity/
-     * setEntityDead/playSound、theWorld=e、thePlayer=g、ingameGUI=u、runTick=i、
-     * iframes=aW（notch=field_9311_be 跨版稳定）。
-     * 冬天模式：snowCovered 字段移除实锤（§0 串面 diff+§2 javap 无字段）=null；
-     * 本批键集冒烟判据（World5 Data 无 SnowCovered vs a1.1.2_01 World4 有=1）。
-     * biome 面（本批核心增量）：cu.a()Lpb;→pb.a(II)Lfy;→fy.m:String 三锚全 public、
-     * tiny 直钉+字节码体对榫（§8）——12 群系无数字 id（beta 序号表未生），读回=名串。
-     * 档位一 null 槽：light6M/observersF（setmeta 连坐）、scatterClassG（genscatter）、
-     * invSizeM/invGetM/invSetM/teBurnF/teCookF（chest/furnace 内部面）、
-     * idCrops/idSapling/cropsRipeMeta（农业 id 未取证）——a1.1.2_01 同档。
-     */
-    private static VersionTable build120() {
-        VersionTable t = new VersionTable();
-        t.versionId = "a1.2.0";
-        t.blockClassG = "ne"; // Block 类（static ne[] 字段=n，83 实例字段，姊妹仓交叉对榫）
-        t.family = "G3"; // 扁平散件+未混淆主类（G3-alpha，a1.1.2_01 同族）
-        t.jarSha1 = "8632ea716fd083c2975f16d612306fd80bee46db"; // 官方 manifest a1.2.0 分发件=内嵌 stamp v1.2.0_02（duplicate 陷阱，详表 §0；原始 2057 候选件签名级零 diff，本表两件通用）
-
-        // World 写读面（cu；详表 §2，字母与 a1.1.2_01 全同、类字母漂移）
-        t.setBlockM = "d";        // d(IIII)Z=setBlockWithNotify（tiny 直钉；裸 setBlock a(IIII)Z 留档）
-        t.getBlockM = "a";        // a(III)I
-        t.getMetaM = "e";         // e(III)I getBlockData
-        t.saveWorldM = "a";       // a(Lph)V public 包装（javap -c：包装→iconst_1→a(ZLph)V 本体
-        t.saveWorldDesc = "(Lph;)V"; //  "Saving level"→o()V+"Saving chunks"→bb.a；null 守卫齐全=0629 配方）
-        t.worldTimeF = "e";       // public long e=worldTime
-        t.randSeedF = "v";        // public long v=randomSeed
-        t.spawnXF = "n";          // n/o/p=SpawnX/Y/Z（⚠️a1.1.2_01=o/p/q 整体左移一位）
-        t.spawnYF = "o";
-        t.spawnZF = "p";
-        t.teGetM = "b";           // b(III)Liz;（TE 基类 ic→iz 漂移）
-
-        // 玩家/实体定位面（Entity=lk；档位三同 a1.1.2_01：World 无玩家直字段）
-        t.playerF = null;
-        t.playerListF = "d";      // public List d=playerEntities（⚠️a1.1.2_01=k）
-        t.entityClassG = "lk";
-        t.setPosRotM = "b";       // b(DDDFF)V 同字母同形
-        t.setPosRotDesc = "(DDDFF)V";
-        t.posXF = "ap";           // ⚠️a1.1.2_01=ak..am 整体右移（NBT "Pos" 写读配对）
-        t.posYF = "aq";
-        t.posZF = "ar";
-        t.motXF = "as";           // NBT "Motion" 配对
-        t.motYF = "at";
-        t.motZF = "au";
-        t.yawF = "av";            // NBT "Rotation" 配对
-        t.pitchF = "aw";
-        t.healthF = "J";          // EntityLiving(gx).J（NBT "Health" 写读配对+保底 10——**E 猜测翻案**）
-        t.iframesF = "aW";        // Entity.aW（notch=field_9311_be 与 a1.1.2_01 稳定，同字母同语义）
-
-        // 物品栏面（EntityPlayer=dv.e→fh；⚠️invF b→e 字母漂移）
-        t.invF = "e";
-        t.invMainF = "a";         // fh.a=mainInventory
-        t.invArmorF = "b";
-        t.invCurF = "d";          // ✓同 a1.1.2_01
-        t.isCountF = "a";         // fi a/c/d ✓全同形
-        t.isIdF = "c";
-        t.isDmgF = "d";
-        t.addStackM = "a";        // fh.a(fi)Z addItemStackToInventory
-        t.itemClassG = "dr";
-        t.itemsF = "c";           // public static dr[] c ✓同字母
-        t.itemEntityG = "ei";     // EntityItem (cu,DDD,fi)V ✓javap 实锤同配方
-
-        // 实体/世界事件面（详表 §2/§3/§4）
-        t.explodeM = "a";         // a(Llk;DDDF)V
-        t.spawnEntityM = "a";     // a(Llk;)Z
-        t.setEntityDeadM = "d";   // d(Llk;)V 实例 public
-        t.entityListM = "k";      // k()List getLoadedEntityList（⚠️a1.1.2_01=i）
-        t.entityTypeM = null;     // per-instance 命名面未钉（同族判决）
-        t.entityListClassG = "fj";
-        t.entityListLookupM = "b"; // b(lk)String ✓同字母（static{} 全表详表 §4：Giant=ig:53 存活）
-        t.playSoundM = "a";       // a(DDD,String,F,F)V
-
-        // getinfo 面
-        t.difficultyF = "k";      // public int k=difficultySetting（⚠️a1.1.2_01=l）
-
-        // 未钉面（档位一 null，op 入口 require 响亮）——a1.1.2_01 同档
-        t.setMetaSilentM = "b";   // (IIII)V ✓tiny；notify 段 light6M/observersF 未钉⇒setmeta 仍 UNSUPPORTED
-        t.getLightM = "j";        // (III)I ✓tiny getBrightness
-
-        // spawn 白名单（fj 注册表+javap 构造器 (cu)V 逐个实锤；tnt=kg(cn,FFF)V fuse 内置；
-        // giant=ig=EntityZombieSimple 存活（注册 53，"疑移除"翻案）；mob=ex=EntityCreature）
-        t.mobClasses.put("pig", "oc");
-        t.mobClasses.put("sheep", "bu");
-        t.mobClasses.put("creeper", "dl");
-        t.mobClasses.put("skeleton", "dd");
-        t.mobClasses.put("zombie", "nh");
-        t.mobClasses.put("spider", "bc");
-        t.mobClasses.put("tnt", "kg");
-        t.mobClasses.put("giant", "ig");
-        t.mobClasses.put("mob", "ex");
-
-        // biome 面（本批核心增量，详表 §8 三锚链全 public 直钉）
-        t.biomeWcmM = "a";        // cu.a()Lpb; getWorldChunkManager（cu 唯一无参 a——getMethod 安全）
-        t.biomeAtM = "a";         // pb.a(II)Lfy; func_4073_a（pb 的 a 重载中 (II) 唯一）
-        t.biomeNameF = "m";       // fy.m=biomeName public String（子类 de/lz/i 继承 getField 可达）
-
-        return t;
-    }
-
-    /**
-     * b1.2_02 表（Beta 首例，G3-beta）。值源=锚库
-     * java/agent/registry/fingerprints/b1.2_02.json；取证=
-     * docs/compatibility/verscan/b1.2_02.md（借 retromcp b1.2 client.tiny 直钉——
-     * 姊妹仓无 b1.2_02 tiny，15/15 关键类 classlist 同形核验+World 方法级对榫全过）。
-     * 本批=字母断代批（详表 §9 对榫表）：World 方法字母大面积漂移——
-     * setBlockWithNotify d→e（⚠️ d(IIII)Z 现为 setBlockMetadata=签名同形语义移位
-     * 陷阱，严禁按签名猜名）、setMetaSilent b→c、getLight j→l、saveLevel o→r、
-     * entityList k→l、randSeed v→u、spawn n/o/p→m/n/o、Entity pos ap..ar→aF..aH、
-     * mot as..au→aI..aK、yaw/pitch av/aw→aL/aM、health J→S、inv e→f、invCur d→c、
-     * setEntityDead I()V→F()V——描述符骨架全同形，五元组锚定风险大降。
-     * 两态同名版（详表 §0）：纯独立构建件 551be326（主表）与官方 manifest LW 重打包
-     * 件 093f371e（sidecar 实拉）=BY_SHA1 双件别名同表。
-     * 档位一 null 槽：iframesF（⚠️ nl.aW=isDead 撞车，heartsLife 未钉——
-     * invulnerable UNSUPPORTED，历代 aW 稳定惯例本版破裂）；light6M/observersF
-     * （setmeta 连坐）、scatterClassG（genscatter）、invSizeM/invGetM/invSetM/
-     * teBurnF/teCookF（chest/furnace 内部面）、idCrops/idSapling/cropsRipeMeta
-     * （农业 id 未取证）——a1.2.0 同档。
-     */
-    private static VersionTable build1202() {
-        VersionTable t = new VersionTable();
-        t.versionId = "b1.2_02";
-        t.blockClassG = "pj"; // Block 类（static pj[] 字段=m，84 实例字段；姊妹仓 dev 无 Block.java，jar 侧三判据+锚 eo 排除闭合）
-        t.family = "G3"; // 扁平散件+未混淆主类（G3-beta，a1.2.0 同族）
-        t.jarSha1 = "551be32655e81a410d81e76259502dde83ebe525"; // 纯独立构建件（内嵌 stamp=Minecraft Beta 1.2_02；LW manifest 件 093f371e=BY_SHA1 别名，详表 §0）
-
-        // World 写读面（dn；详表 §2，借 b1.2 tiny 直钉+javap 逐验）
-        t.setBlockM = "e";        // e(IIII)Z=setBlockWithNotify 主写面（⚠️ d(IIII)Z=setBlockMetadata 陷阱；裸 setBlock=b(IIII)Z）
-        t.getBlockM = "a";        // a(III)I ✓同字母
-        t.getMetaM = "e";         // e(III)I getBlockData ✓
-        t.saveWorldM = "a";       // a(Lru)V public 包装（IProgressUpdate ph→ru 断代；
-        t.saveWorldDesc = "(Lru;)V"; // 本体 a(ZLru)V null 守卫齐全=0629/a1.2.0 配方；a(Z)Z=TickUpdates 禁钩）
-        t.worldTimeF = "e";       // public long e=worldTime ✓同字母
-        t.randSeedF = "u";        // randomSeed v→u（⚠️a1.2.0=v）
-        t.spawnXF = "m";          // m/n/o=SpawnX/Y/Z（⚠️a1.2.0=n/o/p 整体左移一位）
-        t.spawnYF = "n";
-        t.spawnZF = "o";
-        t.teGetM = "b";           // b(III)Lkp;（TE 基类 iz→kp 漂移）
-
-        // 玩家/实体定位面（Entity=nl；档位三同族：World 无玩家直字段）
-        t.playerF = null;
-        t.playerListF = "d";      // playerEntities=d:List ✓同字母
-        t.entityClassG = "nl";
-        t.setPosRotM = "b";       // b(DDDFF)V ✓同字母同形
-        t.setPosRotDesc = "(DDDFF)V";
-        t.posXF = "aF";           // ⚠️a1.2.0=ap/aq/ar 整体断代（NBT "Pos" 写读配对）
-        t.posYF = "aG";
-        t.posZF = "aH";
-        t.motXF = "aI";           // NBT "Motion" 配对
-        t.motYF = "aJ";
-        t.motZF = "aK";
-        t.yawF = "aL";            // NBT "Rotation" 配对
-        t.pitchF = "aM";
-        t.healthF = "S";          // EntityLiving(ig).S（NBT "Health" 写读配对+保底 10；⚠️a1.2.0=J）
-        t.iframesF = null;        // 档位一：nl.aW=isDead 撞车，heartsLife 未钉——invulnerable UNSUPPORTED
-
-        // 物品栏面（EntityPlayer=eu.f；⚠️inv e→f、invCur d→c 双漂移）
-        t.invF = "f";
-        t.invMainF = "a";         // gl.a=mainInventory
-        t.invArmorF = "b";
-        t.invCurF = "c";          // ⚠️a1.2.0=d 左移一位
-        t.isCountF = "a";         // gm a/c/d ✓全同字母（isDmg d=private——WorldOps setAccessible fallback）
-        t.isIdF = "c";
-        t.isDmgF = "d";
-        t.addStackM = "a";        // gl.a(gm)Z addItemStackToInventory ✓
-        t.itemClassG = "eo";
-        t.itemsF = "c";           // public static eo[] c=itemsList ✓同字母
-        t.itemEntityG = "fh";     // EntityItem (dn,DDD,gm)V ✓（gm 无 (II)V 构造——newStack 走 (III)V）
-
-        // 实体/世界事件面（详表 §2/§4）
-        t.explodeM = "a";         // a(Lnl;DDDF)→Explosion（c11b777 翻案 V→Lmc;，返回值不消费）✓tiny
-        t.spawnEntityM = "a";     // a(Lnl;)Z entityJoinedWorld ✓
-        t.setEntityDeadM = "d";   // d(Lnl;)V 实例 ✓
-        t.entityListM = "l";      // l()List getLoadedEntityList（⚠️a1.2.0=k）
-        t.entityTypeM = null;     // per-instance 命名面未钉（同族判决）
-        t.entityListClassG = "gn";
-        t.entityListLookupM = "b"; // b(nl)String ✓同字母（static{} 23 项详表 §4：Giant=jv:53 存活；Cow92/Chicken93/Squid94=a1.2.0 三动物 id=91 怪癖修复）
-        t.playSoundM = "a";       // a(DDD,String,F,F)V ✓tiny playSoundEffect
-
-        // getinfo 面
-        t.difficultyF = "k";      // difficultySetting=k:I ✓同字母
-
-        // meta/光面（详表 §2；notify 段 light6M/observersF 未钉⇒setmeta UNSUPPORTED 连坐）
-        t.setMetaSilentM = "c";   // c(IIII)V setBlockMetadataWithNotify（⚠️a1.2.0=b）
-        t.getLightM = "l";        // l(III)I getBrightness（⚠️a1.2.0=j）
-
-        // spawn 白名单（gn 注册表+javap 构造器 (dn)V 逐个实锤；tnt=mb
-        // ⚠️(dn,DDD)V 历代 FFF 断代——WorldOps fallback；giant=jv=EntityZombieSimple
-        // 存活（注册 53）；mob=fz=EntityCreature）
-        t.mobClasses.put("pig", "qk");
-        t.mobClasses.put("sheep", "ch");
-        t.mobClasses.put("creeper", "eh");
-        t.mobClasses.put("skeleton", "dy");
-        t.mobClasses.put("zombie", "pn");
-        t.mobClasses.put("spider", "bn");
-        t.mobClasses.put("tnt", "mb");
-        t.mobClasses.put("giant", "jv");
-        t.mobClasses.put("mob", "fz");
-
-        // biome 面（详表 §8 三锚链与 a1.2.0 全同形——读回链冒烟判据复用）
-        t.biomeWcmM = "a";        // dn.a()Lro; getWorldChunkManager（dn 唯一无参 a ✓）
-        t.biomeAtM = "a";         // ro.a(II)Lhf; func_4073_a ✓（ro 的 a 重载中 (II) 唯一）
-        t.biomeNameF = "m";       // hf.m=biomeName public String ✓（12 系 a..l 旧表保留）
-
-        return t;
     }
 
     /**

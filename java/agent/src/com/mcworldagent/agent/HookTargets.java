@@ -6,10 +6,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Hook 指纹表（A2 起按版本分组：TARGETS_120 以下，activate(versionId) 切换）。
- * inf-20100327/inf-20100618/inf-20100629/a1.1.2_01 组=L-65 数据化退役（运行时 JSON
- * hooks 八件/四件/四件/五件=旧 TARGETS_0327/TARGETS_0618/TARGETS_0629/TARGETS_1121
- * 同形制，反射转写+逐字段等值校验在案，账本 §65/§66/§67/§68）；premain
+ * Hook 指纹表（A2 起按版本分组：TARGETS_173 以下，activate(versionId) 切换）。
+ * inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02 组=L-65 数据化退役
+ * （运行时 JSON hooks 八件/四件/四件/五件/五件/五件=旧
+ * TARGETS_0327/TARGETS_0618/TARGETS_0629/TARGETS_1121/TARGETS_120/TARGETS_1202
+ * 同形制，反射转写+逐字段等值校验在案，账本 §65/§66/§67/§68/§71）；premain
  * 默认钩组=空组（resolver 必以已知 id 或 DEFAULT_ID 调 activate=JSON 组承接）。
  * 0327 原始 jar（SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描
  * 钉死的混淆实名。
@@ -146,67 +147,6 @@ public final class HookTargets {
             this.superOwner = superOwner;
         }
     }
-
-    /**
-     * a1.2.0 钩组（G3-alpha 第二版，生物群系带接入批）。详表 verscan/a1.2.0_02.md §1-§9。
-     * 五钩字母全漂移于 a1.1.2_01（cn→cu/lu→mz/nu→ph/bi→bo），钩形逐面同构：
-     * SAVE_WORLD：cu.a(Lph)V public 包装（javap -c 对榫=与 a1.1.2_01 翻案后同链：
-     * 包装→iconst_1→a(ZLph)V 本体，本体 L980 起 "Saving level"→o()V 写 level.dat
-     * +"Saving chunks"→bb.a(ZLph)Z；本体 ph null 守卫 ifnull 齐全→ops 传 null 直调包装，
-     * 0629/a1.1.2_01 配方三连用。⚠️cu.a(Z)Z=TickUpdates 禁钩（el1121-1 同款陷阱）。
-     * WORLD_CTOR：cu(File,String) public（构造族四重载之基础形，同 0327/a1.1.2_01 判决）。
-     * LOAD_WORLD：Minecraft.a(cu,String,dv) public 0x0001——2026-11-19 维度跟随移植批
-     * （判决 B 同 b1.8.1 e3375b7）由 2 参委托壳改挂 3 参实体：javap 实锤 2 参壳
-     * aconst_null 委托 3 参+传送门 k() 两处直调 3 参=三径全汇超集；注入位=EXIT
-     * （体首段存旧世界 cu.a(Lph;)V 经 onSaveWorld 切回旧界，EXIT 在存界+addEntity 后
-     * 捕获=双向终态；单一尾 RETURN @341），slot1=World 形不变，a(null,...) 走 null 守卫。
-     * RUN_TICK：Minecraft.i()V public（run() tick 循环 invokevirtual i()+try/catch 置 e=null
-     * 调 a(Lcu;)V 对榫——a1.1.2_01 同字母同形）。
-     * HUD_RENDER：mz.a(FZII)V public EXIT（tiny 直钉 renderGameOverlay+jq.b(F)V L1225
-     * invokevirtual 调用点双实锤）。onHud 反射链字母本版未钉→HUD_HOOK_DISABLED 优雅降级
-     * =钩已触发证据（a1.1.2_01/0629 同族判决）。
-     */
-    public static final Target[] TARGETS_120 = {
-        new Target("cu", "a", "(Lph;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("cu", "<init>", "(Ljava/io/File;Ljava/lang/String;)V",
-                0x0001, 1, ENTRY, WORLD_CTOR, "World.<init>(File,String)"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Lcu;Ljava/lang/String;Ldv;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
-        new Target("net/minecraft/client/Minecraft", "i", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("mz", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
-
-    /**
-     * b1.2_02 钩组（Beta 首例，G3-beta：扁平散件 World=dn/GuiIngame=pe，主类未混淆）。
-     * 详表 verscan/b1.2_02.md §2/§6/§7（借 b1.2 tiny 直钉+javap 逐验）。
-     * SAVE_WORLD：dn.a(Lru)V public 包装（IProgressUpdate ph→ru 档位二断代；本体
-     * a(ZLru)V null 守卫齐全=0629/a1.2.0 配方三连用；a(Z)Z=TickUpdates 禁钩同字母预避）。
-     * WORLD_CTOR：dn(File,String) public（启用，同 a1.2.0 双钩保底）。
-     * LOAD_WORLD：Minecraft.a(dn,String,eu) public 0x0001——2026-11-19 维度跟随移植批
-     * （判决 B 同 b1.8.1 e3375b7）由 2 参委托壳改挂 3 参实体：javap 实锤 2 参壳
-     * aconst_null 委托 3 参+传送门 k() 两处直调 3 参=三径全汇超集；注入位=EXIT
-     * （单一尾 RETURN @395，形制同 120）。
-     * RUN_TICK：Minecraft.i()V public ✓同字母同形。
-     * HUD_RENDER：pe.a(FZII)V public EXIT（钩形与 a1.2.0 mz 完全同构——ll
-     * (EntityRenderer) 字节码 L281 invokevirtual pe.a:(FZII)V 调用点实锤）。
-     * onHud 反射链字母本版未钉→HUD_HOOK_DISABLED 优雅降级=钩已触发证据（同族判决）。
-     * 省略：LOAD_CHUNK/GEN_HEIGHT/GIANT_CTOR（同 a1.2.0 判决）。
-     */
-    public static final Target[] TARGETS_1202 = {
-        new Target("dn", "a", "(Lru;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("dn", "<init>", "(Ljava/io/File;Ljava/lang/String;)V",
-                0x0001, 1, ENTRY, WORLD_CTOR, "World.<init>(File,String)"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Ldn;Ljava/lang/String;Leu;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
-        new Target("net/minecraft/client/Minecraft", "i", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("pe", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
 
     /**
      * b1.7.3 钩组（Beta 1.7.3，McRegion 世代首例——存储断代批）。
@@ -593,8 +533,6 @@ public final class HookTargets {
     private static final Map<String, Target[]> GROUPS = new HashMap<String, Target[]>();
 
     static {
-        GROUPS.put("a1.2.0", TARGETS_120);
-        GROUPS.put("b1.2_02", TARGETS_1202);
         GROUPS.put("b1.7.3", TARGETS_173);
         GROUPS.put("b1.8.1", TARGETS_181);
         GROUPS.put("b1.9-pre2", TARGETS_19pre2);

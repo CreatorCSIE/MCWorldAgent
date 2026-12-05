@@ -29,6 +29,7 @@ tinyDiff       预留（B2 tiny 对账用，本批一律 null）
 - **L-65 二刀起 `inf-20100618.json` 同法改写为运行时 schema**（`mca-runtime-v1`，ops 34+hooks 4 六元组，旧 targets/capabilities/confidence 三件套锚件由 git 历史归档），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §66）。
 - **L-65 三刀起 `inf-20100629.json` 同法改写为运行时 schema**（`mca-runtime-v1`，ops 42+mobs 10+hooks 4 六元组，旧三件套锚件由 git 历史归档），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §67）。
 - **L-65 四刀起 `a1.1.2_01.json` 同法改写为运行时 schema**（`mca-runtime-v1`，ops 47+mobs 9+hooks 5 六元组，旧三件套锚件由 git 历史归档；a1.1.2 硬编码表钩组同值经 `build112()` hookSpecs 承接），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §68）。
+- **L-65 五刀起 `a1.2.0.json`/`b1.2_02.json` 同法改写为运行时 schema**（`mca-runtime-v1`，ops 50/49+mobs 9+hooks 5 六元组，旧三件套锚件由 git 历史归档；两态别名腿 a1.2.0=43ffc4de、b1.2_02=093f371e 随刀迁 VersionRegistry 静态块 JSON 装载后补挂），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §71）。
 - verscan 详表未钉出 name+descriptor 的槽位**不收录**（宁缺毋滥，收录=已钉）。
 
 ## capabilities 判据（35 op 清单 = CommandChannel.java KNOWN_OPS）
