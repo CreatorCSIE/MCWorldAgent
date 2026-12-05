@@ -15,6 +15,8 @@ public final class d {
     public File z;
     public i shown;
     public int carrier; // [L-48i] a(IIII) carrier-entry invocations (real jar: void(IIII) empty-world stub)
+    public int unloadCount; // [L-5x] a(g)V null calls (0325 fallback unload leg)
+    public net.minecraft.a.a.g loaded; // [L-5x] last non-null world passed to a(g)V
 
     public final void a(i screen) {
         this.shown = screen;
@@ -24,5 +26,15 @@ public final class d {
     // real jar: a(IIII)V = a(null)->gc->new NullSource+new World()->a(World) (Generate new level)
     public final void a(int a, int b, int c, int d) {
         this.carrier++;
+    }
+
+    // real jar 0325: a(World)V = LOAD_WORLD hook target = full world-entry leg
+    // (renderer/engine/sound rebuild + gc; 0321 a(f)V byte-for-byte same shape)
+    public final void a(net.minecraft.a.a.g w) {
+        if (w == null) {
+            unloadCount++;
+        } else {
+            loaded = w;
+        }
     }
 }

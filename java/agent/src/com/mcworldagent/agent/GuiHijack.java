@@ -64,7 +64,7 @@ public final class GuiHijack {
     private static final java.util.IdentityHashMap<Class<?>, Shape> shapes =
             new java.util.IdentityHashMap<Class<?>, Shape>();
 
-    private static final class Shape {
+    static final class Shape {
         Field mcF;              // c.i.b (Minecraft)
         Method showScreen;      // Minecraft.a(GuiScreen)V displayGuiScreen
         Field ctrlF;            // c.i.e controlList (List)
@@ -79,6 +79,8 @@ public final class GuiHijack {
         Method lsrLine;         // client.a.b(String)V displayLoadingString
         Field mcDataDirF;       // Minecraft.z (File)
         Method createWorld;     // [L-48i] Minecraft.a(IIII)V 空界 stub=载体进界腿
+        Method loadWorld;       // [L-5x] Minecraft.a(World)V=0325 载体退路进界腿（LOAD_WORLD 钩目标法）
+        Class<?> worldClass;    // [L-5x] World 类（public 无参构造=new 瞬态空界）
     }
 
     private static final String SAVE_TITLE = "Save level";    private static final String EMPTY_TEXT = "- empty -";
@@ -485,12 +487,11 @@ public final class GuiHijack {
             // display list 不重建=旧世界地形残留画面。正解=先走原版 Generate
             // new level 链 a(IIII) 同步进瞬时空界（渲染器全量重建+玩家重建，
             // LOAD_WORLD 钩即更 capturedWorld），再把 WorldN 注入**新世界**。
-            if (s == null || s.createWorld == null) {
+            // [L-5x] 0325 无 a(IIII)=carrierEnter 结构复刻退路（取证判决见 discover 载体段）。
+            if (s == null || !carrierEnter(s, mc)) {
                 MCAHooks.log("GUI_LOAD_ERROR no carrier");
                 return;
             }
-            Integer zero = Integer.valueOf(0);
-            s.createWorld.invoke(mc, new Object[] { zero, zero, zero, zero });
             Object world = MCAHooks.capturedWorld;
             if (world == null) {
                 MCAHooks.log("GUI_LOAD_ERROR carrier world not captured");
@@ -641,8 +642,21 @@ public final class GuiHijack {
             }
         }
         if (s.createWorld == null) {
-            throw new WorldOps.Rejected("GuiHijack: carrier void(IIII) not found on "
-                    + s.mcF.getType().getName());
+            // [L-5x 0325 载体退路，专项取证批判决（账本 §53 载体批）] 旧挂账"建界链
+            // =a(String,int)"翻案=javap -c 全量实锤其体仅 `this.M=name` 名字 putfield；
+            // 原生 c/e 直载腿=死路（c.e.a(File)=FileInputStream+弃件 client.f（未 start）
+            // +d.a(null) 卸界；c.o.a(File)=client.f.a()→a.a.a.a()=进度串+
+            // new com.a.a.a() 反盗版陷阱）。真载体=结构复刻 0321 a(IIII) 体
+            // （其体 javap 实锤=a(null)+gc+new a.a.c.a()（空类 no-op）+new World()+
+            // a(World)V，四参全弃）：0325 a(World)V 与 0321 逐字节同形=全量进界腿
+            // （渲染器/引擎/声音重建+gc），且=LOAD_WORLD 钩目标法（六件全有），
+            // 钩 ENTRY 天然更 capturedWorld。World 形状=public 无参构造+系内声明
+            // Random+List 字段（0325 c/i javap 实锤无 Random=屏基类零假阳）。
+            discoverLoadWorld(s);
+            if (s.loadWorld == null) {
+                throw new WorldOps.Rejected("GuiHijack: carrier void(IIII)/a(World)V not found on "
+                        + s.mcF.getType().getName());
+            }
         }
         // 进度屏：Minecraft 字段中类型恰含两个 void(String) 方法者（client.a 形状，
         // 0313 字节码实锤 a=title/b=自绘行——名序即语义序）。
@@ -679,6 +693,67 @@ public final class GuiHijack {
             throw new WorldOps.Rejected("GuiHijack: loadingScreen field not found");
         }
         return s;
+    }
+
+    /** [L-5x] 载体进界腿统一入口。0321 系=createWorld a(IIII) 直 invoke（体含
+     *  a(null)+new World()+a(World)V，参数弃）。0325 系=结构复刻同体：a(null)
+     *  卸旧界（onWorldLoaded null 守卫=不误捕）→ new World() 瞬态空界 →
+     *  a(World)V 全量进界（钩更 capturedWorld）。两腿皆缺=false=GUI_LOAD_ERROR
+     *  响亮（屏已 DISABLED 理论不可达，双保险）。 */
+    static boolean carrierEnter(Shape s, Object mc) throws Exception {
+        if (s.createWorld != null) {
+            Integer zero = Integer.valueOf(0);
+            s.createWorld.invoke(mc, new Object[] { zero, zero, zero, zero });
+            return true;
+        }
+        if (s.loadWorld == null) {
+            return false;
+        }
+        s.loadWorld.invoke(mc, new Object[] { null });
+        s.loadWorld.invoke(mc, new Object[] { s.worldClass.newInstance() });
+        return true;
+    }
+
+    /** [L-5x] 载体退路结构发现：mc 类上 void m(W)V，W=World 形状。 */
+    static void discoverLoadWorld(Shape s) {
+        for (Class<?> k = s.mcF.getType(); k != null && k != Object.class && s.loadWorld == null;
+                k = k.getSuperclass()) {
+            for (Method m : k.getDeclaredMethods()) {
+                if (Modifier.isStatic(m.getModifiers()) || m.getReturnType() != void.class
+                        || m.getParameterTypes().length != 1) {
+                    continue;
+                }
+                Class<?> p = m.getParameterTypes()[0];
+                if (!p.isPrimitive() && !p.getName().startsWith("java.") && hasWorldShape(p)) {
+                    m.setAccessible(true);
+                    s.loadWorld = m;
+                    s.worldClass = p;
+                }
+            }
+        }
+    }
+
+    /** World 形状（L-5x）：public 无参构造（new 瞬态空界，0325 g 构造器实锤
+     *  含 provider u=a.a.e.b(new a.a.a.b(this)) 全初始化）+ 系内声明 Random 字段
+     *  （种子腿）与 List 字段（实体表）。 */
+    private static boolean hasWorldShape(Class<?> w) {
+        try {
+            w.getConstructor();
+        } catch (Throwable t) {
+            return false;
+        }
+        boolean rand = false;
+        boolean list = false;
+        for (Class<?> k = w; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Field f : k.getDeclaredFields()) {
+                if (f.getType() == java.util.Random.class) {
+                    rand = true;
+                } else if (f.getType() == List.class) {
+                    list = true;
+                }
+            }
+        }
+        return rand && list;
     }
 
     /** displayGuiScreen 形状：void m(X)V，X 是屏类祖先（c.i）且非自身。 */

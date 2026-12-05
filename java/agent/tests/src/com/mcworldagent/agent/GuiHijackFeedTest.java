@@ -198,9 +198,39 @@ public final class GuiHijackFeedTest {
             GuiHijack.onAction(scrz, b1); // 确认态
             GuiHijack.onAction(scrz, b5); // Yes=执行
             MCAHooks.onTick();
-            ok(sw.toString().contains("GUI_DELETE_REJECT"), "current-world delete rejected");
+            // [L-48k-bugfix 判决同步] 两锚皆不可判（capturedWorld 无 File 字段
+            // +guiLoadedDir=null）=放行删他槽（旧"保守拒删"翻案=活体实锤已去
+            // 新界仍拒删 World4；0316 World 无 File 字段形制=恒拒 bug 源）。
+            ok(sw.toString().contains("GUI_DELETE_OK"), "undecidable current-world = allowed");
+            ok(!new File(saves, "World2").exists(), "allowed delete removes dir");
+            // 权威锚腿（L-48k-bugfix）：guiLoadedDir=World2（doLoad 记账形制）
+            // → Yes=REJECT+目录存活。
+            writeLevel(new File(saves, "World2"), "b1.7.3", "x", true);
+            MCAHooks.guiLoadedDir = new File(saves, "World2");
+            GuiHijack.resetForTest(); // 重 probe 见 World2
+            GuiHijack.onScreenTick(scrz);
+            GuiHijack.onAction(scrz, b5); // ARM
+            GuiHijack.onAction(scrz, b1); // 确认态
+            GuiHijack.onAction(scrz, b5); // Yes=执行
+            MCAHooks.onTick();
+            ok(sw.toString().contains("GUI_DELETE_REJECT"), "guiLoadedDir anchor rejects");
             ok(new File(saves, "World2").exists(), "protected dir survives");
             MCAHooks.capturedWorld = null;
+            MCAHooks.guiLoadedDir = null;
+
+            // [L-5x 0325 载体退路腿] discoverLoadWorld 结构发现（World 形状=public
+            // 无参构造+Random+List 声明；c.i 屏基类无 Random=零假阳）+carrierEnter
+            // 序列（a(null) 卸界→a(new World()) 进界）。活测=0325 GUI 点槽 GUI_LOAD_OK。
+            GuiHijack.Shape sf = new GuiHijack.Shape();
+            sf.mcF = net.minecraft.client.c.i.class.getDeclaredField("b");
+            GuiHijack.discoverLoadWorld(sf);
+            ok(sf.loadWorld != null, "fallback a(World)V discovered");
+            ok(sf.worldClass == net.minecraft.a.a.g.class, "fallback World class resolved");
+            net.minecraft.client.d mcf = mkMc(tmp);
+            ok(GuiHijack.carrierEnter(sf, mcf), "carrierEnter fallback true");
+            ok(mcf.unloadCount == 1, "fallback unloads first");
+            ok(mcf.loaded != null, "fallback enters fresh world");
+            ok(!GuiHijack.carrierEnter(new GuiHijack.Shape(), mcf), "no carrier = loud false");
         } finally {
             MCAHooks.out = prev;
         }
