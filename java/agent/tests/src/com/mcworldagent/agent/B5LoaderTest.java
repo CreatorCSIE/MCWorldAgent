@@ -33,7 +33,7 @@ public final class B5LoaderTest {
     public static void main(String[] args) throws Exception {
         // 1. loadAll finds exactly the two runtime tables (11 anchor files skipped)
         List<VersionTable> tables = FingerprintLoader.loadAll();
-        eq("loadAll size", Integer.valueOf(35), Integer.valueOf(tables.size()));
+        eq("loadAll size", Integer.valueOf(39), Integer.valueOf(tables.size()));
         VersionTable t24 = null;
         VersionTable t03 = null;
         Set<String> ids = new HashSet<String>();
@@ -47,7 +47,7 @@ public final class B5LoaderTest {
                 t03 = t;
             }
         }
-        eq("ids", "[a1.0.14-2, a1.0.1_01, a1.0.3, a1.0.4, a1.0.5, a1.0.6_01, a1.0.6_03, a1.1.2_01, a1.2.0, b1.2_02, inf-20100227, inf-20100313, inf-20100316, inf-20100320, inf-20100321, inf-20100325, inf-20100327, inf-20100330, inf-20100413, inf-20100414, inf-20100415, inf-20100420, inf-20100607, inf-20100608, inf-20100611, inf-20100615, inf-20100617-2, inf-20100618, inf-20100624, inf-20100625-1, inf-20100625-2, inf-20100627, inf-20100629, inf-20100630-1, inf-20100630-2]", String.valueOf(new java.util.TreeSet<String>(ids)));
+        eq("ids", "[a1.0.14-2, a1.0.1_01, a1.0.3, a1.0.4, a1.0.5, a1.0.6_01, a1.0.6_03, a1.1.2_01, a1.2.0, b1.2_02, b1.7, b1.7.2, b1.7.3, b1.7_01, inf-20100227, inf-20100313, inf-20100316, inf-20100320, inf-20100321, inf-20100325, inf-20100327, inf-20100330, inf-20100413, inf-20100414, inf-20100415, inf-20100420, inf-20100607, inf-20100608, inf-20100611, inf-20100615, inf-20100617-2, inf-20100618, inf-20100624, inf-20100625-1, inf-20100625-2, inf-20100627, inf-20100629, inf-20100630-1, inf-20100630-2]", String.valueOf(new java.util.TreeSet<String>(ids)));
         if (t24 == null || t03 == null) {
             System.out.println("B5LoaderTest ABORT: runtime tables missing");
             System.exit(1);
@@ -238,11 +238,11 @@ public final class B5LoaderTest {
         eq("103 gq targets", Integer.valueOf(1), Integer.valueOf(HookTargets.forClass("gq").length));
         eq("103 no 0624 class leak", Integer.valueOf(0),
                 Integer.valueOf(HookTargets.forClass("net/minecraft/a/a/h").length));
-        // hardcoded priority: b1.7.3 group wins (hardcoded label, not json:)
+        // [L-65 六刀，账本 §72] b1.7.3 硬编码组退役=JSON fromTable 路（label=json: 前缀）
         HookTargets.activate("b1.7.3");
         HookTargets.Target[] fd = HookTargets.forClass("fd");
         eq("b173 fd 1 target", Integer.valueOf(1), Integer.valueOf(fd.length));
-        eq("b173 fd hardcoded label", "World.saveWorld(progress) public wrapper", fd[0].label);
+        eq("b173 fd json label", "json:b1.7.3:SAVE_WORLD", fd[0].label);
         // [L-65] unknown version: empty group + loud HOOK-ACTIVATE-MISS (old
         // fallback=0327 hardcoded group retired; five-fingerprint gate made it
         // equivalent anyway — unknown jar never matched 0327 letters)

@@ -4,12 +4,12 @@ package com.mcworldagent.agent;
 import java.util.Arrays;
 import java.util.Comparator;
 
-/** Dumps the 3 hardcoded hook groups (array form + activate/forClass form) canonically.
- *  [L-65] inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02 组数据化退役（运行时 JSON 承接），本快照只覆盖硬编码组。 */
+/** Dumps the 2 hardcoded hook groups (array form + activate/forClass form) canonically.
+ *  [L-65] inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/b1.7_01/b1.7.2 组数据化退役（运行时 JSON 承接），本快照只覆盖硬编码组。 */
 public final class HookSnapshot {
     public static void main(String[] a) throws Exception {
         String[][] groups = {
-            {"b1.7.3", "TARGETS_173"}, {"b1.8.1", "TARGETS_181"},
+            {"b1.8.1", "TARGETS_181"},
             {"b1.9-pre2", "TARGETS_19pre2"},
         };
         HookTargets.Target[] all = null;

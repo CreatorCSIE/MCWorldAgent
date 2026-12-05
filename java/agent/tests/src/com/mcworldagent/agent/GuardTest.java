@@ -69,17 +69,17 @@ public final class GuardTest {
 
         // ---------- A. strict 装载入口 ----------
         List<VersionTable> strict = FingerprintLoader.loadAllStrict();
-        eq("strict size", Integer.valueOf(35), Integer.valueOf(strict.size()));
+        eq("strict size", Integer.valueOf(39), Integer.valueOf(strict.size()));
         Set<String> ids = new HashSet<String>();
         for (VersionTable t : strict) {
             ids.add(t.versionId);
         }
-        eq("strict ids", "[a1.0.14-2, a1.0.1_01, a1.0.3, a1.0.4, a1.0.5, a1.0.6_01, a1.0.6_03, a1.1.2_01, a1.2.0, b1.2_02, inf-20100227, inf-20100313, inf-20100316, inf-20100320, inf-20100321, inf-20100325, inf-20100327, inf-20100330, inf-20100413, inf-20100414, inf-20100415, inf-20100420, inf-20100607, inf-20100608, inf-20100611, inf-20100615, inf-20100617-2, inf-20100618, inf-20100624, inf-20100625-1, inf-20100625-2, inf-20100627, inf-20100629, inf-20100630-1, inf-20100630-2]", String.valueOf(new TreeSet<String>(ids)));
+        eq("strict ids", "[a1.0.14-2, a1.0.1_01, a1.0.3, a1.0.4, a1.0.5, a1.0.6_01, a1.0.6_03, a1.1.2_01, a1.2.0, b1.2_02, b1.7, b1.7.2, b1.7.3, b1.7_01, inf-20100227, inf-20100313, inf-20100316, inf-20100320, inf-20100321, inf-20100325, inf-20100327, inf-20100330, inf-20100413, inf-20100414, inf-20100415, inf-20100420, inf-20100607, inf-20100608, inf-20100611, inf-20100615, inf-20100617-2, inf-20100618, inf-20100624, inf-20100625-1, inf-20100625-2, inf-20100627, inf-20100629, inf-20100630-1, inf-20100630-2]", String.valueOf(new TreeSet<String>(ids)));
         // strict 与宽容路径同果（无静默差异）
         List<VersionTable> lenient = FingerprintLoader.loadAll();
-        eq("lenient size", Integer.valueOf(35), Integer.valueOf(lenient.size()));
+        eq("lenient size", Integer.valueOf(39), Integer.valueOf(lenient.size()));
 
-        // ---------- B. 35 JSON 闸（扩版首波 +3 锚：b1.5_01/b1.9-pre2/b1.3_01；V-1 批 +1 锚：b1.4_01；V-6 批 +1 锚：b1.6；全覆盖批产 +6 锚：b1.6.1-1.6.6 SlotVerify 草稿；b1.7 带批 +3 锚：b1.7/b1.7_01/b1.7.2 SlotVerify v2.1 草稿；b1.8 带批 +1 锚：b1.8-pre2 SlotVerify v2.1 草稿——b1.8.json 系替换旧 F6 转写 draft 件数不变；b1.9-pre 带批 +4 锚：b1.9-pre1/b1.9-pre3-1402/b1.9-pre3-1350/b1.9-pre5 TinyAnchor 直建+SlotVerify 继承终账；b1.9-pre6 无 tiny 直建批 +1 锚：b1.9-pre6（pre5 锚+实 jar 结构匹配，整体重映射留案翻正）；b1.8-pre1 取证批 +2 锚：b1.8-pre1-1/b1.8-pre1-2 TinyAnchor 直建终账=L-14 留案翻正；Alpha a1.2 子带批 +5 锚：a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5 TinyAnchor 直建终账；Alpha a1.1 子带批 +3 锚：a1.1.0-1/a1.1.0-2/a1.1.2 TinyAnchor 直建终账；RC 带批 +4 锚：1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656 TinyAnchor 直建终账+同映射派生，pre6 锚本批 iframesF 翻案补钉件数不变；L-34 A档entity批 +4 锚：inf-20100316/0320/0321/0325 javap 逐槽实体面终账；L-65 0327 数据化=覆盖既有件为 mca-runtime-v1（件数不变、标记 29→30）；L-65 二刀 0618 同法=覆盖既有锚件 inf-20100618.json（件数不变、标记 30→31）；L-65 三刀 0629 同法=覆盖既有锚件 inf-20100629.json（件数不变、标记 31→32）；L-65 四刀 a1.1.2_01 同法=覆盖既有锚件 a1.1.2_01.json（件数不变、标记 32→33）；L-65 五刀 a1.2.0+b1.2_02 同法=覆盖既有锚件 a1.2.0.json/b1.2_02.json（件数不变、标记 33→35，两态别名腿迁静态块 JSON 装载后补挂） ----------
+        // ---------- B. 35 JSON 闸（扩版首波 +3 锚：b1.5_01/b1.9-pre2/b1.3_01；V-1 批 +1 锚：b1.4_01；V-6 批 +1 锚：b1.6；全覆盖批产 +6 锚：b1.6.1-1.6.6 SlotVerify 草稿；b1.7 带批 +3 锚：b1.7/b1.7_01/b1.7.2 SlotVerify v2.1 草稿；b1.8 带批 +1 锚：b1.8-pre2 SlotVerify v2.1 草稿——b1.8.json 系替换旧 F6 转写 draft 件数不变；b1.9-pre 带批 +4 锚：b1.9-pre1/b1.9-pre3-1402/b1.9-pre3-1350/b1.9-pre5 TinyAnchor 直建+SlotVerify 继承终账；b1.9-pre6 无 tiny 直建批 +1 锚：b1.9-pre6（pre5 锚+实 jar 结构匹配，整体重映射留案翻正）；b1.8-pre1 取证批 +2 锚：b1.8-pre1-1/b1.8-pre1-2 TinyAnchor 直建终账=L-14 留案翻正；Alpha a1.2 子带批 +5 锚：a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5 TinyAnchor 直建终账；Alpha a1.1 子带批 +3 锚：a1.1.0-1/a1.1.0-2/a1.1.2 TinyAnchor 直建终账；RC 带批 +4 锚：1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656 TinyAnchor 直建终账+同映射派生，pre6 锚本批 iframesF 翻案补钉件数不变；L-34 A档entity批 +4 锚：inf-20100316/0320/0321/0325 javap 逐槽实体面终账；L-65 0327 数据化=覆盖既有件为 mca-runtime-v1（件数不变、标记 29→30）；L-65 二刀 0618 同法=覆盖既有锚件 inf-20100618.json（件数不变、标记 30→31）；L-65 三刀 0629 同法=覆盖既有锚件 inf-20100629.json（件数不变、标记 31→32）；L-65 四刀 a1.1.2_01 同法=覆盖既有锚件 a1.1.2_01.json（件数不变、标记 32→33）；L-65 五刀 a1.2.0+b1.2_02 同法=覆盖既有锚件 a1.2.0.json/b1.2_02.json（件数不变、标记 33→35，两态别名腿迁静态块 JSON 装载后补挂）；L-65 六刀 b1.7 带四件同法=覆盖既有锚件 b1.7.3.json/b1.7.json/b1.7_01.json/b1.7.2.json（件数不变、标记 35→39，derive17 派生面随刀退役=四件各自全谱） ----------
         File[] all = fpDir.listFiles();
         List<File> jsons = new ArrayList<File>();
         for (File f : all) {
@@ -102,7 +102,7 @@ public final class GuardTest {
                         new RunnableBuilder(f, text));
             }
         }
-        eq("runtime-marked count", Integer.valueOf(35), Integer.valueOf(marked));
+        eq("runtime-marked count", Integer.valueOf(39), Integer.valueOf(marked));
 
         // ---------- C. buildOrThrow 负例十四连 ----------
         String good = "{\"schema\":\"mca-runtime-v1\",\"versionId\":\"zz\",\"family\":\"G9\","

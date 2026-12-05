@@ -201,8 +201,8 @@ foreach ($vtag in @('120', '1202', '173', '181', '19pre2')) {
     Invoke-Test $cls $cp $cls @()
   }
 }
-# b1.7 带家族批（2026-11-28 全覆盖批产 L-13: derive17 x3 vs 草稿 JSON+
-# TARGETS_173 复用+逐版织入冒烟；跑在 a2out173 件上=带内零断代同形实证）
+# b1.7 带家族批（2026-11-28 L-13 批→L-65 六刀换轨 JSON 路，账本 §72：三派生件 vs
+# 基准件 b1.7.3 全谱等值+钩组 fromTable+逐版织入冒烟；跑在 a2out173 件上=带内零断代同形实证）
 Invoke-Test 'com.mcworldagent.agent.A2Table17FamilyTest' `
   "$O\a2out173;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table17FamilyTest' @()
 # b1.8 带家族批（2026-11-28 全覆盖批产 L-14: derive18 x2 vs 草稿 JSON+

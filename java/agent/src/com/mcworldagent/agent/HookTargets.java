@@ -6,11 +6,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Hook 指纹表（A2 起按版本分组：TARGETS_173 以下，activate(versionId) 切换）。
- * inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02 组=L-65 数据化退役
- * （运行时 JSON hooks 八件/四件/四件/五件/五件/五件=旧
- * TARGETS_0327/TARGETS_0618/TARGETS_0629/TARGETS_1121/TARGETS_120/TARGETS_1202
- * 同形制，反射转写+逐字段等值校验在案，账本 §65/§66/§67/§68/§71）；premain
+ * Hook 指纹表（A2 起按版本分组：TARGETS_181 以下，activate(versionId) 切换）。
+ * inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/
+ * b1.7_01/b1.7.2 组=L-65 数据化退役
+ * （运行时 JSON hooks 八件/四件/四件/五件/五件/五件/四件x4=旧
+ * TARGETS_0327/TARGETS_0618/TARGETS_0629/TARGETS_1121/TARGETS_120/TARGETS_1202/
+ * TARGETS_173 同形制，反射转写+逐字段等值校验在案，账本 §65/§66/§67/§68/§71/§72）；premain
  * 默认钩组=空组（resolver 必以已知 id 或 DEFAULT_ID 调 activate=JSON 组承接）。
  * 0327 原始 jar（SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描
  * 钉死的混淆实名。
@@ -149,33 +150,10 @@ public final class HookTargets {
     }
 
     /**
-     * b1.7.3 钩组（Beta 1.7.3，McRegion 世代首例——存储断代批）。
-     * 详表 verscan/b1.7.3.md §9（javap 全量实锤，件 SHA1 43db9b49… 纯独立件 stamp 自证）。
-     * SAVE_WORLD：fd.a(Lyb;)V public 包装（IProgressUpdate ru→yb 断代；本体 a(ZLyb)V
-     * null 守卫=0629/a1.2.0/b1.2_02 配方四连用；a(Z)Z=TickUpdates 禁钩同字母预避）。
-     * LOAD_WORLD：Minecraft.a(fd,String,gs) public 0x0001——2026-11-19 维度跟随移植批
-     * （判决 B 同 b1.8.1 e3375b7）由 2 参委托壳改挂 3 参实体：javap 实锤 2 参壳
-     * aconst_null 委托 3 参+传送门 m() 两处直调 3 参=三径全汇超集；注入位=EXIT
-     * （单一尾 RETURN @366，形制同 120）。
-     * RUN_TICK：Minecraft.k()V **public**（⚠️ 字母断代 i→k——b1.2_02=i()V 惯例破裂，
-     * 详表 §7 run() 调用点 invokespecial k()V 实锤；五项全中按实访问位）。
-     * HUD_RENDER：uq.a(FZII)V public EXIT（钩形与 a1.1.2_01..b1.2_02 全同构）。
-     * onHud 反射链字母本版未钉（theWorld=f/thePlayer=h/ingameGUI=v/gameSettings=z=kv）
-     * →HUD_HOOK_DISABLED 优雅降级=钩已触发证据（同族判决）。
-     * 省略：WORLD_CTOR（fd(File,String) 已消失——构造器族=fd(wt,String,J)/
-     * (wt,String,xa,J)/(fd,xa)，dir 面走 cmd=，0618/0629 先例）、
-     * LOAD_CHUNK/GEN_HEIGHT/GIANT_CTOR（同族判决，nt 构造健在）。
+     * [L-65 六刀，账本 §72] b1.7.3 钩组 TARGETS_173（四钩）硬编码退役=运行时
+     * JSON b1.7.3.json hooks 四件承接（b1.7/b1.7_01/b1.7.2 同形制派生件各载）；
+     * 详表 verscan/b1.7.3.md §9 取证原文见 JSON provenance。
      */
-    public static final Target[] TARGETS_173 = {
-        new Target("fd", "a", "(Lyb;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Lfd;Ljava/lang/String;Lgs;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("uq", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
 
     /**
      * b1.8.1 钩组（Beta 1.8.1，9 代表版线线尾件——旁证直转批）。
@@ -533,7 +511,7 @@ public final class HookTargets {
     private static final Map<String, Target[]> GROUPS = new HashMap<String, Target[]>();
 
     static {
-        GROUPS.put("b1.7.3", TARGETS_173);
+        // [L-65 六刀，账本 §72] b1.7.3 组硬编码退役=JSON hooks 四件承接（groupFor fromTable 路）。
         GROUPS.put("b1.8.1", TARGETS_181);
         GROUPS.put("b1.9-pre2", TARGETS_19pre2);
         GROUPS.put("b1.9-pre3-1402", TARGETS_19pre3);
@@ -563,16 +541,12 @@ public final class HookTargets {
         GROUPS.put("b1.6.4", TARGETS_16);
         GROUPS.put("b1.6.5", TARGETS_16);
         GROUPS.put("b1.6.6", TARGETS_16);
-        // 全覆盖批产 b1.7 带批（L-13 2026-11-28）：三版钩四项 class/method/
-        // desc/access 六元组与 b1.7.3 全等（SlotVerify v2.1 hooks 腿三版全绿），
-        // 复用 TARGETS_173 锚数组（同 TARGETS_16 家族先例）。
-        GROUPS.put("b1.7", TARGETS_173);
-        GROUPS.put("b1.7_01", TARGETS_173);
-        GROUPS.put("b1.7.2", TARGETS_173);
+        // [L-65 六刀，账本 §72] 全覆盖批产 b1.7 带批（L-13）三版组随 TARGETS_173
+        // 退役=各件 JSON hooks 承接（六元组全等判决见各件 provenance）。
         // 全覆盖批产 b1.8 带批（L-14 2026-11-28）：b1.8/b1.8-pre2 钩四项
         // class/method/desc/access 六元组与 b1.8.1 全等（SlotVerify v2.1 hooks
         // 腿两版全绿+「117 类 dump 116/117 字节级全同」旁证），复用 TARGETS_181
-        // 锚数组（同 TARGETS_173 家族先例）。pre1 两件=独立映射带未入组。
+        // 锚数组（同 b1.7 带家族先例，L-65 六刀起该先例=JSON 承接）。pre1 两件=独立映射带未入组。
         GROUPS.put("b1.8", TARGETS_181);
         GROUPS.put("b1.8-pre2", TARGETS_181);
         // b1.8-pre1 取证批（L-16 2026-11-28）：独立映射带新组（ru/nx/abi 三字母
