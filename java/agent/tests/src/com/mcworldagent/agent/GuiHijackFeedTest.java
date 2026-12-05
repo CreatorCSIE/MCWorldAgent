@@ -349,16 +349,19 @@ public final class GuiHijackFeedTest {
         scr.d = 480;
         scr.e = new ArrayList<Object>();
         scr.initGuiFake();
+        scr.b(); // 真身 o.b() 覆盖腿：[5] 文本="Save file..."（L-56 常灰态断言依赖）
         GuiHijack.onScreenTick(scr);
         ok(sw.toString().contains("GUI_FEED save=true"), "save feed");
         List<?> btns = scr.e;
         r b4 = (r) btns.get(4);
         ok("- empty -".equals(b4.a) && b4.c, "save empty slot enabled (create semantics)");
-        // [L-55 用户 bug 报"0325 save file... 再次不可见"] save 屏 [5] 压隐腿弃用
-        // =统一可见+改文 "(off)"（判别成功窗旧腿整钮消失=0313 截图 UX 不一致）。
+        // [L-56 用户判决常灰态] save 屏 [5]=enabled=false（标题屏 Play tutorial
+        // level 同款 Notch 惯用法腿），可见=setLevels 每帧 [5].d=true 背书，
+        // 原生文本不动（灰态本身=弃用语义，造字 "(off)" 废）。
         r b5s = (r) btns.get(5);
-        ok(b5s.d, "save btn5 stays visible (压隐弃用)");
-        ok("Save file... (off)".equals(b5s.a), "save btn5 '(off)' text marker");
+        ok(b5s.d, "save btn5 stays visible (setLevels 背书)");
+        ok(!b5s.c, "save btn5 常灰态 enabled=false");
+        ok("Save file...".equals(b5s.a), "save btn5 native text untouched");
 
         // save 冲突槽（World2 foreign）→ 拒写+改题预警，屏留开（无新 SUBMIT）
         int submits0 = countSubmits(sw);

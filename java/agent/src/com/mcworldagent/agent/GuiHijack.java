@@ -74,6 +74,7 @@ public final class GuiHijack {
         Field btnIdF;           // c.r.b
         Field btnTextF;         // c.r.a
         Field btnVisibleF;      // c.r.d
+        Field btnEnabledF;      // [L-56] c.r.c=常灰腿目标（三约束钉中 visible 后=另一 boolean）
         Field loadingScreenF;   // Minecraft.p (client.a)
         Method lsrTitle;        // client.a.a(String)V displayProgressMessage
         Method lsrLine;         // client.a.b(String)V displayLoadingString
@@ -207,15 +208,22 @@ public final class GuiHijack {
         }
         // button[5] 处置（L-48f 三级稳健 + [L-48j] Delete World 改挂）：
         // REPLACE onAction 已让 FileDialog/EDT 腿死亡=零危害。save 屏维持弃用
-        // [L-55 用户 bug 报"0325 save file... 再次不可见"=压隐腿弃用] 统一
-        // **可见+改文 "(off)"** 形制——旧压隐腿（btnVisibleF FALSE）在判别成功窗
-        // （0325 活体）=整钮消失，与 0313 活体截图 "(off)" UX 不一致=用户拒；
-        // 可见性零额外码=c.o.setLevels 每帧自带 get(5).d=true 背书（§42⑨ 实锤）。
-        // load 屏 [5]=**Delete World 入口**（用户判决
-        // §41=0327 语义+零新对象）——文本随三击状态机：idle "Delete World" →
-        // 选靶 "pick a slot" → CONFIRM "WorldN? again!"。
+        // [L-56 用户判决改常灰态] 旧两代形制皆废：压隐腿（d=false）=0325 活体
+        // 整钮消失（L-55 bug 报）、"(off)" 改文=造字非 era 惯用法。**终形制=
+        // enabled=false 常灰态**——用户实证参照=标题屏 "Play tutorial level"
+        // （Notch 原生惯用法 initGui `get(2).enabled=false`，0325 c.r 绘制体
+        // 同腿：钮面纹理行 46+0*20、文本 0xA0A000，活体可读）。原生文本不动；
+        // 可见性=c.o.setLevels 每帧 get(5).d=true 背书零额外码；点击=原生命中测
+        // 试 if(!c) return false + REPLACE 吞 id=5 双闸。UNDISCRIMINABLE 退化窗
+        // （enabled 不可解）维持 "(off)" 改文腿。load 屏 [5]=**Delete World
+        // 入口**（用户判决 §41=0327 语义+零新对象）——文本随三击状态机：
+        // idle "Delete World" → 选靶 "pick a slot" → CONFIRM "WorldN? again!"。
         if (isSave) {
-            s.btnTextF.set(btnAt(btns, SLOTS), "Save file... (off)");
+            if (s.btnEnabledF != null) {
+                s.btnEnabledF.set(btnAt(btns, SLOTS), Boolean.FALSE);
+            } else {
+                s.btnTextF.set(btnAt(btns, SLOTS), "Save file... (off)");
+            }
         } else {
             // [L-48k 0327 确认屏移植，用户判决] 选靶后进**确认态**（非再点同槽）：
             // 屏题 "Are you sure you want to delete WorldN?" + [5]=Yes! Delete +
@@ -883,6 +891,9 @@ public final class GuiHijack {
         for (Field f : bools) {
             if (!f.getBoolean(slot0) && f.getBoolean(cancel) && !f.getBoolean(btn5)) {
                 s.btnVisibleF = f;
+                // [L-56 常灰腿] bools 恰二元（上方响亮门）——visible 钉中后
+                // 另一 boolean=enabled（c.r 形制 c/d 双布尔，无第三布尔可混）。
+                s.btnEnabledF = bools.get(0) == f ? bools.get(1) : bools.get(0);
                 break;
             }
         }
