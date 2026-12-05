@@ -1,6 +1,7 @@
 package com.mcworldagent.agent;
 
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplSave;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -340,7 +341,7 @@ public final class CommandChannel {
             boolean dirty = optionalBoolArg(a, "dirty", false);
             long t0 = System.nanoTime();
             try {
-                return WorldOps.saveExport(world, dirty);
+                return ReimplSave.saveExport(world, dirty);
             } finally {
                 MCAHooks.log("SAVEEXPORT_MS id=" + c.id + " dirty=" + dirty + " ms="
                         + ((System.nanoTime() - t0) / 1000000L));
@@ -352,7 +353,7 @@ public final class CommandChannel {
             String dir = stringArg(a, "dir");
             long t0 = System.nanoTime();
             try {
-                return WorldOps.saveImport(world, new File(dir));
+                return ReimplSave.saveImport(world, new File(dir));
             } finally {
                 MCAHooks.log("SAVEIMPORT_MS id=" + c.id + " dir=" + dir + " ms="
                         + ((System.nanoTime() - t0) / 1000000L));

@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplSave;
 import com.mcworldagent.storage.SaveAssemble;
 
 /**
@@ -471,7 +472,7 @@ public final class GuiHijack {
             // resolve 内赋值，saveExport 静默跳键）——首用自触发（resolved 幂等短路）。
             WorldOps.resolve(world.getClass());
             progress(s, mc, "Saving level", "Writing..");
-            String json = WorldOps.saveExport(world, false);
+            String json = ReimplSave.saveExport(world, false);
             // [L-48e bugfix 活体实锤 GUI_SAVE_ERROR IAE:"size"] MiniJson=信封协议
             // 解析器（4KB 上限+拒数组）装不下 saveExport detail（数百 KB+chunks
             // 数组）——CLI 线同款=SaveAssemble.parse（object/array/string/整数/bool
@@ -508,7 +509,7 @@ public final class GuiHijack {
             WorldOps.resolve(world.getClass()); // 同 doSave：time 回灌 Field 依赖
             progress(s, mc, "Loading level", foreign ? "Reading chunks (foreign!)"
                     : "Reading chunks");
-            WorldOps.saveImport(world, dir);
+            ReimplSave.saveImport(world, dir);
             MCAHooks.guiLoadedDir = dir; // [L-48k-bugfix] 当前界=此目录（删槽保护锚）
             MCAHooks.log("GUI_LOAD_OK dir=" + dir.getAbsolutePath()
                     + (foreign ? " foreign-origin warned" : "")

@@ -3,23 +3,19 @@ package com.mcworldagent.agent;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplContainers;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplExplosion;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplSave;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplSpawn;
 import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.lang.reflect.Proxy;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
 
 /**
  * 命令操作面的反射执行体（案卷 agent-command-channel §6）。
@@ -211,17 +207,17 @@ public final class WorldOps {
     private static volatile Method saveWorld;
     private static volatile Method worldInfoM; // b1.7.3：fd.x()Lei（time/seed/spawn 承载体取用器）
     private static volatile Field randSeed; // 仅缓存 setAccessible 结果
-    private static volatile Field worldTime;
-    private static volatile Field spawnX;
-    private static volatile Field spawnY;
-    private static volatile Field spawnZ;
+    public static volatile Field worldTime;
+    public static volatile Field spawnX;
+    public static volatile Field spawnY;
+    public static volatile Field spawnZ;
     private static volatile Field player;      // World.c（类型=Entity 基类，活体玩家）
     private static volatile Field playerList;  // 档位三回退：World.playerEntities（a1.1.2_01.k）
     private static volatile Class<?> entityClass; // Entity 基类（playerF 型或 entityClassG 装载）
-    private static volatile Method setPosRot;  // Entity.b(DDDFF)V
-    private static volatile Field ePosX, ePosY, ePosZ;
-    private static volatile Field eMotX, eMotY, eMotZ;
-    private static volatile Field eYaw, ePitch;
+    public static volatile Method setPosRot;  // Entity.b(DDDFF)V
+    public static volatile Field ePosX, ePosY, ePosZ;
+    public static volatile Field eMotX, eMotY, eMotZ;
+    public static volatile Field eYaw, ePitch;
     private static volatile Field eHealth; // 惰性：EntityLiving 子类字段，按实例类解析
     // entitylist [h=] Living 门控探针（b1.9-pre2 转正批；活体批2 重写为 mobClasses 链）：
     // healthF=a 在 pre2 撞三陷阱——TNT(abg).a=fuse public int 误报、EntityPlayerSP(sd).a=mn
@@ -252,7 +248,7 @@ public final class WorldOps {
     private static final Map<String, Method[]> TE_METHODS = new HashMap<String, Method[]>();
     // [L-48k] saveExport 实体腿反查表（账本 §50）：类 FQCN→0413 存档 id 串
     // （MOB_CLASSES 反查+id 表；mob/monster=抽象 kind 不入表——实例类恒为叶）。
-    private static final Map<String, String> ENTITY_ID_BY_CLASS = new HashMap<String, String>();
+    public static final Map<String, String> ENTITY_ID_BY_CLASS = new HashMap<String, String>();
     static {
         Map<String, String> ids = new HashMap<String, String>();
         ids.put("pig", "Pig");
@@ -306,46 +302,6 @@ public final class WorldOps {
     private static volatile Field foodLevelField, foodSatField;
     // D13 游戏模式面惰性缓存（WorldInfo.gameType private int）
     private static volatile Field gameTypeField;
-    // [L-46] B 档外挂 save 面（era 六件，账本 §39）：setBlock 单刀记脏 chunk 坐标
-    // （pack=x<<32|z&0xffffffffL，key=x>>4/z>>4）；仅游戏线程读写（op 全在 tick 边界），
-    // TreeSet=导出序确定性。saveFace=反射面惰性缓存（provider/Chunk/NibbleArray 字母）。
-    private static final Set<Long> DIRTY_CHUNKS = new TreeSet<Long>();
-    // [L-48a] 脏件保留腿（账本 §22⑤ 高危点收口）：LOSG 环数组 slot=x&31|(z&31)<<5
-    // 覆盖=旧件脱钩永失。Proxy miss 路径在委托前抓"即将被覆盖槽位"的旧件——
-    // 脏且未缓存者五数组引用接管入 RETAINED（旧件脱钩后无人再引用，零拷贝零新钩；
-    // 未改件不抓=驱逐无损，靠 48b 噪声种子腿再生）。saveExport 枚举=环∪cache∪RETAINED。
-    // TreeMap=导出序确定（pack 升序）。仅游戏线程访问（ProviderHandler 与 op 同线程）。
-    private static final Map<Long, Retained> RETAINED = new TreeMap<Long, Retained>();
-
-    /** [L-48a] 被驱逐脏件的数组快照（引用接管，非拷贝）。 */
-    static final class Retained {
-        int x, z;
-        byte[] blocks, data, sky, light, height; // data/sky/light=nibble 展开 byte[16384]
-    }
-
-    private static volatile SaveFace saveFace;
-    // [L-47] saveimport 会话（§22⑤ LOAD 腿兑现，0313+ 五件）：provider 换 Proxy 后
-    // 原 provider（LOSG）与注入缓存的唯一账。仅游戏线程访问（op drain+provider 调用同线程）。
-    private static volatile ImportSession importSession;
-
-    static final class ImportSession {
-        Object delegate;          // 原 provider（LOSG 实例，Proxy 的下游）
-        Object proxy;             // 装在 World.providerF 上的 Proxy(ICPI)
-        final Map<Long, Object> cache = new HashMap<Long, Object>(); // pack(x,z)→Chunk
-    }
-
-    private static final class SaveFace {
-        Field provider;     // World 字段
-        Field chunkArray;   // provider Chunk[]（0313+）
-        Field chunkMap;     // provider Map（0227）
-        Field blocks;       // Chunk byte[32768]
-        Field data, sky, blockLight;   // Chunk NibbleArray 字段（0227 null）
-        Field height;       // Chunk heightMap byte[256]（0227 null）
-        Field nibble;       // NibbleArray 内 byte[]（0227 null）
-        Field posX, posZ;   // 0313+=Chunk 坐标字段；0227=Map 键字段（按 key 实例解析）
-        Method isAt;        // Chunk isAtLocation (II)Z（0227 null）
-        boolean mapMode;    // true=0227（Map<ChunkPosition,Chunk>）
-    }
     /** A2 档位一：resolve 逐槽跳 null 后，缓存判据不能再用单槽非空（用完成标志）。 */
     private static volatile boolean resolved;
 
@@ -357,10 +313,7 @@ public final class WorldOps {
             return;
         }
         cachedBlockList = null; // 跨代激活防缓存污染（守卫的 Block[] 属当前代 JVM）
-        saveFace = null;        // [L-46] 同上：save-export 反射面属当前代
-        DIRTY_CHUNKS.clear();   // [L-46] 脏集随世界会话走（换世界=新账）
-        RETAINED.clear();      // [L-48a] 保留账同上（跨代数组引用必须脱手）
-        importSession = null;   // [L-47] Proxy 会话随世界走（新世界=原生 provider）
+        ReimplSave.onWorldSwitch();
         try {
             if (M_SET_BLOCK != null) {
                 setBlock = wc.getMethod(M_SET_BLOCK, int.class, int.class, int.class, int.class);
@@ -512,7 +465,7 @@ public final class WorldOps {
     }
 
     /** 档位一守卫（spec §3）：表槽 null=该版本面无此能力→响亮 UnsupportedOp 带槽名。 */
-    private static void require(String slot, Object pinned) throws UnsupportedOp {
+    public static void require(String slot, Object pinned) throws UnsupportedOp {
         if (pinned == null) {
             throw new UnsupportedOp("slot " + slot + " not pinned for " + T.versionId);
         }
@@ -563,7 +516,7 @@ public final class WorldOps {
 
     /** setPosRot 调用适配（档位二）：5 参版透传 yaw/pitch；3 参版（0618 a(DDD)V）
      *  直写面不含旋转——调用方已先直写字段，yaw/pitch 未动=等价（spec §3）。 */
-    private static void invokeSetPosRot(Object target, double x, double y, double z,
+    public static void invokeSetPosRot(Object target, double x, double y, double z,
                                         float yaw, float pitch) throws Exception {
         if (setPosRot.getParameterTypes().length == 5) {
             setPosRot.invoke(target, Double.valueOf(x), Double.valueOf(y), Double.valueOf(z),
@@ -585,7 +538,7 @@ public final class WorldOps {
     // 既有带零行为变化（getType 分支走原路：long 带=getLong/setLong，
     // int 带=getInt/setInt）。
 
-    private static long getLongV(Field f, Object o) throws Exception {
+    public static long getLongV(Field f, Object o) throws Exception {
         Class<?> t = f.getType();
         if (t == Long.TYPE) {
             return f.getLong(o);
@@ -609,7 +562,7 @@ public final class WorldOps {
         f.setInt(o, (int) v);
     }
 
-    private static int getIntV(Field f, Object o) throws Exception {
+    public static int getIntV(Field f, Object o) throws Exception {
         Class<?> t = f.getType();
         if (t == Float.TYPE) {
             return (int) f.getFloat(o);
@@ -630,7 +583,7 @@ public final class WorldOps {
      *  float/double 混代（0227 代 float、0327+ 代 double）——getType 分支，
      *  与 getLongV/getIntV 同形；其余类型走 getDouble（非 float/double=异常，
      *  由调用方 try-catch 静默跳过）。 */
-    private static double getDoubleV(Field f, Object o) throws Exception {
+    public static double getDoubleV(Field f, Object o) throws Exception {
         Class<?> t = f.getType();
         if (t == Float.TYPE) {
             return f.getFloat(o);
@@ -689,12 +642,7 @@ public final class WorldOps {
             return "unavailable(no providerF)";
         }
         try {
-            SaveFace f = saveFace(world);
-            Object prov = f.provider.get(world);
-            ImportSession is = importSession;
-            if (is != null && prov == is.proxy) {
-                prov = is.delegate;
-            }
+            Object prov = ReimplSave.providerFor(world);
             NoiseSeed.Captured ns = NoiseSeed.capture(prov);
             if (ns.seeds.length == 0) {
                 return "unavailable(no streams)";
@@ -948,7 +896,7 @@ public final class WorldOps {
      *  health 声明类必须同时是 mob 祖先：改走 livingClass 探针（mobClasses 类名链）
      *  取声明类字段；探针 miss（无 mob 表版本）回退玩家链就近 int 扫描
      *  （0327..181 现行为——其玩家链无 int 撞车，两径同形）。 */
-    private static Field healthField(Object world, Object p) throws UnsupportedOp {
+    public static Field healthField(Object world, Object p) throws UnsupportedOp {
         Field h = eHealth;
         if (h == null) {
             Class<?> living = livingClass(world);
@@ -993,7 +941,7 @@ public final class WorldOps {
      *  miss 续下一候选（static 排除：lh.a=private static int 非实体面）。
      *  全 miss=null → 调用方回退旧玩家链启发式（0327..181 现行为零变化）。
      *  命中即缓存（同 JVM 表恒定）。 */
-    private static Class<?> livingClass(Object world) {
+    public static Class<?> livingClass(Object world) {
         Class<?> c = livingClassCache;
         if (c != null) {
             return c;
@@ -1402,7 +1350,7 @@ public final class WorldOps {
      * 复活构造（同 spawn 配方）→Pos/Motion/Rotation/Health 回填→入双轨。
      * 未知 id/形制不符件=跳过计数（调用方回显账）。仅游戏线程。
      */
-    private static int eraReadbackEntities(Object world, java.util.List<?> ents) {
+    public static int eraReadbackEntities(Object world, java.util.List<?> ents) {
         int n = 0;
         for (Object o : ents) {
             if (!(o instanceof Map)) {
@@ -1962,7 +1910,7 @@ public final class WorldOps {
     // [L-48k] NBT List→定长数值数组双容腿（saveimport Data.Player 读侧，判决①：
     // 自家写=Double/Float 元素，手制件 Float/Double 混形亦读；形制不符=null=视同无键）。
 
-    private static double[] numTriple(Object o) {
+    public static double[] numTriple(Object o) {
         if (!(o instanceof java.util.List) || ((java.util.List<?>) o).size() != 3) {
             return null;
         }
@@ -1978,7 +1926,7 @@ public final class WorldOps {
         return out;
     }
 
-    private static float[] numPair(Object o) {
+    public static float[] numPair(Object o) {
         if (!(o instanceof java.util.List) || ((java.util.List<?>) o).size() != 2) {
             return null;
         }
@@ -3063,8 +3011,7 @@ public final class WorldOps {
             if (r != null) {
                 boolean ok = r.booleanValue();
                 if (ok) {
-                    DIRTY_CHUNKS.add(Long.valueOf(((long) (x >>> 4) << 32)
-                            | (z >>> 4 & 0xFFFFFFFFL)));
+                    ReimplSave.markDirty(x, z);
                 }
                 return ok;
             }
@@ -3078,7 +3025,7 @@ public final class WorldOps {
             // getChunkFromChunkCoords(i1 >>> 4) 诸点实锤），负半区游戏真 chunk=
             // floor(x)>>>4=2^28+n——有符号 >>4 记 -1 与 chunk 件 packChunk 域错位，
             // 负半区脏账全 miss（本轮活测 entities dropped 根因之一）。
-            DIRTY_CHUNKS.add(Long.valueOf(((long) (x >>> 4) << 32) | (z >>> 4 & 0xFFFFFFFFL)));
+            ReimplSave.markDirty(x, z);
         }
         return ok;
     }
@@ -3149,1032 +3096,6 @@ public final class WorldOps {
             }
             saveWorld.invoke(world, (Object) null);
         }
-    }
-
-    /**
-     * [L-46] 外挂 save 导出（op=saveexport，era 六件专用，账本 §39 钉表）：
-     * 枚举 provider 容器（0313+=Chunk[1024] 环数组 slot=x&31|(z&31)<<5；0227=
-     * Map<ChunkPosition,Chunk>）→逐 chunk slot↔坐标+isAtLocation 双校验→
-     * 五数组（0227 仅 blocks）RLE 出 JSON detail。agent 零碰盘——落盘=storage 侧
-     * SaveAssemble 离线组装 0327 格式（§38 写侧模板）。
-     * dirtyOnly=true 只导脏集；否则全 loaded+dirtyMissing 交叉账。[L-48a] 起脏件被
-     * 环数组驱逐不再永失——Proxy miss 路径先抓入 RETAINED 并随枚举导出，
-     * dirtyMissing 只剩"保留腿装闸前的历史驱逐"（纪律"改完即存勿攒批"仍适用）。
-     * 编码与 ChunkExport 读侧逐键同形：blocks/data/skyLight/blockLight RLE
-     * `val:count|`（nibble 偶低奇高展开）、heightMap=无符号 byte 数组——
-     * 往返对榫腿（StorageTest 组装→ChunkExport 读回）。
-     */
-    public static String saveExport(Object world, boolean dirtyOnly) throws Exception {
-        require("providerF", T.providerF);
-        require("chunkBlocksF", T.chunkBlocksF);
-        SaveFace f = saveFace(world);
-        Object prov = f.provider.get(world);
-        // [L-47] saveimport 装闸后 provider=Proxy：环数组账在 delegate（LOSG）上读，
-        // 注入缓存件在环数组段后补集枚举（自读自写对账腿）。
-        ImportSession is = importSession;
-        boolean proxyActive = is != null && prov == is.proxy;
-        if (proxyActive) {
-            prov = is.delegate;
-        }
-        StringBuilder sb = new StringBuilder(65536);
-        sb.append("{\"versionId\":\"").append(T.versionId).append('"');
-        if (worldTime != null) {
-            sb.append(",\"time\":").append(getLongV(worldTime, world));
-        }
-        if (spawnX != null && spawnY != null && spawnZ != null) {
-            sb.append(",\"spawnX\":").append(getIntV(spawnX, world))
-                    .append(",\"spawnY\":").append(getIntV(spawnY, world))
-                    .append(",\"spawnZ\":").append(getIntV(spawnZ, world));
-        }
-        // [L-48g] 玩家坐标腿（存盘不保位 bug：load 后只回灌 spawn，玩家回不到
-        // 上次位置）。tp 面未钉（worldPlayer UnsupportedOp）/玩家未就绪（null/
-        // 空表 Rejected）/字段未解析（ePos* null）=静默跳过三键（旧 export 形制
-        // 兼容）；非有限值=跳过——JSON 不产 NaN/Infinity。
-        try {
-            Object p = worldPlayer(world);
-            if (p != null && ePosX != null && ePosY != null && ePosZ != null) {
-                double px = getDoubleV(ePosX, p);
-                double py = getDoubleV(ePosY, p);
-                double pz = getDoubleV(ePosZ, p);
-                if (Double.isFinite(px) && Double.isFinite(py) && Double.isFinite(pz)) {
-                    sb.append(",\"playerX\":").append(px)
-                            .append(",\"playerY\":").append(py)
-                            .append(",\"playerZ\":").append(pz);
-                }
-                // [L-48k] 玩家姿态/生命捕获腿（账本 §50，Data.Player 覆盖值源）：
-                // 静默跳过纪律同 playerX——字段未解析=无键（SaveAssemble 回退
-                // spawn 合成=旧行为）；非有限值=跳过（JSON 不产 NaN/Infinity）。
-                if (eMotX != null && eMotY != null && eMotZ != null) {
-                    double mx = getDoubleV(eMotX, p);
-                    double my = getDoubleV(eMotY, p);
-                    double mz = getDoubleV(eMotZ, p);
-                    if (Double.isFinite(mx) && Double.isFinite(my) && Double.isFinite(mz)) {
-                        sb.append(",\"playerMotX\":").append(mx)
-                                .append(",\"playerMotY\":").append(my)
-                                .append(",\"playerMotZ\":").append(mz);
-                    }
-                }
-                if (eYaw != null && ePitch != null) {
-                    float yaw = eYaw.getFloat(p);
-                    float pitch = ePitch.getFloat(p);
-                    if (Float.isFinite(yaw) && Float.isFinite(pitch)) {
-                        sb.append(",\"playerYaw\":").append(yaw)
-                                .append(",\"playerPitch\":").append(pitch);
-                    }
-                }
-                try {
-                    sb.append(",\"playerHealth\":").append(healthField(world, p).getInt(p));
-                } catch (Exception ignored) {
-                    // health 面不可达=无键（读侧回退 Health=20 合成值）
-                }
-            }
-        } catch (Exception ignore) {
-            // 玩家面不可用=旧行为（无键）
-        }
-        // [L-48k] 实体捕获腿（账本 §50，用户判决②）：0316+ M_ENTITY_LIST 已钉才有
-        // entities 键；0227/0313 天然未钉=无键→SaveAssemble 只写空 Entities 占位。
-        // per-instance 解析纪律同 entitylist（假类缓存坑）；跳过 worldPlayer 实例
-        // （玩家走 Data.Player 腿）；未知类/字段不可达/非有限值=跳过计数。
-        StringBuilder entSb = new StringBuilder();
-        int entSkipped = 0;
-        if (M_ENTITY_LIST != null || ReimplCore.active()) {
-            try {
-                List<?> es;
-                if (M_ENTITY_LIST != null) {
-                    Method elm = entityListM;
-                    if (elm == null) {
-                        elm = world.getClass().getMethod(M_ENTITY_LIST);
-                        entityListM = elm;
-                    }
-                    es = (List<?>) elm.invoke(world);
-                } else {
-                    // [E2] era 值腿（账本 §52）：0227/0313 无游戏实体列表——
-                    // agent 双轨权威表即活体表（判决②键位本批接值）。
-                    es = ReimplCore.list(world);
-                }
-                Object pl = null;
-                try {
-                    pl = worldPlayer(world);
-                } catch (Exception ignore) {
-                }
-                Class<?> living = livingClass(world);
-                for (Object e : es) {
-                    if (e == pl) {
-                        continue;
-                    }
-                    Class<?> ec = e.getClass();
-                    String id = ENTITY_ID_BY_CLASS.get(ec.getName());
-                    if (id == null) {
-                        entSkipped++;
-                        continue;
-                    }
-                    try {
-                        double ex = ec.getField(E_POS_X).getDouble(e);
-                        double ey = ec.getField(E_POS_Y).getDouble(e);
-                        double ez = ec.getField(E_POS_Z).getDouble(e);
-                        double emx = ec.getField(E_MOT_X).getDouble(e);
-                        double emy = ec.getField(E_MOT_Y).getDouble(e);
-                        double emz = ec.getField(E_MOT_Z).getDouble(e);
-                        float eyaw = ec.getField(E_YAW).getFloat(e);
-                        float epitch = ec.getField(E_PITCH).getFloat(e);
-                        if (!(Double.isFinite(ex) && Double.isFinite(ey) && Double.isFinite(ez)
-                                && Double.isFinite(emx) && Double.isFinite(emy) && Double.isFinite(emz))) {
-                            entSkipped++;
-                            continue;
-                        }
-                        if (entSb.length() > 0) {
-                            entSb.append(',');
-                        }
-                        entSb.append("{\"kind\":\"").append(id)
-                                .append("\",\"x\":").append(ex)
-                                .append(",\"y\":").append(ey)
-                                .append(",\"z\":").append(ez)
-                                .append(",\"mx\":").append(emx)
-                                .append(",\"my\":").append(emy)
-                                .append(",\"mz\":").append(emz)
-                                .append(",\"yaw\":").append(eyaw)
-                                .append(",\"pitch\":").append(epitch);
-                        if (living != null && living.isInstance(e)) {
-                            try {
-                                entSb.append(",\"health\":")
-                                        .append(healthField(world, e).getInt(e));
-                            } catch (Exception ignored) {
-                                // health 面 miss=省略键（读侧按非 living 形制）
-                            }
-                        }
-                        entSb.append('}');
-                    } catch (Exception ignore) {
-                        entSkipped++;
-                    }
-                }
-            } catch (Exception ignore) {
-                entSb.setLength(0); // 实体面调用失败=无键（旧 export 形制兼容）
-                entSkipped = 0;
-            }
-        }
-        Set<Long> emitted = new HashSet<Long>();
-        int conflicts = 0;
-        int retained = 0; // [L-48a] 本批导出中来自 RETAINED 的件数
-        sb.append(",\"chunks\":[");
-        boolean first = true;
-        if (f.mapMode) {
-            Map<?, ?> m = (Map<?, ?>) f.chunkMap.get(prov);
-            for (Map.Entry<?, ?> e : m.entrySet()) {
-                Object key = e.getKey();
-                if (f.blocks == null) { // 键/块类首件惰性解析（零硬编码类名）
-                    f.blocks = declaredField(e.getValue().getClass(), T.chunkBlocksF);
-                    f.posX = declaredField(key.getClass(), T.chunkPosXF);
-                    f.posZ = declaredField(key.getClass(), T.chunkPosZF);
-                }
-                int x = f.posX.getInt(key);
-                int z = f.posZ.getInt(key);
-                long pk = packChunk(x, z);
-                if (dirtyOnly && !DIRTY_CHUNKS.contains(pk)) {
-                    continue;
-                }
-                if (!first) {
-                    sb.append(',');
-                }
-                first = false;
-                sb.append("{\"x\":").append(x).append(",\"z\":").append(z);
-                appendRleBytes(sb, "blocks", (byte[]) f.blocks.get(e.getValue()));
-                sb.append('}');
-                emitted.add(pk);
-            }
-        } else {
-            // [L-47] Proxy 装闸时游戏真值=缓存优先（注入件覆盖环上旧件；环件被
-            // provider 路遮蔽不再可达），环数组只补缓存外坐标。
-            Object[] arr = (Object[]) f.chunkArray.get(prov);
-            for (int slot = 0; slot < arr.length; slot++) {
-                Object c = arr[slot];
-                if (c == null) {
-                    continue;
-                }
-                int x = f.posX.getInt(c);
-                int z = f.posZ.getInt(c);
-                long pkRing = packChunk(x, z);
-                if (proxyActive && is.cache.containsKey(Long.valueOf(pkRing))) {
-                    continue; // 缓存件为准，环上同坐标=被遮蔽旧件
-                }
-                if ((((x & 31) | ((z & 31) << 5)) != slot)
-                        || !((Boolean) f.isAt.invoke(c, Integer.valueOf(x), Integer.valueOf(z)))
-                                .booleanValue()) {
-                    conflicts++; // 槽位冲突/错位件=环数组覆盖现场，跳过不入账
-                    continue;
-                }
-                long pk = packChunk(x, z);
-                if (dirtyOnly && !DIRTY_CHUNKS.contains(pk)) {
-                    continue;
-                }
-                if (!first) {
-                    sb.append(',');
-                }
-                first = false;
-                sb.append("{\"x\":").append(x).append(",\"z\":").append(z);
-                appendRleBytes(sb, "blocks", (byte[]) f.blocks.get(c));
-                if (f.nibble != null) {
-                    appendRleNibble(sb, "data", (byte[]) f.nibble.get(f.data.get(c)));
-                    appendRleNibble(sb, "skyLight", (byte[]) f.nibble.get(f.sky.get(c)));
-                    appendRleNibble(sb, "blockLight", (byte[]) f.nibble.get(f.blockLight.get(c)));
-                }
-                if (f.height != null) {
-                    appendByteArray(sb, "heightMap", (byte[]) f.height.get(c));
-                }
-                sb.append('}');
-                emitted.add(pk);
-            }
-            // [L-47] Proxy 注入缓存补集（环外/被覆盖件——自读自写闭环账）
-            if (proxyActive) {
-                for (Map.Entry<Long, Object> e : is.cache.entrySet()) {
-                    long pk = e.getKey().longValue();
-                    if (emitted.contains(Long.valueOf(pk))) {
-                        continue;
-                    }
-                    Object c = e.getValue();
-                    if (dirtyOnly && !DIRTY_CHUNKS.contains(Long.valueOf(pk))) {
-                        continue;
-                    }
-                    int x = f.posX.getInt(c);
-                    int z = f.posZ.getInt(c);
-                    if (!first) {
-                        sb.append(',');
-                    }
-                    first = false;
-                    sb.append("{\"x\":").append(x).append(",\"z\":").append(z);
-                    appendRleBytes(sb, "blocks", (byte[]) f.blocks.get(c));
-                    if (f.nibble != null) {
-                        appendRleNibble(sb, "data", (byte[]) f.nibble.get(f.data.get(c)));
-                        appendRleNibble(sb, "skyLight", (byte[]) f.nibble.get(f.sky.get(c)));
-                        appendRleNibble(sb, "blockLight", (byte[]) f.nibble.get(f.blockLight.get(c)));
-                    }
-                    if (f.height != null) {
-                        appendByteArray(sb, "heightMap", (byte[]) f.height.get(c));
-                    }
-                    sb.append('}');
-                    emitted.add(Long.valueOf(pk));
-                }
-            }
-            // [L-48a] 驱逐保留补集：miss 路径抓下的脏件（已脱环，数组引用接管）。
-            // RETAINED 成员按构造皆脏，dirtyOnly 过滤天然通过，不再入 dirtyMissing。
-            for (Map.Entry<Long, Retained> e : RETAINED.entrySet()) {
-                long pk = e.getKey().longValue();
-                if (emitted.contains(Long.valueOf(pk))) {
-                    continue;
-                }
-                Retained r = e.getValue();
-                if (!first) {
-                    sb.append(',');
-                }
-                first = false;
-                sb.append("{\"x\":").append(r.x).append(",\"z\":").append(r.z);
-                appendRleBytes(sb, "blocks", r.blocks);
-                if (r.data != null) {
-                    appendRleNibble(sb, "data", r.data);
-                    appendRleNibble(sb, "skyLight", r.sky);
-                    appendRleNibble(sb, "blockLight", r.light);
-                }
-                if (r.height != null) {
-                    appendByteArray(sb, "heightMap", r.height);
-                }
-                sb.append('}');
-                emitted.add(Long.valueOf(pk));
-                retained++;
-            }
-        }
-        sb.append(']');
-        sb.append(",\"loaded\":").append(emitted.size());
-        if (conflicts > 0) {
-            sb.append(",\"slotConflicts\":").append(conflicts);
-        }
-        if (retained > 0) {
-            sb.append(",\"retained\":").append(retained);
-        }
-        // [L-48b] 噪声种子腿：Perlin 构造流 2²² 枚举还原（账本 §39⑩）。
-        // capture 对象=裸 LOSG（proxyActive 时 prov 已解回 delegate）；
-        // 0227 mapMode=噪声腿未取证另批（与 saveimport 0227 腿同纪律），跳过不炸账。
-        if (!f.mapMode) {
-            NoiseSeed.Captured ns = NoiseSeed.capture(prov);
-            sb.append(",\"streams\":[");
-            for (int i = 0; i < ns.seeds.length; i++) {
-                if (i > 0) {
-                    sb.append(',');
-                }
-                sb.append(ns.seeds[i]);
-            }
-            sb.append(']').append(",\"streamOrigin\":\"").append(ns.origin).append('"');
-        }
-        // [L-48k] 实体捕获段（SaveAssemble 按 floor>>>4 游戏约定分桶进 chunk Entities；
-        // entitiesSkipped=未知类/字段不可达计数账）
-        if (entSb.length() > 0) {
-            sb.append(",\"entities\":[").append(entSb).append(']');
-        }
-        if (entSkipped > 0) {
-            sb.append(",\"entitiesSkipped\":").append(entSkipped);
-        }
-        // [E1] 容器 TE 捕获段（账本 §52）：0227/0313 agent 登记表→export.tiles
-        // →SaveAssemble 分桶进 chunk TileEntities(0415 形)。无件=省键。
-        if (ReimplContainers.active()) {
-            try {
-                String tiles = ReimplContainers.exportTiles(world);
-                if (tiles.length() > 0) {
-                    sb.append(",\"tiles\":[").append(tiles).append(']');
-                }
-            } catch (Exception ignore) {
-                // TE 面失败=省键（不炸 saveexport 主账）
-            }
-        }
-        sb.append(",\"dirtyMissing\":[");
-        boolean fmiss = true;
-        for (Long d : DIRTY_CHUNKS) {
-            if (!emitted.contains(d)) {
-                if (!fmiss) {
-                    sb.append(',');
-                }
-                fmiss = false;
-                sb.append(unpackX(d)).append(',').append(unpackZ(d));
-            }
-        }
-        sb.append("]}");
-        return sb.toString();
-    }
-
-    /** [L-46] save-export 反射面惰性解析（仅游戏线程；缓存=当前代，跨代防污染同
-     *  cachedBlockList 纪律——resolve 首行清 saveFace）。 */
-    private static SaveFace saveFace(Object world) throws Exception {
-        SaveFace f = saveFace;
-        if (f != null) {
-            return f;
-        }
-        f = new SaveFace();
-        f.provider = declaredField(world.getClass(), T.providerF);
-        Object prov = f.provider.get(world);
-        Class<?> pc = prov.getClass();
-        if (T.chunkArrayF != null) {
-            f.chunkArray = declaredField(pc, T.chunkArrayF);
-            Class<?> cc = f.chunkArray.getType().getComponentType();
-            f.blocks = declaredField(cc, T.chunkBlocksF);
-            if (T.chunkDataF != null) {
-                f.data = declaredField(cc, T.chunkDataF);
-                f.sky = declaredField(cc, T.chunkSkyF);
-                f.blockLight = declaredField(cc, T.chunkBlockLightF);
-                f.nibble = declaredField(f.data.getType(), T.chunkNibbleF);
-            }
-            if (T.chunkHeightF != null) {
-                f.height = declaredField(cc, T.chunkHeightF);
-            }
-            f.posX = declaredField(cc, T.chunkPosXF);
-            f.posZ = declaredField(cc, T.chunkPosZF);
-            f.isAt = cc.getDeclaredMethod(T.chunkIsAtM, int.class, int.class);
-            f.isAt.setAccessible(true);
-        } else {
-            f.mapMode = true; // 0227：Map<ChunkPosition,Chunk>，键 public a/b=x/z
-            f.chunkMap = declaredField(pc, T.chunkMapF);
-        }
-        saveFace = f;
-        return f;
-    }
-
-    private static long packChunk(int x, int z) {
-        return ((long) x << 32) | (z & 0xFFFFFFFFL);
-    }
-
-    /** [L-48a] 脏件快照（引用接管，非拷贝）入 RETAINED。仅游戏线程。 */
-    private static void retainSnapshot(SaveFace f, Object c, int x, int z) throws Exception {
-        Retained r = new Retained();
-        r.x = x;
-        r.z = z;
-        r.blocks = (byte[]) f.blocks.get(c);
-        if (f.nibble != null) {
-            r.data = (byte[]) f.nibble.get(f.data.get(c));
-            r.sky = (byte[]) f.nibble.get(f.sky.get(c));
-            r.light = (byte[]) f.nibble.get(f.blockLight.get(c));
-        }
-        if (f.height != null) {
-            r.height = (byte[]) f.height.get(c);
-        }
-        RETAINED.put(Long.valueOf(packChunk(x, z)), r);
-    }
-
-    /** [L-48a] 装闸时刻环数组全扫：已在环上、属脏集、未入 RETAINED 的件先接管理。
-     *  与 cache 重叠无害（saveExport 判序=cache 先、RETAINED 补集去重）。 */
-    private static void retainRingDirty(Object[] arr, SaveFace f) throws Exception {
-        for (int slot = 0; slot < arr.length; slot++) {
-            Object c = arr[slot];
-            if (c == null) {
-                continue;
-            }
-            int x = f.posX.getInt(c);
-            int z = f.posZ.getInt(c);
-            Long key = Long.valueOf(packChunk(x, z));
-            if (RETAINED.containsKey(key) || !DIRTY_CHUNKS.contains(key)) {
-                continue;
-            }
-            retainSnapshot(f, c, x, z);
-        }
-    }
-
-    private static int unpackX(Long p) {
-        return (int) (p.longValue() >> 32);
-    }
-
-    private static int unpackZ(Long p) {
-        return (int) p.longValue();
-    }
-
-    /**
-     * [L-47] saveimport（§22⑤ LOAD 腿兑现，era 自读自写=给无存档版本接入存档功能）：
-     * 读 0327 格式世界目录（level.dat + 散件 c.&lt;b36&gt;/&lt;b36&gt;/c.*.dat，SaveAssemble 输出
-     * 同形；命令通道 MAX_FILE=4096 装不下单件 17KB，磁盘读路线=唯一解）→
-     * Chunk public 构造器 (World,byte[],II)（§22① 六件全在位）+ NibbleArray(int) 构造器
-     * + 反射写 private byte[]（六件无 (byte[]) 构造器=0327 独有腿）→ q/u 字段换
-     * Proxy(ICPI)：b(II) 命中回缓存、miss 调原 provider 入缓存（顺带治好原版失忆=
-     * §22⑤）；a(II)Z 命中或委托；第三腿（0313 a()V／0320+ a(ICPI,II)V）纯委托——
-     * 方法按 (II)+返回型分派（接口仅 2~3 法，字母 a/b 五件恒定，零新表槽）。
-     * 回灌腿=setTime/setSpawn（L-22 类型自适应复用）。0227=CPG.h map 直塞另批
-     * （本腿 require chunkArrayF 响亮 UNSUPPORTED）；[L-48b] 噪声种子腿已兑现：
-     * level.dat Data.MCA{Origin,Mode=captured,Streams} 装闸前对裸 LOSG 重放
-     * Perlin 数组（账本 §39⑩），未落盘区块再生=旧会话逐位；RandomSeed 记账回显照旧。
-     * 覆写纪律（12-01 会话）：Proxy 缓存命中先于 LOSG 环数组=注入件天然等生成完成。
-     * 仅游戏线程（op drain 与 provider 调用同线程，缓存 HashMap 无锁）。
-     */
-    public static String saveImport(Object world, File dir) throws Exception {
-        require("providerF", T.providerF);
-        // [E2] 0227 map 直塞腿兑现（§22⑤ 设计、账本 §52）：chunkArrayF 未钉而
-        // chunkMapF 已钉=CPG.h Map<ChunkPosition,Chunk> 直塞——Chunk(CPG,byte[])、
-        // ChunkPosition(CPG,II) 全 public 实 ctor（javap 实锤），0227 无 ICPI=
-        // provider 即真对象、无 Proxy 装闸。0313+ 现腿逐字不动。
-        require("chunkArrayF|chunkMapF",
-                T.chunkArrayF != null ? T.chunkArrayF : T.chunkMapF);
-        final boolean mapMode = T.chunkArrayF == null;
-        SaveFace f = saveFace(world);
-        Object prov = f.provider.get(world);
-        ImportSession is = importSession;
-        boolean installed = !mapMode && is != null && prov == is.proxy;
-        Object delegate = installed ? is.delegate : prov;
-        // [L-48a] 装闸前先扫一遍环数组：本会话已在环上、但不在导入集内的脏件
-        // （典型=先 place 后 saveimport 的时序）此刻还没经过 miss 腿，
-        // 不补这一刀就要等驱逐才入 RETAINED，中途换世界即永失。
-        if (!installed && !mapMode) {
-            retainRingDirty((Object[]) f.chunkArray.get(delegate), f);
-        }
-        if (!installed && !mapMode) {
-            is = new ImportSession();
-            is.delegate = delegate;
-        }
-        Class<?> cc;
-        Constructor<?> chunkCtor;
-        Constructor<?> nibCtor = null;
-        if (mapMode) {
-            cc = null;
-            chunkCtor = null; // 键/块类=map 首件惰性解析（同 saveExport 纪律）
-        } else {
-            cc = f.chunkArray.getType().getComponentType();
-            chunkCtor = cc.getConstructor(world.getClass(), byte[].class,
-                    int.class, int.class); // §22① public (World,byte[],II)V 六件全同形
-            chunkCtor.setAccessible(true); // era 混淆类=包私有（public 成员≠类可访问，l47si1 实锤）
-            nibCtor = f.data.getType().getConstructor(int.class); // e.c(int)size
-            nibCtor.setAccessible(true);
-        }
-        // ---- 散件读入（递归扫 c.*.dat，坐标以 NBT xPos/zPos 为真，文件名仅导航） ----
-        int imported = 0;
-        int skipped = 0;
-        java.util.List<String> bad = new java.util.ArrayList<String>();
-        // [E2] era 读回收集（0415 键形，账本 §52）：chunk dat Entities/TileEntities
-        // 值腿（saveExport tiles 段+SaveAssemble 分桶的逆腿）。
-        // [持久化收口批] 收集门扩原生世代：0316+ 无 entityMapClassG 但有
-        // spawnEntityM——import 语义=含实体复原，dat Entities 键必须照收
-        // （旧门只认双轨=0316+ 实体永不回灌，本轮活测实锤）。
-        java.util.List<Object> eraEnts = (ReimplCore.active() || M_SPAWN_ENTITY != null)
-                ? new java.util.ArrayList<Object>() : null;
-        java.util.List<Object> eraTiles = ReimplContainers.active()
-                ? new java.util.ArrayList<Object>() : null;
-        Map<Object, Object> cpgMap = null; // map 直塞（0227）：CPG.h 真图+惰性 ctor
-        Constructor<?> posCtor = null;
-        File[] sub = dir.listFiles();
-        if (sub == null) {
-            throw new Rejected("saveimport: dir not readable: " + dir.getPath());
-        }
-        for (File d : sub) {
-            if (!d.isDirectory()) {
-                continue;
-            }
-            File[] deep = d.listFiles();
-            if (deep == null) {
-                continue;
-            }
-            for (File dd : deep) {
-                if (!dd.isDirectory()) {
-                    continue;
-                }
-                File[] files = dd.listFiles();
-                if (files == null) {
-                    continue;
-                }
-                for (File cf : files) {
-                    String nm = cf.getName();
-                    if (!nm.startsWith("c.") || !nm.endsWith(".dat")) {
-                        continue;
-                    }
-                    Map<String, Object> lvl = readChunkDat(cf);
-                    if (lvl == null) {
-                        skipped++;
-                        bad.add(nm);
-                        continue;
-                    }
-                    int x = (int) ((Number) lvl.get("xPos")).intValue();
-                    int z = (int) ((Number) lvl.get("zPos")).intValue();
-                    byte[] blocks = (byte[]) lvl.get("Blocks");
-                    if (blocks == null || blocks.length != 32768) {
-                        skipped++;
-                        bad.add(nm + " blocks");
-                        continue;
-                    }
-                    if (mapMode) {
-                        // [E2] 0227 CPG.h 直塞（§22⑤）：键/块类=map 首件运行时取，
-                        // 无 ICPI=不装 Proxy，游戏 provider 直读 map。
-                        if (eraEnts != null) {
-                            Object el = lvl.get("Entities");
-                            if (el instanceof java.util.List) {
-                                eraEnts.addAll((java.util.List<?>) el);
-                            }
-                        }
-                        if (eraTiles != null) {
-                            Object tl = lvl.get("TileEntities");
-                            if (tl instanceof java.util.List) {
-                                eraTiles.addAll((java.util.List<?>) tl);
-                            }
-                        }
-                        if (cpgMap == null) {
-                            cpgMap = (Map<Object, Object>) f.chunkMap.get(prov);
-                            if (cpgMap.isEmpty()) {
-                                throw new UnsupportedOp("saveimport 0227: empty CPG map");
-                            }
-                            Map.Entry<Object, Object> any = cpgMap.entrySet().iterator().next();
-                            Class<?> pc = prov.getClass();
-                            chunkCtor = any.getValue().getClass().getConstructor(pc, byte[].class);
-                            posCtor = any.getKey().getClass().getConstructor(pc, int.class,
-                                    int.class);
-                            chunkCtor.setAccessible(true);
-                            posCtor.setAccessible(true);
-                        }
-                        Object ch = chunkCtor.newInstance(prov, blocks);
-                        Object pos = posCtor.newInstance(prov, Integer.valueOf(x),
-                                Integer.valueOf(z));
-                        cpgMap.put(pos, ch);
-                        imported++;
-                        continue;
-                    }
-                    if (eraEnts != null) {
-                        Object el = lvl.get("Entities");
-                        if (el instanceof java.util.List) {
-                            eraEnts.addAll((java.util.List<?>) el);
-                        }
-                    }
-                    if (eraTiles != null) {
-                        Object tl = lvl.get("TileEntities");
-                        if (tl instanceof java.util.List) {
-                            eraTiles.addAll((java.util.List<?>) tl);
-                        }
-                    }
-                    Object ch = chunkCtor.newInstance(world, blocks, Integer.valueOf(x),
-                            Integer.valueOf(z));
-                    byte[] data = (byte[]) lvl.get("Data");
-                    byte[] sky = (byte[]) lvl.get("SkyLight");
-                    byte[] light = (byte[]) lvl.get("BlockLight");
-                    byte[] height = (byte[]) lvl.get("HeightMap");
-                    if (data != null && sky != null && light != null) {
-                        f.data.set(ch, nibFrom(nibCtor, f, data, nm, "Data"));
-                        f.sky.set(ch, nibFrom(nibCtor, f, sky, nm, "SkyLight"));
-                        f.blockLight.set(ch, nibFrom(nibCtor, f, light, nm, "BlockLight"));
-                    }
-                    if (height != null && height.length == 256) {
-                        f.height.set(ch, height);
-                    }
-                    is.cache.put(Long.valueOf(packChunk(x, z)), ch);
-                    imported++;
-                }
-            }
-        }
-        // ---- level.dat 回灌（Time/spawn；RandomSeed 记账回显） ----
-        long time = -1;
-        int sx = 0, sy = 0, sz = 0;
-        long seed = 0;
-        int streamsReplayed = 0;
-        // [L-48g] 玩家坐标回灌账（Data.MCA.PlayerPos=List<Double> x3，SaveAssemble 同形）
-        // [L-48k] 升级为 Data.Player 优先（0415 形，判决①）：Motion/Rotation/Health
-        // 一并回灌；无 Player 件回退 PlayerPos 旧档腿（L-48g 行为逐字保留）。
-        boolean hasPlayerPos = false;
-        double ppx = 0, ppy = 0, ppz = 0;
-        float ppYaw = 0, ppPitch = 0;
-        Integer ppHealth = null;
-        File ld = new File(dir, "level.dat");
-        if (ld.isFile()) {
-            NbtCodec.Root r = NbtCodec.readGz(readAll(ld));
-            Map<?, ?> root = (Map<?, ?>) r.value;
-            Map<?, ?> data = (Map<?, ?>) root.get("Data");
-            if (data != null) {
-                if (data.get("RandomSeed") != null) {
-                    seed = ((Number) data.get("RandomSeed")).longValue();
-                }
-                if (worldTime != null && data.get("Time") != null) {
-                    time = ((Number) data.get("Time")).longValue();
-                    setTime(world, time);
-                }
-                if (spawnX != null && data.get("SpawnX") != null) {
-                    sx = ((Number) data.get("SpawnX")).intValue();
-                    sy = ((Number) data.get("SpawnY")).intValue();
-                    sz = ((Number) data.get("SpawnZ")).intValue();
-                    setSpawn(world, sx, sy, sz);
-                }
-                // [L-48k] Data.Player 优先读腿（0415 形，判决①）：Pos/Motion/Rotation
-                // 元素 Number 双容（自家写=Double/Float，手制件 Float/Double 混形亦读）；
-                // Health→ppHealth 直写账；Player 缺/Pos 形制不符=落 MCA.PlayerPos
-                // 回退腿（L-48g 旧档行为零变化）。
-                Object plC = data.get("Player");
-                if (plC instanceof Map) {
-                    Map<?, ?> pm = (Map<?, ?>) plC;
-                    double[] pos = numTriple(pm.get("Pos"));
-                    if (pos != null) {
-                        ppx = pos[0];
-                        ppy = pos[1];
-                        ppz = pos[2];
-                        hasPlayerPos = true;
-                        float[] rot = numPair(pm.get("Rotation"));
-                        if (rot != null) {
-                            ppYaw = rot[0];
-                            ppPitch = rot[1];
-                        }
-                        Object hp = pm.get("Health");
-                        if (hp instanceof Number) {
-                            ppHealth = Integer.valueOf(((Number) hp).intValue());
-                        }
-                    }
-                }
-                // [L-48b] 噪声种子腿：MCA 扩展段重放（账本 §39⑩ 实施设计）——
-                // 装闸前对裸 LOSG 换 Perlin 数组元素，未落盘区块再生=旧会话逐位。
-                // 无 MCA 段（L-46/47 时代组装件/手工档）=静默跳过，只保记账回显。
-                Object mca = data.get("MCA");
-                if (mca instanceof Map) {
-                    Map<?, ?> mm = (Map<?, ?>) mca;
-                    // [L-48g] PlayerPos 独立读腿（SaveAssemble 同形=List<Double> x3；
-                    // 手制件 List<Long> 亦 Number 兼容）：先于噪声段读，形制不符=
-                    // 视同无键静默跳过（旧档零 PlayerPos=旧行为）。
-                    // [L-48k] 降级为回退腿：Data.Player 优先读命中=不再覆盖。
-                    Object pp = mm.get("PlayerPos");
-                    if (!hasPlayerPos && pp instanceof java.util.List
-                            && ((java.util.List<?>) pp).size() == 3) {
-                        java.util.List<?> pl = (java.util.List<?>) pp;
-                        Object ox = pl.get(0), oy = pl.get(1), oz = pl.get(2);
-                        if (ox instanceof Number && oy instanceof Number && oz instanceof Number) {
-                            ppx = ((Number) ox).doubleValue();
-                            ppy = ((Number) oy).doubleValue();
-                            ppz = ((Number) oz).doubleValue();
-                            hasPlayerPos = true;
-                        }
-                    }
-                    // 噪声段：[L-48g] 起 Streams/Mode 在位才校验重放——player-only
-                    // MCA（0227 无 streams 件）=静默跳过，不炸会话。旧件（两键恒在）
-                    // 校验行为逐字不变。
-                    Object st = mm.get("Streams");
-                    Object mode = mm.get("Mode");
-                    if (st != null || mode != null) {
-                        if (!"captured".equals(mode)) {
-                            throw new Rejected("saveimport: MCA.Mode unsupported: " + mode);
-                        }
-                        if (!(st instanceof java.util.List)) {
-                            throw new Rejected("saveimport: MCA.Streams missing/not a list");
-                        }
-                        java.util.List<?> sl = (java.util.List<?>) st;
-                        long[] seeds = new long[sl.size()];
-                        for (int i = 0; i < seeds.length; i++) {
-                            Object e = sl.get(i);
-                            if (!(e instanceof Number)) {
-                                throw new Rejected("saveimport: MCA.Streams[" + i + "] not a number");
-                            }
-                            seeds[i] = ((Number) e).longValue();
-                        }
-                        Object org = mm.get("Origin");
-                        streamsReplayed = NoiseSeed.replay(delegate, seeds,
-                                org instanceof String ? (String) org : null);
-                    }
-                }
-            }
-        }
-        // ---- Proxy 装闸（仅首次；mapMode=0227 无 ICPI 不装） ----
-        if (!installed && !mapMode) {
-            Class<?> iface = f.provider.getType();
-            if (!iface.isInterface()) {
-                iface = null;
-                for (Class<?> c : delegate.getClass().getInterfaces()) {
-                    if (hasProvideMethod(c, cc)) {
-                        iface = c;
-                        break;
-                    }
-                }
-                if (iface == null) {
-                    throw new UnsupportedOp("saveimport: ICPI interface not found on provider");
-                }
-            }
-            is.proxy = Proxy.newProxyInstance(iface.getClassLoader(),
-                    new Class<?>[]{iface}, new ProviderHandler(delegate, is.cache, cc, f));
-            f.provider.set(world, is.proxy);
-            importSession = is;
-        }
-        // [E2/E1] era 读回腿（账本 §52）：清旧登记→chunk dat Entities/TileEntities
-        // 重建入双轨/登记表。先清后建=同会话重复 saveimport 幂等。失败只记账不炸主腿。
-        int eraEntsRead = 0;
-        int eraTilesRead = 0;
-        String eraLeg = null;
-        if (eraEnts != null || eraTiles != null) {
-            try {
-                ReimplCore.onWorldSwitch();
-                ReimplContainers.onWorldSwitch();
-                if (eraEnts != null) {
-                    eraEntsRead = eraReadbackEntities(world, eraEnts);
-                }
-                if (eraTiles != null) {
-                    eraTilesRead = ReimplContainers.readbackTiles(world, eraTiles);
-                }
-                eraLeg = "ok";
-            } catch (Exception e) {
-                String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-                eraLeg = "failed " + m.replace('"', '\'').replace('\\', '/');
-            }
-        }
-        // [L-48g] 玩家坐标回灌腿：排在 spawn 回灌与 Proxy 换装主腿之后——失败
-        // 只记账进 detail，不得炸掉换装会话（旧档无 PlayerPos=hasPlayerPos false
-        // 静默跳过）。[L-48k] 旋转/生命腿接通：Data.Player 优先读带 Rotation/Health
-        // （MCA.PlayerPos 回退件=0.0F 占位同旧行为）；Health 直写 healthField
-        // （sethealth 同通路，绕过治疗钳制）。invokeSetPosRot 档位二自适配
-        // 5 参透传/3 参不含旋转。
-        String playerLeg = null;
-        if (hasPlayerPos) {
-            try {
-                Object p = worldPlayer(world);
-                if (p == null) {
-                    playerLeg = "skipped no-player";
-                } else if (setPosRot == null || ePosX == null || ePosY == null || ePosZ == null) {
-                    playerLeg = "skipped tp-face-unresolved";
-                } else {
-                    invokeSetPosRot(p, ppx, ppy, ppz, ppYaw, ppPitch);
-                    if (ppHealth != null) {
-                        try {
-                            healthField(world, p).setInt(p, ppHealth.intValue());
-                        } catch (Exception ignored) {
-                            // health 面不可达=保持现值（坐标/旋转回灌不受连坐）
-                        }
-                    }
-                    playerLeg = "ok";
-                }
-            } catch (Exception e) {
-                String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-                playerLeg = "failed " + m.replace('"', '\'').replace('\\', '/');
-            }
-        }
-        StringBuilder sb = new StringBuilder(256);
-        sb.append("{\"versionId\":\"").append(T.versionId).append('"')
-                .append(",\"imported\":").append(imported)
-                .append(",\"skipped\":").append(skipped)
-                .append(",\"cacheSize\":").append(is == null ? 0 : is.cache.size())
-                .append(",\"time\":").append(time)
-                .append(",\"spawnX\":").append(sx)
-                .append(",\"spawnY\":").append(sy)
-                .append(",\"spawnZ\":").append(sz)
-                .append(",\"randomSeed\":").append(seed)
-                .append(",\"streams\":").append(streamsReplayed)
-                .append(",\"proxy\":\"").append(mapMode ? "map" : (installed ? "already" : "installed")).append('"');
-        if (eraLeg != null) {
-            sb.append(",\"ReimplCore\":").append(eraEntsRead)
-                    .append(",\"eraTiles\":").append(eraTilesRead)
-                    .append(",\"era\":\"").append(eraLeg).append('"');
-        }
-        if (playerLeg != null) {
-            sb.append(",\"player\":\"").append(playerLeg).append('"');
-        }
-        if (!bad.isEmpty()) {
-            sb.append(",\"bad\":[");
-            for (int i = 0; i < bad.size(); i++) {
-                if (i > 0) {
-                    sb.append(',');
-                }
-                sb.append('"').append(bad.get(i)).append('"');
-            }
-            sb.append(']');
-        }
-        sb.append('}');
-        return sb.toString();
-    }
-
-    /** 散件 .dat → Level compound（结构错位/缺 Level=返回 null 响亮计数，不炸会话）。 */
-    private static Map<String, Object> readChunkDat(File cf) {
-        try {
-            NbtCodec.Root r = NbtCodec.readGz(readAll(cf));
-            Object v = r.value;
-            if (!(v instanceof Map)) {
-                return null;
-            }
-            Object lvl = ((Map<?, ?>) v).get("Level");
-            return lvl instanceof Map ? (Map<String, Object>) lvl : null;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static Object nibFrom(Constructor<?> nibCtor, SaveFace f, byte[] src,
-            String nm, String key) throws Exception {
-        if (src.length != 16384) {
-            throw new Rejected("saveimport: " + nm + " " + key + " len " + src.length + " != 16384");
-        }
-        Object nib = nibCtor.newInstance(Integer.valueOf(32768)); // e.c(int size)，内部 byte[size/2]
-        f.nibble.set(nib, src);
-        return nib;
-    }
-
-    /** 接口含 (II)→Chunk 法=ICPI 判据（provider 字段类型非接口时的回退定位）。 */
-    private static boolean hasProvideMethod(Class<?> iface, Class<?> chunkCls) {
-        for (Method m : iface.getMethods()) {
-            Class<?>[] p = m.getParameterTypes();
-            if (p.length == 2 && p[0] == int.class && p[1] == int.class && m.getReturnType() == chunkCls) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** [L-47] Proxy(ICPI) handler：b(II) 缓存优先，a(II)Z 命中或委托，余腿纯委托。
-     *  [L-48a] miss 委托前加驱逐保留腿（retainEvicted），环数组账面见 SaveFace。 */
-    private static final class ProviderHandler implements InvocationHandler {
-        private final Object delegate;
-        private final Map<Long, Object> cache;
-        private final Class<?> chunkCls;
-        private final SaveFace face; // [L-48a] 驱逐保留所需反射面（chunkArray/posX/posZ/五数组）
-
-        ProviderHandler(Object delegate, Map<Long, Object> cache, Class<?> chunkCls, SaveFace face) {
-            this.delegate = delegate;
-            this.cache = cache;
-            this.chunkCls = chunkCls;
-            this.face = face;
-        }
-
-        public Object invoke(Object proxy, Method m, Object[] args) throws Throwable {
-            Class<?>[] p = m.getParameterTypes();
-            if (p.length == 2 && p[0] == int.class && p[1] == int.class) {
-                int x = ((Integer) args[0]).intValue();
-                int z = ((Integer) args[1]).intValue();
-                Long pk = Long.valueOf(packChunk(x, z));
-                if (m.getReturnType() == chunkCls) {
-                    Object c = cache.get(pk);
-                    if (c != null) {
-                        return c;
-                    }
-                    retainEvicted(x, z); // [L-48a] 委托=LOSG 就地覆盖 slot，先抓旧脏件
-                    Object r = call(m, args);
-                    if (r != null) {
-                        cache.put(pk, r);
-                    }
-                    return r;
-                }
-                if (m.getReturnType() == boolean.class) {
-                    if (cache.containsKey(pk)) {
-                        return Boolean.TRUE;
-                    }
-                    return call(m, args);
-                }
-            }
-            return call(m, args);
-        }
-
-        /** [L-48a] 驱逐保留：委托生成/加载会覆盖 slot=(x&31)|((z&31)<<5) 的旧件。
-         *  旧件≠本次目标 且 ∈DIRTY_CHUNKS 且未缓存未保留 → 五数组引用接管入 RETAINED
-         *  （旧件脱钩后唯一持有者=本快照，零拷贝）。反射异常响亮外溢=宁可 op ERROR
-         *  不静默丢件（此腿在 op 执行期同线程，无 tick 内新异常面扩大：委托本就抛）。 */
-        private void retainEvicted(int x, int z) throws Exception {
-            SaveFace f = face;
-            if (f == null || f.chunkArray == null) {
-                return; // 0227 map 腿=另批（saveimport 已 require chunkArrayF）
-            }
-            Object[] arr = (Object[]) f.chunkArray.get(delegate);
-            int slot = (x & 31) | ((z & 31) << 5);
-            if (arr == null || slot < 0 || slot >= arr.length) {
-                return;
-            }
-            Object old = arr[slot];
-            if (old == null) {
-                return;
-            }
-            int ox = f.posX.getInt(old);
-            int oz = f.posZ.getInt(old);
-            long opk = packChunk(ox, oz);
-            Long key = Long.valueOf(opk);
-            if (opk == packChunk(x, z) || cache.containsKey(key) || RETAINED.containsKey(key)) {
-                return; // 同件重取/已缓存/已保留=无损
-            }
-            if (!DIRTY_CHUNKS.contains(key)) {
-                return; // 未改件=48b 噪声腿再生，不占内存
-            }
-            retainSnapshot(f, old, ox, oz);
-        }
-
-        /** 委托腿：era ICPI 可能包私有（l47si1 教训=public 成员≠类可访问），
-         *  按实现类解析 public 法+setAccessible 再调。 */
-        private Object call(Method m, Object[] args) throws Throwable {
-            Method dm = delegate.getClass().getMethod(m.getName(), m.getParameterTypes());
-            dm.setAccessible(true);
-            try {
-                return dm.invoke(delegate, args);
-            } catch (InvocationTargetException e) {
-                throw e.getCause();
-            }
-        }
-    }
-
-    private static byte[] readAll(File f) throws java.io.IOException {
-        java.io.InputStream in = new java.io.FileInputStream(f);
-        try {
-            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream((int) f.length());
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                bo.write(buf, 0, n);
-            }
-            return bo.toByteArray();
-        } finally {
-            in.close();
-        }
-    }
-
-    /** [L-46] byte[] → RLE `val:count|`（无符号值，ChunkExport.rle 同形）。 */
-    private static void appendRleBytes(StringBuilder sb, String key, byte[] arr) {
-        sb.append(",\"").append(key).append("\":\"");
-        int run = -1, len = 0;
-        boolean started = false;
-        for (int i = 0; i < arr.length; i++) {
-            int v = arr[i] & 0xFF;
-            if (v == run) {
-                len++;
-            } else {
-                if (len > 0) {
-                    if (started) {
-                        sb.append('|');
-                    }
-                    sb.append(run).append(':').append(len);
-                    started = true;
-                }
-                run = v;
-                len = 1;
-            }
-        }
-        if (len > 0) {
-            if (started) {
-                sb.append('|');
-            }
-            sb.append(run).append(':').append(len);
-        }
-        sb.append('"');
-    }
-
-    /** [L-46] NibbleArray 内 byte[] → 展开 RLE（idx 偶低奇高，ChunkExport.nibble 同公式）。 */
-    private static void appendRleNibble(StringBuilder sb, String key, byte[] arr) {
-        sb.append(",\"").append(key).append("\":\"");
-        int total = arr.length << 1;
-        int run = -1, len = 0;
-        boolean started = false;
-        for (int i = 0; i < total; i++) {
-            int b = arr[i >> 1] & 0xFF;
-            int v = (i & 1) == 0 ? b & 0x0F : (b >> 4) & 0x0F;
-            if (v == run) {
-                len++;
-            } else {
-                if (len > 0) {
-                    if (started) {
-                        sb.append('|');
-                    }
-                    sb.append(run).append(':').append(len);
-                    started = true;
-                }
-                run = v;
-                len = 1;
-            }
-        }
-        if (len > 0) {
-            if (started) {
-                sb.append('|');
-            }
-            sb.append(run).append(':').append(len);
-        }
-        sb.append('"');
-    }
-
-    /** [L-46] byte[] → 无符号整数数组（ChunkExport heightMap 同形）。 */
-    private static void appendByteArray(StringBuilder sb, String key, byte[] arr) {
-        sb.append(",\"").append(key).append("\":[");
-        for (int i = 0; i < arr.length; i++) {
-            if (i > 0) {
-                sb.append(',');
-            }
-            sb.append(arr[i] & 0xFF);
-        }
-        sb.append(']');
     }
 
     /** 参数校验（案卷 §7 戒律：世界边界 y∈[1,127]，x/z ±32000000）。 */
