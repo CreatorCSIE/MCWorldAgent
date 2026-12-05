@@ -103,17 +103,16 @@ public class A2TableInfdevEntityTest {
             // hooks：四钩（RUN_TICK+LOAD_WORLD+GIANT_CTOR+HUD_RENDER）；0321=五钩
             // （+SESSION_PING=L-38 模块，姊妹案卷窗口=0321 单版）；
             // [L-48c] +GUI_SCREEN+GUI_ACTION 双钩（0316 updateScreen 字母=d_ 实锤；
-            // 0325 不钉=jar 不在本地、setLevels 码形未验，挂账）
+            // [L-53] 0325 补钉=c/e 与 0321 逐字同形 javap 实锤 public final e_/protected
+            // final a(c.r)，旧"jar 不在本地/码形未验"前提推翻；session-ping 仍不钉=d 无租约腿）
             int hooks = id.equals("inf-20100321") ? 5 : 4;
-            if (!id.equals("inf-20100325")) {
-                hooks += 2;
-                eq(id + " GUI_SCREEN", "net/minecraft/client/c/e|"
-                        + (id.equals("inf-20100316") ? "d_" : "e_") + "|()V|17|1|ENTRY",
-                        t.hookSpecs.get("GUI_SCREEN"));
-                eq(id + " GUI_ACTION", "net/minecraft/client/c/e|a|"
-                        + "(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
-                        t.hookSpecs.get("GUI_ACTION"));
-            }
+            hooks += 2;
+            eq(id + " GUI_SCREEN", "net/minecraft/client/c/e|"
+                    + (id.equals("inf-20100316") ? "d_" : "e_") + "|()V|17|1|ENTRY",
+                    t.hookSpecs.get("GUI_SCREEN"));
+            eq(id + " GUI_ACTION", "net/minecraft/client/c/e|a|"
+                    + "(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
+                    t.hookSpecs.get("GUI_ACTION"));
             // [§52 修复批四·0316 苦力怕腿] 双钩：World.a()V tick ENTRY（起爆收件箱排空
             // 点=原生列循环外）+ EntityCreeper.attackEntity EXIT（引信死件收账）。
             if (id.equals("inf-20100316")) {
