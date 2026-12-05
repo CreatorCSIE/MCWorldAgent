@@ -1,6 +1,6 @@
 package com.mcworldagent.agent;
 
-import com.mcworldagent.agent.modules.earlyinfdev.EraEntities;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -524,10 +524,10 @@ public final class CommandChannel {
         }
         if ("gridstat".equals(c.op)) {
             // [§52 渲染缺口排查] 网格镜像实况（era 专用，非 era=UNSUPPORTED）
-            if (!EraEntities.active()) {
+            if (!ReimplCore.active()) {
                 return "UNSUPPORTED not-era";
             }
-            return EraEntities.gridStat(world);
+            return ReimplCore.gridStat(world);
         }
         if ("playsound".equals(c.op)) {
             int x = intArg(a, "x");

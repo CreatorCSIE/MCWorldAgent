@@ -31,12 +31,12 @@ import java.util.HashMap;
  * 线程纪律：全部只在游戏线程调用（op drain 与 onTick 同线程），无锁。
  * 反射槽 null=本面不活（active() 门），签名不符=UnsupportedOp 响亮。
  */
-public final class EraEntities {
+public final class ReimplCore {
 
-    private EraEntities() {
+    private ReimplCore() {
     }
 
-    private static final VersionTable T = VersionRegistry.current();
+    static final VersionTable T = VersionRegistry.current();
 
     /** 本面是否激活（0227/0313 钉表才有 entityMapClassG）。 */
     public static boolean active() {
@@ -73,8 +73,7 @@ public final class EraEntities {
     public static void onWorldSwitch() {
         REG.clear();
         PICKFX.clear();
-        ARROW_PENDING.clear();
-        BOOM_PENDING.clear();
+        ReimplQueues.clear();
         gridPlayer = null;
         gridPlayerIdx = -1;
     }
@@ -134,11 +133,11 @@ public final class EraEntities {
     }
 
     // ---- 惰性反射缓存（首触=首次 op/tick，全游戏线程，volatile 发布即可） ----
-    private static volatile boolean resolved;
-    private static Field worldMapF;      // World.entityMap
-    private static Field emWidthF, emDepthF, emHeightF, emGridF;
-    private static Field ePosX, ePosY, ePosZ, eIsDead, eTexture;
-    private static Field eBox, bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ, eWidth, eHeight;
+    static volatile boolean resolved;
+    static Field worldMapF;      // World.entityMap
+    static Field emWidthF, emDepthF, emHeightF, emGridF;
+    static Field ePosX, ePosY, ePosZ, eIsDead, eTexture;
+    static Field eBox, bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ, eWidth, eHeight;
     private static Field eLastX, eLastY, eLastZ; // A/B/C=lastTickPos（§52 修复批：渲染 lerp 锚）
     private static long tickCount;                 // [§52 排查] tick 腿实跑计数（gridstat 面）
     public static int tickMismatch;                    // [§52 排查] 传入 world≠capturedWorld 次数
@@ -150,29 +149,29 @@ public final class EraEntities {
     // 系 deobf 撞名）→ 实体 tick 侧同数学复刻：拾取成事不瞬死，PICKFX 记锚点+计数，
     // EXIT 注入每 tick 直写 pos 字段（绕开 a(DDD)V 居中盒腐蚀 §52 判决，渲染只消费
     // posX/Y/Z+lastTick 插值）。此前"动量吸入"系 1.8 形制误植，已撤。
-    private static final Map<Object, Object[]> PICKFX =
+    static final Map<Object, Object[]> PICKFX =
             new java.util.IdentityHashMap<Object, Object[]>();
-    private static Method eOnUpdate, eSetSize;
+    static Method eOnUpdate, eSetSize;
     private static Method emQueryM; // EntityMap.a(Entity,AABB)List（[§52 放置腿] 占用查询，箭/准星同源活腿）
     // [§52 修复批三·四缺口腿] 掉落/拾取/爆炸/苦力怕槽（两版 tiny 同形实锤，
     // 判决注释见 VersionTable 新字段区；null 槽=本面不承载逐槽跳过不连坐）。
-    private static Field worldRandFld, epInventoryFld, invMainFld, eiItemFld, eiDelayFld,
+    static Field worldRandFld, epInventoryFld, invMainFld, eiItemFld, eiDelayFld,
             creeperFuseFld, isIdFld, isCountFld, isDmgFld, isAnimFld;
-    private static Field creeperTsiFld;
-    private static Class<?> creeperCls;
-    private static Method isGetItemMth, itemLimitMth, worldSoundMth;
-    private static Field eYawFld, ePitchFld, eMotXFld, eMotYFld, eMotZFld;
-    private static Method worldParticleMth, eraSetBlockMth, blockQtyMth, blockIdMth;
-    private static Method worldSoundPosMth, worldMetaGetMth, rayTraceMth, entAttackMth;
-    private static Field blockResistFld;
-    private static Object[] blocksArr;
-    private static java.lang.reflect.Constructor<?> vecCtor;
-    private static Class<?> itemEntityCls;
-    private static java.lang.reflect.Constructor<?> eiCtor, isCtor;
+    static Field creeperTsiFld;
+    static Class<?> creeperCls;
+    static Method isGetItemMth, itemLimitMth, worldSoundMth;
+    static Field eYawFld, ePitchFld, eMotXFld, eMotYFld, eMotZFld;
+    static Method worldParticleMth, eraSetBlockMth, blockQtyMth, blockIdMth;
+    static Method worldSoundPosMth, worldMetaGetMth, rayTraceMth, entAttackMth;
+    static Field blockResistFld;
+    static Object[] blocksArr;
+    static java.lang.reflect.Constructor<?> vecCtor;
+    static Class<?> itemEntityCls;
+    static java.lang.reflect.Constructor<?> eiCtor, isCtor;
     // [§52 修复批三·0316 接入] 原生世代两腿：入世=spawnEntityInWorld、目标源=loadedEntityList。
-    private static Method spawnEntM, entListM;
+    static Method spawnEntM, entListM;
 
-    private static void resolve(Object world) throws Exception {
+    static void resolve(Object world) throws Exception {
         if (resolved) {
             return;
         }
@@ -367,7 +366,7 @@ public final class EraEntities {
         return (List<Object>[]) emGridF.get(em);
     }
 
-    private static Method placeGetBlockM; // World.getBlockId（放置腿专用槽，0227 不碰 §L-43 判决）
+    static Method placeGetBlockM; // World.getBlockId（放置腿专用槽，0227 不碰 §L-43 判决）
 
     /** [E2 贴地腿] spawn y 校正：卡块=向上找首个"实心承托+两格净空"空腔；
      *  悬空=原样（物理自落）；已贴地=原样。扫描失败=原 y（best-effort 不炸 spawn）。 */
@@ -483,7 +482,7 @@ public final class EraEntities {
 
     private static void glM(String name, Class<?>[] sig, Object[] args) throws Exception {
         Class<?> gl = Class.forName("org.lwjgl.opengl.GL11", false,
-                EraEntities.class.getClassLoader());
+                ReimplCore.class.getClassLoader());
         gl.getMethod(name, sig).invoke(null, args);
     }
 
@@ -715,7 +714,7 @@ public final class EraEntities {
     }
 
     /** InvocationTargetException 解包（反射调用把原版异常包一层，栈顶须看真身）。 */
-    private static Throwable unwrap(Throwable t) {
+    static Throwable unwrap(Throwable t) {
         return t instanceof java.lang.reflect.InvocationTargetException
                 && t.getCause() != null ? t.getCause() : t;
     }
@@ -852,24 +851,7 @@ public final class EraEntities {
         if (T.entityMapClassG == null) {
             // [§52 修复批四·0316] 原生世代=只排起爆收件箱（实体 tick/渲染=原生腿，
             // 本腿 World.a()V ENTRY 挂点=原生列循环外，spawn/摘除安全）。
-            if (!BOOM_PENDING.isEmpty()) {
-                try {
-                    resolve(world);
-                    for (Object c : BOOM_PENDING) {
-                        try {
-                            MCAHooks.log("ERA_CREEPER_BOOM_0316 " + explode(world,
-                                    (int) Math.floor(ePosX.getDouble(c)),
-                                    (int) Math.floor(ePosY.getDouble(c)),
-                                    (int) Math.floor(ePosZ.getDouble(c)), 3));
-                        } catch (Throwable t2) {
-                            MCAHooks.log("ERA_CREEPER_BOOM_FAIL " + unwrap(t2));
-                        }
-                    }
-                } catch (Throwable t3) {
-                    MCAHooks.log("ERA_BOOM_DRAIN_FAIL " + t3);
-                }
-                BOOM_PENDING.clear();
-            }
+            ReimplQueues.drainBoomNative(world);
             return;
         }
         java.util.ArrayList<Object> l = REG.get(world);
@@ -950,7 +932,7 @@ public final class EraEntities {
             if (booms != null) {
                 for (double[] b : booms) {
                     try {
-                        explode(world, (int) Math.floor(b[0]), (int) Math.floor(b[1]),
+                        ReimplExplosion.explode(world, (int) Math.floor(b[0]), (int) Math.floor(b[1]),
                                 (int) Math.floor(b[2]), 3);
                     } catch (Throwable t3) {
                         MCAHooks.log("ERA_CREEPER_BOOM_FAIL " + t3);
@@ -960,568 +942,18 @@ public final class EraEntities {
             // [§52 修复批四·箭孤儿入世腿] 骷髅/玩家弓 new EntityArrow 后从不入世界
             // （era 承重柱摘除同病，PLAYER_DROP 案判）——ctor EXIT 注入先收 pending，
             // tick 循环外统一入轨（循环内 register=苦力怕同款 CME 坑，勿直注）。
-            if (!ARROW_PENDING.isEmpty()) {
-                for (Object a : ARROW_PENDING) {
-                    try {
-                        register(world, a);
-                    } catch (Throwable t4) {
-                        MCAHooks.log("ERA_ARROW_ADD_FAIL " + unwrap(t4));
-                    }
-                }
-                ARROW_PENDING.clear();
-            }
+            ReimplQueues.drainArrows(world);
         } catch (Throwable t) {
             MCAHooks.log("ERA_ENT_TICK_ERROR " + t);
         }
     }
 
-    // [§52 修复批四] EntityArrow (World,EntityLiving) 构造 EXIT 注入收件箱（游戏线程单
-    // 线程=无需并发容器；tick 尾统一入轨）。
-    private static final java.util.ArrayList<Object> ARROW_PENDING =
-            new java.util.ArrayList<Object>();
-
-    /** Transformers.ERA_ARROW_ADD 注入体：箭孤儿件收账（下 tick 入双轨）。 */
-    public static void onArrowBorn(Object arrow) {
-        try {
-            if (MCAHooks.capturedWorld == null || !active()) {
-                return;
-            }
-            ARROW_PENDING.add(arrow);
-        } catch (Throwable t) {
-            MCAHooks.log("ERA_ARROW_ADD_FAIL " + unwrap(t));
-        }
-    }
-
-    // [§52 修复批四·0316 苦力怕腿] 原生世代起爆收件箱：0316 EntityCreeper.attackEntity
-    // 引信尽=setEntityDead 孤儿（createExplosion 0320 才有，树实锤）——EXIT 注入收死件，
-    // World.a()V tick 外排空走 0320 移植爆炸（原生列 index 循环内 spawn=同 tick 追尾+
-    // 迭代扰动，一律下 tick 头排空=苦力怕 booms 同形制）。
-    private static final java.util.ArrayList<Object> BOOM_PENDING =
-            new java.util.ArrayList<Object>();
-
-    /** Transformers.ERA_CREEPER_BOOM 注入体（0316 钉钩；era 双轨版走 tick booms 不重复）。 */
-    public static void onCreeperBoom(Object creeper) {
-        try {
-            if (MCAHooks.capturedWorld == null || active()) {
-                return; // 非本面/双轨版=不动
-            }
-            if (!resolved) {
-                resolve(MCAHooks.capturedWorld);
-            }
-            if (creeperFuseFld == null || creeperTsiFld == null) {
-                return; // 引信槽未钉=本面不承载
-            }
-            if (Boolean.TRUE.equals(eIsDead.get(creeper))
-                    && creeperTsiFld.getInt(creeper) >= creeperFuseFld.getInt(creeper)) {
-                BOOM_PENDING.add(creeper);
-            }
-        } catch (Throwable t) {
-            MCAHooks.log("ERA_CREEPER_BOOM_FAIL " + unwrap(t));
-        }
-    }
 
     // ---- [§52 修复批三] 四缺口腿：拾取 / 破坏掉落 / era 爆炸 ----
 
-    /** [§52 修复批三·拾取腿] EntityItem.a_() EXIT 注入体（Transformers.ERA_ITEM_PICKUP）：
-     *  物品自身 tick 尾做玩家盒碰撞——形制=0327+/beta 原生腿（item.boundingBox
-     *  .expand(1,1,1) ∩ player.boundingBox；坑底物品贴边可拾，修脚点距离阈值
-     *  漏拾回归=用户活报"同方块多次破坏捡不起"）。delay 已由本体首段自减。
-     *  命中→同类合并（64 上限，era ItemStack 无 maxStackSize 面=全局 64）
-     *  →空槽整件→全收=isDead（tick 摘除腿收尾）。背包满=留件不炸。 */
-    public static void onItemTick(Object e) {
-        try {
-        if (T.invF == null || T.invMainF == null || eiDelayFld == null
-                || Boolean.TRUE.equals(eIsDead.get(e))) {
-            return; // 槽缺位=本面不承载；已死=不重复收
-        }
-        // [0316 幽灵吸段] 已在吸相位：t=1,2 覆写 pos=(t/3)² 缓入（FX renderParticle
-        // 同采样点），t=3 收=死亡（原生 aa==ab 即 setEntityDead，末帧可见位=4/9）。
-        Object[] fx = PICKFX.get(e);
-        if (fx != null) {
-            int t = ((Integer) fx[3]).intValue() + 1;
-            Object pl2 = t >= 3 ? null : WorldOps.worldPlayer(MCAHooks.capturedWorld);
-            if (t >= 3 || pl2 == null) {
-                PICKFX.remove(e);
-                eIsDead.setBoolean(e, Boolean.TRUE);
-                return;
-            }
-            double k = (double) t * t / 9.0;
-            double ax = ((Double) fx[0]).doubleValue();
-            double ay = ((Double) fx[1]).doubleValue();
-            double az = ((Double) fx[2]).doubleValue();
-            ePosX.setDouble(e, Double.valueOf(ax + (ePosX.getDouble(pl2) - ax) * k));
-            ePosY.setDouble(e, Double.valueOf(
-                    ay + (ePosY.getDouble(pl2) - 0.5 - ay) * k));
-            ePosZ.setDouble(e, Double.valueOf(az + (ePosZ.getDouble(pl2) - az) * k));
-            fx[3] = Integer.valueOf(t);
-            return;
-        }
-        if (eiDelayFld.getInt(e) > 0) {
-            return;
-        }
-        Object pl = WorldOps.worldPlayer(MCAHooks.capturedWorld);
-        if (pl == null) {
-            return;
-        }
-        Object ib = eBox.get(e);
-        Object pb = eBox.get(pl);
-        if (ib == null || pb == null) {
-            return;
-        }
-        // [0316 原生派发形制] EntityPlayer.onUpdate L88：玩家盒 expand(1,0,1)∩实体盒
-        // →onCollideWithPlayer——y 不扩=坑底物品须踩进坑里才拾（原生手感）。
-        // 此前自创吸入段（0.22/tick 覆写动量）系手搓，用户活测判"不像 MC"——撤。
-        if (bMaxX.getDouble(ib) < bMinX.getDouble(pb) - 1.0
-                || bMinX.getDouble(ib) > bMaxX.getDouble(pb) + 1.0
-                || bMaxY.getDouble(ib) < bMinY.getDouble(pb)
-                || bMinY.getDouble(ib) > bMaxY.getDouble(pb)
-                || bMaxZ.getDouble(ib) < bMinZ.getDouble(pb) - 1.0
-                || bMinZ.getDouble(ib) > bMaxZ.getDouble(pb) + 1.0) {
-            return;
-        }
-        if (epInventoryFld == null) {
-            // 运行件类爬链（EntityPlayerSP→EntityPlayer 声明腿）
-            epInventoryFld = WorldOps.declaredField(pl.getClass(), T.invF);
-            invMainFld = WorldOps.declaredField(epInventoryFld.getType(), T.invMainF);
-        }
-        Object stack = eiItemFld.get(e);
-        if (stack == null) {
-            eIsDead.setBoolean(e, Boolean.TRUE);
-            return;
-        }
-        // [0316 原生入包腿] InventoryPlayer.a(ItemStack)Z 逐型制移植（0313 无此法=
-        // 时代缺件；0316 L59-127 实锤）：dmg==0 才并堆，上限=min(getItemStackLimit,64)
-        // -现量；并后余量走空槽整件；成事槽 animationsToGo=5（=era 拾取动画正主：
-        // 槽位弹跳）；背包满=留件返回 false。
-        Object[] main = (Object[]) invMainFld.get(epInventoryFld.get(pl));
-        int dmg = isDmgFld.getInt(stack);
-        int cnt = isCountFld.getInt(stack);
-        if (dmg == 0) {
-            int id = isIdFld.getInt(stack);
-            for (int i = 0; i < main.length && cnt > 0; i++) {
-                Object s = main[i];
-                if (s == null || isIdFld.getInt(s) != id) {
-                    continue;
-                }
-                int limit = ((Integer) itemLimitMth.invoke(isGetItemMth.invoke(s)))
-                        .intValue();
-                int room = limit - isCountFld.getInt(s);
-                if (room > 64 - isCountFld.getInt(s)) {
-                    room = 64 - isCountFld.getInt(s);
-                }
-                if (room <= 0) {
-                    continue;
-                }
-                int take = room < cnt ? room : cnt;
-                isCountFld.setInt(s, Integer.valueOf(isCountFld.getInt(s) + take));
-                isAnimFld.setInt(s, Integer.valueOf(5));
-                cnt -= take;
-            }
-        }
-        if (cnt > 0) {
-            for (int i = 0; i < main.length; i++) {
-                if (main[i] == null) {
-                    main[i] = stack;
-                    isAnimFld.setInt(stack, Integer.valueOf(5));
-                    cnt = 0;
-                    break;
-                }
-            }
-        }
-        if (cnt == 0) {
-            // [0316 L157] "random.pop" 0.2F，(rand-rand)*0.7+1 ×2=随机变调
-            java.util.Random rnd = (java.util.Random) worldRandFld.get(MCAHooks.capturedWorld);
-            worldSoundMth.invoke(MCAHooks.capturedWorld, e, "random.pop",
-                    Float.valueOf(0.2F),
-                    Float.valueOf(((rnd.nextFloat() - rnd.nextFloat()) * 0.7F + 1.0F) * 2.0F));
-            // 拾取成事≠瞬死：入 3-tick 幽灵吸相位（0316 EntityPickupFX 形制——
-            // 原生=粒子系再渲染已死实体；本移植=实体自持 item 续画，pos 走同数学）。
-            PICKFX.put(e, new Object[]{
-                    Double.valueOf(ePosX.getDouble(e)),
-                    Double.valueOf(ePosY.getDouble(e)),
-                    Double.valueOf(ePosZ.getDouble(e)),
-                    Integer.valueOf(0)});
-            pickupCount++;
-        }
-        } catch (Throwable t) {
-            if (pickupErr == null) {
-                pickupErr = "" + unwrap(t);
-            }
-        }
-    }
 
-    /** 破坏掉落注入体（Transformers.ReplaceMV BLOCK_DROP）：原体型制逐字复刻
-     *  （0313 树 Block L246-264：quantityDropped→rand≤1 门→idDropped→偏移 0.15..0.85
-     *  →delay=10）+ 补 era 缺的入世界腿=register 双轨。调用点 sendBlockRemoved 先删块
-     *  =出生点空腔，物理自落贴地。失败静默响亮日志（不炸挖掘链）。 */
-    public static void blockDrop(Object block, Object world, int x, int y, int z, int meta) {
-        blockDropCore(block, world, x, y, z, meta, 1.0F);
-    }
 
-    /** [0320 dropBlockAsItemWithChance 形制] chance 门=爆炸 0.3F/挖掘 1.0F。
-     *  返回=成事入世件数（explode dropped 计数源，双轨/原生两式同语义）。 */
-    private static int blockDropCore(Object block, Object world, int x, int y, int z,
-            int meta, float chance) {
-        int count = 0;
-        try {
-            resolve(world);
-            if (blockQtyMth == null || eiCtor == null) {
-                return 0; // 槽缺位=本面不承载（非 era 版本恒不触发=钩未织）
-            }
-            java.util.Random rnd = (java.util.Random) worldRandFld.get(world);
-            int n = ((Integer) blockQtyMth.invoke(block, rnd)).intValue();
-            for (int i = 0; i < n; i++) {
-                if (rnd.nextFloat() <= chance) {
-                    int id = ((Integer) blockIdMth.invoke(block, Integer.valueOf(meta), rnd))
-                            .intValue();
-                    if (id > 0) {
-                        float f10 = rnd.nextFloat() * 0.7F + 0.15F;
-                        float f11 = rnd.nextFloat() * 0.7F + 0.15F;
-                        float f12 = rnd.nextFloat() * 0.7F + 0.15F;
-                        Object stack = isCtor.newInstance(Integer.valueOf(id), Integer.valueOf(1));
-                        Object ent = eiCtor.newInstance(world,
-                                Double.valueOf(x + f10), Double.valueOf(y + f11),
-                                Double.valueOf(z + f12), stack);
-                        eiDelayFld.setInt(ent, Integer.valueOf(10));
-                        intoWorld(world, ent);
-                        count++;
-                    }
-                }
-            }
-        } catch (Throwable t) {
-            MCAHooks.log("ERA_BLOCK_DROP_FAIL " + unwrap(t));
-        }
-        return count;
-    }
 
-    /** [§52 修复批三·0316 接入] 入世分派：era=双轨 register（REG+网格镜像），
-     *  原生世代（无 EntityMap）=spawnEntityInWorld（入列即活，主循环自 tick/渲染）。 */
-    private static void intoWorld(Object world, Object e) throws Exception {
-        if (worldMapF != null) {
-            register(world, e);
-        } else {
-            spawnEntM.invoke(world, e);
-        }
-    }
 
-    /** era 爆炸（WorldOps.explode 分派，0227/0313 无 createExplosion=agent 复刻）：
-     *  [§52 修复批三·爆炸腿 v2=0320 移植] 0320 World.createExplosion(Entity,DDDF)V
-     *  全算法（树 L588-716 实锤，0313 无该方法=agent 复刻）：16³ 壳层射线采样×
-     *  方块抗性衰减（Block.resistance/5.0F，0320 公式）→ HashSet 命中位；
-     *  REG+player 伤害（(1-t)×getBlockDensity 射线密度→attackEntityFrom+击退）；
-     *  逆序逐位 "explode"中点+"smoke"点粒子（0.5/(d/p+0.1)×(rand²+0.3) 速度）+
-     *  30% 掉落（0320 dropBlockAsItemWithChance 门）+ setBlock 0。
-     *  ChunkPosition 类 0313 缺=long 打包替代；onBlockDestroyedByExplosion 缺=TNT
-     *  链爆无（era 现状）。0227 无 playSoundEffect/metadata=槽 null 门控降级。
-     *  y 门=writeYMax 光照冻结（L-42）+y≥1 保底。 */
-    public static String explode(Object world, int x, int y, int z, int size) throws Exception {
-        resolve(world);
-        if (worldParticleMth == null || eraSetBlockMth == null) {
-            throw new WorldOps.UnsupportedOp("era-explode face absent for " + T.versionId);
-        }
-        if (placeGetBlockM == null) {
-            placeGetBlockM = world.getClass().getMethod(T.placeGetBlockIdM,
-                    int.class, int.class, int.class);
-        }
-        java.util.Random rnd = (java.util.Random) worldRandFld.get(world);
-        double cx = x + 0.5;
-        double cy = y + 0.5;
-        double cz = z + 0.5;
-        float power = size < 1 ? 1.0F : (float) size;
-        int yMax = T.writeYMax == null ? Integer.MAX_VALUE : T.writeYMax.intValue();
-        // 1) 声（0320 L596；0227 无定址声=退 player 锚 playSoundAtEntity）
-        float pitch = (1.0F + (rnd.nextFloat() - rnd.nextFloat()) * 0.2F) * 0.7F;
-        if (worldSoundPosMth != null) {
-            worldSoundPosMth.invoke(world, Double.valueOf(cx), Double.valueOf(cy),
-                    Double.valueOf(cz), "random.explode", Float.valueOf(4.0F),
-                    Float.valueOf(pitch));
-        } else {
-            Object pl0 = WorldOps.worldPlayer(world);
-            if (pl0 != null && worldSoundMth != null) {
-                worldSoundMth.invoke(world, pl0, "random.explode", Float.valueOf(4.0F),
-                        Float.valueOf(pitch));
-            }
-        }
-        // 2) 射线采样（0320 L605-640：16³ 壳层 98 向，步进 0.3，抗性衰减）
-        java.util.HashSet<Long> hit = new java.util.HashSet<Long>();
-        for (int i = 0; i < 16; i++) {
-            for (int j = 0; j < 16; j++) {
-                for (int k = 0; k < 16; k++) {
-                    if (i != 0 && i != 15 && j != 0 && j != 15 && k != 0 && k != 15) {
-                        continue;
-                    }
-                    double vx = i / 15.0 * 2.0 - 1.0;
-                    double vy = j / 15.0 * 2.0 - 1.0;
-                    double vz = k / 15.0 * 2.0 - 1.0;
-                    double vn = Math.sqrt(vx * vx + vy * vy + vz * vz);
-                    vx /= vn;
-                    vy /= vn;
-                    vz /= vn;
-                    float f31 = power * (0.7F + rnd.nextFloat() * 0.6F);
-                    double sx = cx;
-                    double sy = cy;
-                    double sz = cz;
-                    while (f31 > 0.0F) {
-                        int bx = (int) sx;
-                        int by = (int) sy;
-                        int bz = (int) sz;
-                        int bid = ((Integer) placeGetBlockM.invoke(world, Integer.valueOf(bx),
-                                Integer.valueOf(by), Integer.valueOf(bz))).intValue();
-                        if (bid > 0) {
-                            float resist = 0.1F;
-                            if (blocksArr != null && bid < blocksArr.length
-                                    && blocksArr[bid] != null && blockResistFld != null) {
-                                resist = blockResistFld.getFloat(blocksArr[bid]) / 5.0F;
-                            }
-                            f31 -= (resist + 0.3F) * 0.3F;
-                        }
-                        if (f31 > 0.0F) {
-                            hit.add(Long.valueOf(packPos(bx, by, bz)));
-                        }
-                        sx += vx * 0.3;
-                        sy += vy * 0.3;
-                        sz += vz * 0.3;
-                        // [0320 L620 循环头] f31 每步无条件 -=0.225（=0.75×0.3 基础衰减，
-                        // 抗性减是叠加项）——漏移植=空气射线死循环（活测泵卡实锤）。
-                        f31 -= 0.22500001F;
-                    }
-                }
-            }
-        }
-        // 3) 实体伤害+击退（0320 L642-677：范围=2×power 盒；密度=射线透射率；
-        //    伤=(d²+d)/2×8×power+1。目标源=REG+player——0313 World 无
-        //    getCollidingEntities 腿=实体全在 agent 权威表，等价覆盖。
-        //    [0316 接入] 无 EntityMap 世代=目标源改 loadedEntityList（原生列已含
-        //    player，contains 去重防双伤）；快照复制防原生循环并发摘除 CME。）
-        double p2 = power * 2.0;
-        java.util.ArrayList<Object> targets = new java.util.ArrayList<Object>();
-        if (worldMapF != null) {
-            targets.addAll(list(world));
-        } else if (entListM != null) {
-            Object nl = entListM.invoke(world);
-            if (nl instanceof java.util.List) {
-                targets.addAll((java.util.List<?>) nl);
-            }
-        }
-        Object pl = WorldOps.worldPlayer(world);
-        if (pl != null && entAttackMth != null && !targets.contains(pl)) {
-            targets.add(pl);
-        }
-        int hurt = 0;
-        if (entAttackMth != null) {
-            for (Object e : targets) {
-                double dx = ePosX.getDouble(e) - cx;
-                double dy = ePosY.getDouble(e) - cy;
-                double dz = ePosZ.getDouble(e) - cz;
-                double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                double t = d / p2;
-                if (t > 1.0 || d < 1.0E-4) {
-                    continue;
-                }
-                double dens = blockDensity(world, cx, cy, cz, e);
-                double d65 = (1.0 - t) * dens;
-                int dmg = (int) ((d65 * d65 + d65) / 2.0 * 8.0 * power + 1.0);
-                if (dmg > 0 && Boolean.TRUE.equals(entAttackMth.invoke(e, null,
-                        Integer.valueOf(dmg)))) {
-                    hurt++;
-                }
-                eMotXFld.setDouble(e, Double.valueOf(eMotXFld.getDouble(e) + dx / d * d65));
-                eMotYFld.setDouble(e, Double.valueOf(eMotYFld.getDouble(e) + dy / d * d65));
-                eMotZFld.setDouble(e, Double.valueOf(eMotZFld.getDouble(e) + dz / d * d65));
-            }
-        }
-        // 4) 粒子+清块+30% 掉落（0320 L679-714 逆序）
-        java.util.ArrayList<Long> ordered = new java.util.ArrayList<Long>(hit);
-        int removed = 0;
-        int dropped = 0;
-        for (int i = ordered.size() - 1; i >= 0; i--) {
-            long p = ordered.get(i).longValue();
-            int bx = unpackX(p);
-            int by = unpackY(p);
-            int bz = unpackZ(p);
-            if (by < 1 || by > yMax) {
-                continue;
-            }
-            double d36 = bx + rnd.nextFloat();
-            double d38 = by + rnd.nextFloat();
-            double d82 = bz + rnd.nextFloat();
-            double ux = d36 - cx;
-            double uy = d38 - cy;
-            double uz = d82 - cz;
-            double un = Math.sqrt(ux * ux + uy * uy + uz * uz);
-            ux /= un;
-            uy /= un;
-            uz /= un;
-            double d50 = 0.5 / (un / p2 + 0.1) * (rnd.nextFloat() * rnd.nextFloat() + 0.3);
-            ux *= d50;
-            uy *= d50;
-            uz *= d50;
-            worldParticleMth.invoke(world, "explode",
-                    Double.valueOf((d36 + cx) / 2.0), Double.valueOf((d38 + cy) / 2.0),
-                    Double.valueOf((d82 + cz) / 2.0),
-                    Double.valueOf(ux), Double.valueOf(uy), Double.valueOf(uz));
-            worldParticleMth.invoke(world, "smoke",
-                    Double.valueOf(d36), Double.valueOf(d38), Double.valueOf(d82),
-                    Double.valueOf(ux), Double.valueOf(uy), Double.valueOf(uz));
-            int id = ((Integer) placeGetBlockM.invoke(world, Integer.valueOf(bx),
-                    Integer.valueOf(by), Integer.valueOf(bz))).intValue();
-            if (id > 0) {
-                int meta = worldMetaGetMth == null ? 0
-                        : ((Integer) worldMetaGetMth.invoke(world, Integer.valueOf(bx),
-                                Integer.valueOf(by), Integer.valueOf(bz))).intValue();
-                if (blocksArr != null && id < blocksArr.length && blocksArr[id] != null) {
-                    dropped += blockDropCore(blocksArr[id], world, bx, by, bz, meta, 0.3F);
-                }
-                if (Boolean.TRUE.equals(eraSetBlockMth.invoke(world, Integer.valueOf(bx),
-                        Integer.valueOf(by), Integer.valueOf(bz), Integer.valueOf(0)))) {
-                    removed++;
-                }
-            }
-        }
-        return "exploded (0320-port) at " + x + "," + y + "," + z + " power=" + power
-                + " removed=" + removed + " dropped=" + dropped + " hurt=" + hurt;
-    }
-
-    private static long packPos(int x, int y, int z) {
-        return ((long) (x + 2048) << 24) | ((long) (y + 2048) << 12) | (long) (z + 2048);
-    }
-
-    private static int unpackX(long p) {
-        return (int) (p >> 24) - 2048;
-    }
-
-    private static int unpackY(long p) {
-        return (int) (p >> 12 & 4095L) - 2048;
-    }
-
-    private static int unpackZ(long p) {
-        return (int) (p & 4095L) - 2048;
-    }
-
-    /** [0320 getBlockDensity L718-740] 实体盒网格采样→中心 rayTraceBlocks 透射率。 */
-    private static double blockDensity(Object world, double cx, double cy, double cz,
-            Object e) throws Exception {
-        if (rayTraceMth == null || vecCtor == null) {
-            return 1.0; // 无射线腿=全透射（0227 兜底）
-        }
-        Object box = eBox.get(e);
-        if (box == null) {
-            return 1.0;
-        }
-        double mnx = bMinX.getDouble(box);
-        double mny = bMinY.getDouble(box);
-        double mnz = bMinZ.getDouble(box);
-        double d3 = 1.0 / ((bMaxX.getDouble(box) - mnx) * 2.0 + 1.0);
-        double d5 = 1.0 / ((bMaxY.getDouble(box) - mny) * 2.0 + 1.0);
-        double d7 = 1.0 / ((bMaxZ.getDouble(box) - mnz) * 2.0 + 1.0);
-        int ok = 0;
-        int tot = 0;
-        Object center = vecCtor.newInstance(Double.valueOf(cx), Double.valueOf(cy),
-                Double.valueOf(cz));
-        for (float f11 = 0.0F; f11 <= 1.0F; f11 = (float) ((double) f11 + d3)) {
-            for (float f12 = 0.0F; f12 <= 1.0F; f12 = (float) ((double) f12 + d5)) {
-                for (float f13 = 0.0F; f13 <= 1.0F; f13 = (float) ((double) f13 + d7)) {
-                    Object v = vecCtor.newInstance(
-                            Double.valueOf(mnx + (bMaxX.getDouble(box) - mnx) * f11),
-                            Double.valueOf(mny + (bMaxY.getDouble(box) - mny) * f12),
-                            Double.valueOf(mnz + (bMaxZ.getDouble(box) - mnz) * f13));
-                    if (rayTraceMth.invoke(world, v, center) == null) {
-                        ok++;
-                    }
-                    tot++;
-                }
-            }
-        }
-        return tot == 0 ? 1.0 : (double) ok / (double) tot;
-    }
-
-    /** [§52 Q 丢弃腿] EntityPlayer.dropPlayerItemWithRandomChoice REPLACE 注入体：
-     *  原体型制逐字复刻（0313 树 L116-129：EntityItem@posY-0.3、delay=40、抛掷动量
-     *  =朝向三角算+世界 rand 抖；z2 随机位原版体未消费=忽略）+ 补入世界腿=register
-     *  双轨。Q 键（Minecraft L710 decrStackSize 单件）与 GuiContainer 拖出丢弃
-     *  （dropPlayerItem→本 final 法）全汇此点=单刀全覆盖。 */
-    public static void playerDrop(Object ep, Object stack, boolean z) {
-        try {
-            if (stack == null) {
-                return;
-            }
-            Object world = MCAHooks.capturedWorld;
-            if (world == null) {
-                return;
-            }
-            resolve(world);
-            if (eiCtor == null) {
-                return;
-            }
-            Object ent = eiCtor.newInstance(world,
-                    Double.valueOf(ePosX.getDouble(ep)),
-                    Double.valueOf(ePosY.getDouble(ep) - 0.3),
-                    Double.valueOf(ePosZ.getDouble(ep)), stack);
-            eiDelayFld.setInt(ent, Integer.valueOf(40));
-            java.util.Random rnd = (java.util.Random) worldRandFld.get(world);
-            double yawRad = eYawFld.getFloat(ep) * Math.PI / 180.0;
-            double pitchRad = ePitchFld.getFloat(ep) * Math.PI / 180.0;
-            double mx = -Math.sin(yawRad) * Math.cos(pitchRad) * 0.3;
-            double my = -Math.sin(pitchRad) * 0.3 + 0.1;
-            double mz = Math.cos(yawRad) * Math.cos(pitchRad) * 0.3;
-            float f3 = rnd.nextFloat() * (float) Math.PI * 2.0F;
-            float f5 = 0.02F * rnd.nextFloat();
-            mx += Math.cos(f3) * f5;
-            my += (rnd.nextFloat() - rnd.nextFloat()) * 0.1F;
-            mz += Math.sin(f3) * f5;
-            eMotXFld.setDouble(ent, Double.valueOf(mx));
-            eMotYFld.setDouble(ent, Double.valueOf(my));
-            eMotZFld.setDouble(ent, Double.valueOf(mz));
-            register(world, ent);
-        } catch (Throwable t) {
-            MCAHooks.log("ERA_PLAYER_DROP_FAIL " + unwrap(t));
-        }
-    }
-
-    // ---- spawn 面手置（账本 §52，判决=复活件构造器四指令壳，叶类体内置值全失） ----
-
-    /** kind→/mob/*.png（0227/0313 jar 资源清单实锤；giant 不覆写——0313 树
-     *  EntityGiantZombie 体空+RenderGiantZombie 无 getTexture 覆写=原生吃
-     *  EntityLiving 默认 /char.png，zombie 皮系臆造，2026-12-05 用户核对判决）。 */
-    private static final Map<String, String> TEXTURES = new HashMap<String, String>();
-    /** kind→setSize(width,height)（boundingBox 零尺寸=renderEntities 距离阈 0 不渲染，必置）。 */
-    private static final Map<String, float[]> SIZES = new HashMap<String, float[]>();
-    static {
-        TEXTURES.put("zombie", "/mob/zombie.png");
-        TEXTURES.put("skeleton", "/mob/skeleton.png");
-        TEXTURES.put("creeper", "/mob/creeper.png");
-        TEXTURES.put("spider", "/mob/spider.png");
-        TEXTURES.put("pig", "/mob/pig.png");
-        TEXTURES.put("sheep", "/mob/sheep.png");
-        SIZES.put("zombie", new float[]{0.6f, 1.8f});
-        SIZES.put("skeleton", new float[]{0.6f, 1.8f});
-        SIZES.put("creeper", new float[]{0.6f, 1.8f});
-        SIZES.put("giant", new float[]{0.6f, 1.8f});
-        SIZES.put("spider", new float[]{1.4f, 0.9f});
-        SIZES.put("pig", new float[]{0.9f, 0.9f});
-        SIZES.put("sheep", new float[]{0.9f, 1.3f});
-    }
-
-    /**
-     * 复活件 spawn 手置：texture 覆写 + setSize（tnt 构造器活=自带尺寸/纹理，跳过）。
-     * 失败响亮（槽 null/反射 miss=UNSUPPORTED，宁炸不静默错形）。
-     */
-    public static void setupResurrected(Object world, String kind, Object e) throws Exception {
-        resolve(world);
-        // [§52 修复批三·苦力怕腿] 原版 fuseDuration 声明未赋值=0 → c() 除以 (0-2)
-        // 恒负 → getColorMultiplier 每帧翻转=白闪抖动，且 timeSinceIgnited 永不相等
-        // =永不爆炸（era bug 实锤，非 tick 问题）。手置 30=恢复 swell 正向插值+
-        // 起爆 30 tick 后 setEntityDead（era 无爆炸伤害面，死亡即消失）。
-        if ("creeper".equals(kind) && creeperFuseFld != null) {
-            creeperFuseFld.setInt(e, Integer.valueOf(30));
-        }
-        float[] wh = SIZES.get(kind);
-        if (wh != null) {
-            eSetSize.invoke(e, Float.valueOf(wh[0]), Float.valueOf(wh[1]));
-            String tex = TEXTURES.get(kind);
-            if (tex != null) {
-                eTexture.set(e, tex);
-            }
-        }
-    }
 }
+

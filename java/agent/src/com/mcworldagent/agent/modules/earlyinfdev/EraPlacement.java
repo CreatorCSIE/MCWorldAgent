@@ -27,7 +27,7 @@ import java.lang.reflect.Modifier;
  * 同槽 worldSetBlockMetaM 表驱动）+ 插回 0223 形占用门（checkIfAABBIsClear1 语义：
  * preventEntitySpawning 已删，任何实体占位即拒——含 player）。
  * 失败纪律：异常=拒放响亮（宁不放不错放），首因记 ERA_PLACE_FAIL。
- * 线程：游戏线程（右键交互链），与 EraEntities 同侧，无锁。
+ * 线程：游戏线程（右键交互链），与 ReimplCore 同侧，无锁。
  */
 public final class EraPlacement {
 
@@ -41,7 +41,7 @@ public final class EraPlacement {
     private static Field ibBlockID, isStackSize, blocksListF, stepSoundF, ssVolumeF, ssPitchF;
     private static Method worldGetBlock, worldSetMeta, worldPlaySound;
     private static Method blockCanPlace, blockOnPlaced, blockCollisionBox, ssGetStep;
-    private static Method worldGetEntities;   // [L-58] 0316+ 占用腿（null=走 EraEntities.gridClear）
+    private static Method worldGetEntities;   // [L-58] 0316+ 占用腿（null=走 ReimplCore.gridClear）
     private static boolean boxStatic;
     private static int[] targetIds;
 
@@ -98,13 +98,13 @@ public final class EraPlacement {
     }
 
     /** 占用门分派：0316+ 原生 World.getEntities(null,box)（worldGetEntitiesM 钉在即走）；
-     *  0227/0313 维持 EraEntities.gridClear EntityMap 查询腿（行为零变）。 */
+     *  0227/0313 维持 ReimplCore.gridClear EntityMap 查询腿（行为零变）。 */
     private static boolean occupancyClear(Object world, Object box) throws Exception {
         if (worldGetEntities != null) {
             java.util.List<?> l = (java.util.List<?>) worldGetEntities.invoke(world, null, box);
             return l.isEmpty();
         }
-        return EraEntities.gridClear(world, box);
+        return ReimplCore.gridClear(world, box);
     }
 
     /** 注入入口（Transformers.ReplaceMV ITEM_PLACE，7 参透传，返回=原版 boolean 语义）。 */

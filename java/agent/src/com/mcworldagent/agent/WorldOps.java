@@ -1,7 +1,9 @@
 package com.mcworldagent.agent;
 
 import com.mcworldagent.agent.modules.earlyinfdev.EraContainers;
-import com.mcworldagent.agent.modules.earlyinfdev.EraEntities;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplExplosion;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplSpawn;
 import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -1234,11 +1236,11 @@ public final class WorldOps {
     public static String explode(Object world, int x, int y, int z, int size) throws Exception {
         // [§52 修复批三·爆炸腿] era（0227/0313）World 无 createExplosion（全树无
         // Explosion 类，TNT 到期只 setEntityDead）——explodeM 未钉且实体面活=走
-        // EraEntities.explode 复刻（球内清方块+"explode"粒子，EntityExplodeFX 活腿）。
+        // ReimplCore.explode 复刻（球内清方块+"explode"粒子，EntityExplodeFX 活腿）。
         // [0316 接入] 0316 树亦无 createExplosion（0320 才有）——爆炸面槽钉齐
         // （explodeActive）同路移植腿，入世/目标腿自动切原生式。
         boolean eraBoom = M_EXPLODE == null
-                && (EraEntities.active() || EraEntities.explodeActive());
+                && (ReimplCore.active() || ReimplCore.explodeActive());
         if (!eraBoom) {
             require("explodeM", M_EXPLODE); // 0618 未钉→UNSUPPORTED（spec §3）
         }
@@ -1246,7 +1248,7 @@ public final class WorldOps {
             throw new Rejected("size-out-of-range [0,10]: " + size);
         }
         if (eraBoom) {
-            return EraEntities.explode(world, x, y, z, size);
+            return ReimplExplosion.explode(world, x, y, z, size);
         }
         resolveEntity(world);
         explode.invoke(world, null,
@@ -1265,7 +1267,7 @@ public final class WorldOps {
         // [E2 工程二] era 双轨分支（账本 §52）：0227/0313 无 spawnEntityInWorld（三重死
         // 面 §25）——构造→手置→入 agent 权威表+EntityMap 网格镜像，渲染/查询腿零注入
         // 自然命中。门控=spawnEntityM 未钉且 entityMapClassG 已钉（其余版本行为零变化）。
-        boolean era = M_SPAWN_ENTITY == null && EraEntities.active();
+        boolean era = M_SPAWN_ENTITY == null && ReimplCore.active();
         if (!era) {
             require("spawnEntityM", M_SPAWN_ENTITY); // 0618 未钉→UNSUPPORTED（spec §3）
         }
@@ -1304,7 +1306,7 @@ public final class WorldOps {
                 throw new UnsupportedOp("arrow ctor (World,EntityLiving) absent");
             }
             Object ar = ac2.newInstance(world, pl);
-            EraEntities.register(world, ar);
+            ReimplCore.register(world, ar);
             return "spawned arrow from player facing (era-grid)";
         }
         Constructor<?> ctor = MOB_CTORS.get(kind);
@@ -1346,12 +1348,12 @@ public final class WorldOps {
         if (era && !tnt) {
             // [E2 贴地腿] 活测实锤：调用方给的 y 可卡在实心岩=实体埋石里——
             // 卡块时向上找空腔（tnt 起爆件按精确坐标，不贴地）。
-            y = EraEntities.snapGround(world, x, y, z);
+            y = ReimplCore.snapGround(world, x, y, z);
         }
         invokeSetPosRot(ent, x + 0.5, y, z + 0.5, 0f, 0f); // 档位二参长适配
         if (era) {
-            EraEntities.setupResurrected(world, kind, ent); // [E2] texture 覆写+setSize
-            EraEntities.register(world, ent);               // 入双轨
+            ReimplSpawn.setupResurrected(world, kind, ent); // [E2] texture 覆写+setSize
+            ReimplCore.register(world, ent);               // 入双轨
             return "spawned " + kind + " at " + x + "," + y + "," + z + " (era-grid)";
         }
         spawnEntity.invoke(world, ent);
@@ -1453,9 +1455,9 @@ public final class WorldOps {
                         // health 面 miss=省略（坐标/登记不受连坐）
                     }
                 }
-                if (EraEntities.active()) {
-                    EraEntities.setupResurrected(world, kind, ent); // 双轨 texture+setSize
-                    EraEntities.register(world, ent);               // 入双轨
+                if (ReimplCore.active()) {
+                    ReimplSpawn.setupResurrected(world, kind, ent); // 双轨 texture+setSize
+                    ReimplCore.register(world, ent);               // 入双轨
                 } else {
                     spawnEntity.invoke(world, ent); // 原生世代：入 loadedEntityList，
                     // 渲染/物理/tick 全交原版（0316+ import 回灌腿）
@@ -1478,7 +1480,7 @@ public final class WorldOps {
         // [E2 掉落物腿] era（0227/0313）无 spawnEntityInWorld=原 require 恒拒——
         // EntityItem 构造 (World,DDD,ItemStack) 两版树同形活件（a.c.c.b），
         // 入双轨=渲染(RM 注 RenderItem)/物理/拾取腿全自然。非 era 判决不变。
-        boolean eraDrop = M_SPAWN_ENTITY == null && EraEntities.active();
+        boolean eraDrop = M_SPAWN_ENTITY == null && ReimplCore.active();
         if (!eraDrop) {
             require("spawnEntityM", M_SPAWN_ENTITY); // 0618 未钉→UNSUPPORTED（spec §3）
         }
@@ -1514,10 +1516,10 @@ public final class WorldOps {
                     world.getClass(), double.class, double.class, double.class, isC);
             // [§52 修复批三] 贴地腿：era drop 此前直用命令 y=埋地不可见（活测实锤
             // EntityItem@64.125 vs 地表 67）——复用 spawn 面 snapGround 校正。
-            y = EraEntities.snapGround(world, x, y, z);
+            y = ReimplCore.snapGround(world, x, y, z);
             Object ent = itemCtor.newInstance(world,
                     Double.valueOf(x + 0.5), Double.valueOf(y), Double.valueOf(z + 0.5), stack);
-            EraEntities.register(world, ent);
+            ReimplCore.register(world, ent);
             return "dropped " + itemId + " x" + count + (damage == 0 ? "" : " dmg=" + damage)
                     + " at " + x + "," + y + "," + z + " (era-grid)";
         }
@@ -1543,7 +1545,7 @@ public final class WorldOps {
         Object ent = itemCtor.newInstance(world,
                 Double.valueOf(x + 0.5), Double.valueOf(y), Double.valueOf(z + 0.5), stack);
         if (eraDrop) {
-            EraEntities.register(world, ent);
+            ReimplCore.register(world, ent);
             return "dropped " + itemId + " x" + count + (damage == 0 ? "" : " dmg=" + damage)
                     + " at " + x + "," + y + "," + z + " (era-grid)";
         }
@@ -1805,8 +1807,8 @@ public final class WorldOps {
         // [E2] era 分支（账本 §52）：0227/0313 World 无实体列表面（M_ENTITY_LIST 未钉）
         // →agent 权威表遍历；kind=ENTITY_ID_BY_CLASS 反查（entityTypeM="o" 在 era
         // 实为 getTexture，不可用）。
-        if (M_ENTITY_LIST == null && EraEntities.active()) {
-            java.util.List<Object> es = EraEntities.list(world);
+        if (M_ENTITY_LIST == null && ReimplCore.active()) {
+            java.util.List<Object> es = ReimplCore.list(world);
             if (es.isEmpty()) {
                 return "none";
             }
@@ -3057,7 +3059,7 @@ public final class WorldOps {
             // [持久化收口批] era 旁路：0227 setBlockM 未钉但爆炸面 setBlockMeta 已钉，
             // 借该腿写块（脏账/注册校验同纪律）；旁路不可用=回落 require 响亮。
             requireRegisteredBlock(blockId);
-            Boolean r = EraEntities.opsSetBlock(world, x, y, z, blockId);
+            Boolean r = ReimplCore.opsSetBlock(world, x, y, z, blockId);
             if (r != null) {
                 boolean ok = r.booleanValue();
                 if (ok) {
@@ -3235,7 +3237,7 @@ public final class WorldOps {
         // （玩家走 Data.Player 腿）；未知类/字段不可达/非有限值=跳过计数。
         StringBuilder entSb = new StringBuilder();
         int entSkipped = 0;
-        if (M_ENTITY_LIST != null || EraEntities.active()) {
+        if (M_ENTITY_LIST != null || ReimplCore.active()) {
             try {
                 List<?> es;
                 if (M_ENTITY_LIST != null) {
@@ -3248,7 +3250,7 @@ public final class WorldOps {
                 } else {
                     // [E2] era 值腿（账本 §52）：0227/0313 无游戏实体列表——
                     // agent 双轨权威表即活体表（判决②键位本批接值）。
-                    es = EraEntities.list(world);
+                    es = ReimplCore.list(world);
                 }
                 Object pl = null;
                 try {
@@ -3642,7 +3644,7 @@ public final class WorldOps {
         // [持久化收口批] 收集门扩原生世代：0316+ 无 entityMapClassG 但有
         // spawnEntityM——import 语义=含实体复原，dat Entities 键必须照收
         // （旧门只认双轨=0316+ 实体永不回灌，本轮活测实锤）。
-        java.util.List<Object> eraEnts = (EraEntities.active() || M_SPAWN_ENTITY != null)
+        java.util.List<Object> eraEnts = (ReimplCore.active() || M_SPAWN_ENTITY != null)
                 ? new java.util.ArrayList<Object>() : null;
         java.util.List<Object> eraTiles = EraContainers.active()
                 ? new java.util.ArrayList<Object>() : null;
@@ -3885,7 +3887,7 @@ public final class WorldOps {
         String eraLeg = null;
         if (eraEnts != null || eraTiles != null) {
             try {
-                EraEntities.onWorldSwitch();
+                ReimplCore.onWorldSwitch();
                 EraContainers.onWorldSwitch();
                 if (eraEnts != null) {
                     eraEntsRead = eraReadbackEntities(world, eraEnts);
@@ -3942,7 +3944,7 @@ public final class WorldOps {
                 .append(",\"streams\":").append(streamsReplayed)
                 .append(",\"proxy\":\"").append(mapMode ? "map" : (installed ? "already" : "installed")).append('"');
         if (eraLeg != null) {
-            sb.append(",\"eraEntities\":").append(eraEntsRead)
+            sb.append(",\"ReimplCore\":").append(eraEntsRead)
                     .append(",\"eraTiles\":").append(eraTilesRead)
                     .append(",\"era\":\"").append(eraLeg).append('"');
         }

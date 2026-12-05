@@ -1,7 +1,7 @@
 package com.mcworldagent.agent;
 
 import com.mcworldagent.agent.modules.earlyinfdev.EraContainers;
-import com.mcworldagent.agent.modules.earlyinfdev.EraEntities;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
 import java.io.File;
 import java.io.PrintWriter;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -102,12 +102,12 @@ public final class MCAHooks {
      *  且仅在未暂停时被调。门控=各自 active()（非 era 恒 no-op），全游戏线程，异常自吞。 */
     public static void onEraWorldTick(Object world) {
         if (world == null || world != capturedWorld) {
-            EraEntities.tickMismatch++; // [§52 排查] 双 World/捕获错位探针
+            ReimplCore.tickMismatch++; // [§52 排查] 双 World/捕获错位探针
             return;
         }
-        if (EraEntities.active() || EraEntities.explodeActive()) {
+        if (ReimplCore.active() || ReimplCore.explodeActive()) {
             // [§52 修复批四] 0316（无 EntityMap 但钉爆炸面+苦力怕钩）=只排起爆收件箱。
-            EraEntities.tick(world);
+            ReimplCore.tick(world);
         }
         if (EraContainers.active()) {
             EraContainers.tick(world);
@@ -156,7 +156,7 @@ public final class MCAHooks {
             guiLoadedDir = null; // 新实例=非 GUI 载图态（新建/换界），删槽保护解除
             // [E1/E2] era 双轨/TE 登记随世界实例作废（账本 §52，游戏线程安全：
             // 本回调恒在 saveWorld/loadWorld 栈帧=游戏线程）。
-            EraEntities.onWorldSwitch();
+            ReimplCore.onWorldSwitch();
             EraContainers.onWorldSwitch();
             log("WORLD_SWITCHED old=@" + Integer.toHexString(System.identityHashCode(capturedWorld))
                     + " new=@" + Integer.toHexString(System.identityHashCode(world))

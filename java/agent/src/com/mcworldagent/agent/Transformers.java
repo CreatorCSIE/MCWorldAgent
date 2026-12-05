@@ -22,7 +22,10 @@ public final class Transformers implements ClassFileTransformer {
     private static final String HOOKS = "com/mcworldagent/agent/MCAHooks";
     private static final String GUIHIJACK = "com/mcworldagent/agent/GuiHijack";
     private static final String ERACONTAINERS = "com/mcworldagent/agent/modules/earlyinfdev/EraContainers";
-    private static final String ERAMENTITIES = "com/mcworldagent/agent/modules/earlyinfdev/EraEntities";
+    private static final String ERAMENTITIES = "com/mcworldagent/agent/modules/earlyinfdev/ReimplCore";
+    private static final String REIMPL_EXPLOSION = "com/mcworldagent/agent/modules/earlyinfdev/ReimplExplosion";
+    private static final String REIMPL_PICKUP = "com/mcworldagent/agent/modules/earlyinfdev/ReimplPickup";
+    private static final String REIMPL_QUEUES = "com/mcworldagent/agent/modules/earlyinfdev/ReimplQueues";
     private static final String ERAPLACEMENT = "com/mcworldagent/agent/modules/earlyinfdev/EraPlacement";
 
     @Override
@@ -239,7 +242,7 @@ public final class Transformers implements ClassFileTransformer {
                 out.visitVarInsn(Opcodes.ILOAD, 3);
                 out.visitVarInsn(Opcodes.ILOAD, 4);
                 out.visitVarInsn(Opcodes.ILOAD, 5);
-                out.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "blockDrop",
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, REIMPL_EXPLOSION, "blockDrop",
                         "(Ljava/lang/Object;Ljava/lang/Object;IIII)V", false);
                 out.visitInsn(Opcodes.RETURN);
             } else if (HookTargets.PLAYER_DROP.equals(target.hookId)) {
@@ -248,7 +251,7 @@ public final class Transformers implements ClassFileTransformer {
                 out.visitVarInsn(Opcodes.ALOAD, 0);
                 out.visitVarInsn(Opcodes.ALOAD, 1);
                 out.visitVarInsn(Opcodes.ILOAD, 2);
-                out.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "playerDrop",
+                out.visitMethodInsn(Opcodes.INVOKESTATIC, REIMPL_EXPLOSION, "playerDrop",
                         "(Ljava/lang/Object;Ljava/lang/Object;Z)V", false);
                 out.visitInsn(Opcodes.RETURN);
             } else {
@@ -355,21 +358,21 @@ public final class Transformers implements ClassFileTransformer {
                     // [§52 修复批三·拾取腿] EntityItem.a_() 尾=this 入 onItemTick
                     // （盒碰撞+入包，实体自身 tick 内=MC 原生形制）。
                     mv.visitVarInsn(Opcodes.ALOAD, 0);
-                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "onItemTick",
+                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, REIMPL_PICKUP, "onItemTick",
                             "(Ljava/lang/Object;)V", false);
                 } else if (HookTargets.ERA_ARROW_ADD.equals(target.hookId)) {
                     // [§52 修复批四·箭孤儿腿] EntityArrow(World,EntityLiving) ctor 尾
                     // =this 入 onArrowBorn（era 骷髅/玩家弓 new 箭从不入世界=孤儿件；
                     // tick 尾统一入双轨，循环内 register=苦力怕 CME 坑）。
                     mv.visitVarInsn(Opcodes.ALOAD, 0);
-                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "onArrowBorn",
+                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, REIMPL_QUEUES, "onArrowBorn",
                             "(Ljava/lang/Object;)V", false);
                 } else if (HookTargets.ERA_CREEPER_BOOM.equals(target.hookId)) {
                     // [§52 修复批四·0316 苦力怕] EntityCreeper.attackEntity 尾=this 入
                     // onCreeperBoom（引信死件收账，World.a() tick 外排空=原生列 CME 防）。
                     // 漏支=RETURN 落 else 走 onHud(creeper)→IAE→hudBroken 杀 HUD（活测实锤）。
                     mv.visitVarInsn(Opcodes.ALOAD, 0);
-                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, ERAMENTITIES, "onCreeperBoom",
+                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, REIMPL_QUEUES, "onCreeperBoom",
                             "(Ljava/lang/Object;)V", false);
                 } else {
                     mv.visitVarInsn(Opcodes.ALOAD, 0);

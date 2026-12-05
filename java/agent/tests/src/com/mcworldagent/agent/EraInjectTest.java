@@ -1,7 +1,7 @@
 package com.mcworldagent.agent;
 
 import com.mcworldagent.agent.modules.earlyinfdev.EraContainers;
-import com.mcworldagent.agent.modules.earlyinfdev.EraEntities;
+import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
@@ -108,7 +108,7 @@ public final class EraInjectTest {
         }
         // [§52 修复批三腿] renderEntities 死桩 REPLACE：client/a/b 的
         // a(La/d/a;Lclient/a/b/c;F)V 体=ALOAD0 ALOAD1 ALOAD2 FLOAD3
-        // INVOKESTATIC EraEntities.renderEra(Object,Object,Object,F)V RETURN。
+        // INVOKESTATIC ReimplCore.renderEra(Object,Object,Object,F)V RETURN。
         {
             byte[] orig = read(cl, "net.minecraft.client.a.b");
             ok(orig != null, "renderGlobal bytes present");
@@ -142,7 +142,7 @@ public final class EraInjectTest {
                             public void visitMethodInsn(int op, String owner, String m,
                                                         String d, boolean itf) {
                                 if (op == Opcodes.INVOKESTATIC
-                                        && "com/mcworldagent/agent/modules/earlyinfdev/EraEntities".equals(owner)
+                                        && "com/mcworldagent/agent/modules/earlyinfdev/ReimplCore".equals(owner)
                                         && "renderEra".equals(m)
                                         && ("(Ljava/lang/Object;Ljava/lang/Object;"
                                         + "Ljava/lang/Object;F)V").equals(d)) {
