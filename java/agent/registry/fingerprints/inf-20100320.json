@@ -66,6 +66,12 @@
                 "isIdF":  "c",
                 "isCountF":  "a",
                 "isDmgF":  "d",
+                "eiItemF":  "a",
+                "eiDelayF":  "N",
+                "invF":  "b",
+                "invMainF":  "a",
+                "invArmorF":  "b",
+                "invCurF":  "c",
                 "iinventoryClassG":  "net.minecraft.a.b",
                 "displayGuiChestM":  "a",
                 "displayGuiFurnaceM":  "a",
@@ -106,5 +112,5 @@
                   "FURNACE_ACTIVATE":  "net/minecraft/a/a/b/s|a|(Lnet/minecraft/a/a/f;IIILnet/minecraft/a/c/e/a;)Z|17|1|REPLACE",
                   "ITEM_PLACE":  "net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/f;IIII)Z|17|1|REPLACE"
               },
-    "provenance":  "L-34 entity: World=a.a.f pos g/h/i mot j/k/l healthF=W entityListM=f etM=p tex(§30); Giant no-ctor h=20; RUN_TICK f onUpdate=b_; L-37 five-leg §30; L-44 HUD f/n/w/d+hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui e_/a(r)R; L-57 容器接入(§57): 真箱 a.a.b.a.c(k[]a 27)+真炉 a.a.b.a.b(a/b/c/d)+IInventory a.b+大件 a.a+ItemStack a.b.k c/a/d，World a.a.f 有 g/a(III,TE) 腿但基类 a.a.b.a.a 空壳无 d()=无原生 tick→agent 自烧(nativeSmelt 未置)；BlockChest a.a.b.a·BlockFurnace a.a.b.s blockActivated a(W=a.a.f,III,a.c.e.a)Z→CHEST/FURNACE_ACTIVATE REPLACE；teGetM 留 null=op 走 agent 登记册; L-58 放置接入(§58): a.b.d onItemUse public final a(k,a.a.f,IIII)Z 反汇编同 0313 形零原生修复；写腿 c(IIII)Z=onItemUse 调用点实锤(setBlockM 同面，a(IIII)Z=裸腿留档)；占用腿 a(a.c.b,a.d.b)List 逐 i=f() 同表；ibBlockID at/canPlace a/collbox a/onPlaced e/aw/b/a/b 皆调用点实锤"
+    "provenance":  "L-34 entity: World=a.a.f pos g/h/i mot j/k/l healthF=W entityListM=f etM=p tex(§30); Giant no-ctor h=20; RUN_TICK f onUpdate=b_; L-37 five-leg §30; L-44 HUD f/n/w/d+hook c.l; L-46 saveexp q/j efg ch b def g ij isAt nib a; L-48c gui e_/a(r)R; L-57 容器接入(§57): 真箱 a.a.b.a.c(k[]a 27)+真炉 a.a.b.a.b(a/b/c/d)+IInventory a.b+大件 a.a+ItemStack a.b.k c/a/d，World a.a.f 有 g/a(III,TE) 腿但基类 a.a.b.a.a 空壳无 d()=无原生 tick→agent 自烧(nativeSmelt 未置)；BlockChest a.a.b.a·BlockFurnace a.a.b.s blockActivated a(W=a.a.f,III,a.c.e.a)Z→CHEST/FURNACE_ACTIVATE REPLACE；teGetM 留 null=op 走 agent 登记册; L-58 放置接入(§58): a.b.d onItemUse public final a(k,a.a.f,IIII)Z 反汇编同 0313 形零原生修复；写腿 c(IIII)Z=onItemUse 调用点实锤(setBlockM 同面，a(IIII)Z=裸腿留档)；占用腿 a(a.c.b,a.d.b)List 逐 i=f() 同表；ibBlockID at/canPlace a/collbox a/onPlaced e/aw/b/a/b 皆调用点实锤; L-62b inv/drops face: javap four-versions verbatim-identical to 0313 - a.c.e.a.b=Lnet/minecraft/a/c/e/b;(EntityHuman.b=InventoryPlayer) / InventoryPlayer a=ItemStack[] main b=armor[] c=int cur / EntityItem a.c.c.b a=Lnet/minecraft/a/b/k;(item) N=int delay"
 }

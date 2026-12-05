@@ -160,6 +160,39 @@ public final class ReimplSave {
                 } catch (Exception ignored) {
                     // health 面不可达=无键（读侧回退 Health=20 合成值）
                 }
+                // [L-62 玩家物品栏捕获腿]（账本 §62，活体"物品栏未存"）：invF/invMainF/
+                // invArmorF/invCurF 六件全钉（0316+ JSON 补钉批）。0415 Slot 约定=
+                // 主仓 0..len-1、甲 100..103。静默跳过纪律同 playerX：面不可达=省键
+                // （SaveAssemble 保持 synthPlayer 空 Inventory=旧行为零变化）。
+                if (T.invF != null && T.invMainF != null) {
+                    try {
+                        Object inv = WorldOps.declaredField(p.getClass(), T.invF).get(p);
+                        if (inv != null) {
+                            Object[] main = (Object[]) WorldOps.declaredField(
+                                    inv.getClass(), T.invMainF).get(inv);
+                            Object[] armor = T.invArmorF == null ? null
+                                    : (Object[]) WorldOps.declaredField(
+                                            inv.getClass(), T.invArmorF).get(inv);
+                            StringBuilder invSb = new StringBuilder();
+                            for (int si = 0; main != null && si < main.length; si++) {
+                                appendItemStack(invSb, main[si], si);
+                            }
+                            for (int si = 0; armor != null && si < armor.length; si++) {
+                                appendItemStack(invSb, armor[si], 100 + si);
+                            }
+                            if (invSb.length() > 0) {
+                                sb.append(",\"playerInv\":[").append(invSb).append(']');
+                            }
+                            if (T.invCurF != null) {
+                                sb.append(",\"playerInvCur\":")
+                                        .append(WorldOps.declaredField(inv.getClass(),
+                                                T.invCurF).getInt(inv));
+                            }
+                        }
+                    } catch (Exception ignored) {
+                        // inventory 面不可达=省键（读侧保持现仓）
+                    }
+                }
             }
         } catch (Exception ignore) {
             // 玩家面不可用=旧行为（无键）
@@ -198,6 +231,14 @@ public final class ReimplSave {
                     Class<?> ec = e.getClass();
                     String id = WorldOps.ENTITY_ID_BY_CLASS.get(ec.getName());
                     if (id == null) {
+                        // [L-62 掉落物捕获腿]（账本 §62，活体"掉落物未存"）：EntityItem
+                        // 不在 mob 反查表=旧腿吞进 entSkipped。六件 itemEntityG/eiItemF
+                        // 已钉（0320+ JSON 补钉）→kind=Item 件（含 item 三键），
+                        // 读回腿=WorldOps.eraReadbackEntities Item 分支。
+                        if (T.itemEntityG != null && ec.getName().equals(T.itemEntityG)
+                                && appendItemEntity(entSb, e, ec)) {
+                            continue;
+                        }
                         entSkipped++;
                         continue;
                     }
@@ -429,6 +470,96 @@ public final class ReimplSave {
         }
         sb.append("]}");
         return sb.toString();
+    }
+
+    /** [L-62] EntityItem→entities 记录（kind=Item+item 三键）。坐标/stack/itemStack
+     *  面不可达或非有限=false（调用方计 entSkipped，零半途逗号污染）。 */
+    private static boolean appendItemEntity(StringBuilder entSb, Object e, Class<?> ec) {
+        try {
+            double ex = ec.getField(T.posXF).getDouble(e);
+            double ey = ec.getField(T.posYF).getDouble(e);
+            double ez = ec.getField(T.posZF).getDouble(e);
+            double emx = ec.getField(T.motXF).getDouble(e);
+            double emy = ec.getField(T.motYF).getDouble(e);
+            double emz = ec.getField(T.motZF).getDouble(e);
+            float eyaw = ec.getField(T.yawF).getFloat(e);
+            float epitch = ec.getField(T.pitchF).getFloat(e);
+            if (!(Double.isFinite(ex) && Double.isFinite(ey) && Double.isFinite(ez)
+                    && Double.isFinite(emx) && Double.isFinite(emy) && Double.isFinite(emz))) {
+                return false;
+            }
+            Object stack = ec.getField(T.eiItemF).get(e);
+            if (stack == null) {
+                return false;
+            }
+            Class<?> sc = stack.getClass();
+            int sid = sc.getField(T.isIdF).getInt(stack);
+            int scnt = sc.getField(T.isCountF).getInt(stack);
+            int sdmg = sc.getField(T.isDmgF).getInt(stack);
+            if (entSb.length() > 0) {
+                entSb.append(',');
+            }
+            entSb.append("{\"kind\":\"Item\"")
+                    .append(",\"x\":").append(ex)
+                    .append(",\"y\":").append(ey)
+                    .append(",\"z\":").append(ez)
+                    .append(",\"mx\":").append(emx)
+                    .append(",\"my\":").append(emy)
+                    .append(",\"mz\":").append(emz)
+                    .append(",\"yaw\":").append(eyaw)
+                    .append(",\"pitch\":").append(epitch)
+                    .append(",\"item\":{\"id\":").append(sid)
+                    .append(",\"count\":").append(scnt)
+                    .append(",\"dmg\":").append(sdmg).append("}}");
+            return true;
+        } catch (Exception ignore) {
+            return false;
+        }
+    }
+
+    /** [L-62] ItemStack 构造（saveimport 物品栏回灌；配方同 WorldOps 掉落物读回腿：
+     *  public (II)V；dmg≠0=private (III)V getDeclaredConstructor+setAccessible——
+     *  0313 javap 实锤 private）。面不可达=null（调用方计跳过）。 */
+    private static Object makeItemStack(Object world, int id, int count, int dmg) {
+        try {
+            ClassLoader cl = world.getClass().getClassLoader();
+            Class<?> isC = Class.forName(T.itemStackClassG, false, cl);
+            if (dmg == 0) {
+                return isC.getConstructor(int.class, int.class).newInstance(
+                        Integer.valueOf(id), Integer.valueOf(count));
+            }
+            Constructor<?> c3 = isC.getDeclaredConstructor(
+                    int.class, int.class, int.class);
+            c3.setAccessible(true);
+            return c3.newInstance(Integer.valueOf(id), Integer.valueOf(count),
+                    Integer.valueOf(dmg));
+        } catch (Exception ignore) {
+            return null;
+        }
+    }
+
+    /** [L-62] ItemStack→playerInv 元素（null 槽=跳过；先读三键后落子=面不可达
+     *  单件跳过零逗号污染）。 */
+    private static void appendItemStack(StringBuilder invSb, Object stack, int slot) {
+        if (stack == null) {
+            return;
+        }
+        try {
+            Class<?> sc = stack.getClass();
+            int id = sc.getField(T.isIdF).getInt(stack);
+            int cnt = sc.getField(T.isCountF).getInt(stack);
+            int dmg = sc.getField(T.isDmgF).getInt(stack);
+            if (invSb.length() > 0) {
+                invSb.append(',');
+            }
+            invSb.append("{\"s\":").append(slot)
+                    .append(",\"id\":").append(id)
+                    .append(",\"count\":").append(cnt)
+                    .append(",\"dmg\":").append(dmg)
+                    .append('}');
+        } catch (Exception ignore) {
+            // 单件面不可达=跳过
+        }
     }
 
     /** [L-46] save-export 反射面惰性解析（仅游戏线程；缓存=当前代，跨代防污染同
@@ -700,6 +831,10 @@ public final class ReimplSave {
         double ppx = 0, ppy = 0, ppz = 0;
         float ppYaw = 0, ppPitch = 0;
         Integer ppHealth = null;
+        // [L-62] 物品栏读账（账本 §62，invLeg 消费）：Data.Player.Inventory 件表+
+        // SelectedItem 快捷槽。
+        java.util.List<?> ppInv = null;
+        Integer ppCur = null;
         File ld = new File(dir, "level.dat");
         if (ld.isFile()) {
             NbtCodec.Root r = NbtCodec.readGz(readAll(ld));
@@ -740,6 +875,15 @@ public final class ReimplSave {
                         Object hp = pm.get("Health");
                         if (hp instanceof Number) {
                             ppHealth = Integer.valueOf(((Number) hp).intValue());
+                        }
+                        // [L-62] 物品栏读账（0415 键形件表；形制不符=视同无键静默）
+                        Object invC = pm.get("Inventory");
+                        if (invC instanceof java.util.List) {
+                            ppInv = (java.util.List<?>) invC;
+                        }
+                        Object sel = pm.get("SelectedItem");
+                        if (sel instanceof Number) {
+                            ppCur = Integer.valueOf(((Number) sel).intValue());
                         }
                     }
                 }
@@ -864,6 +1008,85 @@ public final class ReimplSave {
                 playerLeg = "failed " + m.replace('"', '\'').replace('\\', '/');
             }
         }
+        // [L-62] 物品栏回灌腿（账本 §62，活体"物品栏未存"读侧）：Data.Player.Inventory
+        // →InventoryPlayer 主/甲数组直写（整表替换=先清旧槽防旧件残留；单件形制不符=
+        // 跳过计数）+SelectedItem→invCurF。独立于 playerLeg（无 Pos 亦照回）。
+        // 0316+ 原生世代游戏自读 Data.Player（synthPlayer 注释面），本腿同源重写=幂等。
+        String invLeg = null;
+        if (ppInv != null && T.invF != null && T.invMainF != null) {
+            try {
+                Object p = WorldOps.worldPlayer(world);
+                Object inv = p == null ? null
+                        : WorldOps.declaredField(p.getClass(), T.invF).get(p);
+                if (p == null) {
+                    invLeg = "skipped no-player";
+                } else if (inv == null) {
+                    invLeg = "skipped no-inv";
+                } else {
+                    Object[] main = (Object[]) WorldOps.declaredField(
+                            inv.getClass(), T.invMainF).get(inv);
+                    Object[] armor = T.invArmorF == null ? null
+                            : (Object[]) WorldOps.declaredField(
+                                    inv.getClass(), T.invArmorF).get(inv);
+                    if (main == null) {
+                        invLeg = "skipped no-array";
+                    } else {
+                        java.util.Arrays.fill(main, null);
+                        if (armor != null) {
+                            java.util.Arrays.fill(armor, null);
+                        }
+                        int restored = 0;
+                        int invSkipped = 0;
+                        for (Object o : ppInv) {
+                            if (!(o instanceof Map)) {
+                                invSkipped++;
+                                continue;
+                            }
+                            Map<?, ?> e = (Map<?, ?>) o;
+                            Object slot = e.get("Slot");
+                            Object iid = e.get("id");
+                            Object icnt = e.get("Count");
+                            Object idmg = e.get("Damage");
+                            if (!(slot instanceof Number) || !(iid instanceof Number)
+                                    || !(icnt instanceof Number)) {
+                                invSkipped++;
+                                continue;
+                            }
+                            int si = ((Number) slot).intValue();
+                            Object stack = makeItemStack(world,
+                                    ((Number) iid).intValue(), ((Number) icnt).intValue(),
+                                    idmg instanceof Number ? ((Number) idmg).intValue() : 0);
+                            if (stack == null) {
+                                invSkipped++;
+                                continue;
+                            }
+                            if (si >= 100 && armor != null && si - 100 < armor.length) {
+                                armor[si - 100] = stack;
+                                restored++;
+                            } else if (si >= 0 && si < main.length) {
+                                main[si] = stack;
+                                restored++;
+                            } else {
+                                invSkipped++;
+                            }
+                        }
+                        if (T.invCurF != null && ppCur != null) {
+                            try {
+                                WorldOps.declaredField(inv.getClass(), T.invCurF)
+                                        .setInt(inv, ppCur.intValue());
+                            } catch (Exception ignored) {
+                                // 快捷槽面不可达=保持现值
+                            }
+                        }
+                        invLeg = "ok " + restored + "/" + ppInv.size()
+                                + (invSkipped == 0 ? "" : " skipped=" + invSkipped);
+                    }
+                }
+            } catch (Exception e) {
+                String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                invLeg = "failed " + m.replace('"', '\'').replace('\\', '/');
+            }
+        }
         StringBuilder sb = new StringBuilder(256);
         sb.append("{\"versionId\":\"").append(T.versionId).append('"')
                 .append(",\"imported\":").append(imported)
@@ -880,6 +1103,9 @@ public final class ReimplSave {
             sb.append(",\"ReimplCore\":").append(eraEntsRead)
                     .append(",\"eraTiles\":").append(eraTilesRead)
                     .append(",\"era\":\"").append(eraLeg).append('"');
+        }
+        if (invLeg != null) {
+            sb.append(",\"inv\":\"").append(invLeg).append('"');
         }
         if (playerLeg != null) {
             sb.append(",\"player\":\"").append(playerLeg).append('"');

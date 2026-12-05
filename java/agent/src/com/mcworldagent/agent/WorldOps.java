@@ -1359,11 +1359,21 @@ public final class WorldOps {
             Map<?, ?> c = (Map<?, ?>) o;
             Object id = c.get("id");
             String kind = id instanceof String ? ID_TO_KIND.get((String) id) : null;
-            if (kind == null) {
+            // [L-62 掉落物回灌腿]（账本 §62）：id=Item 件不在 mob 反查表=旧腿永跳
+            // （活体"掉落物未存"读侧）。构造配方同 drop 腿（ItemStack (II)/(III)V+
+            // EntityItem (World,DDD,ItemStack)），era 双轨 register/原生 spawnEntity。
+            boolean itemEnt = kind == null && "Item".equals(id);
+            if (kind == null && !itemEnt) {
                 continue;
             }
             double[] pos = numTriple(c.get("Pos"));
             if (pos == null) {
+                continue;
+            }
+            if (itemEnt) {
+                if (spawnReadbackItem(world, c, pos)) {
+                    n++;
+                }
                 continue;
             }
             try {
@@ -1416,6 +1426,68 @@ public final class WorldOps {
             }
         }
         return n;
+    }
+
+    /** [L-62] 掉落物回灌构造腿（eraReadbackEntities Item 分支）：0415 Item 件
+     *  {id:Short,Count:Byte,Damage:Short}→ItemStack（public (II)V；dmg≠0 走 private
+     *  (III)V getDeclaredConstructor+setAccessible——0313 javap 实锤 private）→
+     *  EntityItem(World,DDD,ItemStack)→Motion 回填→era 双轨 register/原生世代
+     *  spawnEntityInWorld。delay 保持构造默认（=新 drop 语义）。形制/反射失败=false。 */
+    private static boolean spawnReadbackItem(Object world, Map<?, ?> c, double[] pos) {
+        try {
+            Object item = c.get("Item");
+            if (!(item instanceof Map)) {
+                return false;
+            }
+            Map<?, ?> im = (Map<?, ?>) item;
+            Object iid = im.get("id");
+            Object icnt = im.get("Count");
+            if (!(iid instanceof Number) || !(icnt instanceof Number)) {
+                return false;
+            }
+            Object idmg = im.get("Damage");
+            int dmg = idmg instanceof Number ? ((Number) idmg).intValue() : 0;
+            ClassLoader cl = world.getClass().getClassLoader();
+            Class<?> isC = Class.forName(T.itemStackClassG, false, cl);
+            Object stack;
+            if (dmg == 0) {
+                stack = isC.getConstructor(int.class, int.class).newInstance(
+                        Integer.valueOf(((Number) iid).intValue()),
+                        Integer.valueOf(((Number) icnt).intValue()));
+            } else {
+                Constructor<?> c3 = isC.getDeclaredConstructor(
+                        int.class, int.class, int.class);
+                c3.setAccessible(true);
+                stack = c3.newInstance(Integer.valueOf(((Number) iid).intValue()),
+                        Integer.valueOf(((Number) icnt).intValue()), Integer.valueOf(dmg));
+            }
+            Constructor<?> ctor = itemCtor;
+            if (ctor == null) {
+                Class<?> ic = Class.forName(T.itemEntityG, false, cl);
+                ctor = ic.getConstructor(world.getClass(), double.class,
+                        double.class, double.class, isC);
+                itemCtor = ctor;
+            }
+            Object ent = ctor.newInstance(world, Double.valueOf(pos[0]),
+                    Double.valueOf(pos[1]), Double.valueOf(pos[2]), stack);
+            double[] mot = numTriple(c.get("Motion"));
+            if (mot != null) {
+                Class<?> ec = ent.getClass();
+                ec.getField(E_MOT_X).setDouble(ent, mot[0]);
+                ec.getField(E_MOT_Y).setDouble(ent, mot[1]);
+                ec.getField(E_MOT_Z).setDouble(ent, mot[2]);
+            }
+            if (ReimplCore.active()) {
+                ReimplCore.register(world, ent); // 双轨世代（0227/0313）
+            } else if (spawnEntity != null) {
+                spawnEntity.invoke(world, ent);  // 原生世代 loadedEntityList
+            } else {
+                return false;
+            }
+            return true;
+        } catch (Exception ignore) {
+            return false;
+        }
     }
 
     /**

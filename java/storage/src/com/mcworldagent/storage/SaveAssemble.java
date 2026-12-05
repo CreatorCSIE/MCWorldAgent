@@ -368,6 +368,39 @@ public final class SaveAssemble {
             }
             player.put("Health", Short.valueOf((short) ((Number) health).intValue()));
         }
+        // [L-62] 物品栏覆盖腿（账本 §62，活体"物品栏未存"写侧）：export.playerInv
+        // [{s,id,count,dmg}]（saveExport 捕获，0415 Slot 约定=主 0..35/甲 100..103）
+        // →Inventory 0415 键形（Slot=Byte/id=Short/Count=Byte/Damage=Short，
+        // tileCompound Items 先例同型）；playerInvCur→SelectedItem(Integer)。
+        // 键在形制不符=响亮拒（同 playerMot 纪律），键缺=保持空 List（旧行为）。
+        Object inv = export.get("playerInv");
+        if (inv != null) {
+            if (!(inv instanceof List)) {
+                throw new IOException("export playerInv malformed");
+            }
+            List<Object> out = new ArrayList<Object>();
+            for (Object o : (List<?>) inv) {
+                if (!(o instanceof Map)) {
+                    throw new IOException("export playerInv element not an object: " + o);
+                }
+                @SuppressWarnings("unchecked")
+                Map<String, Object> e = (Map<String, Object>) o;
+                Map<String, Object> c = new LinkedHashMap<String, Object>();
+                c.put("Slot", Byte.valueOf((byte) (int) reqNum(e, "s")));
+                c.put("id", Short.valueOf((short) (int) reqNum(e, "id")));
+                c.put("Count", Byte.valueOf((byte) (int) reqNum(e, "count")));
+                c.put("Damage", Short.valueOf((short) (int) reqNum(e, "dmg")));
+                out.add(c);
+            }
+            player.put("Inventory", out);
+        }
+        Object cur = export.get("playerInvCur");
+        if (cur != null) {
+            if (!(cur instanceof Number)) {
+                throw new IOException("export playerInvCur malformed");
+            }
+            player.put("SelectedItem", Integer.valueOf(((Number) cur).intValue()));
+        }
     }
 
     /** [L-48k] export.entities 元素→0415 chunk Entities compound（键形取证见
@@ -410,6 +443,22 @@ public final class SaveAssemble {
             p.put("HurtTime", Short.valueOf((short) 0));
             p.put("DeathTime", Short.valueOf((short) 0));
             p.put("AttackTime", Short.valueOf((short) 0));
+        }
+        // [L-62] 掉落物 Item 件（账本 §62，活体"掉落物未存"写侧）：kind=Item 记录的
+        // export.item{id,count,dmg}→0415 EntityItem 键形 Item{id:Short,Count:Byte,
+        // Damage:Short}（eraReadbackEntities Item 分支消费）。键缺=mob 件零变化。
+        Object item = e.get("item");
+        if (item != null) {
+            if (!(item instanceof Map)) {
+                throw new IOException("export entity item malformed: " + item);
+            }
+            @SuppressWarnings("unchecked")
+            Map<String, Object> im = (Map<String, Object>) item;
+            Map<String, Object> ic = new LinkedHashMap<String, Object>();
+            ic.put("id", Short.valueOf((short) (int) reqNum(im, "id")));
+            ic.put("Count", Byte.valueOf((byte) (int) reqNum(im, "count")));
+            ic.put("Damage", Short.valueOf((short) (int) reqNum(im, "dmg")));
+            p.put("Item", ic);
         }
         return p;
     }

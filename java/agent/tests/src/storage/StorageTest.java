@@ -689,6 +689,59 @@ public class StorageTest {
             threw = true;
         }
         ok(threw, "playerMot 半套响亮拒");
+        // [L-62] 物品栏/掉落物写侧腿（账本 §62，活体"物品栏未存/掉落物未存"）：
+        // playerInv→Inventory 0415 键形（Slot/id/Count/Damage）+playerInvCur→
+        // SelectedItem（14 键）；entities kind=Item 件→Item{id,Count,Damage} 子件。
+        File dir4 = new File(dir, "inv");
+        String export4 = "{\"versionId\":\"inf-20100316\",\"time\":1,\"spawnX\":8,\"spawnY\":64,"
+                + "\"spawnZ\":8,\"chunks\":[{\"x\":10,\"z\":268435428,\"blocks\":\"" + blocksRle
+                + "\"}],\"loaded\":1,"
+                + "\"entities\":[{\"kind\":\"Item\",\"x\":165.5,\"y\":64.25,\"z\":-440.5,"
+                + "\"mx\":0.0,\"my\":0.1,\"mz\":0.0,\"yaw\":0.0,\"pitch\":0.0,"
+                + "\"item\":{\"id\":4,\"count\":12,\"dmg\":0}}],"
+                + "\"playerInv\":[{\"s\":0,\"id\":1,\"count\":64,\"dmg\":0},"
+                + "{\"s\":3,\"id\":16,\"count\":1,\"dmg\":3},{\"s\":100,\"id\":298,\"count\":1,\"dmg\":0}],"
+                + "\"playerInvCur\":3,\"dirtyMissing\":[]}";
+        SaveAssemble.assemble(dir4, SaveAssemble.parse(export4), 9L);
+        Map<String, Object> lvl4 = (Map<String, Object>) NbtReader.readGz(
+                java.nio.file.Files.readAllBytes(new File(dir4, "level.dat").toPath()));
+        Map<?, ?> pl4 = (Map<?, ?>) ((Map<?, ?>) lvl4.get("Data")).get("Player");
+        ok(pl4.size() == 14, "Player 14 键（+SelectedItem）");
+        ok(pl4.get("SelectedItem") instanceof Integer
+                && ((Integer) pl4.get("SelectedItem")) == 3, "SelectedItem=playerInvCur");
+        List<?> inv4 = (List<?>) pl4.get("Inventory");
+        ok(inv4 != null && inv4.size() == 3, "Inventory=playerInv 三件");
+        Map<?, ?> is0 = (Map<?, ?>) inv4.get(0);
+        ok(is0.get("Slot") instanceof Byte && ((Byte) is0.get("Slot")) == 0
+                && is0.get("id") instanceof Short && ((Short) is0.get("id")) == 1
+                && is0.get("Count") instanceof Byte && ((Byte) is0.get("Count")) == 64
+                && is0.get("Damage") instanceof Short && ((Short) is0.get("Damage")) == 0,
+                "Inventory 件 0415 键形（主槽0）");
+        Map<?, ?> is100 = (Map<?, ?>) inv4.get(2);
+        ok(((Byte) is100.get("Slot")) == 100 && ((Short) is100.get("id")) == 298,
+                "甲槽 100 形制保留");
+        Map<String, Object> root4 = NbtReader.readGz(java.nio.file.Files.readAllBytes(
+                ChunkExport.chunkFile(dir4, 10, 268435428).toPath()));
+        Map<?, ?> lv4 = (Map<?, ?>) root4.get("Level");
+        List<?> ents4 = (List<?>) lv4.get("Entities");
+        ok(ents4 != null && ents4.size() == 1, "Item 实体入桶");
+        Map<?, ?> itemEnt = (Map<?, ?>) ents4.get(0);
+        ok("Item".equals(itemEnt.get("id")), "实体 id=Item");
+        Map<?, ?> ic4 = (Map<?, ?>) itemEnt.get("Item");
+        ok(ic4 != null && ic4.get("id") instanceof Short && ((Short) ic4.get("id")) == 4
+                && ic4.get("Count") instanceof Byte && ((Byte) ic4.get("Count")) == 12
+                && ic4.get("Damage") instanceof Short && ((Short) ic4.get("Damage")) == 0,
+                "Item 子件 0415 键形");
+        // 响亮拒腿：playerInv 非表/件缺键=IOException
+        threw = false;
+        try {
+            SaveAssemble.assemble(new File(dir, "z"), SaveAssemble.parse(
+                    "{\"time\":0,\"spawnX\":0,\"spawnY\":64,\"spawnZ\":0,\"chunks\":[],"
+                            + "\"playerInv\":[{\"s\":0,\"id\":1}]}"), 1L);
+        } catch (java.io.IOException e) {
+            threw = true;
+        }
+        ok(threw, "playerInv 件缺 count/dmg 响亮拒");
         deleteTree(dir);
     }
 
