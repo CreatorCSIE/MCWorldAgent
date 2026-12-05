@@ -161,10 +161,10 @@ public final class VersionTable {
     // D8 门控能力槽（案卷 §6.1 逐版权益候选表；Boolean null=未宣告=op 响亮
     // UNSUPPORTED，TRUE=已取证放行；JSON ops 段 Boolean 分支 B5 schema 原生支持）
     public Boolean capWeather;      // b1.5+（verscan b1.7.3：World 浮值面+WorldInfo 布尔键两层）
-    public Boolean capGamemode;     // b1.8+（creative 旗标）——D13 实装 setgamemode，build181 放行
-    public Boolean capXp;           // b1.8+（经验字段，setxp 消费）——D10 实装，build181 放行
+    public Boolean capGamemode;     // b1.8+（creative 旗标）——D13 实装 setgamemode，b1.8.1 锚件放行
+    public Boolean capXp;           // b1.8+（经验字段，setxp 消费）——D10 实装，b1.8.1 锚件放行
     public Boolean capEffect;       // b1.8+（PotionEffect 挂 EntityLiving，giveeffect/removeeffect
-                                    // 消费）——D10 实装，build181 放行（b1.9-pre2 同族，锚件在档）
+                                    // 消费）——D10 实装，b1.8.1 锚件放行（b1.9-pre2 同族，锚件在档）
     public String rainStrF;         // World.rainingStrength float（b1.7.3=j，verscan 在档）
     public String thunderStrF;      // World.thunderingStrength float（b1.7.3=l）
     // weather 完整语义槽（无头窗 T1 批 2026-11-26）：WorldInfo 旗标 setter 名
@@ -192,7 +192,7 @@ public final class VersionTable {
     // （b1.8 无独立 capabilities 对象，1.3+ 才有）=到场包活体判决，勿当即时 op。
     public String gameTypeF;        // WorldInfo gameType int（b1.8.1=rl.p private）
 
-    // D10 XP 面（b1.8+；键名与锚库 b1.9-pre2.json ops 段逐一对榫——b1.8.1 实值见 build181，
+    // D10 XP 面（b1.8+；键名与锚库 b1.9-pre2.json ops 段逐一对榫——b1.8.1 实值见锚库 b1.8.1.json，
     // 取证=src-minecraft-beta-1.8.1 树 EntityPlayer.java 直读：field_35211_aX:NBT"Xp"/
     // field_35210_aY:"XpLevel"/field_35209_aZ:"XpTotal"/field_35214_aG:"XpCooldown"/ay=score，
     // 全 public int（L464-487 NBT 写读配对实锤）。⚠️ 跨版本字母漂移严禁互抄：

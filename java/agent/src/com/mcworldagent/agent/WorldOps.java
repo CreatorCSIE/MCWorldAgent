@@ -162,7 +162,8 @@ public final class WorldOps {
     private static final String SLEEP_OK_F = T.sleepOkF;
     private static final String G_SCATTER_CLASS = T.scatterClassG;
 
-    // D10 XP/效果面（表值；取证见 VersionRegistry.build181 D10 段注释——b1.8.1 树直读，
+    // D10 XP/效果面（表值；取证见 verscan/b1.8.1.md+src-minecraft-beta-1.8.1 树直读，
+    // 原 build181 D10 段注 L-65 七刀随码退役=锚库 b1.8.1.json provenance 在案；
     // ⚠️ 跨版本字母严禁互抄）。能力闸=capXp/capEffect Boolean 槽，null=响亮 UNSUPPORTED。
     private static final Boolean CAP_XP = T.capXp;
     private static final String F_XP = T.xpF;
@@ -177,14 +178,14 @@ public final class WorldOps {
     private static final String G_POTION_EFFECT = T.potionEffectClassG;
     private static final String D_PE_CTOR = T.potionEffectCtorDesc;
 
-    // D11 饥饿面（表值；取证见 VersionRegistry.build181 D11 段——FoodStats 四 private 字段，
+    // D11 饥饿面（表值；取证见 verscan/b1.8.1.md D11 段——FoodStats 四 private 字段，
     // 走 EntityPlayer.at() 访问器取实例再 getDeclaredField+setAccessible 写）。
     private static final Boolean CAP_HUNGER = T.capHunger;
     private static final String M_FOOD_STATS = T.foodStatsM;
     private static final String F_FOOD_LEVEL = T.foodLevelF;
     private static final String F_FOOD_SAT = T.foodSatF;
 
-    // D13 游戏模式面（表值；取证见 build181 D13 段——WorldInfo.gameType private int，
+    // D13 游戏模式面（表值；取证见 verscan/b1.8.1.md D13 段——WorldInfo.gameType private int，
     // 经 timeHolder 取 WorldInfo 实例 getDeclaredField+setAccessible 写）。
     private static final Boolean CAP_GAMEMODE = T.capGamemode;
     private static final String F_GAME_TYPE = T.gameTypeF;

@@ -163,7 +163,22 @@ public class A2Table18Pre1FamilyTest {
             ok(w3 != null && w3.length > mcBase.length, id + " LOAD/RUN_TICK 织入增长");
         }
         // ---- 6. 专项钉值+基线不回退 ----
-        ok(HookTargets.TARGETS_18pre1 != HookTargets.TARGETS_181,
+        // [L-65 七刀，账本 §73] TARGETS_181 退役=JSON 件组（groupFor fromTable 路）——
+        // 原「数组引用不同」判决改为三断代锚不同形断言（ru/nx/abi vs rv/ny/abj 禁复用）。
+        HookTargets.Target[] g181 = HookTargets.groupFor("b1.8.1");
+        ok(g181 != null && g181.length == 4, "b1.8.1 JSON 组四目标在位（七刀 fromTable 路）");
+        HookTargets.Target sw181 = null;
+        HookTargets.Target hud181 = null;
+        for (int x = 0; x < g181.length; x++) {
+            if (HookTargets.SAVE_WORLD.equals(g181[x].hookId)) { sw181 = g181[x]; }
+            if (HookTargets.HUD_RENDER.equals(g181[x].hookId)) { hud181 = g181[x]; }
+        }
+        ok(sw181 != null && "rv".equals(sw181.className) && "(Lny;)V".equals(sw181.desc)
+                        && hud181 != null && "abj".equals(hud181.className),
+                "b1.8.1 JSON 组=rv/ny/abj 锚（181 映射带）");
+        ok("ru".equals(HookTargets.TARGETS_18pre1[0].className)
+                        && "(Lnx;)V".equals(HookTargets.TARGETS_18pre1[0].desc)
+                        && "abi".equals(HookTargets.TARGETS_18pre1[3].className),
                 "TARGETS_18pre1 新组（ru/nx/abi 断代禁复用 181 判决）");
         VersionTable t2 = VersionRegistry.byVersionId("b1.8-pre1-2");
         ok(t2 != t1, "pre1-2 独立实例");
