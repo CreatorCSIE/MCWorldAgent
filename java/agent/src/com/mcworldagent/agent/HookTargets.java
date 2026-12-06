@@ -11,14 +11,16 @@ import java.util.Map;
  * b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/
  * b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/
  * 1.0.0-rc2-1656/b1.5_01/b1.4_01/b1.6/b1.6.1/b1.6.2/b1.6.3/b1.6.4/b1.6.5/b1.6.6/
- * a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5/a1.1.0-1/a1.1.0-2/a1.1.2 组=L-65 数据化退役
+ * a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5/a1.1.0-1/a1.1.0-2/a1.1.2/
+ * b1.8-pre1-1/b1.8-pre1-2 组=L-65 数据化退役（十二刀起硬编码钩组清零=GROUPS 零腿，
+ * 钩组全谱 JSON fromTable 唯一路）
  * （运行时 JSON hooks 八件/四件/四件/五件/五件/五件/四件x4/四件x3/四件x10/
- * 四件x2/四件x7/五件x8=旧
+ * 四件x2/四件x7/五件x8/四件x2=旧
  * TARGETS_0327/TARGETS_0618/TARGETS_0629/TARGETS_1121/TARGETS_120/TARGETS_1202/
  * TARGETS_173/TARGETS_181/TARGETS_19pre2/TARGETS_19pre3/TARGETS_19pre1/
  * TARGETS_19pre5/TARGETS_19pre6/TARGETS_100rc1/TARGETS_100rc2/TARGETS_1501/
- * TARGETS_1401/TARGETS_16/TARGETS_123/TARGETS_125/TARGETS_110 同形制，反射转写+
- * 逐字段等值校验在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75/§76/§77）；premain
+ * TARGETS_1401/TARGETS_16/TARGETS_123/TARGETS_125/TARGETS_110/TARGETS_18pre1 同形制，反射转写+
+ * 逐字段等值校验在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75/§76/§77/§78）；premain
  * 默认钩组=空组（resolver 必以已知 id 或 DEFAULT_ID 调 activate=JSON 组承接）。
  * 0327 原始 jar（SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描
  * 钉死的混淆实名。
@@ -169,26 +171,13 @@ public final class HookTargets {
      */
 
     /**
-     * b1.8-pre1-1/-2 钩组（b1.8-pre1 取证批 L-16 2026-11-28，TinyAnchor 直建）。
-     * 锚库 b1.8-pre1-1/-2.json hooks 段=实 jar ASM 逐钩核验（access=0x0001 四件全中）。
-     * 独立映射带（L-14 留案翻正）：World rv→**ru**、IProgressUpdate ny→**nx**、
-     * GuiIngame abj→**abi**；EP=sz 同字母巧合同位——四元组与 TARGETS_181 形异，
-     * 严禁复用 181 组。SAVE_WORLD=ru.a(Lnx;)V public ENTRY 包装（saveWorldIndirectly）；
-     * LOAD_WORLD=Minecraft.a(Lru;String;Lsz;)V EXIT（判决 B 超集沿用）；
-     * RUN_TICK=Minecraft.k()V ENTRY（k 字母 173/181/pre2/pre3 全代保留）；
-     * HUD_RENDER=abi.a(FZII)V EXIT（fv.D=showDebugInfo 门——⚠️181=fv.E 断代）。
-     * 省略：WORLD_CTOR/LOAD_CHUNK/GEN_HEIGHT/GIANT_CTOR（181 同族判决）。
+     * [L-65 十二刀，账本 §78] b1.8-pre1-1/-2 钩组 TARGETS_18pre1（四钩）硬编码
+     * 退役=运行时 JSON b1.8-pre1-1.json/b1.8-pre1-2.json hooks 四元组承接
+     * （groupFor fromTable 路，八字段等值校验 0 diff 在案；独立映射带 ru/nx/abi
+     * 严禁复用 181 组判决+SAVE_WORLD=ru.a(Lnx;)V ENTRY/LOAD_WORLD 三参 EXIT
+     * 判决 B 超集/RUN_TICK=k()V/HUD_RENDER=abi.a(FZII)V EXIT（fv.D 门 vs 181
+     * fv.E 断代）原文=各件 provenance+老 mca-anchor 锚件，git 史）。
      */
-    public static final Target[] TARGETS_18pre1 = {
-        new Target("ru", "a", "(Lnx;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(progress) public wrapper"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Lru;Ljava/lang/String;Lsz;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("abi", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
 
     /**
      * [L-65 十一刀，账本 §77] Alpha 系三钩组 TARGETS_123（a1.2.3 系四件共用五元组）/
@@ -231,10 +220,10 @@ public final class HookTargets {
         // [L-65 七刀，账本 §73] 全覆盖批产 b1.8 带批（L-14）b1.8/b1.8-pre2 两版组
         // 随 TARGETS_181 退役=各件 JSON hooks 承接（六元组全等判决见各件 provenance）。
         // pre1 两件=独立映射带未入组。
-        // b1.8-pre1 取证批（L-16 2026-11-28）：独立映射带新组（ru/nx/abi 三字母
-        // 断代 vs 181，禁复用）；两件同映射=同数组双登记。
-        GROUPS.put("b1.8-pre1-1", TARGETS_18pre1);
-        GROUPS.put("b1.8-pre1-2", TARGETS_18pre1);
+        // [L-65 十二刀，账本 §78] b1.8-pre1 取证批（L-16）两件组（ru/nx/abi 三字母
+        // 断代 vs 181，禁复用判决；同数组双登记=单映射两构建）硬编码退役
+        // =各件 JSON hooks 四元组承接（groupFor fromTable 路）。**本刀起 GROUPS 零腿
+        // =钩组全谱 JSON 唯一路**。
         // [L-65 十一刀，账本 §77] Alpha 系七腿（a1.2.3/_01/_02/_04+a1.2.5+
         // a1.1.0-1/-2）硬编码退役=各件 JSON hooks 五元组承接（groupFor fromTable
         // 路；a1.1.2 本无腿=表 hookSpecs 路同值入件，四刀先例）。
