@@ -56,7 +56,8 @@ public class A2Table0629Test {
         ok(t.jarSha1.equals(str(j.get("jarSha1"))), "table jarSha1==anchor");
 
         Map<String, Object> ops = obj(j.get("ops"));
-        // 消费槽 42 件（旧锚 targets 三面终账值；文件 ops==期望==表槽 三路合榫）
+        // 消费槽 44 件（旧锚 targets 三面终账值+HUD 链漂移二槽 [sec.88]；
+        // 文件 ops==期望==表槽 三路合榫）
         String[][] consumed = {
                 {"setBlockM", "c"}, {"getBlockM", "a"}, {"getMetaM", "d"},
                 {"saveWorldM", "a"}, {"saveWorldDesc", "(Liw;)V"},
@@ -74,6 +75,9 @@ public class A2Table0629Test {
                 {"explodeM", "a"}, {"spawnEntityM", "a"}, {"setEntityDeadM", "b"},
                 {"entityListM", "h"}, {"entityListClassG", "ht"}, {"entityListLookupM", "a"},
                 {"playSoundM", "a"}, {"blockClassG", "gk"},
+                // [sec.88 HUD 链漂移钉] at.l->ef(font) / at.r->iu(settings)；
+                // player=f gate=d 与回退同值不钉
+                {"hudFontF", "l"}, {"hudSettingsF", "r"},
         };
         for (String[] c : consumed) {
             ok(c[1].equals(str(ops.get(c[0]))), c[0] + " json");
