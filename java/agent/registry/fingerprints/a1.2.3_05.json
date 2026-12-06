@@ -28,6 +28,7 @@
         "healthF": "J",
         "hudDebugGateF": "F3",
         "hudFontF": "o",
+        "hudPaintY0": 92,
         "hudPlayerF": "g",
         "hudSettingsF": "y",
         "hudXyzPaint": false,
@@ -85,5 +86,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|i|()V|1|1|ENTRY",
         "HUD_RENDER": "nk|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "L-65 gap-forensics batch3-wave3 alpha (ledger sec.83): TinyAnchor direct build specA12 + borrowed retromcp a1.2.5 client.tiny + real-jar ASM verify PASS=59 (1 JAR-MISMATCH hook.LOAD_WORLD tiny=(Lcu;String;Ldv;)V stale a1.2.0-gen face). Manual leg: real-jar Minecraft has a(Lcx;Ljava/lang/String;Lea;)V EXIT = a1.2.3/a1.2.5 registered form (EP=ea stable). Rest=a1.2.5 table full spectrum (entity lv, pig oo, zombie ns, IProgress pt, Gui nk, block np). NBT anchors cx: m/n/o/u/e. WORLD_CTOR cx(File,String)V public javap-verified. Shape=a1.2.5 precedent 57 keys. Live smoke PASS 2026-12-06 (ledger sec.84): 5 hooks HOOKED json-label + WORLD_CREATED cx + 10 legs OK (giant spawn+entitylist+save). Build a1.2.3_05 (released as intended 1.2.4 with creeper-only debug spawn). [sec.88 HUD chain nail] four slots explicit (band fallback f/m/u/d wrong): Minecraft g/o/y -> bq/lr/gp gui nk, gate=F3 sentinel hold-form (isKeyDown(61) in gui render a(FZII)V)."
+    "provenance": "L-65 gap-forensics batch3-wave3 alpha (ledger sec.83): TinyAnchor direct build specA12 + borrowed retromcp a1.2.5 client.tiny + real-jar ASM verify PASS=59 (1 JAR-MISMATCH hook.LOAD_WORLD tiny=(Lcu;String;Ldv;)V stale a1.2.0-gen face). Manual leg: real-jar Minecraft has a(Lcx;Ljava/lang/String;Lea;)V EXIT = a1.2.3/a1.2.5 registered form (EP=ea stable). Rest=a1.2.5 table full spectrum (entity lv, pig oo, zombie ns, IProgress pt, Gui nk, block np). NBT anchors cx: m/n/o/u/e. WORLD_CTOR cx(File,String)V public javap-verified. Shape=a1.2.5 precedent 57 keys. Live smoke PASS 2026-12-06 (ledger sec.84): 5 hooks HOOKED json-label + WORLD_CREATED cx + 10 legs OK (giant spawn+entitylist+save). Build a1.2.3_05 (released as intended 1.2.4 with creeper-only debug spawn). [sec.88 HUD chain nail] four slots explicit (band fallback f/m/u/d wrong): Minecraft g/o/y -> bq/lr/gp gui nk, gate=F3 sentinel hold-form (isKeyDown(61) in gui render a(FZII)V). [sec.89 list-leg split + nail] hudXyzPaint=false semantics narrowed = XYZ-line-only exempt (seed+javaagents list now drawn at hudPaintY0=92; HudYScan gate left-col bottom y=80 x:/y:/z: lines javap-pinned = vanilla coords built in). cx band list leg unblocked (a1.2.3_05 live: top early-return blocked javaagents entirely)."
 }
