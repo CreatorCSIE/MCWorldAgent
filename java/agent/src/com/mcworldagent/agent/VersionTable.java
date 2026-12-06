@@ -75,8 +75,14 @@ public final class VersionTable {
                                     // 无布尔可钉，agent 反射轮询同键；按住 F3 是 a1.1.1 加入，
                                     // F3 切换制=b1.3+ showDebugInfo）
     public Boolean hudXyzPaint;     // null=绘制（<a1.2.3：0327/0618 原版无坐标面）；
-                                    // false=注入免做仅观测（§5.1 a1.2.3 边界线：原版自带
-                                    // 坐标显示，Beta 面=F3；链字母仍钉=锚数据非消费面）
+                                    // false=只免我方 XYZ 行（§5.1 边界线+§89 拆列表腿翻案：
+                                    // 原版 F3 列自带 x:/y:/z:，重复行废除；seed/javaagents
+                                    // 列表照常绘，起点钉 hudPaintY0 避开原版列高度）
+    // [§89 HUD 钉位批] 我方绘制块起点像素 y（原版调试列底+2，javap GuiIngame 逐带实锤）：
+    // 92=a1.2.3~b1.6 带（左列尾 y=80 z: 行）、100=b1.7 带（+f: 行 y=88）、
+    // 116=b1.8~1.0.0-rc 带（+Seed: 行 y=104；ChunkCache 系并入既有行不改尾高）。
+    // null=42（<a1.2.3 代原形制：XYZ@42/seed@52/列表@62+）。
+    public Integer hudPaintY0;
 
     // 物品栏面
     public String invF;             // EntityHuman.b（InventoryPlayer）
