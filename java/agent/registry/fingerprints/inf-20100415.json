@@ -57,7 +57,7 @@
                 "yawF":  "n",
                 "blockClassG":  "net.minecraft.a.a.b.x"
             },
-    "provenance":  "TinyAnchor L-20 early batch (2026-11-28): spec=0618 dump+genspec+early aliases, tiny forward+real-jar ASM verify; spawnEntityM=a per attach-api matrix (seven leaf ctors ALL present 0415=early-band spawn live representative); live 2026-11-29 all legs green",
+    "provenance":  "TinyAnchor L-20 early batch (2026-11-28): spec=0618 dump+genspec+early aliases, tiny forward+real-jar ASM verify; spawnEntityM=a per attach-api matrix (seven leaf ctors ALL present 0415=early-band spawn live representative); live 2026-11-29 all legs green [sec.88 HUD chain check] f/m/u/d fallback javap-verified true (gate=settings bool d toggle-form, no F3 hold in render).",
     "schema":  "mca-runtime-v1",
     "status":  "live",
     "versionId":  "inf-20100415"
