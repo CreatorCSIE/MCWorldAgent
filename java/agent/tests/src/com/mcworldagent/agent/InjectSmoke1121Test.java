@@ -158,7 +158,8 @@ public class InjectSmoke1121Test {
         String logged2 = sw2.toString();
         MCAHooks.out = null;
         ok(logged2.contains("HUD_HOOK_DISABLED"),
-                "EXIT 注入触发 onHud，反射链 f/m 字母断链=优雅降级，log=" + logged2.trim());
+                "[§85] 链已钉 g/o/y+F3，本冒烟合成 Minecraft 无此三字段=断链回退"
+                        + "（真链完整=InjectSmoke120+活体三窗），log=" + logged2.trim());
 
         System.out.println("InjectSmoke1121Test PASS (" + checks + " checks)");
     }
