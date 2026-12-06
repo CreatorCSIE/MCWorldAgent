@@ -1,4 +1,5 @@
-// [缺口取证批 2026-12-06 账本 §79] b1.0~b1.5 九缺口件+b1.3_01 转正十件家族对榫
+// [缺口取证批 2026-12-06 账本 §79/§80] b1.0~b1.5 九缺口件+b1.3_01 转正+b1.0_01~b1.2_01
+// 二波五件=十五件家族对榫
 // （仿 A2Table19PreFamilyTest 体例——TinyAnchor 直建/手工钉板混合产线，
 // 逐版独立映射无共用 a2out 件，冒烟腿=逐版 ASM 合成实形）
 package com.mcworldagent.agent;
@@ -11,7 +12,8 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * b1.0/b1.1-1/b1.1-2/b1.2/b1.3-1/b1.3-2/b1.3_01/b1.4-1/b1.4-2/b1.5 十件对榫：
+ * b1.0/b1.0_01/b1.0.2/b1.1-1/b1.1_01/b1.1_02/b1.1-2/b1.2/b1.2_01/b1.3-1/b1.3-2/
+ * b1.3_01/b1.4-1/b1.4-2/b1.5 十五件对榫：
  * 1. 注册三态（BY_SHA1 反查+BY_ID 同表+activate，sha=JSON 实算值）；
  * 2. ops 全谱逐槽 vs registry/fingerprints/<id>.json（49/61/62/69 键谱
  *    三形状=无 hud 代/有 hud 无 block 代/有 block 代/天气全谱代）+mobs
@@ -22,8 +24,10 @@ import org.objectweb.asm.Opcodes;
  * 5. 专项钉值/同表判决腿：b1.0 独立表（itemsF=m 漂移+dd 字母链）、
  *    b1.1-1=b1.1-2 同表、b1.2=b1.2_02 同表、b1.3-1=b1.3-2 同表、
  *    b1.3-1 vs b1.3_01 仅 saveWorld 形差（双参直存 vs 单参包装）、
- *    b1.4-1=b1.4-2=b1.4_01 同表、b1.5=b1.5_01 同表；
- * 6. 后续波次负判决：b1.0_01/b1.0.2/b1.1_01/b1.1_02/b1.2_01 不收（本批外）。
+ *    b1.4-1=b1.4-2=b1.4_01 同表、b1.5=b1.5_01 同表、二波 b1.0_01=b1.0.2=b1.0
+ *    同表、b1.1_01=b1.1_02=b1.1-1 同表、b1.2_01=b1.2 同表；
+ * 6. 后续波次负判决：alpha 缺口件 a1.0.2_01/a1.0.7/a1.0.11/a1.2.0_01/a1.2.3_05
+ *    不收（本批外）。
  */
 public class A2TableGapBetaFamilyTest {
     static int checks = 0;
@@ -41,9 +45,14 @@ public class A2TableGapBetaFamilyTest {
     /** {id, sha, World类, IProgress类, EP类, Gui类, saveDesc, RUN_TICK字母, ops, mobs, hooks}。 */
     static final String[][] TEN = {
         {"b1.0", "93faf3398ebf8008d59852dc3c2b22b909ca8a49", "dd", "qj", "eh", "oa", "(Lqj;)V", "i", "49", "9", "5"},
+        {"b1.0_01", "4caf69885b64132e42d3ce49996dbdb1691d7111", "dd", "qj", "eh", "oa", "(Lqj;)V", "i", "49", "9", "5"},
+        {"b1.0.2", "76d35cb452e739bd4780e835d17faf0785d755f9", "dd", "qj", "eh", "oa", "(Lqj;)V", "i", "49", "9", "5"},
         {"b1.1-1", "366af727742cff91e37af5cb3155927dfe44fc66", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "49", "9", "5"},
+        {"b1.1_01", "6d778940f48389a2741f03c9f17f3c57476fb208", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "49", "9", "5"},
+        {"b1.1_02", "e1c682219df45ebda589a557aadadd6ed093c86c", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "49", "9", "5"},
         {"b1.1-2", "e6499cd774ebc3f0b633d6fdd8c5a84149ad0aad", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "49", "9", "5"},
         {"b1.2", "ba05d7a97926c61c03cf956f7ae92f3bede9474e", "dn", "ru", "eu", "pe", "(Lru;)V", "i", "49", "9", "5"},
+        {"b1.2_01", "f71a5b58c9bd0e458878d78a34c9fb35e97d5222", "dn", "ru", "eu", "pe", "(Lru;)V", "i", "49", "9", "5"},
         {"b1.3-1", "a0f70bcb29666cd4d43a7782bd03ee187772093c", "dt", "tb", "fd", "qg", "(ZLtb;)V", "j", "61", "8", "4"},
         {"b1.3-2", "e19cfb3a2043f185c44237ef05eac80e8ad2d8e7", "dt", "tb", "fd", "qg", "(ZLtb;)V", "j", "61", "8", "4"},
         {"b1.3_01", "add3809d2c075e985d4b583632dac3d9c3872945", "dt", "ta", "fd", "qf", "(Lta;)V", "j", "61", "8", "4"},
@@ -116,9 +125,9 @@ public class A2TableGapBetaFamilyTest {
     @SuppressWarnings("unchecked")
     public static void main(String[] a) throws Exception {
         // ---- 0. 后续波次负判决（本批不收） ----
-        String[] next = {"b1.0_01", "b1.0.2", "b1.1_01", "b1.1_02", "b1.2_01"};
+        String[] next = {"a1.0.2_01", "a1.0.7", "a1.0.11", "a1.2.0_01", "a1.2.3_05"};
         for (int i = 0; i < next.length; i++) {
-            ok(VersionRegistry.byVersionId(next[i]) == null, next[i] + " 不收（后续波次）");
+            ok(VersionRegistry.byVersionId(next[i]) == null, next[i] + " 不收（alpha 缺口批）");
         }
         for (int i = 0; i < TEN.length; i++) {
             String id = TEN[i][0];
@@ -269,6 +278,33 @@ public class A2TableGapBetaFamilyTest {
                 && "E".equals(t15.thunderStrF) && "b".equals(t15.wiSetRainM)
                 && "a".equals(t15.wiSetThunderM),
                 "b1.5 天气双层入谱（C/E+wiSet b/a）");
+        // ---- 5b. 二波同表判决（账本 §80） ----
+        VersionTable t1001 = VersionRegistry.byVersionId("b1.0_01");
+        VersionTable t102 = VersionRegistry.byVersionId("b1.0.2");
+        ok(t1001 != t10 && t102 != t10 && t1001 != t102
+                && "mm".equals(t1001.entityClassG) && "mm".equals(t102.entityClassG)
+                && "jc".equals(t1001.mobClasses.get("giant"))
+                && "jc".equals(t102.mobClasses.get("giant"))
+                && "m".equals(t1001.itemsF) && "m".equals(t102.itemsF)
+                && "ed".equals(t1001.blockClassG) && "of".equals(t102.itemClassG)
+                && "(Lqj;)V".equals(t1001.saveWorldDesc) && "(Lqj;)V".equals(t102.saveWorldDesc)
+                && "m".equals(t1001.biomeNameF) && "m".equals(t102.biomeNameF),
+                "b1.0_01=b1.0.2=b1.0 同表（SlotVerify PASS=55×2 实 jar 复核+of-m 漂移谱）");
+        VersionTable t1101 = VersionRegistry.byVersionId("b1.1_01");
+        VersionTable t1102 = VersionRegistry.byVersionId("b1.1_02");
+        ok(t1101 != t111 && t1102 != t111 && t1101 != t1102
+                && "mn".equals(t1101.entityClassG) && "mn".equals(t1102.entityClassG)
+                && "jd".equals(t1101.mobClasses.get("giant"))
+                && "jd".equals(t1102.mobClasses.get("giant"))
+                && "(Lqk;)V".equals(t1101.saveWorldDesc) && "(Lqk;)V".equals(t1102.saveWorldDesc)
+                && "m".equals(t1101.biomeNameF) && "m".equals(t1102.biomeNameF),
+                "b1.1_01=b1.1_02=b1.1-1 同表（anchor PASS=58×3+giant jd/biome m 手工腿逐件）");
+        VersionTable t1201 = VersionRegistry.byVersionId("b1.2_01");
+        ok(t1201 != t12 && "nl".equals(t1201.entityClassG)
+                && "jv".equals(t1201.mobClasses.get("giant"))
+                && "(Lru;)V".equals(t1201.saveWorldDesc) && "m".equals(t1201.biomeNameF)
+                && "S".equals(t1201.healthF) && "aF".equals(t1201.posXF),
+                "b1.2_01=b1.2 同表（dn 漂移件 anchor 复核，giant jv/biome m 手工腿）");
         System.out.println("A2TableGapBetaFamilyTest PASS (" + checks + " checks)");
     }
 }
