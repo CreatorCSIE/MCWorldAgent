@@ -50,15 +50,15 @@ public class A2Table12FamilyTest {
         {"a1.2.3_02", "dc61158e1df763f87483abb6ab540dc1c42e63c4", "cx", "ps", "ea", "nj", "fb", "57", "live"},
         {"a1.2.3_04", "7f60cb9d0d40af20001d15287b78aa26a217a910", "cx", "ps", "ea", "nj", "fb", "57", "live"},
         {"a1.2.5", "f48c7b6442ad8d01099ecee1c7c7332f1b1a80da", "cx", "pt", "ea", "nk", "fb", "57", "live"},
-        // [三波 2026-12-06 账本 §83] a1.2 带缺口七件（cu 代 50 键谱×3、
-        // cw 代 GenBridge 桥×2、cx 代借 a1.2.5 tiny×2；draft=待活体冒烟）
-        {"a1.2.0_01", "332bfe7bf26f6a5cc93ee85e6759ce33784409d0", "cu", "ph", "dv", "mz", "ex", "50", "draft"},
-        {"a1.2.0_02", "b99da0a683e6dc1ade4df1bf159e021ad07d4fca", "cu", "ph", "dv", "mz", "ex", "50", "draft"},
-        {"a1.2.1_01", "e4226f9ba622634e3101681bc641eec7ee9e72fd", "cu", "ph", "dv", "mz", "ex", "50", "draft"},
-        {"a1.2.2-1", "7d9d85eaca9627d3a40e6d122182f2d22d39dbf9", "cw", "pp", "dz", "ng", "fb", "57", "draft"},
-        {"a1.2.2-2", "1c28c8431392641045b59e98a81877d7c94ff0ca", "cw", "pp", "dz", "ng", "fb", "57", "draft"},
-        {"a1.2.3_05", "cce2759614f05c7dd46670a536c006056b779a8f", "cx", "pt", "ea", "nk", "fb", "57", "draft"},
-        {"a1.2.4_01", "7be6298b05d1b0832ab45467a87a425640bc6bf0", "cx", "pt", "ea", "nk", "fb", "57", "draft"},
+        // [三波 2026-12-06 账本 §83/§84] a1.2 带缺口七件（cu 代 50 键谱×3、
+        // cw 代 GenBridge 桥×2、cx 代借 a1.2.5 tiny×2；§84 活体冒烟七件全绿转正 live）
+        {"a1.2.0_01", "332bfe7bf26f6a5cc93ee85e6759ce33784409d0", "cu", "ph", "dv", "mz", "ex", "50", "live"},
+        {"a1.2.0_02", "b99da0a683e6dc1ade4df1bf159e021ad07d4fca", "cu", "ph", "dv", "mz", "ex", "50", "live"},
+        {"a1.2.1_01", "e4226f9ba622634e3101681bc641eec7ee9e72fd", "cu", "ph", "dv", "mz", "ex", "50", "live"},
+        {"a1.2.2-1", "7d9d85eaca9627d3a40e6d122182f2d22d39dbf9", "cw", "pp", "dz", "ng", "fb", "57", "live"},
+        {"a1.2.2-2", "1c28c8431392641045b59e98a81877d7c94ff0ca", "cw", "pp", "dz", "ng", "fb", "57", "live"},
+        {"a1.2.3_05", "cce2759614f05c7dd46670a536c006056b779a8f", "cx", "pt", "ea", "nk", "fb", "57", "live"},
+        {"a1.2.4_01", "7be6298b05d1b0832ab45467a87a425640bc6bf0", "cx", "pt", "ea", "nk", "fb", "57", "live"},
     };
 
     static String str(Object o) {
