@@ -25,6 +25,7 @@
         "healthF": "X",
         "hudDebugGateF": "B",
         "hudFontF": "q",
+        "hudPaintY0": 92,
         "hudPlayerF": "h",
         "hudSettingsF": "z",
         "hudXyzPaint": false,
@@ -92,5 +93,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|k|()V|1|1|ENTRY",
         "SAVE_WORLD": "fb|a|(ZLxs;)V|1|1|ENTRY"
     },
-    "provenance": "L-65 JSON data-fication knife-10 (ledger sec.76): b1.6 family derive leg of retired hardcoded derive16 chain (single source=build16, only versionId/jarSha1 overridden). ZERO-BREAK verdict: SlotVerify v1 69/69 slots green vs build16 full-shape -- healthF=X/yawF=aR/pitchF=aS, pos aL-aN/mot aO-aQ unmoved; draft anchor=old mca-fingerprint-v1 b1.6.1.json (git history; log %TEMP%/mcaut/exp/fullcov/b1.6.1.log). jarSha1 63a66d6d145696296bdaaeaba0a42f738b87a362 = draft-computed value. Hooks=TARGETS_16 four-leg reuse (class/method/desc/access six-version equal, SlotVerify-verified; break only entity field letters, method face untouched). Full base provenance+boundary verdicts=b1.6.json runtime file."
+    "provenance": "L-65 JSON data-fication knife-10 (ledger sec.76): b1.6 family derive leg of retired hardcoded derive16 chain (single source=build16, only versionId/jarSha1 overridden). ZERO-BREAK verdict: SlotVerify v1 69/69 slots green vs build16 full-shape -- healthF=X/yawF=aR/pitchF=aS, pos aL-aN/mot aO-aQ unmoved; draft anchor=old mca-fingerprint-v1 b1.6.1.json (git history; log %TEMP%/mcaut/exp/fullcov/b1.6.1.log). jarSha1 63a66d6d145696296bdaaeaba0a42f738b87a362 = draft-computed value. Hooks=TARGETS_16 four-leg reuse (class/method/desc/access six-version equal, SlotVerify-verified; break only entity field letters, method face untouched). Full base provenance+boundary verdicts=b1.6.json runtime file. [sec.89 list-leg split + nail] hudXyzPaint=false semantics narrowed = XYZ-line-only exempt (seed+javaagents list now drawn at hudPaintY0=92; HudYScan gate left-col bottom y=80 x:/y:/z: lines javap-pinned = vanilla coords built in)."
 }
