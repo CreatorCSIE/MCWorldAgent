@@ -25,6 +25,7 @@
         "healthF": "Y",
         "hudDebugGateF": "B",
         "hudFontF": "q",
+        "hudPaintY0": 92,
         "hudPlayerF": "h",
         "hudSettingsF": "z",
         "hudXyzPaint": false,
@@ -92,5 +93,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|k|()V|1|1|ENTRY",
         "SAVE_WORLD": "fb|a|(ZLxs;)V|1|1|ENTRY"
     },
-    "provenance": "L-65 JSON data-fication knife-10 (ledger sec.76): b1.6 family derive leg of retired hardcoded derive16 chain (single source=build16). BREAK verdict adopted (same band as b1.6.5, break lower bound=b1.6.5): si aD-onward full right-shift +1 (javap three-version cross-check: double aD,aI-aQ->aE,aJ-aR; float aR-aU->aS-aV) -- b1.6.5 live reversal batch 2026-11-28 (SlotVerify 'double group unmoved' letter-existence false green broken by live getplayer circular misread; tool gained pos DLOAD semantic leg + mot layout leg). Delta slots: healthF X->Y / yawF aR->aS / pitchF aS->aT; pos aM/aN/aO / mot aP/aQ/aR. jarSha1 f95fe05711d09553ca2a9089f981741c13d6b8c4 = draft-computed value (old mca-fingerprint-v1 b1.6.6.json, git history; log %TEMP%/mcaut/exp/fullcov/b1.6.6.log). Hooks=TARGETS_16 four-leg reuse (method face untouched, SlotVerify six-version equal). Full base provenance+boundary verdicts=b1.6.json runtime file."
+    "provenance": "L-65 JSON data-fication knife-10 (ledger sec.76): b1.6 family derive leg of retired hardcoded derive16 chain (single source=build16). BREAK verdict adopted (same band as b1.6.5, break lower bound=b1.6.5): si aD-onward full right-shift +1 (javap three-version cross-check: double aD,aI-aQ->aE,aJ-aR; float aR-aU->aS-aV) -- b1.6.5 live reversal batch 2026-11-28 (SlotVerify 'double group unmoved' letter-existence false green broken by live getplayer circular misread; tool gained pos DLOAD semantic leg + mot layout leg). Delta slots: healthF X->Y / yawF aR->aS / pitchF aS->aT; pos aM/aN/aO / mot aP/aQ/aR. jarSha1 f95fe05711d09553ca2a9089f981741c13d6b8c4 = draft-computed value (old mca-fingerprint-v1 b1.6.6.json, git history; log %TEMP%/mcaut/exp/fullcov/b1.6.6.log). Hooks=TARGETS_16 four-leg reuse (method face untouched, SlotVerify six-version equal). Full base provenance+boundary verdicts=b1.6.json runtime file. [sec.89 list-leg split + nail] hudXyzPaint=false semantics narrowed = XYZ-line-only exempt (seed+javaagents list now drawn at hudPaintY0=92; HudYScan gate left-col bottom y=80 x:/y:/z: lines javap-pinned = vanilla coords built in)."
 }
