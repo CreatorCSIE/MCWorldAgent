@@ -236,6 +236,9 @@ public final class MCAHooks {
     private static volatile boolean hudGateKeyMode;
     private static volatile boolean hudBroken;
     private static long hudPaints; // 诊断计数（渲染线程单线程访问）
+    // [§89 活体抽验修正] 门开实画独立计数：旧形制与 gate-closed 观测共用 hudPaints，
+    // 门开时早已越过 ==1/==120 打印点=取证行被节流吞（b1.2_02 等四窗活体实锤）。
+    private static long hudPaintsOpen;
     // [getinfo 种子源批] 噪声种子 HUD 缓存（游戏线程 onTick 写、渲染线程 onHud 读，
     // volatile 可见性足够；每 capturedWorld 实例一次）。
     private static volatile Object seedCacheWorld;
@@ -427,7 +430,7 @@ public final class MCAHooks {
             for (int i = 0; i < agents.size(); i++) {
                 hudDrawM.invoke(fr, "- " + shortAgent(agents.get(i)), 2, yy + 10 + i * 10, 0xAAAAAA);
             }
-            long paints = ++hudPaints;
+            long paints = ++hudPaintsOpen;
             if (paints == 1 || paints == 120) {
                 log("HUD_PAINT #" + paints + " pos=" + x + "," + y + "," + z
                         + " agents=" + agents.size());
