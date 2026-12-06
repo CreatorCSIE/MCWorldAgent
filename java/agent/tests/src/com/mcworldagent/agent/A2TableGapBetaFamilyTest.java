@@ -26,9 +26,9 @@ import org.objectweb.asm.Opcodes;
  *    b1.3-1 vs b1.3_01 仅 saveWorld 形差（双参直存 vs 单参包装）、
  *    b1.4-1=b1.4-2=b1.4_01 同表、b1.5=b1.5_01 同表、二波 b1.0_01=b1.0.2=b1.0
  *    同表、b1.1_01=b1.1_02=b1.1-1 同表、b1.2_01=b1.2 同表；
- * 6. 后续波次负判决：alpha 缺口件 a1.2.0_01/a1.2.3_05/a1.2.4_01 不收
- *    （本批外；三波一波 a1.0.2_01~a1.0.9 七件、二波 a1.0.10~a1.0.17_04
- *    十四件已转正入 A2TableA10FamilyTest）。
+ * 6. 后续波次负判决：[账本 §83 三波清空] alpha 缺口批 28 件全清（一波 a1.0.2_01~a1.0.9
+ *    七件、二波 a1.0.10~a1.0.17_04 十四件入 A2TableA10FamilyTest；三波 a1.2 带七件
+ *    入 A2Table12FamilyTest），本批外负判决段退役。
  */
 public class A2TableGapBetaFamilyTest {
     static int checks = 0;
@@ -125,11 +125,7 @@ public class A2TableGapBetaFamilyTest {
 
     @SuppressWarnings("unchecked")
     public static void main(String[] a) throws Exception {
-        // ---- 0. 后续波次负判决（本批不收） ----
-        String[] next = {"a1.2.0_01", "a1.2.3_05", "a1.2.4_01"};
-        for (int i = 0; i < next.length; i++) {
-            ok(VersionRegistry.byVersionId(next[i]) == null, next[i] + " 不收（alpha 缺口批）");
-        }
+        // ---- 0. 后续波次负判决（[账本 §83] alpha 缺口批三波全清，本段留空判决位） ----
         for (int i = 0; i < TEN.length; i++) {
             String id = TEN[i][0];
             String sha = TEN[i][1];
