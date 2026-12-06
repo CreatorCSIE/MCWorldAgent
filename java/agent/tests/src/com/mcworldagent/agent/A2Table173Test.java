@@ -61,7 +61,8 @@ public class A2Table173Test {
         ok(t.jarSha1.equals(str(j.get("jarSha1"))), "table jarSha1==anchor");
         ok("G3".equals(t.family), "table family G3");
 
-        // ops 全表逐槽对榫（消费槽 70 件=旧锚 targets 终账值，文件==期望==表三路合榫）
+        // ops 全表逐槽对榫（消费槽 71 件=旧锚 targets 终账值+[§89] hudPaintY0=100，
+        // 文件==期望==表三路合榫）
         Map<String, Object> ops = obj(j.get("ops"));
         String[][] consumed = {
                 {"setBlockM", "f"}, {"getBlockM", "a"}, {"getMetaM", "e"},
@@ -90,12 +91,14 @@ public class A2Table173Test {
                 {"invSizeM", "a"}, {"invGetM", "f_"}, {"invSetM", "a"},
                 {"teBurnF", "a"}, {"teCookF", "c"},
                 {"biomeWcmM", "a"}, {"biomeAtM", "a"}, {"biomeNameF", "n"},
-                {"hudXyzPaint", "false"},
+                {"hudXyzPaint", "false"}, {"hudPaintY0", "100"},
         };
-        ok(consumed.length == 70, "70 consumed slots");
+        ok(consumed.length == 71, "71 consumed slots");
         for (int i = 0; i < consumed.length; i++) {
             Object jv = ops.get(consumed[i][0]);
-            ok(consumed[i][1].equals(jv instanceof Boolean ? jv.toString() : str(jv)),
+            ok(consumed[i][1].equals(jv instanceof Number
+                    ? String.valueOf(((Number) jv).intValue())
+                    : (jv instanceof Boolean ? jv.toString() : str(jv))),
                     consumed[i][0] + " json");
             Object tv = slot(t, consumed[i][0]);
             ok(consumed[i][1].equals(tv == null ? null : tv.toString()), consumed[i][0] + " table");
