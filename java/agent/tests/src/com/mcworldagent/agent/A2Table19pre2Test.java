@@ -39,10 +39,10 @@ public class A2Table19pre2Test {
         return A2TableTest.obj(o);
     }
 
-    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
     private static boolean same(Object jv, Object lv) {
-        if (jv instanceof Long && lv instanceof Integer) {
-            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
         }
         return jv != null && jv.equals(lv);
     }
@@ -68,16 +68,17 @@ public class A2Table19pre2Test {
         ok(t == bySha, "激活表==SHA1 反查表（同实例）");
         ok("G3".equals(t.family), "表 family=G3");
 
-        // ---- 1. ops 全表逐槽对榫（111 键=表非 null 槽全谱，文件==期望==表三路合榫）----
+        // ---- 1. ops 全表逐槽对榫（112 键=表非 null 槽全谱，[§89] hudPaintY0=116
+        // 入谱，文件==期望==表三路合榫）----
         Map<String, Object> ops = obj(j.get("ops"));
-        ok(ops.size() == 111, "ops 111 keys got " + ops.size());
+        ok(ops.size() == 112, "ops 112 keys got " + ops.size());
         int compared = 0;
         for (Object ko : ops.keySet()) {
             String key = (String) ko;
             ok(same(ops.get(key), slot(t, key)), "ops " + key);
             compared++;
         }
-        ok(compared == 111, "111 slots compared got " + compared);
+        ok(compared == 112, "112 slots compared got " + compared);
 
         // 断代关键槽复核（禁借 173/181 判决面——HANDOFF 钉死清单）
         ok("y".equals(t.getWorldInfoM), "getWorldInfoM=y（⚠️181=x 断代翻面）");
