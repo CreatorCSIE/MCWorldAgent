@@ -20,6 +20,10 @@
         "getLightM": "j",
         "getMetaM": "e",
         "healthF": "J",
+        "hudDebugGateF": "F3",
+        "hudFontF": "o",
+        "hudPlayerF": "g",
+        "hudSettingsF": "y",
         "iframesF": "aW",
         "invArmorF": "b",
         "invCurF": "d",
@@ -74,5 +78,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|i|()V|1|1|ENTRY",
         "HUD_RENDER": "mz|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "L-65 gap-forensics batch3-wave3 alpha (ledger sec.83): TinyAnchor direct build specA12 + retromcp a1.2.0-a1.2.1_01 range client.tiny + real-jar ASM verify PASS=60 zero MISS. cu-band = a1.2.0 registered table full-spectrum inherit (ne/dv byte-identical to a1.2.0 jar, blockClassG=ne byte-verdict). NBT string anchors cu: RandomSeed=v SpawnX=n SpawnY=o SpawnZ=p Time=e (javap -c level-load+save both sides). WORLD_CTOR=cu(File,String)V public javap-verified. Hooks five: SAVE cu.a(Lph;)V / LOAD Minecraft.a(Lcu;String;Ldv;)V EXIT / RUN i()V (largest public void()V) / HUD mz.a(FZII)V. Shape=a1.2.0 precedent 50 ops+9 mobs+5 hooks. Live smoke PASS 2026-12-06 (ledger sec.84): 5 hooks HOOKED json-label + WORLD_CREATED cu + 10 legs OK (giant spawn+entitylist+save)."
+    "provenance": "L-65 gap-forensics batch3-wave3 alpha (ledger sec.83): TinyAnchor direct build specA12 + retromcp a1.2.0-a1.2.1_01 range client.tiny + real-jar ASM verify PASS=60 zero MISS. cu-band = a1.2.0 registered table full-spectrum inherit (ne/dv byte-identical to a1.2.0 jar, blockClassG=ne byte-verdict). NBT string anchors cu: RandomSeed=v SpawnX=n SpawnY=o SpawnZ=p Time=e (javap -c level-load+save both sides). WORLD_CTOR=cu(File,String)V public javap-verified. Hooks five: SAVE cu.a(Lph;)V / LOAD Minecraft.a(Lcu;String;Ldv;)V EXIT / RUN i()V (largest public void()V) / HUD mz.a(FZII)V. Shape=a1.2.0 precedent 50 ops+9 mobs+5 hooks. Live smoke PASS 2026-12-06 (ledger sec.84): 5 hooks HOOKED json-label + WORLD_CREATED cu + 10 legs OK (giant spawn+entitylist+save). [sec.85 HUD gap fix] chain zero-nail=HUD_HOOK_DISABLED (g01 window); javap-pinned Minecraft g=bo/o=lg/y=gi, gate=F3 sentinel (mz@1032 isKeyDown(61))."
 }
