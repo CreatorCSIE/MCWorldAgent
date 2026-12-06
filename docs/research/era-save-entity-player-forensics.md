@@ -133,7 +133,7 @@
 
 ### 3.1 自家盘点（腿③a）
 
-- 指纹 JSON：六件全在 `java/agent/registry/fingerprints/`（0227/0313/0316/0320/0321/0325.json；0227/0313/0316/0320/0321 status=live，0325 status=fingerprint）。
+- 指纹 JSON：六件全在 `java/agent/registry/fingerprints/`（0227/0313/0316/0320/0321/0325.json；六件 status 全=live，0325 原 fingerprint 特例已于 2026-12-06 §90 补账批盖章转正）。
 - `HookTargets.java`：**无 era 六版 TARGETS 数组**（最早 TARGETS_0327 L98）；era 六版钩面全走指纹 JSON `hooks` 段（RUN_TICK/LOAD_WORLD/HUD_RENDER/GUI_SCREEN/GUI_ACTION 五钩六件同形，字母随代）。
 - **NEW_CTOR/GIANT_CTOR 覆盖**：GIANT_CTOR 七元组已钉 **0316/0320/0321/0325 四件**（desc 随 World 字母：0316=`(Lnet/minecraft/a/a/e;)V`、0320/0321=`(Lnet/minecraft/a/a/f;)V`、0325=`(Lnet/minecraft/a/a/g;)V`，superOwner 恒=`net/minecraft/a/c/a/e`）；**0227/0313 两件 JSON 无 GIANT_CTOR、无 spawnEntityM、无 setEntityDeadM** → spawn op 现语义=UNSUPPORTED 优雅降级（WorldOps L1166 `require("spawnEntityM")` 抛面）。
 - 0327 硬编码表 GIANT_CTOR 首例=HookTargets L123-125（TARGETS_0327 内）。
