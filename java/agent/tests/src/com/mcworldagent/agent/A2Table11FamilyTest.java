@@ -15,8 +15,8 @@ import org.objectweb.asm.Opcodes;
 /**
  * Alpha a1.1 子带三版转正对榫（L-65 十一刀改轨，账本 §77）：
  * 1. 注册三态（sha=运行时 JSON 实算值）；
- * 2. ops 54 键全扫 vs registry/fingerprints/<id>.json（mca-runtime-v1 运行时件，
- *    缺槽=键缺席协议形态）+mobs 顶层 9 键（mob=ek concrete 在册）；
+ * 2. ops 57 键全扫 vs registry/fingerprints/<id>.json（mca-runtime-v1 运行时件，
+ *    缺槽=键缺席协议形态；[§85] HUD 链四槽 g/o/y+门已入谱）+mobs 顶层 9 键（mob=ek concrete 在册）；
  * 3. 钩组=groupFor fromTable JSON 路（TARGETS_110 退役；nt/nu 断代钉
  *    +两参 LOAD_WORLD ENTRY+json:id:KEY label）+跨组隔离（激活后 a1.2 字母 cx/nj 零钩）；
  * 4. ASM 合成织入冒烟（World 包装+ctor/GuiIngame/Minecraft 两参 LOAD）；
@@ -37,11 +37,12 @@ public class A2Table11FamilyTest {
 
     static final String FP = "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/";
 
-    /** {versionId, jarSha1, IProg类}。 */
+    /** {versionId, jarSha1, IProg类, HUD门}（[§85] a1.1.0 带=切换制 fr.d；
+     *  a1.1.2=按住 F3 制（lu@923 isKeyDown(61)，a1.1.1 起形态））。 */
     static final String[][] THREE = {
-        {"a1.1.0-1", "ea8db151ce4d1b2d4c60beb6ebc0abb65e8d7444", "nt"},
-        {"a1.1.0-2", "66e8319d9b34662cdaf985ec3c1e0e926fcad46e", "nt"},
-        {"a1.1.2", "f9b4b66f9c18bf4800d80f1c8865a837f92c6105", "nu"},
+        {"a1.1.0-1", "ea8db151ce4d1b2d4c60beb6ebc0abb65e8d7444", "nt", "d"},
+        {"a1.1.0-2", "66e8319d9b34662cdaf985ec3c1e0e926fcad46e", "nt", "d"},
+        {"a1.1.2", "f9b4b66f9c18bf4800d80f1c8865a837f92c6105", "nu", "F3"},
     };
 
     static String str(Object o) {
@@ -142,7 +143,7 @@ public class A2Table11FamilyTest {
             if (i == 0) {
                 t110 = t;
             }
-            // ---- 2. 运行时件 ops 54 键全扫+mobs 9 ----
+            // ---- 2. 运行时件 ops 57 键全扫+mobs 9 ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
@@ -151,14 +152,14 @@ public class A2Table11FamilyTest {
             ok(sha.equals(str(j.get("jarSha1"))), id + " JSON jarSha1 对榫");
             ok("live".equals(str(j.get("status"))), id + " status live");
             Map ops = obj(j.get("ops"));
-            ok(ops.size() == 54, id + " ops 54 keys got " + ops.size());
+            ok(ops.size() == 57, id + " ops 57 keys got " + ops.size());
             int bc = 0;
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
                 ok(same(ops.get(key), slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 54, id + " 54 槽 compared got " + bc);
+            ok(bc == 57, id + " 57 槽 compared got " + bc);
             Map mobs = obj(j.get("mobs"));
             ok(mobs.size() == 9 && t.mobClasses.size() == 9, id + " mobClasses 9（mob=ek 在册）");
             for (Object mk : mobs.keySet()) {
@@ -204,8 +205,16 @@ public class A2Table11FamilyTest {
             ok(!ops.containsKey("saveNullArgOk"), id + " saveNullArgOk 键缺席");
             ok(t.biomeNameF == null && t.biomeWcmM == null && t.biomeAtM == null,
                     id + " 群系三面 null（getbiome UNSUPPORTED 随表）");
-            ok(!ops.containsKey("biomeNameF") && !ops.containsKey("getWorldInfoM")
-                    && !ops.containsKey("hudPlayerF"), id + " 缺位槽键缺席");
+            ok(!ops.containsKey("biomeNameF") && !ops.containsKey("getWorldInfoM"),
+                    id + " 缺位槽键缺席");
+            // [§85 HUD 缺口批] 链四槽实钉腿（javap：Minecraft g=bi/o=kd/y=fr；
+            // 门 a1.1.0 带=fr.d 切换制、a1.1.2=F3 按住制哨兵）+误钉 false 翻案
+            ok("g".equals(t.hudPlayerF) && "o".equals(t.hudFontF)
+                    && "y".equals(t.hudSettingsF)
+                    && THREE[i][3].equals(t.hudDebugGateF),
+                    id + " HUD 四槽实钉 " + THREE[i][3]);
+            ok(t.hudXyzPaint == null && !ops.containsKey("hudXyzPaint"),
+                    id + " hudXyzPaint 误钉翻案（键缺席=绘制）");
         }
         // ---- 6. delta/互查/复用/基线腿 ----
         VersionTable t1102 = VersionRegistry.byVersionId("a1.1.0-2");
