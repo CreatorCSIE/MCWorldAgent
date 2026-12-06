@@ -20,7 +20,7 @@ $O = Join-Path $env:TEMP 'mcaut\tests-out'
 Set-Location $agent
 
 if (Test-Path $O) { Remove-Item -Recurse -Force $O }
-foreach ($d in @('', 'a2out', 'a2out120', 'a2out1202', 'a2out1401', 'a2out1501', 'a2out16', 'a2out173', 'a2out181', 'a2out19pre2', 'a2out19pre3', 'b5out', 'inj0618', 'storage_cls')) {
+foreach ($d in @('', 'a2out', 'a2out120', 'a2out1202', 'a2out1401', 'a2out1501', 'a2out16', 'a2out173', 'a2out181', 'a2out19pre2', 'a2out19pre3', 'a2outgap', 'b5out', 'inj0618', 'storage_cls')) {
   New-Item -ItemType Directory -Force (Join-Path $O $d) | Out-Null
 }
 
@@ -118,6 +118,14 @@ New-Item -ItemType Directory -Force "$O\a2out11a" | Out-Null
   "$T\src\com\mcworldagent\agent\A2TableTest.java" `
   "$T\src\com\mcworldagent\agent\A2Table11FamilyTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite 11a javac failed' }
+
+# [缺口取证批 2026-12-06 L-65 账本 §79] b1.0~b1.5 十件家族批（同 19pre 体例——
+# ASM 合成实形冒烟；b1.0 手工全谱钉+九件 TinyAnchor 直建/转正）
+New-Item -ItemType Directory -Force "$O\a2outgap" | Out-Null
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\a2outgap" `
+  "$T\src\com\mcworldagent\agent\A2TableTest.java" `
+  "$T\src\com\mcworldagent\agent\A2TableGapBetaFamilyTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'suite gap javac failed' }
 
 # [Infdev 带批 2026-11-28 L-19] 十版运行时 JSON 家族对榫（B5 数据路线零 Java 表）
 # [Infdev 早期段批 2026-11-28 L-20] 0413-0420 四版家族对榫（同路线）
@@ -254,6 +262,10 @@ Invoke-Test 'com.mcworldagent.agent.A2TableInfdevProtoTest' `
 # Alpha a1.0.x 子带批（2026-11-28 L-21: TinyAnchor specA10 直建六版运行时 JSON）
 Invoke-Test 'com.mcworldagent.agent.A2TableA10FamilyTest' `
   "$O\a2outa10;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableA10FamilyTest' @()
+# [缺口取证批 2026-12-06 账本 §79] b1.0~b1.5 十件家族对榫（注册三态+ops 49/61/62/69
+# 四形状+mobs 9/8+hooks 5/4 六元组 json label+合成实形冒烟+同表判决/负判决腿）
+Invoke-Test 'com.mcworldagent.agent.A2TableGapBetaFamilyTest' `
+  "$O\a2outgap;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableGapBetaFamilyTest' @()
 # b1.5_01 trio (2026-11-28 promoted; L-65 knife-9: build1501/TARGETS_1501 retired,
 # runtime JSON b1.5_01.json is the table source; injectTable=buildOrThrow same-recipe leg)
 $cp1501 = "$O\a2out1501;out\classes;libs\asm-9.7.jar"
