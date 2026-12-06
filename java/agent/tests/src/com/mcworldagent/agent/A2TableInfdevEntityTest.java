@@ -1,6 +1,6 @@
 // [L-34 A档entity批 2026-11-30] Infdev 0316~0325 四版实体面运行时指纹对榫
 // （B5 数据路线=registry/fingerprints/inf-20100316/0320/0321/0325.json，零 Java 表；
-// javap sig/code 转储+实 jar javap -c 逐槽核验；判决线=案卷 inf-20100618.md §25/§26：
+// javap sig/code 转储+实 jar javap -c 逐槽核验；判决线=案卷 docs/research/campaign-ledger.md §25/§26：
 // A档=spawn/entitylist/kill/tp 纯反射+引擎自 tick 自渲染，Giant=GIANT_CTOR 合成腿，
 // 捕获腿=LOAD_WORLD a(World)V 单参 setter（六件无 saveWorld，SAVE_WORLD 钩不可挂）。
 // 翻案腿：§22③"pos=h/i/j 六件全同"对 0316~0325 不成立——setPosRot 体实锤 g/h/i；

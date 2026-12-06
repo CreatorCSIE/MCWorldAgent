@@ -58,7 +58,7 @@
                 "yawF":  "n",
                 "blockClassG":  "net.minecraft.a.a.b.aa"
             },
-    "provenance":  "TinyAnchor L-19 draft; live pilot 2/5 2026-11-29 PASS: 4 hooks HOOKED, playerF=c chain (healthF=Y, yawF=n/pitchF=o), spawnEntityM=a live (Giant h=200), explodeM=a javap no-fire, difficultyF UNSUPPORTED verdict, save a(Z)V. Ledger inf-20100618.md s14 [sec.88 HUD chain check] f/m/u/d fallback javap-verified true (gate=settings bool d toggle-form, no F3 hold in render).",
+    "provenance":  "TinyAnchor L-19 draft; live pilot 2/5 2026-11-29 PASS: 4 hooks HOOKED, playerF=c chain (healthF=Y, yawF=n/pitchF=o), spawnEntityM=a live (Giant h=200), explodeM=a javap no-fire, difficultyF UNSUPPORTED verdict, save a(Z)V. Ledger campaign-ledger.md s14 [sec.88 HUD chain check] f/m/u/d fallback javap-verified true (gate=settings bool d toggle-form, no F3 hold in render).",
     "schema":  "mca-runtime-v1",
     "status":  "live",
     "versionId":  "inf-20100607"

@@ -2,7 +2,7 @@
 
 - 日期：2026-12-03（L-48j 取证批）；性质：纯取证，零代码零表改动。
 - 目标：为"chunk dat 随块存 `Entities`/`TileEntities`（键形对齐 0415 原生）+ level.dat `Data.Player` 全键落盘（键形对齐 0223）"的统一实现钉键形、断代、钩点。
-- 证据源：可读树 `E:\4k\github-projects\minecraft-verification-analysis\src-minecraft\src-minecraft-{indev-20100223,infdev-20100413,infdev-20100415,infdev-20100327}`（行号锚）；实 jar `%APPDATA%\.betacraft\versions\inf-2010{0227-1433,0313,0316,0320,0321,0325-1640}.jar`（javap 锚）；本仓 `java/agent/registry/fingerprints/inf-20100{227,313,316,320,321,325}.json`、`HookTargets.java`、账本 `docs/compatibility/verscan/inf-20100618.md` §25-27。
+- 证据源：可读树 `E:\4k\github-projects\minecraft-verification-analysis\src-minecraft\src-minecraft-{indev-20100223,infdev-20100413,infdev-20100415,infdev-20100327}`（行号锚）；实 jar `%APPDATA%\.betacraft\versions\inf-2010{0227-1433,0313,0316,0320,0321,0325-1640}.jar`（javap 锚）；本仓 `java/agent/registry/fingerprints/inf-20100{227,313,316,320,321,325}.json`、`HookTargets.java`、账本 `docs/research/campaign-ledger.md` §25-27。
 - 纪律执行：树证与实 jar 双对；构造器面一律以 javap 实物为准（RetroMCP patch 陷阱=§25 树高估实锤先例）。
 
 ---
