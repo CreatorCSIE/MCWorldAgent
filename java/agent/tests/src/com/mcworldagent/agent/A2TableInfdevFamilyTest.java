@@ -154,6 +154,12 @@ public class A2TableInfdevFamilyTest {
         HookTargets.activate("inf-20100630-1");
         ok(HookTargets.forClass("fe").length > 0, "0630 World hooked");
         ok(HookTargets.forClass("gl").length > 0, "0630 GuiIngame hooked");
+        // [sec.88 HUD 链漂移钉] 0630 两件 aw.g->dd / aw.o->ej / aw.y->ja；
+        // gate=d 回退证真不钉
+        VersionTable t630 = VersionRegistry.byVersionId("inf-20100630-1");
+        ok("g".equals(t630.hudPlayerF) && "o".equals(t630.hudFontF)
+                && "y".equals(t630.hudSettingsF) && t630.hudDebugGateF == null,
+                "0630 HUD 链 g/o/y + gate 回退 d");
         // 基线不回退：0618/0629（L-65 二/三刀起 JSON 承接，账本 §66/§67）/0624 既有件
         VersionTable t618 = VersionRegistry.byVersionId("inf-20100618");
         ok(t618 != null, "0618 JSON present");
