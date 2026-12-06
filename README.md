@@ -40,18 +40,22 @@
 - **写入性接管"第一块砖"（Phase 1，零新字节码注入）**：经把手①在 tick 边界反射调用游戏自身 `setBlockWithNotify`（0327 实名 `c(IIII)Z`）在出生点放置圆石 → 显式 `saveWorld` 落盘 → 重进读回验证砖仍在（渲染通知链同步生效，用户目视实锤）；签名不符则记 `UNSUPPORTED` 且游戏零损伤——失败语义与织入层同纪律。写侧实名表与完整证据链见 Phase 1 案卷。
 - **命令通道 v1（Phase 1，2026-11-13 实跑）**：文件队列协议（tmp→inbox→processed=ACCEPTED→outbox 终态；protocolVersion/幂等去重/严格 JSON 子集/限额防积压），独立 daemon 线程解析、tick 边界执行；四种 REJECTED 失败路径现场命中，并修复"同进程重进读旧 World"句柄缺陷（WORLD_SWITCHED）。设计案卷 [agent-command-channel.md](./docs/architecture/agent-command-channel.md)，实跑案卷 [phase1-command-channel.md](./docs/research/phase1-command-channel.md)。
 - **命令面 33 op 全谱（2026-11-14，十批实跑全绿）**：在 place/dig/getblock/save 之上扩展至——区域批量（fill/replace/getblocks，cap 4096+NO_CHANGE 语义）、属性（getinfo/settime/setspawn）、玩家（getplayer/tp/setlook/setmotion/sethealth/invulnerable）、物品栏（give/inv/setarmor/clearinv，注册表直索引校验+Damage 耐久面）、实体（spawn 九 kind/drop/explode/entitylist 账面对账面）、TileEntity（getchest/setchest/getfurnace，冶炼闭环出铁锭 265）、运行时（playsound/save）、自省（listops）。每批=spec 批准→javap/源码树双路取证→无头回归→单独批准实跑→归档，证据行全在案卷 §18-23。
-- **命令面现况（2026-11-29）**：KNOWN_OPS=**49 op**（48 谱+药水活体落地批 `potiontest`，b1.9-pre2/pre3 门控）；版本门控=表槽 null→UNSUPPORTED 响亮（档位一）。**锚 JSON 68 件（转正 54 + draft 14）**，覆盖 Infdev 早段（0413/0415 live）→Infdev 晚段→Alpha 全带→Beta 全带→**b1.9-pre6**（无 tiny 直建转正+18 腿活体终账）直至 **RC 带 1.0.0-rc1/rc2 三构建**（2026-11-29 TinyAnchor 直建转正，活体窗挂起）。无头回归 `java/agent/tests/run.ps1` **54 项全绿**驻仓（B5 批归档，永久回归面）。
+- **命令面现况（2026-12-06）**：KNOWN_OPS=**52 op**（2026-11-29 的 49 谱+era 外挂存盘对 `saveexport`/`saveimport`+`gridstat` 网格对账腿）；版本门控=表槽 null→UNSUPPORTED 响亮（档位一）。**锚 JSON 117 件**（mca-runtime-v1 114=**live 64 + draft 50**，另老锚 schema 三件 a1.2.6/c0.30-c/in-20100223），覆盖 **Infdev 早期六件（0227~0325，era 外挂存盘线全链）+0413/0415**→Infdev 晚段→**Alpha 全带**（a1.0.x~a1.2 缺口三波直建转正）→**Beta 全带**（b1.0~b1.9-pre6 缺口取证批）→**RC 带 1.0.0-rc1/rc2 三构建**（表侧转正，活体窗挂起）。无头回归 `java/agent/tests/run.ps1` **62 项全绿**驻仓（永久回归面）。
 - **NEW_CTOR 受限构造器补全（戒律唯一豁免，跨版本复活能力）**：指纹表 `expectedHits:0`（类在但 `<init>` 被混淆管线剥离的死代码实体）触发四指令构造器注入——Giant 复活实锤（10 倍巨僵尸可见）。**七元组运行时化（2026-11-29 首例）**：superOwner 入 JSON 钩表（FingerprintLoader+HookTargets.fromTable 双改），inf-20100413 全生物构造器丢失案升 live；0415 原生构造器直通对照零异常。已知欠账=0413/0414 六类 mob（Pig/Sheep/Spider/Skeleton/Zombie/Creeper）自然生成 NoSuchMethod 刷屏（活体日志 1560 次实锤），补全列 Infdev~Beta 收口批。
 - **HUD 观察面（EXIT 织入模式首例）**：`GuiIngame.renderGameOverlay` RETURN 前注入，showFPS 门内于原版调试列下方绘制 XYZ 实时坐标 + `javaagents:` 加载列表；零 GL 状态改动（准星段残留反色 blendFunc 教训）、崩溃隔离永久停用。两条实跑硬教训入档：混淆表翻案（真 GuiIngame=`client.c.m`，GUI 类必须类体级证据钉）、"注入渲染先问原版同点状态"。
+- **era 外挂存盘线（0227~0325 六件，2026-12-01~05 全链收口）**：无存档时代六件的完整持久化闭环——agent 自写 NBT codec（真盘字节恒等验收）+ IChunkProvider 换 Proxy 装闸 + `saveexport`/`saveimport` op 对 + **GUI 存盘劫持三件套**（五槽死 UI 复活为固定名选择器/命名页劫持/进度屏时代形制）+ 实体/容器持久化 + 玩家坐标回灌 + **噪声种子 streams 全量账**（每个 Perlin 实例 2²² 枚举反推构造期种子，0325=58 枚入 level.dat MCA 段，replay 原位替换=地形逐位复现实锤；HUD 只列各根 6/7 枚，全量账恒在 saveexport 腿）。
+- **HUD 种子面与逐带钉位（2026-12-06）**：era 件 `seed` 头行+噪声构造器根多行（§86 案一，活窗 SEED_ROWS 屏检通过）；≥a1.2.3 全带 51 件 `hudPaintY0` 逐带钉位（92/100/116，避原版 F3 列碰撞）；**≥b1.8-pre1 seed 行免做**（原版自带 Seed 行，`hudSeedPaint:false` 门控）。
+- **L-65 JSON 数据化（2026-12-05~06，注册表换轨收口）**：全部硬编码指纹表（VersionRegistry 12 代 build*/derive* + HookTargets TARGETS_* 组）逐刀退役入 `registry/fingerprints/*.json`——**硬编码面清零**，117 件 JSON=唯一数据源（build.ps1 全量入包，FingerprintLoader 直载），逐刀附 RegistryEquals 双路对账负腿防漂移。
 - **0327 覆盖审计（能力矩阵首版）**：World 全方法面 67 员 × 33 op 三分判决表（已覆盖/缺口→值得 op/缺口→不做有因）——biome/结构/chunk 操作等疑点全销案，tick 面 12 实现者钉死（grow 候选成立）；案卷 [audit-0327-coverage.md](./docs/research/audit-0327-coverage.md)。
 - **Standalone 首件：chunk 只读导出（java/storage，2026-11-14）**：纯 JDK8 零依赖离线件（NbtReader 11 型 tag+全消费校验、ChunkExport CLI：b36 散件路径→JSON RLE 方块/meta/light/heightMap/TE+items），静态存档实跑 10 项断言全绿——含 Furnace TE items 与活体冶炼账面逐项一致、2813 文件 SHA1 零写入保证；索引公式字节码翻案钉死（Blocks idx=`x<<11|z<<7|y`，y 最内）。Three.js 视口数据源自此就绪。
-- **版本扩展试点调研（9 版指纹+四代拓扑，2026-11-14）**：Classic c0.30-c/Indev 0223/Infdev 0327 基线+0618+0629/Alpha a1.1.2_01+a1.2.6/Beta b1.7.3+b1.8.1 全原始件（索引三态对榫+SHA1 表入卷）——混淆四代拓扑（半可读/包路径/扁平散件+入口包路径世系 Indev 起 `net.minecraft.*` 不变）、存储断代（序列化 level.dat→mclevel→散件→b1.3 region 分界，Infdev 0327 前无存档链路全区间扫描钉死）、33 op×9 版能力矩阵、逐版全表制确立；RetroMCP 语料解剖+133 映射 zip 拉取+72 树 `client.tiny` 反哺姊妹仓；指纹工业化方案钉档（tiny 为主+锚库补洞+家族聚类+详表=回归 oracle）。主卷 [version-expansion-pilot.md](./docs/research/version-expansion-pilot.md)，逐版详表 `docs/compatibility/verscan/`×8。
+- **版本扩展试点调研（9 版指纹+四代拓扑，2026-11-14）**：Classic c0.30-c/Indev 0223/Infdev 0327 基线+0618+0629/Alpha a1.1.2_01+a1.2.6/Beta b1.7.3+b1.8.1 全原始件（索引三态对榫+SHA1 表入卷）——混淆四代拓扑（半可读/包路径/扁平散件+入口包路径世系 Indev 起 `net.minecraft.*` 不变）、存储断代（序列化 level.dat→mclevel→散件→b1.3 region 分界，Infdev 0327 前无存档链路全区间扫描钉死）、33 op×9 版能力矩阵、逐版全表制确立；RetroMCP 语料解剖+133 映射 zip 拉取+72 树 `client.tiny` 反哺姊妹仓；指纹工业化方案钉档（tiny 为主+锚库补洞+家族聚类+详表=回归 oracle）。主卷 [version-expansion-pilot.md](./docs/research/version-expansion-pilot.md)，逐版详表 `docs/compatibility/verscan/`×18（战役批总账另见 [campaign-ledger.md](./docs/research/campaign-ledger.md)）。
 - **版本扩展主战役收口（2026-11-26~29）**：F4 家族聚类实锤跨版本混淆悬崖（Jaccard 0/1 双峰，锚不可跨版复用，F1 编译器为唯一产能路线）→ F1 批 11 代表版三面 33/33 MATCH → b1.8 带批（b1.8/pre2 74/74 零断代派生）→ **L-25 活体线全收口**（试点 5+补测 8：b1.8-pre1-1/b1.9-pre1（aZ/aY 互换实锤）/pre3-1402/a1.1.2_01（giant=hl 活锤）/a1.2.3_01/a1.2.5/0413/0415，判决一律 inline 直读 outbox）→ **b1.9-pre6 无 tiny 直建转正**（pre5 锚+实 jar 结构匹配，整体重映射 927/930 类漂移翻正；18 腿终账零翻正；龙腿=place 119+tp 进末地自然生成 EnderDragon[h=200] 活读实锤；末地维度 pre4 起可进判决）→ **RC 带批转正**（1.0.0-rc1+rc2-1633/1649/1656 四构建，retromcp tiny 正查各 PASS=97；rc1=pre6 同映射带双路交叉+**iframesF 翻案=Y**——pre6 断代①「查 Z 漏 Y」误判销案；rc1→rc2 真漂移四槽+HUD afq→afr 随移；rc2 三构建同映射非字节 reupload；wiki「只修 bug」定性映射面不成立；活体窗用户指示挂起，账入 1.0.0-rc1.md）。
+- **版本扩展第二战役（2026-11-30~12-06，账入 [campaign-ledger.md](./docs/research/campaign-ledger.md) §26 起）**：era 六件全链（entity A/B 档→外挂 save→GUI 劫持→持久化正式收口→放置门 0227~0330 全链+0330 onboarding）→ **L-65 JSON 化十二刀+缺口取证三波**（alpha 28 件/beta 14 件直建，三波七件活体冒烟转正；HUD 链槽十件入谱+F3 哨兵门+三代复验）→ **dv 疑点定谳+0325 盖章 live**（补账批，Infdev~Beta 收口判决待用户令）。
 
 ### 规划中（见 plan.md 路线图 + workbench-model 分层判决）
 
-- **agent 队列待拍板**：grow/clear 两 op（审计缺口② 候选批，grow 语义=概率/循环催熟待拍）、harvest 存废、chunk 导出**进程内对账收口**（活体内存 vs 盘面一致性，用户判决"之后再收口"）、`getChunkFromChunkCoords` 深钩（Phase 0 教训 5 的 1729/639 缺口）、listops v2 能力元数据（Version Registry 机器可读形态）。
-- **版本扩展在途批次（2026-11-29 判决序）**：①**RC1/RC2 四构建批** ✅ 表侧转正完成（a8cdf3f+6988de6，run.ps1 54/54；活体窗用户指示挂起）；②**Infdev 早期调研批（当前进行）**→**Infdev~Beta 完整收口批**=0227~0325 六件无存档方式判决收口（外挂注入 level.dat 方案，probe 工具批 L-24 已建首腿：0227/0313/0320/0321 四件 save 命中可转正先行+0316/0325 writer 另案）+0227~0316 砍/恢复盘点+0413/0414 六类构造器补全——做完即 Infdev~Beta 全线收口；③高仿件覆盖（来源=nasko222 重建仓库，逐件对榫索引+逐件独立钉表）。
+- **agent 队列待拍板**：harvest 存废、chunk 导出**进程内对账收口**（活体内存 vs 盘面一致性，用户判决"之后再收口"）、`getChunkFromChunkCoords` 深钩（Phase 0 教训 5 的 1729/639 缺口）、listops v2 能力元数据（Version Registry 机器可读形态）、/world 命令族提案（§87 记账，依赖 T Chat 命令通道落地）。
+- **版本扩展在途批次（2026-12-06 判决序）**：①**Infdev~Beta 收口判决待用户令**——四点补账已完成（dv 疑点定谳/0325 盖章 live/§86 案一 HUD 多行 seed/README 翻新），剩余在册欠账=0413/0414 六类 mob 构造器补全、§58 残挂（右键 GUI 端到端+0316 重启实证）、op 面盘点批维持；②**RC 活体窗**（rc1 18 腿+invulnerable 复测+龙腿，用户指示挂起）；③**draft 50 件活体窗**（待用户令，非承诺面）；④高仿件覆盖（来源=nasko222 重建仓库，逐件对榫索引+逐件独立钉表）。
 - **桌面壳（Workbench 模型已判决落档）**：T1 命令台面板 ✅ 已实现+实跑 `t1-shell-1` 全绿（2026-11-14，速记翻译器+双源轮询，agent 侧零依赖；真 kill/启动按钮判决=v1 不做，见 spec §5）→ T2 Editor 注册制+Three.js 真渲染（§12 垂直切片唯缺步 4，数据源已就绪）→ T3 分屏/拖放/Palette/持久化。栈=Vue 3 + shadcn-vue + Tauri（已 DECIDED 单壳，原型已验收）。
 - **游戏内控制台**（输入壳优先战略维持）：Classic 绕闸配方 / Infdev ConsoleScreen / Alpha sendChatMessage 数据层钩，见 [ingame-console.md](./docs/architecture/ingame-console.md)。
 - **MCP Server / 分析工具集成**（slime/monolith/pyramid 离线算法）：Phase 5/7 归位。
@@ -67,9 +71,9 @@
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | Phase 0 | Java Agent 全链 PoC（infdev 20100327 × Attic harness） | ✅ 完成（2026-11-12）：建世界→游玩→重进同世界→正常退出全链跑通，五钩 HOOKED，三缺口自答落档 |
-| Phase 1 | 写入性接管与命令通道 | ✅ 主体完成（2026-11-14）：**33 op 十批实跑全绿**（give→obs 六批+NEW_CTOR+HUD EXIT 钩）+ 0327 覆盖审计判决表落档；续账至 **49 op**（2026-11-29，meta/light/D8-D14/T2/potiontest 各批）；剩余收口项见"规划中" |
+| Phase 1 | 写入性接管与命令通道 | ✅ 主体完成（2026-11-14）：**33 op 十批实跑全绿**（give→obs 六批+NEW_CTOR+HUD EXIT 钩）+ 0327 覆盖审计判决表落档；续账至 **52 op**（2026-12-06，meta/light/D8-D14/T2/potiontest/grow-clear/era 存盘对各批）；剩余收口项见"规划中" |
 | Phase 2 | Standalone World Access | 🔶 首件落地（2026-11-14）：`java/storage` chunk 只读导出（静态存档实跑 10/10，进程内对账待收口）；写侧离线/dirty tracking 未拍 |
-| Phase 3+ | 3D 视口 / 版本扩展 / 桌面壳 / MCP | 🔶 版本扩展主战役收口至 **1.0.0-rc2 带**（转正 54 版+L-25 活体线全收口+RC 带表侧转正，2026-11-29；在途=Infdev 早期调研/收口批+RC 活体窗）；桌面壳 T1 已验收后有意后置（blocked-on-agent，见头部声明）；MCP=Phase 5/7 |
+| Phase 3+ | 3D 视口 / 版本扩展 / 桌面壳 / MCP | 🔶 版本扩展两战役收口至 **1.0.0-rc2 带**（live 64 版+era 六件外挂存盘线全链+L-65 JSON 化硬编码清零，2026-12-06；在途=Infdev~Beta 收口判决待令+RC 活体窗+draft 50 件活体窗待令）；桌面壳 T1 已验收后有意后置（blocked-on-agent，见头部声明）；MCP=Phase 5/7 |
 
 ---
 
@@ -116,7 +120,7 @@ $env:MCA_AGENT_EXTRA = 'disable=RUN_TICK;dump=<dump-dir>'   # 逐钩禁用 / 织
 
 日志落 `integrations/attic/out/<run>/`：`agent-transform.log`（织入轨迹）、`agent-hooks.log`（把手/tick/存盘事件+SUMMARY）、`game-stream.log`（CLI 通路游戏流）。历次 run 归档于 `out/run*/`、`out/cli-run/`。
 
-命令通道实跑（33 op 全谱见案卷 §6 表）：向 `out/<run>/mca/inbox/` 投递 JSON 信封（`{"protocolVersion":1,"id":"..","op":"fill","args":{..},"save":true}`），outbox 收终态。HUD 观察面：进世界 → Options → Show FPS ON → 左上调试列下 XYZ+`javaagents:` 列表。
+命令通道实跑（52 op 全谱见案卷 §6 表+op=listops 自表面）：向 `out/<run>/mca/inbox/` 投递 JSON 信封（`{"protocolVersion":1,"id":"..","op":"fill","args":{..},"save":true}`），outbox 收终态。HUD 观察面：进世界 → Options → Show FPS ON → 左上调试列下 XYZ+`javaagents:` 列表。
 
 ### 1b. Standalone chunk 导出（离线，零游戏接触）
 
@@ -141,8 +145,9 @@ MCWorldAgent
 ├── integrations/
 │   └── attic/              launch-poc.cjs 备用 harness + out/<run>/ 历次实跑归档（证据链落盘地）
 ├── docs/
-│   ├── research/           取证案卷（phase0 / phase1-first-brick / phase1-command-channel §1-23 / audit-0327-coverage / research-integration）
+│   ├── research/           取证案卷（phase0 / phase1-first-brick / phase1-command-channel §1-23 / audit-0327-coverage / campaign-ledger=版本扩展战役总账 §10 起）
 │   ├── architecture/       设计案卷（agent-command-channel / ingame-console / shell-command-panel / workbench-model）
+│   ├── compatibility/      verscan/ 逐版字节码详表×18（锚 JSON 对榫母本）
 │   └── ui/                 桌面壳原型案卷
 ├── .trae/specs/            批次 spec（批准制：每批一目录，含验收状态）
 └── LICENSE / README.md
@@ -166,7 +171,7 @@ Phase 0 的 agent 只观测不写入；Phase 1 起写侧已开禁，但一切修
 
 ### Q3：支持哪些版本？
 
-**转正 54 版**（锚 JSON 68 件含 14 draft），覆盖 Infdev 早段（0413/0415）→Infdev 晚段→Alpha 全带→Beta 全带→**b1.9-pre6** 直至 **1.0.0-rc1/1.0.0-rc2**（2026-11-29，RC 活体窗挂起）。活体验证线 L-25 全收口（试点+补测 13 件）+pre6 18 腿终账。版本映射逐版漂移（pre5→pre6 整体重映射 927/930 类为最烈），每个版本独立 javap/SlotVerify 钉指纹——"支持"以版本兼容登记表为准，未登记即不支持。
+**live 64 版**（锚 JSON 117 件=runtime 114 含 draft 50+老锚 3），覆盖 **Infdev 早期六件 0227~0325**（era 外挂存盘线，0325 已盖章 live）+0413/0415→Infdev 晚段→Alpha 全带→Beta 全带→**b1.9-pre6** 直至 **1.0.0-rc1/1.0.0-rc2**（RC 表侧转正，活体窗挂起）。活体验证线：L-25 全收口（试点+补测 13 件）+pre6 18 腿终账+era 六件活体全链+缺口三波七件冒烟转正+HUD 三代复验。版本映射逐版漂移（pre5→pre6 整体重映射 927/930 类为最烈），每个版本独立 javap/SlotVerify 钉指纹——"支持"以 `registry/fingerprints/` 登记表为准，未登记即不支持。
 
 ### Q4：日志在哪？怎么复现整条链？
 
