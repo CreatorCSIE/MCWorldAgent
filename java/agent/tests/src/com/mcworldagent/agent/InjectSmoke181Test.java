@@ -90,23 +90,35 @@ public class InjectSmoke181Test {
 
     /** ASM 合成 b1.8.1 Minecraft 真形：f:Lrv;（theWorld）+ a(Lrv;String;sz)V 3 参实体
      *  （putfield f）+ a(Lrv;String)V 2 参委托壳（ACONST_NULL→invokevirtual 3 参，实形对榫）
-     *  + k()V。h/v/z 系字段必须省略（同 173 教训：链接期实例尺寸计算解析全部非静态字段描述符类型，
-     *  sz/abj/fv 未预置入 map 会落 parent→woven 版永不可达）；字段面由 A2Table181Test 钉表覆盖。
-     *  2026-11-18 判决 B：LOAD_WORLD 钩目标=3 参实体（三径全汇超集），2 参壳不钩。
-     *  2026-11-18 判决：181 ≥a1.2.3 边界线=XYZ 注入免做（hudXyzPaint=false），
-     *  onHud 不触绘制链，链字母 h/q/z/E 仅锚数据。 */
+     *  + k()V。[§89 拆列表腿] 豁免只免 XYZ 行，onHud 链照常解析——h/q/z 系字段以
+     *  合成形件（mchudpl/mchudft/mchudst，先预置入 map 再链 Minecraft，链接期
+     *  解析安全）补形；门布尔默认 false=门关→HUD_RENDER #N (gate-closed) 观测零绘制。
+     *  链字母 h/q/z/E 真值另由 A2Table181Test 钉表覆盖。
+     *  2026-11-18 判决 B：LOAD_WORLD 钩目标=3 参实体（三径全汇超集），2 参壳不钩。 */
     static byte[] asmMinecraft181() {
         org.objectweb.asm.ClassWriter cw =
                 new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
         cw.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC,
                 "net/minecraft/client/Minecraft", null, "java/lang/Object", null);
         cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "f", "Lrv;", null, null).visitEnd();
+        // [§89] onHud 链三形件字段（字母=JSON ops 实钉 h/q/z；门 E=showDebugInfo）
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "h", "Lmchudpl;", null, null).visitEnd();
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "q", "Lmchudft;", null, null).visitEnd();
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "z", "Lmchudst;", null, null).visitEnd();
         org.objectweb.asm.MethodVisitor mv = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC,
                 "<init>", "()V", null, null);
         mv.visitCode();
         mv.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
         mv.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL,
                 "java/lang/Object", "<init>", "()V", false);
+        // settings 实例必须就位：门关读点 hudSettingsF.get(mc) 不可 null
+        mv.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        mv.visitTypeInsn(org.objectweb.asm.Opcodes.NEW, "mchudst");
+        mv.visitInsn(org.objectweb.asm.Opcodes.DUP);
+        mv.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL,
+                "mchudst", "<init>", "()V", false);
+        mv.visitFieldInsn(org.objectweb.asm.Opcodes.PUTFIELD,
+                "net/minecraft/client/Minecraft", "z", "Lmchudst;");
         mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
         mv.visitMaxs(1, 1);
         mv.visitEnd();
@@ -138,6 +150,74 @@ public class InjectSmoke181Test {
         mv.visitCode();
         mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
         mv.visitMaxs(0, 1);
+        mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+
+    /** [§89 拆列表腿] HUD 链形件三合成（先灌 map 再链 Minecraft）：
+     *  player 类三 double pos（字母=JSON ops.posXF/Y/Z=o/p/q）。 */
+    static byte[] asmHudPlayer(String x, String y, String z) {
+        org.objectweb.asm.ClassWriter cw =
+                new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        cw.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "mchudpl", null, "java/lang/Object", null);
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, x, "D", null, null).visitEnd();
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, y, "D", null, null).visitEnd();
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, z, "D", null, null).visitEnd();
+        org.objectweb.asm.MethodVisitor mv = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "<init>", "()V", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        mv.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL,
+                "java/lang/Object", "<init>", "()V", false);
+        mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mv.visitMaxs(1, 1);
+        mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+
+    /** font 类形：声明 public void a(String,III)V（drawStringWithShadow 全代同字母）。 */
+    static byte[] asmHudFont() {
+        org.objectweb.asm.ClassWriter cw =
+                new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        cw.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "mchudft", null, "java/lang/Object", null);
+        org.objectweb.asm.MethodVisitor mv = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "<init>", "()V", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        mv.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL,
+                "java/lang/Object", "<init>", "()V", false);
+        mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mv.visitMaxs(1, 1);
+        mv.visitEnd();
+        mv = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "a",
+                "(Ljava/lang/String;III)V", null, null);
+        mv.visitCode();
+        mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mv.visitMaxs(1, 5);
+        mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+
+    /** settings 类形：门布尔字段（字母=JSON ops.hudDebugGateF=E，默认 false=门关）。 */
+    static byte[] asmHudSettings(String gateF) {
+        org.objectweb.asm.ClassWriter cw =
+                new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        cw.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "mchudst", null, "java/lang/Object", null);
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, gateF, "Z", null, null).visitEnd();
+        org.objectweb.asm.MethodVisitor mv = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "<init>", "()V", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        mv.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL,
+                "java/lang/Object", "<init>", "()V", false);
+        mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mv.visitMaxs(1, 1);
         mv.visitEnd();
         cw.visitEnd();
         return cw.toByteArray();
@@ -246,6 +326,10 @@ public class InjectSmoke181Test {
         byte[] wovenMc = new Transformers().transform(null, "net/minecraft/client/Minecraft", null, null, rawMc);
         ok(wovenMc != null, "Minecraft transformed");
         ok(wovenMc.length > rawMc.length, "Minecraft bytes grew");
+        // [§89] HUD 链形件先灌 map（Minecraft 链接期解析字段描述符）
+        l.put("mchudpl", asmHudPlayer("o", "p", "q"));
+        l.put("mchudft", asmHudFont());
+        l.put("mchudst", asmHudSettings("E"));
         l.put("net.minecraft.client.Minecraft", wovenMc);
         Class<?> mcC = l.loadClass("net.minecraft.client.Minecraft");
         Object mc = mcC.getConstructor().newInstance();
@@ -283,7 +367,7 @@ public class InjectSmoke181Test {
         runTick.invoke(mc);
         ok(MCAHooks.tickCount() == t0 + 2, "RUN_TICK k()V 回调计数 +2");
 
-        // ---- 5. 织入 abj：HUD_RENDER EXIT；≥a1.2.3 边界线=XYZ 注入免做（仅观测） ----
+        // ---- 5. 织入 abj：HUD_RENDER EXIT；[§89] 拆列表腿=链解析+门关观测 ----
         byte[] rawAbj = readTmp("a2out181\\abj.class");
         byte[] wovenAbj = new Transformers().transform(null, "abj", null, null, rawAbj);
         ok(wovenAbj != null, "abj transformed");
@@ -297,9 +381,9 @@ public class InjectSmoke181Test {
         MCAHooks.out.flush();
         String logged3 = sw1.toString();
         MCAHooks.out = null;
-        ok(logged3.contains("HUD_RENDER #1") && logged3.contains("injection-exempt")
+        ok(logged3.contains("HUD_RENDER #1") && logged3.contains("gate-closed")
                 && !logged3.contains("HUD_PAINT") && !logged3.contains("HUD_HOOK_DISABLED"),
-                "注入免做：HUD_RENDER 观测日志在、零绘制零降级（链 h/q/z 不触），log=" + logged3.trim());
+                "拆列表腿：链解析+门关观测（gate-closed），零绘制零降级，log=" + logged3.trim());
         ok(((Integer) abjC.getField("hud").get(gui)) == 2, "HUD 渲染本体两次跑过（hud=2）");
 
         System.out.println("InjectSmoke181Test PASS (" + checks + " checks)");
