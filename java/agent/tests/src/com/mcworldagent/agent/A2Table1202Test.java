@@ -65,7 +65,8 @@ public class A2Table1202Test {
         ok(VersionRegistry.current() == t, "current==b1.2_02 table");
 
         Map<String, Object> ops = obj(j.get("ops"));
-        // 消费槽 53 件（=49+HUD 链四槽 [sec.88]；断代字母重点=旧锚三面终账值：
+        // 消费槽 55 件（=49+HUD 链四槽 [sec.88]+[§89] hudPaintY0/hudXyzPaint 入谱；
+        // 断代字母重点=旧锚三面终账值：
         // setBlockM e（d(IIII)Z=setBlockMetadata 同形陷阱严禁按签名猜名）、healthF S、
         // pos aF..aH、mot aI..aK、yaw/pitch aL/aM、inv f、invCur c、entityList l、
         // randSeed u、spawn m/n/o、getLight l、setMetaSilent c）
@@ -94,11 +95,17 @@ public class A2Table1202Test {
                 // 按住制；Minecraft bz=thePlayer nh=fontRenderer hq=GameSettings）
                 {"hudPlayerF", "g"}, {"hudFontF", "o"},
                 {"hudSettingsF", "y"}, {"hudDebugGateF", "F3"},
+                // [§89 拆列表腿] beta 带钉位 92+豁免键入谱（beta 十件原先无此键）
+                {"hudPaintY0", "92"}, {"hudXyzPaint", "false"},
         };
-        ok(consumed.length == 53, "53 consumed slots");
+        ok(consumed.length == 55, "55 consumed slots");
         for (String[] c : consumed) {
-            ok(c[1].equals(str(ops.get(c[0]))), c[0] + " json");
-            ok(c[1].equals(slot(t, c[0])), c[0] + " table");
+            Object jv = ops.get(c[0]);
+            ok(c[1].equals(jv instanceof Number ? String.valueOf(((Number) jv).intValue())
+                    : (jv instanceof Boolean ? jv.toString() : str(jv))), c[0] + " json");
+            Object tv = slot(t, c[0]);
+            ok(c[1].equals(tv instanceof Number ? String.valueOf(((Number) tv).intValue())
+                    : (tv instanceof Boolean ? tv.toString() : str(tv))), c[0] + " table");
         }
         // 档位一 null 槽 14 件（=120 的 13 件 + iframesF：nl.aW=isDead 撞车、
         // heartsLife 未钉→invulnerable UNSUPPORTED；playerF 档位三
