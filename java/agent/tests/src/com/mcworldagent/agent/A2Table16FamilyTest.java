@@ -62,10 +62,10 @@ public class A2Table16FamilyTest {
                 new File(System.getProperty("java.io.tmpdir"), "mcaut\\tests-out\\" + rel).toPath());
     }
 
-    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
     static boolean same(Object jv, Object lv) {
-        if (jv instanceof Long && lv instanceof Integer) {
-            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
         }
         return jv != null && jv.equals(lv);
     }
@@ -103,7 +103,7 @@ public class A2Table16FamilyTest {
                     && (shift ? "aR" : "aQ").equals(t.motZF),
                     id + " double 组位移锚 pos " + SIX[i][5] + ".." + (shift ? "aO" : "aN")
                     + "/mot " + SIX[i][6] + ".." + (shift ? "aR" : "aQ"));
-            // ---- 4. 69 ops 键+mobs 9 vs 运行时 JSON ----
+            // ---- 4. 70 ops 键+mobs 9 vs 运行时 JSON（[§89] hudPaintY0=92 入谱） ----
             Map<String, Object> j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
@@ -111,14 +111,14 @@ public class A2Table16FamilyTest {
             ok(id.equals(A2TableTest.str(j.get("versionId"))), id + " JSON versionId 对榫");
             ok(sha.equals(A2TableTest.str(j.get("jarSha1"))), id + " JSON jarSha1 对榫");
             Map<String, Object> ops = A2TableTest.obj(j.get("ops"));
-            ok(ops.size() == 69, id + " ops 69 keys got " + ops.size());
+            ok(ops.size() == 70, id + " ops 70 keys got " + ops.size());
             int bc = 0;
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
                 ok(same(ops.get(key), A2TableTest.slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 69, id + " 69 槽 got " + bc);
+            ok(bc == 70, id + " 70 槽 got " + bc);
             Map<String, Object> mobs = A2TableTest.obj(j.get("mobs"));
             int mn = 0;
             for (Object mk : mobs.keySet()) {
