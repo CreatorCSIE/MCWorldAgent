@@ -229,6 +229,11 @@ public final class MCAHooks {
     private static volatile java.lang.reflect.Field hudPosX, hudPosY, hudPosZ;
     private static volatile java.lang.reflect.Field hudSettingsF, hudShowFPSF;
     private static volatile java.lang.reflect.Method hudDrawM;
+    // [§85 HUD 缺口批] a1.1.1~b1.2 带门形态=按住 F3（原版 GuiIngame 调试列直接
+    // Keyboard.isKeyDown(61)，无设置布尔可钉）：hudDebugGateF="F3" 哨兵=反射轮询
+    // org.lwjgl.input.Keyboard.isKeyDown；无 LWJGL（无头台架）=门恒闭链完整（静默）。
+    private static volatile java.lang.reflect.Method hudGateKeyM;
+    private static volatile boolean hudGateKeyMode;
     private static volatile boolean hudBroken;
     private static long hudPaints; // 诊断计数（渲染线程单线程访问）
     // [getinfo 种子源批] 噪声种子 HUD 缓存（游戏线程 onTick 写、渲染线程 onHud 读，
@@ -334,9 +339,21 @@ public final class MCAHooks {
                 java.lang.reflect.Field gf = mcF.getType().getDeclaredField(
                         vt.hudSettingsF != null ? vt.hudSettingsF : "u");
                 gf.setAccessible(true);
-                java.lang.reflect.Field sf = gf.getType().getDeclaredField(
-                        vt.hudDebugGateF != null ? vt.hudDebugGateF : "d");
-                sf.setAccessible(true);
+                java.lang.reflect.Field sf = null;
+                java.lang.reflect.Method gateM = null;
+                boolean keyMode = "F3".equals(vt.hudDebugGateF);
+                if (keyMode) {
+                    try {
+                        gateM = Class.forName("org.lwjgl.input.Keyboard")
+                                .getMethod("isKeyDown", int.class);
+                    } catch (Throwable t) {
+                        gateM = null; // 无 LWJGL=门恒闭（链完整保留，静默不绘制）
+                    }
+                } else {
+                    sf = gf.getType().getDeclaredField(
+                            vt.hudDebugGateF != null ? vt.hudDebugGateF : "d");
+                    sf.setAccessible(true);
+                }
                 Class<?> pc = pf.getType();
                 // pos 字母走版本表（A3 实跑派生修复：0327 g/h/i vs 0618 h/i/j，
                 // onHud 首触在 premain 激活之后，current() 即本会话激活表）。
@@ -352,12 +369,24 @@ public final class MCAHooks {
                 hudDrawM = dm;
                 hudSettingsF = gf;
                 hudShowFPSF = sf;
+                hudGateKeyM = gateM;
+                hudGateKeyMode = keyMode;
                 hudPosX = px;
                 hudPosY = py;
                 hudPosZ = pz;
             }
             Object mc = mcF.get(gui);
-            if (!hudShowFPSF.getBoolean(hudSettingsF.get(mc))) {
+            boolean gate;
+            if (hudGateKeyMode) {
+                if (hudGateKeyM == null) {
+                    return; // 门恒闭（无 LWJGL 环境）
+                }
+                gate = ((Boolean) hudGateKeyM.invoke(null, Integer.valueOf(61)))
+                        .booleanValue();
+            } else {
+                gate = hudShowFPSF.getBoolean(hudSettingsF.get(mc));
+            }
+            if (!gate) {
                 return; // 用户判决：仅原版调试信息开启时显示（同开关同列）
             }
             Object player = hudPlayerF.get(mc);
