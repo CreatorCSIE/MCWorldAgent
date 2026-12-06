@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656/b1.5_01/b1.4_01/b1.6/b1.6.1/b1.6.2/b1.6.3/b1.6.4/b1.6.5/b1.6.6=L-65 数据化批退役硬编码
+ * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656/b1.5_01/b1.4_01/b1.6/b1.6.1/b1.6.2/b1.6.3/b1.6.4/b1.6.5/b1.6.6/a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5/a1.1.0-1/a1.1.0-2/a1.1.2=L-65 数据化批退役硬编码
  * （运行时 JSON=java/agent/registry/fingerprints/inf-20100327.json 全谱 70 ops+10 mobs+8 hooks、
  * inf-20100618.json 34 ops+4 hooks、inf-20100629.json 42 ops+10 mobs+4 hooks、
  * a1.1.2_01.json 47 ops+9 mobs+5 hooks、a1.2.0.json 50 ops+9 mobs+5 hooks、
@@ -22,9 +22,13 @@ import java.util.Map;
  * =键缺席面 get null→bad-kind 响亮同形，JSON mobs 八项），
  * b1.6 家族七件=十刀退役（账本 §76，build16/derive16 两法
  * +HookTargets TARGETS_16 钩组+GROUPS 七腿全转 JSON 承接；1.6.1-4 零断代
- * 继承/1.6.5-6 断代采纳判决=各件 provenance，七件各 69 ops+9 mobs+4 hooks 全谱）
- * （覆盖旧 mca-anchor 锚件，原件存 git 史），
- * 转写=反射 dump 不手抄，删码前逐字段等值校验 0 diff 在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75/§76；
+ * 继承/1.6.5-6 断代采纳判决=各件 provenance，七件各 69 ops+9 mobs+4 hooks 全谱），
+ * Alpha 系八件=十一刀退役（账本 §77，build123/derive123/build125/build110/
+ * derive1102/build112 六法+HookTargets TARGETS_123/TARGETS_125/TARGETS_110 三钩组
+ * +GROUPS 七腿全转 JSON 承接；a1.1.2 钩组本经表 hookSpecs 承接无 GROUPS 腿=
+ * 四刀先例，八件各 57/54 ops+9 mobs+5 hooks 全谱；同映射/断代判决=各件 provenance）
+ * （覆盖旧 mca-anchor/mca-fingerprint-v1 锚件，原件存 git 史），
+ * 转写=反射 dump 不手抄，删码前逐字段等值校验 0 diff 在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75/§76/§77；
  * 三档建模见 spec .trae/specs/version-registry-a2/spec.md）。
  * A2 激活模型：premain 期 VersionResolver 选表 → activate(versionId)；
  * WorldOps 类初始化在其后，static final 表值别名即取激活表（现网时序天然保证；
@@ -85,40 +89,21 @@ public final class VersionRegistry {
     private static final VersionTable T_18pre1_1 = build18pre1();
     private static final VersionTable T_18pre1_2 = derive18pre1_2();
 
-    // 全覆盖批产 Alpha a1.2 子带批转正（2026-11-28，L-17）：a1.2.3 系四件+
-    // a1.2.5 五版=TinyAnchor 直建终账锚（registry/fingerprints/a1.2.3*.json/
-    // a1.2.5.json，specA12=a1.2.0 内建表 dump 反射转写 genspec+MCP 稳定名手工
-    // 修正，回灌 a1.2.0 校准逐槽全等=产线自证）。alpha 结构断代群 vs beta 带：
-    // 无 WorldInfo（时间/出生点六槽宿主=World）/无 BiomeGenBase（群系面=
-    // WorldChunkManager→MobSpawnerBase 顶替）/无 TE 容器-药水-XP-饥饿-gamemode-
-    // sleep 面（14 op UNSUPPORTED 实钉）/mob=fb concrete 在册（与 beta 带
-    // mob:null 断代反向）。a1.2.3 系四件同映射（草稿互查全等）；a1.2.5=
-    // entityClassG lv+pig oo/zombie ns+IProgress pt 三delta。a1.2.6 交叉验证
-    // 通过（vs 老 B5 锚 targets 面）但老锚保留原样不覆盖（schema 兼容）。
-    private static final VersionTable T_123 = build123();
-    private static final VersionTable T_123_01 = derive123("a1.2.3_01", "1d46e65022f3a7cf4b8ad30ee5a8d52b3b2b9486");
-    private static final VersionTable T_123_02 = derive123("a1.2.3_02", "dc61158e1df763f87483abb6ab540dc1c42e63c4");
-    private static final VersionTable T_123_04 = derive123("a1.2.3_04", "7f60cb9d0d40af20001d15287b78aa26a217a910");
-    private static final VersionTable T_125 = build125();
-
-    // 全覆盖批产 Alpha a1.1 子带批转正（2026-11-28，L-18）：a1.1.0-1/-2+a1.1.2
-    // 三版=TinyAnchor 直建终账锚（a1.1.0-1/-2 互查全等=同映射；a1.1.2 与
-    // a1.1.2_01 转正件全同形=钩组经表 hookSpecs 承接，L-65 四刀起 TARGETS_1121
-    // 退役、a1.1.2_01 件 JSON 路，账本 §68）。specA11=a1.1.2_01 表 dump
-    // +genspec v1.1.1 tiny+MCP 稳定名修正 7 槽，回灌校准逐槽全等+mob=ek 全等。
-    // a1.1.0 断代：IProgress nu→nt（saveWorldDesc）+pig mu；a1.1.2=pig mv 其余
-    // 同 1121。LOAD_WORLD 两参形 a(Lcn;String;)V ENTRY（a1.2 起三参断代反向）。
-    private static final VersionTable T_110_1 = build110();
-    private static final VersionTable T_110_2 = derive1102();
-    private static final VersionTable T_112 = build112();
+    // [L-65 十一刀，账本 §77] Alpha 系八版（a1.2 子带批 L-17 五版+a1.1 子带批
+    // L-18 三版）=build123/derive123/build125/build110/derive1102/build112 六方法
+    // 八字段随硬编码退役，a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5+
+    // a1.1.0-1/a1.1.0-2/a1.1.2 八件 JSON 承接（各件 57 ops（a1.1 三件 54）+9 mobs
+    // +5 hooks 六元组全谱；a1.2.3 系四件同映射（互查 62 键全等）/a1.1.0 两件互查
+    // 全等=派生件仅 versionId/jarSha1 两键差异；a1.1.2 钩组=表 hookSpecs 五元组
+    // 入件 hooks 段（GROUPS 本无腿，四刀先例）；断代/结构缺位判决原文=各件
+    // provenance；对榫=A2Table12FamilyTest/A2Table11FamilyTest 换轨；a1.2.6 老
+    // B5 锚保留原样不覆盖判决不变）。
 
     private static final Map<String, VersionTable> BY_ID = new HashMap<String, VersionTable>();
     private static final Map<String, VersionTable> BY_SHA1 = new HashMap<String, VersionTable>();
 
     static {
-        VersionTable[] tables = { T_18pre1_1, T_18pre1_2,
-                T_123, T_123_01, T_123_02, T_123_04, T_125,
-                T_110_1, T_110_2, T_112 };
+        VersionTable[] tables = { T_18pre1_1, T_18pre1_2 };
         for (VersionTable t : tables) {
             BY_ID.put(t.versionId, t);
             BY_SHA1.put(t.jarSha1, t);
@@ -380,323 +365,12 @@ public final class VersionRegistry {
         return t;
     }
 
-    /** a1.2.3 内建表——Alpha a1.2 子带（L-17 2026-11-28，TinyAnchor 直建）。
-     *  值源=锚库 a1.2.3.json（PASS=60 零 MISS，实 jar ASM 逐槽核验；specA12 回灌
-     *  a1.2.0 校准逐槽全等=产线自证）。alpha 结构断代群（vs a1.2.0/beta 带）：
-     *  ⚠️ 无 WorldInfo 类——worldTimeF=e/randSeedF=u/spawn m-n-o 宿主=World 直读
-     *  （SLOT_TABLE 手工改宿主，非漏钉）；⚠️ 无 BiomeGenBase——群系三槽宿主=
-     *  WorldChunkManager/MobSpawnerBase 顶替（func_4075_a/func_4073_a/biomeName）；
-     *  TE 容器/药水/XP/饥饿/gamemode/sleep 面结构缺位=null（锚 capabilities
-     *  UNSUPPORTED 14 键实钉）；mob=fb **concrete 在册**（spawn kind=mob OK，
-     *  与 beta 带 mob:null 断代反向）；Entity lk→lu pos 右移 ap-aW→aw-be；
-     *  explodeM DRIFT 采纳=func_12243_a 别名+返回 Explosion（非 void 基准形）。
-     *  saveNullArgOk 未钉=null（alpha 包装守卫未取证，禁假绿）。 */
-    private static VersionTable build123() {
-        VersionTable t = new VersionTable();
-        t.versionId = "a1.2.3";
-        t.family = "G3"; // 扁平散件+未混淆主类（G3-alpha，a1.2.0 同族）
-        t.blockClassG = "no"; // Block 类（tiny net/minecraft/src/Block=no）
-        t.jarSha1 = "f4be258122cb62208b350cd2068685ad859bb447"; // 实算对榫
-
-        // World 写读面（cx）
-        t.setBlockM = "d";
-        t.getBlockM = "a";
-        t.getMetaM = "e";
-        t.setMetaSilentM = "b"; // setBlockMetadataWithNotify (IIII)V
-        t.getLightM = "j";
-        t.teGetM = "b";
-        t.playSoundM = "a";
-        t.spawnEntityM = "a";
-        t.setEntityDeadM = "d";
-        t.entityListM = "k";
-        t.explodeM = "a";       // func_12243_a(LEntity;DDDF)LExplosion; DRIFT 采纳
-        t.saveWorldM = "a";     // a(Lps;)V public 包装（IProgress ph→ps 断代）
-        t.saveWorldDesc = "(Lps;)V";
-        t.difficultyF = "k";
-        t.playerListF = "d";
-        // World 直读面（alpha 无 WorldInfo——宿主=World 手工修正，非漏钉）
-        t.worldTimeF = "e";
-        t.randSeedF = "u";      // ⚠️ a1.2.0=v 断代
-        t.spawnXF = "m";        // ⚠️ a1.2.0=n 断代（整体左移一位）
-        t.spawnYF = "n";
-        t.spawnZF = "o";
-        // Entity 定位面（lu；⚠️ a1.2.0=lk pos ap-aW→aw-be 右移）
-        t.entityClassG = "lu";
-        t.setPosRotM = "b";
-        t.setPosRotDesc = "(DDDFF)V";
-        t.posXF = "aw";
-        t.posYF = "ax";
-        t.posZF = "ay";
-        t.motXF = "az";
-        t.motYF = "aA";
-        t.motZF = "aB";
-        t.yawF = "aC";
-        t.pitchF = "aD";
-        t.healthF = "J";        // EntityLiving.J（a1.2.0 同字母）
-        t.iframesF = "be";      // ⚠️ a1.2.0=aW 断代
-        // 物品栏面（EP=ea/InventoryPlayer=fo/ItemStack=fp——字母随 tiny）
-        t.invF = "e";
-        t.invMainF = "a";
-        t.invArmorF = "b";
-        t.invCurF = "d";
-        t.isCountF = "a";
-        t.isIdF = "c";
-        t.isDmgF = "d";
-        t.addStackM = "a";      // addItemStackToInventory(LEntityStack;)Z 别名腿
-        t.itemClassG = "dw";    // ⚠️ a1.2.0=dr 断代
-        t.itemsF = "c";
-        t.itemEntityG = "en";
-        t.entityListClassG = "fp";
-        t.entityListLookupM = "b";
-        // 群系链（alpha 顶替面：World.a()Lpb;→pb.a(II)Lfy;→fy.m=biomeName）
-        t.biomeWcmM = "a";
-        t.biomeAtM = "a";
-        t.biomeNameF = "m";
-        // 结构缺位 null 群（alpha 无面=UNSUPPORTED 14 键随锚 capabilities 实钉）
-        t.getWorldInfoM = null;
-        t.rainStrF = null;
-        t.thunderStrF = null;
-        t.wiSetRainM = null;
-        t.wiSetThunderM = null;
-        t.gameTypeF = null;
-        t.sleepInBedM = null;
-        t.wakeUpM = null;
-        t.capSleep = Boolean.FALSE;
-        t.sleepOkF = null;
-        t.hudPlayerF = null;
-        t.hudFontF = null;
-        t.hudSettingsF = null;
-        t.hudDebugGateF = null;
-        t.hudXyzPaint = Boolean.FALSE;
-        t.invSizeM = null;
-        t.invGetM = null;
-        t.invSetM = null;
-        t.teBurnF = null;
-        t.teCookF = null;
-        t.xpF = null;
-        t.xpLevelF = null;
-        t.playerLevelF = null;
-        t.scoreF = null;
-        t.xpCooldownF = null;
-        t.addXpM = null;
-        t.increaseLevelM = null;
-        t.xpOrbClassG = null;
-        t.addEffectM = null;
-        t.removeEffectM = null;
-        t.clearEffectsM = null;
-        t.effectsMapF = null;
-        t.potionClassG = null;
-        t.potionEffectClassG = null;
-        t.foodStatsM = null;
-        t.foodStatsClassG = null;
-        t.capXp = Boolean.FALSE;
-        t.capEffect = Boolean.FALSE;
-        t.capHunger = Boolean.FALSE;
-        t.capWeather = Boolean.FALSE;
-        t.capGamemode = Boolean.FALSE;
-        t.saveNullArgOk = null; // 未取证（禁假绿）
-        t.playerF = null;
-        t.entityTypeM = null;
-        t.light6M = null;
-        t.observersF = null;
-        t.scatterClassG = null;
-        t.idCrops = null;
-        t.idSapling = null;
-        t.cropsRipeMeta = null;
-        // mob 表（⚠️ mob=fb concrete 在册——beta 带 mob:null 断代反向）
-        t.mobClasses.put("pig", "on");
-        t.mobClasses.put("sheep", "bw");
-        t.mobClasses.put("creeper", "dp");
-        t.mobClasses.put("skeleton", "dg");
-        t.mobClasses.put("zombie", "nr");
-        t.mobClasses.put("spider", "be");
-        t.mobClasses.put("tnt", "kq");
-        t.mobClasses.put("giant", "io");
-        t.mobClasses.put("mob", "fb");
-        return t;
-    }
-
-    /** a1.2.3_01/_02/_04 派生——同映射三构建（草稿互查 62 键全同，TinyAnchor
-     *  批跑实证），覆写 id/sha 两键（derive 家族配方）。 */
-    private static VersionTable derive123(String versionId, String jarSha1) {
-        VersionTable t = build123();
-        t.versionId = versionId;
-        t.jarSha1 = jarSha1;
-        return t;
-    }
-
-    /** a1.2.5 内建表——build123 三 delta（entityClassG lu→lv/pig on→oo/
-     *  zombie nr→ns+IProgress ps→pt 随 saveWorldDesc）；钩组独立 TARGETS_125
-     *  （HUD nj→nk）。锚库=a1.2.5.json。 */
-    private static VersionTable build125() {
-        VersionTable t = build123();
-        t.versionId = "a1.2.5";
-        t.blockClassG = "np";
-        t.jarSha1 = "f48c7b6442ad8d01099ecee1c7c7332f1b1a80da"; // 实算对榫
-        t.entityClassG = "lv";
-        t.saveWorldDesc = "(Lpt;)V";
-        t.mobClasses.put("pig", "oo");
-        t.mobClasses.put("zombie", "ns");
-        return t;
-    }
-
-    /** a1.1.0-1 内建表——Alpha a1.1 子带（L-18 2026-11-28，TinyAnchor 直建）。
-     *  值源=锚库 a1.1.0-1.json（PASS=57 零 MISS；specA11 回灌 a1.1.2_01 校准
-     *  逐槽全等=产线自证）。a1.1 结构面：World=cn 直读（无 WorldInfo——time c/
-     *  seed u/spawn o-p-q/difficulty l）；Entity=kh pos ak-ar 群+healthF=E+
-     *  iframesF=aW；IProgress nu→**nt**（a1.1.0 断代，a1.1.2 回 nu）；
-     *  entityListM=i（a1.2=k 断代）；LOAD_WORLD=两参形 a(Lcn;String;)V ENTRY
-     *  （a1.2 起三参断代反向）；mob=ek concrete 在册；getbiome UNSUPPORTED
-     *  （biomeNameF 未钉随 a1.1.2_01 件表形态）。saveNullArgOk=null 禁假绿。 */
-    private static VersionTable build110() {
-        VersionTable t = new VersionTable();
-        t.versionId = "a1.1.0-1";
-        t.family = "G3"; // 扁平散件+未混淆主类（G3-alpha，a1.1.2_01 同族）
-        t.blockClassG = "ly"; // Block 类（v1.1.0/v1.1.1 tiny 同字母）
-        t.jarSha1 = "ea8db151ce4d1b2d4c60beb6ebc0abb65e8d7444"; // 实算对榫
-
-        // World 写读面（cn）
-        t.setBlockM = "d";
-        t.getBlockM = "a";
-        t.getMetaM = "e";
-        t.setMetaSilentM = "b"; // setBlockMetadataWithNotify (IIII)V
-        t.getLightM = "j";
-        t.teGetM = "b";
-        t.playSoundM = "a";
-        t.spawnEntityM = "a";
-        t.setEntityDeadM = "d";
-        t.entityListM = "i";   // ⚠️ a1.2=k 断代
-        t.explodeM = "a";
-        t.saveWorldM = "a";    // a(Lnt;)V public 包装（IProgress nt，1.1.2 回 nu）
-        t.saveWorldDesc = "(Lnt;)V";
-        t.difficultyF = "l";
-        t.playerListF = "k";
-        // World 直读面（无 WorldInfo——宿主=World）
-        t.worldTimeF = "c";
-        t.randSeedF = "u";
-        t.spawnXF = "o";
-        t.spawnYF = "p";
-        t.spawnZF = "q";
-        // Entity 定位面（kh）
-        t.entityClassG = "kh";
-        t.setPosRotM = "b";
-        t.setPosRotDesc = "(DDDFF)V";
-        t.posXF = "ak";
-        t.posYF = "al";
-        t.posZF = "am";
-        t.motXF = "an";
-        t.motYF = "ao";
-        t.motZF = "ap";
-        t.yawF = "aq";
-        t.pitchF = "ar";
-        t.healthF = "E";
-        t.iframesF = "aW";
-        // 物品栏面（EP=dm/InventoryPlayer=ev/ItemStack=fp 随 tiny）
-        t.invF = "b";
-        t.invMainF = "a";
-        t.invArmorF = "b";
-        t.invCurF = "d";
-        t.isCountF = "a";
-        t.isIdF = "c";
-        t.isDmgF = "d";
-        t.addStackM = "a";     // addItemStackToInventory(Lev/fp;)Z
-        t.itemClassG = "di";
-        t.itemsF = "c";
-        t.itemEntityG = "dx";
-        t.entityListClassG = "ew";
-        t.entityListLookupM = "b";
-        // 结构缺位 null 群（随 a1.1.2_01 件表形态：biome 名未钉+TE/XP/效果/饥饿/
-        // gamemode/sleep/hud 字段面 alpha 缺位）
-        t.getWorldInfoM = null;
-        t.rainStrF = null;
-        t.thunderStrF = null;
-        t.wiSetRainM = null;
-        t.wiSetThunderM = null;
-        t.gameTypeF = null;
-        t.biomeWcmM = null;
-        t.biomeAtM = null;
-        t.biomeNameF = null;
-        t.sleepInBedM = null;
-        t.wakeUpM = null;
-        t.capSleep = Boolean.FALSE;
-        t.sleepOkF = null;
-        t.hudPlayerF = null;
-        t.hudFontF = null;
-        t.hudSettingsF = null;
-        t.hudDebugGateF = null;
-        t.hudXyzPaint = Boolean.FALSE;
-        t.invSizeM = null;
-        t.invGetM = null;
-        t.invSetM = null;
-        t.teBurnF = null;
-        t.teCookF = null;
-        t.xpF = null;
-        t.xpLevelF = null;
-        t.playerLevelF = null;
-        t.scoreF = null;
-        t.xpCooldownF = null;
-        t.addXpM = null;
-        t.increaseLevelM = null;
-        t.xpOrbClassG = null;
-        t.addEffectM = null;
-        t.removeEffectM = null;
-        t.clearEffectsM = null;
-        t.effectsMapF = null;
-        t.potionClassG = null;
-        t.potionEffectClassG = null;
-        t.foodStatsM = null;
-        t.foodStatsClassG = null;
-        t.capXp = Boolean.FALSE;
-        t.capEffect = Boolean.FALSE;
-        t.capHunger = Boolean.FALSE;
-        t.capWeather = Boolean.FALSE;
-        t.capGamemode = Boolean.FALSE;
-        t.saveNullArgOk = null; // 未取证（禁假绿）
-        t.playerF = null;
-        t.entityTypeM = null;
-        t.light6M = null;
-        t.observersF = null;
-        t.scatterClassG = null;
-        t.idCrops = null;
-        t.idSapling = null;
-        t.cropsRipeMeta = null;
-        // mob 表（mob=ek concrete 在册）
-        t.mobClasses.put("pig", "mu");
-        t.mobClasses.put("sheep", "bo");
-        t.mobClasses.put("creeper", "dd");
-        t.mobClasses.put("skeleton", "cw");
-        t.mobClasses.put("zombie", "mb");
-        t.mobClasses.put("spider", "ax");
-        t.mobClasses.put("tnt", "jd");
-        t.mobClasses.put("giant", "hl");
-        t.mobClasses.put("mob", "ek");
-        return t;
-    }
-
-    /** a1.1.0-2 派生——与 a1.1.0-1 互查 58 键全等=同映射两构建（derive 配方）。 */
-    private static VersionTable derive1102() {
-        VersionTable t = build110();
-        t.versionId = "a1.1.0-2";
-        t.jarSha1 = "66e8319d9b34662cdaf985ec3c1e0e926fcad46e"; // 实算对榫
-        return t;
-    }
-
-    /** a1.1.2 内建表——build110 两 delta（IProgress nt→nu 回 1121 形+pig mu→mv）；
-     *  钩组=与 a1.1.2_01 JSON 件 hooks 五钩六元组全等，经表 hookSpecs 承接
-     *  （L-65 四刀起 GROUPS.TARGETS_1121 退役，a1.1.2 表本体留待 alpha 刀，账本 §68）。
-     *  锚库=a1.1.2.json（tiny=v1.1.1，mca-anchor 档案件=运行时不装载）。 */
-    private static VersionTable build112() {
-        VersionTable t = build110();
-        t.versionId = "a1.1.2";
-        t.jarSha1 = "f9b4b66f9c18bf4800d80f1c8865a837f92c6105"; // 实算对榫
-        t.saveWorldDesc = "(Lnu;)V";
-        t.mobClasses.put("pig", "mv");
-        // 钩五元组=a1.1.2_01 件 hooks 同值（L-18 全同形判决；nu 形回 1121）
-        t.hookSpecs.put("SAVE_WORLD", "cn|a|(Lnu;)V|1|1|ENTRY");
-        t.hookSpecs.put("WORLD_CTOR", "cn|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY");
-        t.hookSpecs.put("LOAD_WORLD", "net/minecraft/client/Minecraft|a|(Lcn;Ljava/lang/String;)V|1|1|ENTRY");
-        t.hookSpecs.put("RUN_TICK", "net/minecraft/client/Minecraft|i|()V|1|1|ENTRY");
-        t.hookSpecs.put("HUD_RENDER", "lu|a|(FZII)V|1|1|EXIT");
-        return t;
-    }
+    /**
+     * [L-65 十一刀，账本 §77] Alpha 八版表 build123()/derive123()/build125()/
+     * build110()/derive1102()/build112() 六方法随硬编码退役=运行时 JSON
+     * a1.2.3/a1.2.3_01/a1.2.3_02/a1.2.3_04/a1.2.5/a1.1.0-1/a1.1.0-2/a1.1.2 八件
+     * （mca-runtime-v1）承接（删码前反射转写+逐字段等值校验 0 diff 在案；
+     * 取证原文与断代判决见各件 provenance+草稿锚旧档案件 mca-fingerprint-v1，
+     * git 史）。
+     */
 }
