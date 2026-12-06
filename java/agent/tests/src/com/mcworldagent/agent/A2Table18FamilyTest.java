@@ -105,7 +105,7 @@ public class A2Table18FamilyTest {
             ok("v".equals(t.difficultyF) && "q".equals(t.hudFontF) && "z".equals(t.hudSettingsF),
                     id + " difficultyF/hudFontF/hudSettingsF=v/q/z（旧 F6 draft q/p/y 漂移终裁）");
             ok("l".equals(t.biomeNameF) && "d_".equals(t.invGetM), id + " biomeNameF/invGetM=l/d_");
-            // ---- 4. 运行时 JSON 件对榫（97 ops+mobs 8，逐键 vs 表 vs 基准件；[§89] hudPaintY0=116 入谱） ----
+            // ---- 4. 运行时 JSON 件对榫（98 ops+mobs 8，逐键 vs 表 vs 基准件；[§89] hudPaintY0=116/[§89b] hudSeedPaint=false 入谱） ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
@@ -121,7 +121,7 @@ public class A2Table18FamilyTest {
                 ok(jv.equals(baseOps.get(key)), id + " ops " + key + " vs 基准件");
                 bc++;
             }
-            ok(bc == 97, id + " 97 槽 got " + bc);
+            ok(bc == 98, id + " 98 槽 got " + bc);
             Map mobs = A2TableTest.obj(j.get("mobs"));
             int mn = 0;
             for (Object mk : mobs.keySet()) {
