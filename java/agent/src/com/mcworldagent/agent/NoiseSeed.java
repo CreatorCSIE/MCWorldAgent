@@ -50,13 +50,17 @@ public final class NoiseSeed {
     /** 走链深度上限：LOSG(0)→CPG(1)→Octaves 字段扫描(2) 即达 Perlin[]。 */
     private static final int MAX_DEPTH = 2;
 
-    /** capture 产物：streams 种子数组 + 形状指纹（Perlin 类名，跨会话对榫用）。 */
+    /** capture 产物：streams 种子数组 + 形状指纹（Perlin 类名，跨会话对榫用）。
+     *  [§86 案一] roots=各数组首元素（=噪声构造器根面：era 拓扑每 Octaves 根
+     *  独立 new Random()，数组首 Perlin 的还原种子即该根构造期等价种子，6/7 枚）。 */
     public static final class Captured {
         public final long[] seeds;
+        public final long[] roots;
         public final String origin;
 
-        Captured(long[] seeds, String origin) {
+        Captured(long[] seeds, long[] roots, String origin) {
             this.seeds = seeds;
+            this.roots = roots;
             this.origin = origin;
         }
     }
@@ -255,7 +259,20 @@ public final class NoiseSeed {
                 k++;
             }
         }
-        return new Captured(seeds, pc.getName());
+        // [§86 案一] 根面=各数组首元素（同 seeds 值；HUD 只列根，streams 全量账不变）
+        long[] roots = new long[arrays.size()];
+        for (int a = 0; a < arrays.size(); a++) {
+            roots[a] = seeds[indexOfFirst(arrays, a)];
+        }
+        return new Captured(seeds, roots, pc.getName());
+    }
+
+    private static int indexOfFirst(List<Object[]> arrays, int a) {
+        int n = 0;
+        for (int i = 0; i < a; i++) {
+            n += arrays.get(i).length;
+        }
+        return n;
     }
 
     /**

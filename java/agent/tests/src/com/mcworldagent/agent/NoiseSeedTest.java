@@ -198,9 +198,12 @@ public class NoiseSeedTest {
         String[] r1 = WorldOps.formatSeedRows(new long[]{0x123456789ABCDEFL});
         ok(r1[0].equals(Long.toUnsignedString(0x123456789ABCDEFL & NoiseSeed.MASK48)),
                 "row mask 48bit: " + r1[0]);
-        // 实树对榫：capture → 行数=噪声根数、首行值=seeds[0] 掩码无符号（回读恒等）
-        String[] rTree = WorldOps.formatSeedRows(cap.seeds);
-        ok(rTree != null && rTree.length == cap.seeds.length, "tree rows=" + cap.seeds.length);
+        // 实树对榫：capture → 行数=噪声构造器根数（假树 6 数组=6 根 < streams 35）、
+        // 首行值=seeds[0] 掩码无符号（回读恒等）
+        ok(cap.roots.length == 6 && cap.roots.length < cap.seeds.length,
+                "roots 6 < streams " + cap.seeds.length);
+        String[] rTree = WorldOps.formatSeedRows(cap.roots);
+        ok(rTree != null && rTree.length == cap.roots.length, "tree rows=" + cap.roots.length);
         ok(Long.parseUnsignedLong(rTree[0]) == (cap.seeds[0] & NoiseSeed.MASK48),
                 "tree row0 value roundtrip");
 

@@ -679,7 +679,7 @@ public final class WorldOps {
         try {
             Object prov = ReimplSave.providerFor(world);
             NoiseSeed.Captured ns = NoiseSeed.capture(prov);
-            return formatSeedRows(ns.seeds);
+            return formatSeedRows(ns.roots); // [§86 案一] 只列噪声构造器根（6/7 枚），非 streams 全量
         } catch (Throwable t) {
             return null;
         }
