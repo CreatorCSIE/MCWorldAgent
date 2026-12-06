@@ -31,6 +31,9 @@
                 "getBlockM":  "a",
                 "getMetaM":  "e",
                 "healthF":  "au",
+                "hudFontF":  "o",
+                "hudPlayerF":  "g",
+                "hudSettingsF":  "y",
                 "invArmorF":  "b",
                 "invCurF":  "c",
                 "invF":  "b",
@@ -64,7 +67,7 @@
                 "worldTimeF":  "b",
                 "yawF":  "p"
             },
-    "provenance":  "TinyAnchor L-19 draft; live pilot 4/5 2026-11-29 PASS: 5 hooks HOOKED (fe/aw/gl), playerF=f (healthF=au, yawF=p/pitchF=q), spawnEntityM=a live Giant h=200, explodeM=a javap no-fire, getinfo difficultyF verdict, save a(Ljd;)V. Doc s16",
+    "provenance":  "TinyAnchor L-19 draft; live pilot 4/5 2026-11-29 PASS: 5 hooks HOOKED (fe/aw/gl), playerF=f (healthF=au, yawF=p/pitchF=q), spawnEntityM=a live Giant h=200, explodeM=a javap no-fire, getinfo difficultyF verdict, save a(Ljd;)V. Doc s16 [sec.88 HUD chain nail] drift vs fallback: player=g font=o settings=y pinned (aw.g->dd / aw.o->ej / aw.y->ja); gate=d fallback-verified true.",
     "schema":  "mca-runtime-v1",
     "status":  "live",
     "versionId":  "inf-20100630-2"
