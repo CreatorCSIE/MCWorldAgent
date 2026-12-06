@@ -68,3 +68,17 @@
 **⑤台架**：GuardTest/B5LoaderTest 计数门 114→118 runtime+json 117→121+id 清单四件入列；**run.ps1 64/64 全绿**。
 
 **余账**：Alpha 10 件同法续批（F1 直编预期可行=Alpha G3 带探针）；高仿件兼容面三态标注；1414/1545 的 render/TE-chest/drops/GUI 腿+1203/2210 的 GUI/health/scatter 腿留后续批；活体窗未开。
+
+## §94 ⑤高仿覆盖批-Alpha 十件钉表（2026-12-06，用户令「继续⑤」）
+
+**①名单与 SHA1 实算**：Alpha 10 高仿=索引标「有对应jar，但基于其他版本mod过」：`a1.0.1`=`fd259240`、`a1.0.2`=`e5da3e98`、`a1.0.5-2133`=`558d3dcb`、`a1.0.6_02`=`e17e78ab`、`a1.0.8`=`dc1484b1`、`a1.0.17`=`1aca8bb5`、`a1.0.17_01`=`eadd49ad`、`a1.1.0-101840`=`98f80791`、`a1.2.1`=`7f2bf1c2`、`a1.2.2-1617`=`e361402c`。全本地 `.betacraft\versions` 同名件，无取件腿。
+
+**②F1 直编**：十件 G3 带探针全中，**零 `--world-class` 覆盖**（区别于 Infdev 两件重建件——Alpha 高仿带 NBT 存档层完整）；每件 HIGH 82-84 facet，World 字母 fi/fi/cf/cf/ci/cm/cm/cn/cu/cw 随代单调=带序自洽。
+
+**③母本对榫判决（邻带真实表逐字母）**：十件关键槽（save desc/spawnXYZ/worldTime/randSeed/pos/mot/yaw/entityClass/entityList/setEntityDead）+ **9 mob 字母全等各自母本带真实件表**：a1.0.1↔a1.0.1_01、a1.0.2↔a1.0.2_01（_02 异相排除）、a1.0.5-2133↔a1.0.5（_01 排除）、a1.0.6_02↔a1.0.6 带三件、a1.0.8↔a1.0.8_01（a1.0.9 排除）、a1.0.17/a1.0.17_01↔a1.0.17_02（_03/04 spawn 右移相排除）、a1.1.0-101840↔a1.1.0-1/-2（a1.1.2 Lnu; 排除）、a1.2.1↔a1.2.1_01（a1.2.0 带排除）、a1.2.2-1617↔a1.2.2-1/-2。差面=再生字母系：entityType 全体 t/r/w/z vs 真实 u/D/B/F/G（()String 消费面 (String) 转型兼容=在册）、a1.2.2-1617 iframes bh vs 真实 be、a1.0.5-2133 Minecraft=y 老字母带同真实件。**五钩 javap 逐件实锤**：RUN/LOAD/SAVE/HUD access=1 hits=1 全中+World public `<init>(File,String)V` 十件全中（1.2.1/1.2.2-1617 LOAD=三参 (World,String,Progress) 同真实带形制）。
+
+**④钉表入 registry**：十件独立全谱（禁并表禁派生，a1.0.17 与 a1.0.17_01 同形面亦各自独立表绑各自 sha1）：每件 56 ops+9 mobs+5 hooks，status=fingerprint（未活测）。difficulty/HUD 信息腿/渲染腿未取证=absent 逐件记 provenance；cow/chicken F1 HIGH 按带内真实件先例未钉。
+
+**⑤台架**：GuardTest/B5LoaderTest 计数门 118→128 runtime+json 121→131+id 清单十件入列（TreeSet 字典序：`a1.0.1`<`a1.0.10`、`a1.0.17`<`a1.0.17_01`<`a1.0.17_02`、`a1.0.1_01`<`a1.0.2`、`a1.0.5`<`a1.0.5-2133`、`a1.1.0-1`<`a1.1.0-101840`<`a1.1.0-2`、`a1.2.2-1`<`a1.2.2-1617`<`a1.2.2-2`）；**run.ps1 64/64 全绿**（GuardTest 328 checks fails=0）。
+
+**⑤批收口**：14 高仿件（Infdev 4+Alpha 10）全部入 registry=⑤高仿覆盖批完成。**余账**：兼容登记表三态标注面（高仿=第三态）；十件 render/TE-chest/drops/GUI/难度腿+活体窗留后续批。
