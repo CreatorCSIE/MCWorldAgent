@@ -2,6 +2,7 @@
 
 > 本卷自 [verscan/inf-20100618.md](../compatibility/verscan/inf-20100618.md) 拆出（2026-12-06）：该卷回归「0618 单版字节码调研」主题（§1-9 留卷），战役批账 §10 起整体迁入本卷——**§ 编号原样保留**，历史引用「账本 §NN」「inf-20100618.md §NN（§10+）」一律以本卷为准。
 > 0618 本体钉表权威值见锚 JSON `java/agent/registry/fingerprints/inf-20100618.json`（F6 退役判决同前）。
+> **本卷已冻结（2026-12-06 用户判决）**：§10-90 为终账不再加账，新账一律入续卷 [campaign-ledger-2.md](./campaign-ledger-2.md)（§91 起，编号续行）。
 
 ## 10. Infdev 带批（2026-11-28，L-19，十版运行时 JSON 转正）
 
