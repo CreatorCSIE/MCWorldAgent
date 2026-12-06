@@ -23,7 +23,10 @@
         "getLightM": "j",
         "getMetaM": "e",
         "healthF": "E",
-        "hudXyzPaint": false,
+        "hudDebugGateF": "d",
+        "hudFontF": "o",
+        "hudPlayerF": "g",
+        "hudSettingsF": "y",
         "iframesF": "aW",
         "invArmorF": "b",
         "invCurF": "d",
@@ -78,5 +81,5 @@
         "SAVE_WORLD": "cn|a|(Lnt;)V|1|1|ENTRY",
         "WORLD_CTOR": "cn|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY"
     },
-    "provenance": "L-65 JSON data-fication (ledger sec.77): derive1102 single-source face retired with the knife=this file is a same full-spectrum copy of the a1.1.0-1 baseline except versionId/jarSha1 two keys (jar sha 66e8319d9b34662cdaf985ec3c1e0e926fcad46e real-computed; TinyAnchor cross-check 58 keys identical=same mapping two builds verdict, Alpha a1.1 sub-band batch L-18). Baseline provenance=a1.1.0-1.json: nt IProgress break, two-param LOAD_WORLD ENTRY, mob=ek on-roll, caps six FALSE, saveNullArgOk=null and hook group five six-tuples all inherited verbatim. Old mca-fingerprint-v1 draft archived in git history."
+    "provenance": "L-65 JSON data-fication (ledger sec.77): derive1102 single-source face retired with the knife=this file is a same full-spectrum copy of the a1.1.0-1 baseline except versionId/jarSha1 two keys (jar sha 66e8319d9b34662cdaf985ec3c1e0e926fcad46e real-computed; TinyAnchor cross-check 58 keys identical=same mapping two builds verdict, Alpha a1.1 sub-band batch L-18). Baseline provenance=a1.1.0-1.json: nt IProgress break, two-param LOAD_WORLD ENTRY, mob=ek on-roll, caps six FALSE, saveNullArgOk=null and hook group five six-tuples all inherited verbatim. Old mca-fingerprint-v1 draft archived in git history. [sec.85 HUD gap fix] hudXyzPaint=false misnail removed (<a1.2.3 no vanilla coords face); chain javap-pinned Minecraft g=bi/o=kd/y=fr, gate=fr.d toggle-form (lu@930; hold-F3 only from a1.1.1)."
 }
