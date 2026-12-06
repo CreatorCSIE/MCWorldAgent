@@ -46,6 +46,8 @@
 
 **⑤活体窗（0413，2026-12-06）**：七键 CTOR-INJECTED fields 计数全中、零 UNSUPPORTED；进世界 tick 3580@20TPS 健康；**stdout NoSuchMethod 刷屏=0（§91 1560 根因销案——被真生成取代）**；用户目视=全正常。**自然生成复活实锤**。
 
-**判决兑现**：§91 实现批全案落地；**Infdev~Beta 收口判决可宣**（宣否仍待用户令）。余账=0227/0313 六叶在册体仍 super-only 旧形（§50 时点认知），同配方表就绪后回填=纯数据操作（0227/0313 World 字母 e/f 换形另钉）——另令。
+**判决兑现**：§91 实现批全案落地；**Infdev~Beta 收口判决可宣**（宣否仍待用户令）。
 
-**状态**=实现批收口（机制+数据+台架+活体四腿全绿），gap259 单提交（机制+数据+台架+账本原子面）。
+**余账更正（2026-12-06 用户指偏）**：本批初稿误记「0227/0313 六叶回填=纯数据操作另令」——**实已做**：era 件无 Notch 自然生成腿，配方面走 spawn 手置路线 `ReimplSpawn.setupResurrected`（一卷账本 §52 判决+L-60 拆分件在册）：TEXTURES 六 kind `/mob/*.png` 覆写+SIZES 七 kind setSize（boundingBox 零尺寸=渲染阈不出的必置腿）+creeper fuse=30 苦力怕腿；giant=不覆写 texture（0313 树体空+RenderGiantZombie 无 getTexture 覆写=原生 /char.png，2026-12-05 用户核对判决）。与 0413/0414 JSON 配方段的已知差面=era 路不置 moveSpeed/attackStrength（era 判决=渲染/尺寸腿优先，行为腿取链默认）——era 六件活体全链已收口在案，**非欠账**。
+
+**状态**=实现批收口（机制+数据+台架+活体四腿全绿），gap259 单提交（机制+数据+台架+账本原子面）+gap260 余账更正。
