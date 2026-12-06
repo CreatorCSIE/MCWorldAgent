@@ -33,7 +33,7 @@ public final class B5LoaderTest {
     public static void main(String[] args) throws Exception {
         // 1. loadAll finds exactly the two runtime tables (11 anchor files skipped)
         List<VersionTable> tables = FingerprintLoader.loadAll();
-        eq("loadAll size", Integer.valueOf(61), Integer.valueOf(tables.size()));
+        eq("loadAll size", Integer.valueOf(69), Integer.valueOf(tables.size()));
         VersionTable t24 = null;
         VersionTable t03 = null;
         Set<String> ids = new HashSet<String>();
@@ -47,7 +47,7 @@ public final class B5LoaderTest {
                 t03 = t;
             }
         }
-        eq("ids", "[1.0.0-rc1, 1.0.0-rc2-1633, 1.0.0-rc2-1649, 1.0.0-rc2-1656, a1.0.14-2, a1.0.1_01, a1.0.3, a1.0.4, a1.0.5, a1.0.6_01, a1.0.6_03, a1.1.2_01, a1.2.0, b1.2_02, b1.4_01, b1.5_01, b1.6, b1.6.1, b1.6.2, b1.6.3, b1.6.4, b1.6.5, b1.6.6, b1.7, b1.7.2, b1.7.3, b1.7_01, b1.8, b1.8-pre2, b1.8.1, b1.9-pre1, b1.9-pre2, b1.9-pre3-1350, b1.9-pre3-1402, b1.9-pre5, b1.9-pre6, inf-20100227, inf-20100313, inf-20100316, inf-20100320, inf-20100321, inf-20100325, inf-20100327, inf-20100330, inf-20100413, inf-20100414, inf-20100415, inf-20100420, inf-20100607, inf-20100608, inf-20100611, inf-20100615, inf-20100617-2, inf-20100618, inf-20100624, inf-20100625-1, inf-20100625-2, inf-20100627, inf-20100629, inf-20100630-1, inf-20100630-2]", String.valueOf(new java.util.TreeSet<String>(ids)));
+        eq("ids", "[1.0.0-rc1, 1.0.0-rc2-1633, 1.0.0-rc2-1649, 1.0.0-rc2-1656, a1.0.14-2, a1.0.1_01, a1.0.3, a1.0.4, a1.0.5, a1.0.6_01, a1.0.6_03, a1.1.0-1, a1.1.0-2, a1.1.2, a1.1.2_01, a1.2.0, a1.2.3, a1.2.3_01, a1.2.3_02, a1.2.3_04, a1.2.5, b1.2_02, b1.4_01, b1.5_01, b1.6, b1.6.1, b1.6.2, b1.6.3, b1.6.4, b1.6.5, b1.6.6, b1.7, b1.7.2, b1.7.3, b1.7_01, b1.8, b1.8-pre2, b1.8.1, b1.9-pre1, b1.9-pre2, b1.9-pre3-1350, b1.9-pre3-1402, b1.9-pre5, b1.9-pre6, inf-20100227, inf-20100313, inf-20100316, inf-20100320, inf-20100321, inf-20100325, inf-20100327, inf-20100330, inf-20100413, inf-20100414, inf-20100415, inf-20100420, inf-20100607, inf-20100608, inf-20100611, inf-20100615, inf-20100617-2, inf-20100618, inf-20100624, inf-20100625-1, inf-20100625-2, inf-20100627, inf-20100629, inf-20100630-1, inf-20100630-2]", String.valueOf(new java.util.TreeSet<String>(ids)));
         if (t24 == null || t03 == null) {
             System.out.println("B5LoaderTest ABORT: runtime tables missing");
             System.exit(1);
@@ -257,6 +257,15 @@ public final class B5LoaderTest {
         HookTargets.Target[] afrRc2 = HookTargets.forClass("afr");
         eq("rc2-1633 afr 1 target", Integer.valueOf(1), Integer.valueOf(afrRc2.length));
         eq("rc2-1633 afr json label", "json:1.0.0-rc2-1633:HUD_RENDER", afrRc2[0].label);
+        // [L-65 十一刀，账本 §77] Alpha 系八件硬编码钩组退役=JSON fromTable 路
+        HookTargets.activate("a1.2.3");
+        HookTargets.Target[] cx123 = HookTargets.forClass("cx");
+        eq("a123 cx 2 targets", Integer.valueOf(2), Integer.valueOf(cx123.length));
+        eq("a123 cx json label", "json:a1.2.3:SAVE_WORLD", cx123[0].label);
+        HookTargets.activate("a1.1.2");
+        HookTargets.Target[] cn112 = HookTargets.forClass("cn");
+        eq("a112 cn 2 targets", Integer.valueOf(2), Integer.valueOf(cn112.length));
+        eq("a112 cn json label", "json:a1.1.2:SAVE_WORLD", cn112[0].label);
         // [L-65] unknown version: empty group + loud HOOK-ACTIVATE-MISS (old
         // fallback=0327 hardcoded group retired; five-fingerprint gate made it
         // equivalent anyway — unknown jar never matched 0327 letters)
