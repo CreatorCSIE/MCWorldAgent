@@ -39,10 +39,10 @@ public class A2TableRcFamilyTest {
 
     static final String FP = "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/";
 
-    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
     static boolean same(Object jv, Object lv) {
-        if (jv instanceof Long && lv instanceof Integer) {
-            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
         }
         return jv != null && jv.equals(lv);
     }
@@ -137,7 +137,7 @@ public class A2TableRcFamilyTest {
                 ok(same(jv, A2TableTest.slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 98 && ops.size() == 98, id + " ops 98 槽 got " + bc);
+            ok(bc == 99 && ops.size() == 99, id + " ops 99 槽 got " + bc);
             Map mobs = A2TableTest.obj(j.get("mobs"));
             int mn = 0;
             for (Object mk : mobs.keySet()) {
