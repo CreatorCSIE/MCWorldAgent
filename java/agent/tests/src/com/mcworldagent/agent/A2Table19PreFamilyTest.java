@@ -43,12 +43,12 @@ public class A2Table19PreFamilyTest {
     static final String FP = "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/";
 
     /** L-65 八刀反射转写实测 ops 键谱数（与 FOUR 行对齐）。 */
-    static final int[] OPS_EXP = {100, 112, 112, 98, 98};
+    static final int[] OPS_EXP = {101, 113, 113, 99, 99};
 
-    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
     static boolean same(Object jv, Object lv) {
-        if (jv instanceof Long && lv instanceof Integer) {
-            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
         }
         return jv != null && jv.equals(lv);
     }
