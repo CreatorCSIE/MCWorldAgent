@@ -92,8 +92,9 @@ New-Item -ItemType Directory -Force "$O\a2out100rc" | Out-Null
   "$T\src\com\mcworldagent\agent\A2TableRcFamilyTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite 100rc javac failed' }
 
-# [b1.8-pre1 取证批 2026-11-28 L-16] TinyAnchor 直建两版家族批（同 19pre 体例——
-# ASM 合成实形冒烟；181 字母 rv/abj 跨组零钩隔离腿）
+# [b1.8-pre1 取证批 2026-11-28 L-16；L-65 十二刀账本 §78 换轨 JSON 对榫]
+# TinyAnchor 直建两版家族批（同 19pre 体例——ops 98+mobs 8+hooks 4 六元组
+# json label；ASM 合成实形冒烟；181 字母 rv/abj 跨组零钩隔离腿）
 New-Item -ItemType Directory -Force "$O\a2out18pre1" | Out-Null
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\a2out18pre1" `
   "$T\src\com\mcworldagent\agent\A2TableTest.java" `
@@ -218,8 +219,10 @@ Invoke-Test 'com.mcworldagent.agent.A2Table19PreFamilyTest' `
 # iframesF=Y 翻案钉+rc2 漂移四槽+pre6 交叉+钩组复用+ASM 合成冒烟）
 Invoke-Test 'com.mcworldagent.agent.A2TableRcFamilyTest' `
   "$O\a2out100rc;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableRcFamilyTest' @()
-# b1.8-pre1 取证批（2026-11-28 全覆盖批产 L-16: TinyAnchor 直建 pre1-1/pre1-2 两版
-# vs 终账锚 98 槽+跨组隔离+ASM 合成冒烟+XP 右移/扩展面专项钉值）
+# b1.8-pre1 取证批（2026-11-28 全覆盖批产 L-16；[L-65 十二刀 2026-12-06 账本 §78]
+# build18pre1/derive18pre1_2+TARGETS_18pre1 硬编码退役=运行时 JSON 换轨对榫：
+# ops 98+mobs 8（EntityCreature 抽象 mob 槽不登记）+hooks 4 六元组 json label+
+# saveNullArgOk=TRUE 入谱+rv/abj 跨组零钩+专项钉值/181 基线不回退腿）
 Invoke-Test 'com.mcworldagent.agent.A2Table18Pre1FamilyTest' `
   "$O\a2out18pre1;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table18Pre1FamilyTest' @()
 # Alpha a1.2 子带批（2026-11-28 全覆盖批产 L-17；[L-65 十一刀 2026-12-06 账本 §77]
