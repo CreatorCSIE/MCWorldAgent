@@ -64,7 +64,7 @@
                 "worldTimeF":  "b",
                 "yawF":  "p"
             },
-    "provenance":  "TinyAnchor batch L-19 Infdev (2026-11-28): spec from inf-20100618/0629 dump+genspec, per-version tiny forward + real-jar ASM verify; hooks javap-pinned; unattended batch, no live window yet",
+    "provenance":  "TinyAnchor batch L-19 Infdev (2026-11-28): spec from inf-20100618/0629 dump+genspec, per-version tiny forward + real-jar ASM verify; hooks javap-pinned; unattended batch, no live window yet [sec.88 HUD chain check] f/m/u/d fallback javap-verified true (gate=settings bool d toggle-form, no F3 hold in render).",
     "schema":  "mca-runtime-v1",
     "status":  "draft",
     "versionId":  "inf-20100627"
