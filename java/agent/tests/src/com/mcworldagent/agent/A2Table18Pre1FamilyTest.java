@@ -141,7 +141,7 @@ public class A2Table18Pre1FamilyTest {
             if (i == 0) {
                 t1 = t;
             }
-            // ---- 2. 运行时件 ops 99 键全扫+mobs 8（[§89] hudPaintY0=116 入谱） ----
+            // ---- 2. 运行时件 ops 100 键全扫+mobs 8（[§89] hudPaintY0=116/[§89b] hudSeedPaint=false 入谱） ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
@@ -150,14 +150,14 @@ public class A2Table18Pre1FamilyTest {
             ok(sha.equals(str(j.get("jarSha1"))), id + " JSON jarSha1 对榫");
             ok("live".equals(str(j.get("status"))), id + " status live");
             Map ops = obj(j.get("ops"));
-            ok(ops.size() == 99, id + " ops 99 keys got " + ops.size());
+            ok(ops.size() == 100, id + " ops 100 keys got " + ops.size());
             int bc = 0;
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
                 ok(same(ops.get(key), slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 99, id + " 99 槽 compared got " + bc);
+            ok(bc == 100, id + " 100 槽 compared got " + bc);
             Map mobs = obj(j.get("mobs"));
             ok(mobs.size() == 8 && t.mobClasses.size() == 8, id + " mobClasses 8（mob 槽不登记）");
             for (Object mk : mobs.keySet()) {
