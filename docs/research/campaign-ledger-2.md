@@ -81,4 +81,4 @@
 
 **⑤台架**：GuardTest/B5LoaderTest 计数门 118→128 runtime+json 121→131+id 清单十件入列（TreeSet 字典序：`a1.0.1`<`a1.0.10`、`a1.0.17`<`a1.0.17_01`<`a1.0.17_02`、`a1.0.1_01`<`a1.0.2`、`a1.0.5`<`a1.0.5-2133`、`a1.1.0-1`<`a1.1.0-101840`<`a1.1.0-2`、`a1.2.2-1`<`a1.2.2-1617`<`a1.2.2-2`）；**run.ps1 64/64 全绿**（GuardTest 328 checks fails=0）。
 
-**⑤批收口**：14 高仿件（Infdev 4+Alpha 10）全部入 registry=⑤高仿覆盖批完成。**余账**：兼容登记表三态标注面（高仿=第三态）；十件 render/TE-chest/drops/GUI/难度腿+活体窗留后续批。
+**⑤批收口**：14 高仿件（Infdev 4+Alpha 10）全部入 registry=⑤高仿覆盖批完成；兼容登记表三态标注已落 `docs/compatibility/high-clone-registry.md`（14 件总表+逐件兼容面三态+使用规则）。**余账**：十件 render/TE-chest/drops/GUI/难度腿+活体窗留后续批。
