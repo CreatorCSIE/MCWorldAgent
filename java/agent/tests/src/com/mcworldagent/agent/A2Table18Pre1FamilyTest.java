@@ -1,6 +1,8 @@
-// [全覆盖批产 b1.8-pre1 取证批 2026-11-28 L-16] b1.8-pre1 两件内建表对榫（仿
-// A2Table19PreFamilyTest 体例——本带=L-14 留案翻正：pre1 两件独立混淆映射，
-// TinyAnchor 直建双件+MCP 稳定名扩展面回灌 181 校准全等产线自证）
+// [全覆盖批产 2026-11-28 b1.8-pre1 取证批 L-16] b1.8-pre1-1/-2 两件内建表对榫
+// （仿 A2Table17FamilyTest 体例；TinyAnchor 直建终账锚双对榫+L-14 留案翻正判决
+// 固化+跨组零钩隔离腿；[L-65 十二刀 2026-12-06] build18pre1/derive18pre1_2+
+// TARGETS_18pre1 硬编码退役（账本 §78）——本测改轨运行时 JSON（mca-runtime-v1）
+// 对榫，仿 A2Table16Test 十刀体例）
 package com.mcworldagent.agent;
 
 import java.io.File;
@@ -11,20 +13,17 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * b1.8-pre1-1/-2 两版转正对榫：
- * 1. 注册三态：BY_SHA1 反查+BY_ID 同表+activate（sha=锚 JSON 实算值=在库 jar
- *    Get-FileHash 双路一致）；裸 id "b1.8-pre1" 负判决（launcher 目录只有 -1/-2）；
- * 2. 98 ops 槽逐槽 vs registry/fingerprints/<id>.json（含 null 槽）+mobClasses
- *    8 键——TinyAnchor 转写零漂移实证（两件互查 99 键全同=单映射两构建）；
- * 3. saveNullArgOk=TRUE（ru.a(ZLnx;)V javap @14/@30 ifnull 双点两件同体实锤）；
- * 4. 钩组：TARGETS_18pre1 新组（≠TARGETS_181 引用——ru/nx/abi 三字母断代禁复用
- *    判决）+跨组隔离腿（激活 pre1 后 181 字母 rv/abj 零钩）+双件同数组对象；
- * 5. 注入冒烟腿：逐件 ASM 合成实形（World 包装/GuiIngame/Minecraft 三件）
- *    transform 增长=四钩织入面可达实证；
- * 6. 专项钉值：XP 右移 aT/aU/aV/au/aC+increaseLevelM W+effectsMapF bP+
- *    PotionEffect add+饥饿 an/kb+xorb bg 新钉+hudDebugGateF D+invF e+
- *    entityClassG ki+healthF bx+itemClassG su；181 基线不回退腿（aX/aY/aZ/ay/aG、
- *    bR、ade、at、kc、E、as、kj、bz、sv、xorb null）。
+ * b1.8-pre1 两件转正对榫（L-65 十二刀改轨，账本 §78）：
+ * 1. 注册三态（sha=运行时 JSON 实算值）+负判决（b1.8-pre1 裸 id 不收=launcher
+ *    目录只有 -1/-2 两件；a1.2.6 老 B5 锚保留不覆盖）；
+ * 2. ops 98 键全扫 vs registry/fingerprints/<id>.json（mca-runtime-v1 运行时件，
+ *    缺槽=键缺席协议形态）+mobs 顶层 8 键（mob 槽不登记=EntityCreature tz 抽象
+ *    两件 javap 实锤，L-14 说法翻正判决固化）；
+ * 3. 钩组=groupFor fromTable JSON 路（TARGETS_18pre1 退役；ru/nx/abi 独立映射带
+ *    钉+json:id:KEY label）+跨组隔离（激活后 181 字母 rv/abj 零钩）；
+ * 4. ASM 合成织入冒烟（World 包装/GuiIngame/Minecraft 三件实形）；
+ * 5. 专项钉值+基线不回退腿（七刀 fromTable 路 181 组对照+四断代/XP 右移/
+ *    扩展面/饥饿面/伴生 desc/capabilities 全量钉，判决原文=件 provenance）。
  */
 public class A2Table18Pre1FamilyTest {
     static int checks = 0;
@@ -44,6 +43,27 @@ public class A2Table18Pre1FamilyTest {
         {"b1.8-pre1-1", "81fe0f9ec4b1d9f861482e4bad2a076dd4ed3e44", "ru", "nx", "sz", "abi"},
         {"b1.8-pre1-2", "6789c69ede3aedf83b800c76bea56855d38a0afc", "ru", "nx", "sz", "abi"},
     };
+
+    static String str(Object o) {
+        return A2TableTest.str(o);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> obj(Object o) {
+        return A2TableTest.obj(o);
+    }
+
+    static Object slot(VersionTable t, String name) throws Exception {
+        return A2TableTest.slot(t, name);
+    }
+
+    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    static boolean same(Object jv, Object lv) {
+        if (jv instanceof Long && lv instanceof Integer) {
+            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        }
+        return jv != null && jv.equals(lv);
+    }
 
     static byte[] synthWorld(String cls, String iprog) {
         ClassWriter cw = new ClassWriter(0);
@@ -88,10 +108,21 @@ public class A2Table18Pre1FamilyTest {
         return cw.toByteArray();
     }
 
+    /** 按 hookId 找 Target（fromTable 键升序≠旧数组原序，勿按位索引）。 */
+    static HookTargets.Target byId(HookTargets.Target[] ts, String hookId) {
+        for (int i = 0; i < ts.length; i++) {
+            if (hookId.equals(ts[i].hookId)) {
+                return ts[i];
+            }
+        }
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
     public static void main(String[] a) throws Exception {
         // ---- 0. 负判决：裸 id 不收（launcher 目录只有 -1/-2 两件） ----
         ok(VersionRegistry.byVersionId("b1.8-pre1") == null, "b1.8-pre1 裸 id 不收");
+        ok(VersionRegistry.byVersionId("a1.2.6") == null, "a1.2.6 老锚保留不覆盖");
 
         VersionTable t1 = null;
         for (int i = 0; i < TWO.length; i++) {
@@ -101,7 +132,7 @@ public class A2Table18Pre1FamilyTest {
             String iprog = TWO[i][3];
             String epCls = TWO[i][4];
             String gui = TWO[i][5];
-            // ---- 1. 注册三态 ----
+            // ---- 1. 注册三态（JSON 装载路）----
             VersionTable t = VersionRegistry.byJarSha1(sha);
             ok(t != null && id.equals(t.versionId), id + " byJarSha1 反查");
             ok(t == VersionRegistry.byVersionId(id), id + " byVersionId 同表");
@@ -110,46 +141,46 @@ public class A2Table18Pre1FamilyTest {
             if (i == 0) {
                 t1 = t;
             }
-            // ---- 2. 98 ops 槽 vs 锚 JSON ----
+            // ---- 2. 运行时件 ops 98 键全扫+mobs 8 ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
-            ok(id.equals(A2TableTest.str(j.get("versionId"))), id + " JSON versionId 对榫");
-            ok(sha.equals(A2TableTest.str(j.get("jarSha1"))), id + " JSON jarSha1 对榫");
-            Map ops = A2TableTest.obj(j.get("ops"));
+            ok("mca-runtime-v1".equals(str(j.get("schema"))), id + " runtime schema");
+            ok(id.equals(str(j.get("versionId"))), id + " JSON versionId 对榫");
+            ok(sha.equals(str(j.get("jarSha1"))), id + " JSON jarSha1 对榫");
+            ok("live".equals(str(j.get("status"))), id + " status live");
+            Map ops = obj(j.get("ops"));
+            ok(ops.size() == 98, id + " ops 98 keys got " + ops.size());
             int bc = 0;
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
-                if ("mobClasses".equals(key)) {
-                    continue;
-                }
-                Object jv = ops.get(key);
-                ok(jv == null ? A2TableTest.slot(t, key) == null
-                        : jv.equals(A2TableTest.slot(t, key)), id + " ops " + key);
+                ok(same(ops.get(key), slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 98, id + " 98 槽 got " + bc);
-            Map mobs = A2TableTest.obj(ops.get("mobClasses"));
-            int mn = 0;
+            ok(bc == 98, id + " 98 槽 compared got " + bc);
+            Map mobs = obj(j.get("mobs"));
+            ok(mobs.size() == 8 && t.mobClasses.size() == 8, id + " mobClasses 8（mob 槽不登记）");
             for (Object mk : mobs.keySet()) {
-                Object mv = mobs.get(mk);
-                if (mv == null) {
-                    ok(t.mobClasses.get(mk) == null, id + " mob " + mk + "=null 不登记");
-                    continue;
-                }
-                ok(A2TableTest.str(mv).equals(t.mobClasses.get(mk)), id + " mob " + mk);
-                mn++;
+                ok(str(mobs.get(mk)).equals(t.mobClasses.get(mk)), id + " mob " + mk);
             }
-            ok(mn == 8 && t.mobClasses.size() == 8, id + " mobClasses 8（mob 槽不登记）");
+            ok(!mobs.containsKey("mob") && !t.mobClasses.containsKey("mob"),
+                    id + " mob 槽不在册（EntityCreature 抽象判决）");
             // ---- 3. saveNullArgOk 守卫取证腿（javap @14/@30 两件同体实锤） ----
             ok(Boolean.TRUE.equals(t.saveNullArgOk), id + " saveNullArgOk=TRUE（守卫实锤）");
-            // ---- 4. 钩组+跨组隔离 ----
+            ok(Boolean.TRUE.equals(ops.get("saveNullArgOk")), id + " saveNullArgOk=true 入谱");
+            // ---- 4. 钩组=groupFor fromTable JSON 路+json label+跨组隔离 ----
+            Map hooks = obj(j.get("hooks"));
+            ok(hooks.size() == 4, id + " hooks 4 got " + hooks.size());
             HookTargets.activate(id);
             HookTargets.Target[] wt = HookTargets.forClass(wCls);
             ok(wt != null && wt.length == 1 && wt[0].methodName.equals("a")
                     && wt[0].desc.equals("(L" + iprog + ";)V"), id + " SAVE_WORLD 组=" + wCls);
+            ok(("json:" + id + ":SAVE_WORLD").equals(wt[0].label), id + " SAVE json label");
             HookTargets.Target[] mct = HookTargets.forClass("net/minecraft/client/Minecraft");
             ok(mct != null && mct.length == 2, id + " Minecraft 双钩命中");
+            HookTargets.Target lw = byId(mct, HookTargets.LOAD_WORLD);
+            ok(lw != null && lw.desc.equals("(L" + wCls + ";Ljava/lang/String;L" + epCls + ";)V")
+                    && lw.injectMode == HookTargets.EXIT, id + " LOAD_WORLD 三参 EXIT 判决 B");
             ok(HookTargets.forClass("rv").length == 0 && HookTargets.forClass("abj").length == 0,
                     id + " 181 字母 rv/abj 跨组零钩（独立映射带隔离）");
             // ---- 5. ASM 合成织入冒烟 ----
@@ -162,9 +193,7 @@ public class A2Table18Pre1FamilyTest {
                     null, null, mcBase);
             ok(w3 != null && w3.length > mcBase.length, id + " LOAD/RUN_TICK 织入增长");
         }
-        // ---- 6. 专项钉值+基线不回退 ----
-        // [L-65 七刀，账本 §73] TARGETS_181 退役=JSON 件组（groupFor fromTable 路）——
-        // 原「数组引用不同」判决改为三断代锚不同形断言（ru/nx/abi vs rv/ny/abj 禁复用）。
+        // ---- 6. 专项钉值+基线不回退（十二刀 fromTable 路对照） ----
         HookTargets.Target[] g181 = HookTargets.groupFor("b1.8.1");
         ok(g181 != null && g181.length == 4, "b1.8.1 JSON 组四目标在位（七刀 fromTable 路）");
         HookTargets.Target sw181 = null;
@@ -176,10 +205,12 @@ public class A2Table18Pre1FamilyTest {
         ok(sw181 != null && "rv".equals(sw181.className) && "(Lny;)V".equals(sw181.desc)
                         && hud181 != null && "abj".equals(hud181.className),
                 "b1.8.1 JSON 组=rv/ny/abj 锚（181 映射带）");
-        ok("ru".equals(HookTargets.TARGETS_18pre1[0].className)
-                        && "(Lnx;)V".equals(HookTargets.TARGETS_18pre1[0].desc)
-                        && "abi".equals(HookTargets.TARGETS_18pre1[3].className),
-                "TARGETS_18pre1 新组（ru/nx/abi 断代禁复用 181 判决）");
+        HookTargets.Target[] gp = HookTargets.groupFor("b1.8-pre1-1");
+        HookTargets.Target swp = byId(gp, HookTargets.SAVE_WORLD);
+        HookTargets.Target hudp = byId(gp, HookTargets.HUD_RENDER);
+        ok(swp != null && "ru".equals(swp.className) && "(Lnx;)V".equals(swp.desc)
+                        && hudp != null && "abi".equals(hudp.className),
+                "pre1 JSON 组=ru/nx/abi 断代禁复用 181 判决");
         VersionTable t2 = VersionRegistry.byVersionId("b1.8-pre1-2");
         ok(t2 != t1, "pre1-2 独立实例");
         ok("aT".equals(t2.xpF) && "aU".equals(t2.xpLevelF) && "aV".equals(t2.playerLevelF)
