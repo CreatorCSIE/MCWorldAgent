@@ -108,7 +108,7 @@ public class TinyAnchor {
         {"setBlockM", W, "m", "(IIII)Z"},
         {"getBlockM", "net/minecraft/src/IBlockAccess", "m", "(III)I"},
         {"getMetaM", "net/minecraft/src/IBlockAccess", "m", "(III)I"},
-        {"setMetaSilentM", W, "m", "(IIII)Z"},
+        {"setMetaSilentM", W, "m", "(IIII)*"},
         {"getLightM", W, "m", "(III)I"},
         {"teGetM", "net/minecraft/src/IBlockAccess", "m", "(III)L*;"},
         {"getWorldInfoM", W, "m", "()L*;"},
@@ -187,6 +187,15 @@ public class TinyAnchor {
         // 类槽
         {"entityClassG", EN, "c", null},
         {"entityListClassG", "net/minecraft/src/EntityList", "c", null},
+        // [缺口取证批] Block 类槽+Region 六件面（b1.3+ McRegion 起，基准 ops 缺位=自动跳）
+        {"blockClassG", "net/minecraft/src/Block", "c", null},
+        {"regionFileClassG", "net/minecraft/src/RegionFile", "c", null},
+        {"regionCacheClassG", "net/minecraft/src/RegionFileCache", "c", null},
+        {"regionGetInM", "net/minecraft/src/RegionFile", "m", "(II)Ljava/io/DataInputStream;"},
+        {"regionGetOutM", "net/minecraft/src/RegionFile", "m", "(II)Ljava/io/DataOutputStream;"},
+        {"regionCachedM", "net/minecraft/src/RegionFile", "m", "(II)Z"},
+        {"regionBoundsM", "net/minecraft/src/RegionFile", "m", "(II)Z"},
+        {"regionOffsetM", "net/minecraft/src/RegionFile", "m", "(II)I"},
         {"itemClassG", "net/minecraft/src/Item", "c", null},
         {"itemEntityG", "net/minecraft/src/EntityItem", "c", null},
         {"foodStatsClassG", "net/minecraft/src/FoodStats", "c", null},
@@ -204,6 +213,8 @@ public class TinyAnchor {
         {"spider", "net/minecraft/src/EntitySpider"},
         {"tnt", "net/minecraft/src/EntityTNTPrimed"},
         {"giant", "net/minecraft/src/EntityGiantZombie"},
+        // [缺口取证批] mob 基底=EntityCreature（b1.2~b1.5 四基线同名，字母 fz/gm/gv/ht）
+        {"mob", "net/minecraft/src/EntityCreature"},
     };
 
     static final String[] HOOK_KEYS = {"SAVE_WORLD", "LOAD_WORLD", "RUN_TICK", "HUD_RENDER"};
@@ -228,15 +239,19 @@ public class TinyAnchor {
         {IP, "net/minecraft/game/entity/player/InventoryPlayer"},
         {"net/minecraft/src/ItemStack", "net/minecraft/game/item/ItemStack"},
         {"net/minecraft/src/EntityList", "net/minecraft/game/entity/EntityList"},
+        // [缺口取证批] b1.2 段无 WorldInfo 类（字段直挂 World）——仅主宿主不在 tiny 时启用
+        {WI, W},
     };
 
-    static String hostAlias(String host) {
+    /** [缺口取证批] 全部别名按序（WorldInfo 双候=game/world/World(infdev)+src/World(b1.2 段)） */
+    static java.util.List<String> hostAliases(String host) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
         for (String[] r : HOST_ALIAS) {
-            if (r[0].equals(host)) {
-                return r[1];
+            if (r[0].equals(host) && !out.contains(r[1])) {
+                out.add(r[1]);
             }
         }
-        return null;
+        return out;
     }
 
     /** [Infdev 带 L-19] anchor 宿主简名回退——infdev 带双命名系（0227-0625=
@@ -359,6 +374,11 @@ public class TinyAnchor {
         Map<String, Object> base = SlotVerify.J.parse(new String(SlotVerify.readAll(new FileInputStream(anchorPath)), "UTF-8"));
         Map<String, Object> ops = (Map<String, Object>) base.get("ops");
         Map<String, Object> hooks = (Map<String, Object>) base.get("hooks");
+        if (ops == null || hooks == null) {
+            // [缺口取证批] 旧 mca-anchor targets 形（a1.2.6 等保留锚）无 ops/hooks 段，不可作 genspec 基准
+            System.out.println("genspec: 基准件无 ops/hooks 段（旧 targets 形），拒绝");
+            return;
+        }
 
         Map<String, Object> spec = new LinkedHashMap<String, Object>();
         spec.put("baseVersion", base.get("versionId"));
@@ -418,11 +438,11 @@ public class TinyAnchor {
             String letter = (String) v;
             Map<String, List<TinyMember>> idx = "f".equals(kind) ? obfIdxF.get(host) : obfIdxM.get(host);
             if (idx == null) {
-                String alias = hostAlias(host);
-                if (alias != null) {
+                for (String alias : hostAliases(host)) {
                     idx = "f".equals(kind) ? obfIdxF.get(alias) : obfIdxM.get(alias);
                     if (idx != null) {
                         host = alias;
+                        break;
                     }
                 }
             }
@@ -486,7 +506,25 @@ public class TinyAnchor {
 
         Map<String, Object> hs = new LinkedHashMap<String, Object>();
         for (String k : HOOK_KEYS) {
-            Map<String, Object> h = (Map<String, Object>) hooks.get(k);
+            Object hv = hooks.get(k);
+            Map<String, Object> h;
+            if (hv instanceof String) {
+                // [缺口取证批] mca-runtime-v1 平铺形 class|method|desc|access|expectedHits|injectMode
+                String[] seg = ((String) hv).split("\\|");
+                if (seg.length < 6) {
+                    unresolved.add("hook." + k + " pipe 形不完整 " + hv);
+                    continue;
+                }
+                h = new LinkedHashMap<String, Object>();
+                h.put("class", seg[0]);
+                h.put("method", seg[1]);
+                h.put("desc", seg[2]);
+                h.put("access", seg[3]);
+                h.put("expectedHits", seg[4]);
+                h.put("injectMode", seg[5]);
+            } else {
+                h = (Map<String, Object>) hv;
+            }
             if (h == null) {
                 // [Infdev 早期段 L-20] 基准锚可缺某钩（0327 组无 LOAD_WORLD=
                 // 基线走 LOAD_CHUNK/ctor 设计）——跳过记账，spec 缺段由批跑侧补
@@ -713,6 +751,9 @@ public class TinyAnchor {
         ops.put("setPosRotDesc", resolvedDesc.get("setPosRotM"));
         ops.put("capSleep", ops.get("sleepInBedM") != null ? Boolean.TRUE : Boolean.FALSE);
         ops.put("addEffectDesc", resolvedDesc.get("addEffectM"));
+        // [缺口取证批] region 读写面 Desc 伴生键（DataInput/OutputStream 非混淆，直取实形）
+        ops.put("regionGetInDesc", resolvedDesc.get("regionGetInM"));
+        ops.put("regionGetOutDesc", resolvedDesc.get("regionGetOutM"));
         String pec = (String) ops.get("potionEffectClassG");
         ops.put("potionEffectCtorDesc", pec != null && SlotVerify.CLS.containsKey(pec) ? "(III)V" : null);
 
@@ -726,6 +767,12 @@ public class TinyAnchor {
         Map<String, Object> mobs = new LinkedHashMap<String, Object>();
         Map<String, Object> mobSpec = (Map<String, Object>) spec.get("mobs");
         for (Map.Entry<String, Object> e : mobSpec.entrySet()) {
+            if (e.getValue() == null) {
+                // [缺口取证批] spec 侧基线即无名（如 giant 未入世）=直通 null 记账，不再 lastIndexOf 炸
+                mobs.put(e.getKey(), null);
+                report.add("MISS mob." + e.getKey() + " spec 无名");
+                continue;
+            }
             String deobfCls = resolveCls((String) e.getValue());
             if (deobfCls == null) {
                 // [L-20] mob 类名断代别名（0327 起 EntityTNTPrimed→EntityTNT、
