@@ -10,14 +10,14 @@ import java.util.Map;
  * inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/
  * b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/
  * b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/
- * 1.0.0-rc2-1656/b1.5_01/b1.4_01 组=L-65 数据化退役
+ * 1.0.0-rc2-1656/b1.5_01/b1.4_01/b1.6/b1.6.1/b1.6.2/b1.6.3/b1.6.4/b1.6.5/b1.6.6 组=L-65 数据化退役
  * （运行时 JSON hooks 八件/四件/四件/五件/五件/五件/四件x4/四件x3/四件x10/
- * 四件x2=旧
+ * 四件x2/四件x7=旧
  * TARGETS_0327/TARGETS_0618/TARGETS_0629/TARGETS_1121/TARGETS_120/TARGETS_1202/
  * TARGETS_173/TARGETS_181/TARGETS_19pre2/TARGETS_19pre3/TARGETS_19pre1/
  * TARGETS_19pre5/TARGETS_19pre6/TARGETS_100rc1/TARGETS_100rc2/TARGETS_1501/
- * TARGETS_1401 同形制，反射转写+
- * 逐字段等值校验在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75）；premain
+ * TARGETS_1401/TARGETS_16 同形制，反射转写+
+ * 逐字段等值校验在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75/§76）；premain
  * 默认钩组=空组（resolver 必以已知 id 或 DEFAULT_ID 调 activate=JSON 组承接）。
  * 0327 原始 jar（SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描
  * 钉死的混淆实名。
@@ -251,36 +251,11 @@ public final class HookTargets {
      */
 
     /**
-     * b1.6 钩组（Beta 1.6，转正批 2026-11-28）。
-     * 锚库 java/agent/registry/fingerprints/b1.6.json hooks 段四节对榫
-     * （A2Table16Test 六元组断言在案）；取证=%TEMP%\mcaut\exp\b16\。
-     * SAVE_WORLD：fb.a(ZLxs;)V public **双参实体**（断代带 b1.4→b1.6 延续：
-     * xs null 守卫 @14/@30 与 1401 逐位同形；前置 v:Lcj; 旗；a(Z)Z=
-     * TickUpdates 禁钩同形预避）。WorldOps save (false,null) 双参分支直触本钩。
-     * LOAD_WORLD：Minecraft.a(Lfb;Ljava/lang/String;Lgq;)V public 0x0001——
-     * 3 参实体（判决 B：2 参壳 @3 aconst_null 委托 3 参实锤 mc_c，三径全汇
-     * 超集）；注入位=EXIT，3 参头 @16 i:Llo;=null renderViewEntity+@105
-     * h:Lda;=null thePlayer 复位，slot1=活体 World。
-     * RUN_TICK：Minecraft.**k()V** public（⚠️ 1401/1501=j 断代——**j→k 翻面
-     * 下界提前至 b1.6 实锤**，173/181/pre2=k 同字母；fb.l()V=World.tick 调用点
-     * mc_c @1260 实锤）。
-     * HUD_RENDER：uk.a(FZII)V public EXIT（GuiIngame 1501 tl→1401 qv→16 uk
-     * 断代；kr.B=showDebugInfo @1142/kr.A=thirdPersonView @117——偏移三版逐位
-     * 同形；≥a1.2.3 边界线=XYZ 注入免做，onHud 观测单点）。
-     * 省略：WORLD_CTOR（锚库未直钉 fb 构造族形，dir 面走 cmd=，173/1501/1401
-     * 先例）、LOAD_CHUNK/GEN_HEIGHT/GIANT_CTOR（同族判决，np=EntityGiant 构造
-     * 健在（tiny 类级直钉+ctor (Lfb;)V 全中）无复活需求）。
+     * [L-65 十刀，账本 §76] b1.6 钩组 TARGETS_16（四钩）硬编码退役=运行时
+     * JSON b1.6.json+b1.6.{1..6}.json hooks 四件×七件承接（groupFor fromTable
+     * 路，八字段等值校验 0 diff 在案；断代/复用判决原文见各件 provenance+
+     * 详表 verscan/b1.6 草稿锚旧档案件，git 史）。
      */
-    public static final Target[] TARGETS_16 = {
-        new Target("fb", "a", "(ZLxs;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(boolean,IProgressUpdate) two-arg entity"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Lfb;Ljava/lang/String;Lgq;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
-        new Target("net/minecraft/client/Minecraft", "k", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("uk", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
 
     private static final Map<String, Target[]> GROUPS = new HashMap<String, Target[]>();
 
@@ -292,18 +267,9 @@ public final class HookTargets {
         // =各件 JSON hooks 四件承接（同路；1350/1649/1656 派生件自载全谱）。
         // [L-65 九刀，账本 §75] b1.5_01/b1.4_01 组硬编码退役=各件 JSON hooks
         // 四件承接（groupFor fromTable 路）。
-        GROUPS.put("b1.6", TARGETS_16);
-        // 全覆盖批产试点转正批（2026-11-28）：b1.6 家族六版复用 TARGETS_16——
-        // SlotVerify v1 已验钩四项 class/method/desc/access 六版全等
-        // （SAVE_WORLD fb.a(ZLxs;)V / LOAD_WORLD Minecraft.a(Lfb;String;gq)V /
-        // RUN_TICK Minecraft.k()V / HUD_RENDER uk.a(FZII)V，1.6.5/1.6.6 断代
-        // 仅实体字段字母不涉及方法面；log=%TEMP%\mcaut\exp\fullcov\）。
-        GROUPS.put("b1.6.1", TARGETS_16);
-        GROUPS.put("b1.6.2", TARGETS_16);
-        GROUPS.put("b1.6.3", TARGETS_16);
-        GROUPS.put("b1.6.4", TARGETS_16);
-        GROUPS.put("b1.6.5", TARGETS_16);
-        GROUPS.put("b1.6.6", TARGETS_16);
+        // [L-65 十刀，账本 §76] b1.6 带七版组硬编码退役=各件 JSON hooks
+        // 四件承接（groupFor fromTable 路；钩四项 class/method/desc/access
+        // 六版全等判决见各件 provenance）。
         // [L-65 六刀，账本 §72] 全覆盖批产 b1.7 带批（L-13）三版组随 TARGETS_173
         // 退役=各件 JSON hooks 承接（六元组全等判决见各件 provenance）。
         // [L-65 七刀，账本 §73] 全覆盖批产 b1.8 带批（L-14）b1.8/b1.8-pre2 两版组

@@ -34,6 +34,7 @@ tinyDiff       预留（B2 tiny 对账用，本批一律 null）
 - **L-65 七刀起 `b1.8.1.json`/`b1.8.json`/`b1.8-pre2.json` 同法改写为运行时 schema**（`mca-runtime-v1`，三件各 ops 96+mobs 8+hooks 4 六元组，旧 mca-fingerprint-v1 草稿/档案件由 git 历史归档；build181/derive18 单源派生面随刀退役=派生件全谱自载，仅 versionId/jarSha1 两键差异），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §73）。
 - **L-65 八刀起 `b1.9-pre1.json`/`b1.9-pre2.json`/`b1.9-pre3-1350.json`/`b1.9-pre3-1402.json`/`b1.9-pre5.json`/`b1.9-pre6.json`/`1.0.0-rc1.json`/`1.0.0-rc2-1633.json`/`1.0.0-rc2-1649.json`/`1.0.0-rc2-1656.json` 同法改写为运行时 schema**（`mca-runtime-v1`，十件各 ops 100~112+mobs 8/9+hooks 4 六元组，旧 mca-fingerprint-v1 草稿/档案件由 git 历史归档；derive19pre3_1350/derive100rc2_1649/1656 单源派生面随刀退役=十件各自全谱），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §74）。
 - **L-65 九刀起 `b1.5_01.json`/`b1.4_01.json` 同法改写为运行时 schema**（`mca-runtime-v1`，两件各 ops 69/62+mobs 9/8+hooks 4 六元组，旧 mca-fingerprint-v1 档案件由 git 历史归档；b1.4_01 件 giant 键缺席=判决③未到世，MOB_CLASSES.get null→bad-kind Rejected 响亮面与退役 null 值同形），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §75）。
+- **L-65 十刀起 `b1.6.json`/`b1.6.1.json`/`b1.6.2.json`/`b1.6.3.json`/`b1.6.4.json`/`b1.6.5.json`/`b1.6.6.json` 同法改写为运行时 schema**（`mca-runtime-v1`，七件各 ops 69+mobs 9+hooks 4 六元组，旧 mca-fingerprint-v1 草稿锚件由 git 历史归档；build16 基准件+derive16 单源派生面随刀退役=七件各自全谱，1.6.1-4 零断代继承仅 versionId/jarSha1 两键差异、1.6.5-6 断代采纳 pos aM-aO/mot aP-aR+healthF Y+look aS/aT；ops 69=旧草稿 67 非 null 槽+blockClassG/hudXyzPaint 两槽补入谱，9 null 槽=键缺席协议），权威值以该件为准（删码前逐字段等值校验 0 diff 在案，账本 §76）。
 - verscan 详表未钉出 name+descriptor 的槽位**不收录**（宁缺毋滥，收录=已钉）。
 
 ## capabilities 判据（35 op 清单 = CommandChannel.java KNOWN_OPS）

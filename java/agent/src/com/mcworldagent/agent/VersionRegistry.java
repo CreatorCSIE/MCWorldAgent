@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656/b1.5_01/b1.4_01=L-65 数据化批退役硬编码
+ * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656/b1.5_01/b1.4_01/b1.6/b1.6.1/b1.6.2/b1.6.3/b1.6.4/b1.6.5/b1.6.6=L-65 数据化批退役硬编码
  * （运行时 JSON=java/agent/registry/fingerprints/inf-20100327.json 全谱 70 ops+10 mobs+8 hooks、
  * inf-20100618.json 34 ops+4 hooks、inf-20100629.json 42 ops+10 mobs+4 hooks、
  * a1.1.2_01.json 47 ops+9 mobs+5 hooks、a1.2.0.json 50 ops+9 mobs+5 hooks、
@@ -19,9 +19,12 @@ import java.util.Map;
  * +HookTargets 七钩组+GROUPS 十腿全转 JSON 承接）、
  * b1.5_01/b1.4_01 两件=九刀退役（账本 §75，build1501/build1401 两法
  * +HookTargets 两钩组+GROUPS 两腿全转 JSON 承接；1401 giant=null 判决
- * =键缺席面 get null→bad-kind 响亮同形，JSON mobs 八项）
+ * =键缺席面 get null→bad-kind 响亮同形，JSON mobs 八项），
+ * b1.6 家族七件=十刀退役（账本 §76，build16/derive16 两法
+ * +HookTargets TARGETS_16 钩组+GROUPS 七腿全转 JSON 承接；1.6.1-4 零断代
+ * 继承/1.6.5-6 断代采纳判决=各件 provenance，七件各 69 ops+9 mobs+4 hooks 全谱）
  * （覆盖旧 mca-anchor 锚件，原件存 git 史），
- * 转写=反射 dump 不手抄，删码前逐字段等值校验 0 diff 在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75；
+ * 转写=反射 dump 不手抄，删码前逐字段等值校验 0 diff 在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75/§76；
  * 三档建模见 spec .trae/specs/version-registry-a2/spec.md）。
  * A2 激活模型：premain 期 VersionResolver 选表 → activate(versionId)；
  * WorldOps 类初始化在其后，static final 表值别名即取激活表（现网时序天然保证；
@@ -47,27 +50,14 @@ public final class VersionRegistry {
     // [L-65 九刀，账本 §75] b1.5_01/b1.4_01 两版=build1501/build1401 两字段两方法
     // 随硬编码退役，b1.5_01.json/b1.4_01.json 两件 JSON 承接（69 ops+9 mobs+4 hooks /
     // 62 ops+8 mobs+4 hooks；判决原文=各件 provenance；对榫=A2Table1501Test/
-    // A2Table1401Test 换轨）。16 带七件不在本刀。
-    private static final VersionTable T_16 = build16();
-    // 全覆盖批产试点转正批（2026-11-28，L-12）：b1.6 家族六版=SlotVerify v1 自动
-    // 继承校验草稿锚（registry/fingerprints/b1.6.{1..6}.json）转写转正。
-    // 1.6.1-1.6.4=零断代（69/69 槽全绿，与 build16 全同形）；
-    // 1.6.5/1.6.6=断代（si aD 起整段右移一位+lo int 组右移一位；断代起点=b1.6.5）：
-    // healthF X→Y / yawF aR→aS / pitchF aS→aT / pos aL-aN→**aM-aO** / mot
-    // aO-aQ→**aP-aR**（pos/mot 位移=b1.6.5 活体翻案腿 2026-11-28——SlotVerify
-    // 原判「double 组不动」系字母存在性假绿，活体 getplayer 循环错位实锤后
-    // javap 三版对拍钉死；工具已补 pos DLOAD 语义腿+mot 布局腿）。语义锚=字节码
-    // 证据（LDC "Health"→GETFIELD I；(DDDFF)V 全体方法 DLOAD 1/3/5→PUTFIELD D、
-    // FLOAD 7/8→PUTFIELD F），log=%TEMP%\mcaut\exp\fullcov\b1.6.*.log。
-    // 单源=derive16 继承 build16()（76 槽+9 mob+mobs 全量），
-    // 对榫=A2Table16FamilyTest 六版逐槽 vs 草稿 JSON+BY_SHA1 反查+TARGETS_16
-    // 复用（钩四项 class/method/desc/access 六版全等，SlotVerify 已验）。
-    private static final VersionTable T_161 = derive16("b1.6.1", "63a66d6d145696296bdaaeaba0a42f738b87a362", "X", "aR", "aS", false);
-    private static final VersionTable T_162 = derive16("b1.6.2", "e8aa50949b077b672be2e651ea3f7b1bbd9020e1", "X", "aR", "aS", false);
-    private static final VersionTable T_163 = derive16("b1.6.3", "924e36dbb7c64abb30a95fe35f5affb5176f6cbc", "X", "aR", "aS", false);
-    private static final VersionTable T_164 = derive16("b1.6.4", "b5d3bdb8a7b12d163651f4787ac6ca14689aab9e", "X", "aR", "aS", false);
-    private static final VersionTable T_165 = derive16("b1.6.5", "90ed9854b43c4d031ed07381ea3ae3071a8bba6f", "Y", "aS", "aT", true);
-    private static final VersionTable T_166 = derive16("b1.6.6", "f95fe05711d09553ca2a9089f981741c13d6b8c4", "Y", "aS", "aT", true);
+    // A2Table1401Test 换轨）。
+    // [L-65 十刀，账本 §76] b1.6 家族七版（L-12 转正批+全覆盖批产）=
+    // build16()/derive16() 两方法七字段随硬编码退役，b1.6.json+b1.6.{1..6}.json
+    // 七件 JSON 承接（各件 69 ops+9 mobs+4 hooks 全谱；1.6.1-1.6.4=derive16
+    // 零断代继承=基准件全谱副本仅 versionId/jarSha1 两键差异；1.6.5/1.6.6=
+    // 断代采纳（si aD 起整段右移 +1：pos aM-aO/mot aP-aR+healthF Y+look aS/aT，
+    // 活体翻案判决原文=各件 provenance）=七件各自全谱；对榫=A2Table16Test/
+    // A2Table16FamilyTest 换轨）。
     // [L-65 六刀，账本 §72] 全覆盖批产 b1.7 带批（L-13）四版=derive17 单源派生面
     // 随 build173 硬编码退役，b1.7.3/b1.7/b1.7_01/b1.7.2 四件 JSON 承接
     // （零断代判决原文见各件 provenance；对榫=A2Table173Test/A2Table17FamilyTest 换轨）。
@@ -126,9 +116,7 @@ public final class VersionRegistry {
     private static final Map<String, VersionTable> BY_SHA1 = new HashMap<String, VersionTable>();
 
     static {
-        VersionTable[] tables = { T_16,
-                T_161, T_162, T_163, T_164, T_165, T_166,
-                T_18pre1_1, T_18pre1_2,
+        VersionTable[] tables = { T_18pre1_1, T_18pre1_2,
                 T_123, T_123_01, T_123_02, T_123_04, T_125,
                 T_110_1, T_110_2, T_112 };
         for (VersionTable t : tables) {
@@ -219,252 +207,11 @@ public final class VersionRegistry {
      */
 
     /**
-     * b1.6 表（Beta 1.6，天气/群系/giant 三判决全翻面在位+RUN_TICK j→k 翻面
-     * 下界版；转正批 2026-11-28，仿 build1401 体例）。值源=锚库
-     * java/agent/registry/fingerprints/b1.6.json（mca-fingerprint-v1 草稿锚，
-     * A2Table16Test 逐槽对榫在案）；取证=%TEMP%\mcaut\exp\b16\（jar SHA1
-     * ecc0288d… 对榫版本索引行 L363；javap 全量 9465 行+gq_c/fb_c/mc_c/uk_c
-     * 定向 -c+sister 仓 client.tiny 类/方法级直钉）。⚠️⚠️ 头号警示：sister 仓
-     * b1.6 client.tiny 字段面 ≠ .betacraft 真 jar——Entity 系错位一位（tiny
-     * worldObj=aI/posX=aM ↔ 真 jar aH/aL，gq_c 门4 @50-84 |aL-x|>3 实锤+si 块
-     * javap 复验）；本表全部字段字母以真 jar javap/反汇编为准，类字母面 tiny
-     * 与真 jar 一致。类树：World=fb/Entity=si/EntityLiving=lo/EntityPlayer=gq/
-     * EntityPlayerSP=da/WorldInfo=eg/GuiIngame=uk/IProgressUpdate=xs/
-     * IInventory=ls/TileEntity=os。vs 1401/1501 断代重点（严禁借表）：pos
-     * aL..aS（+1/版规律 1301=aI..→1401=aJ..→1501=aK..→16=aL..→173=aM..
-     * 严格成立）；entityJoinedWorld=b/setEntityDead=e/entityList=o 三件全回摆
-     * 1501 字母（1401 a/d/n 断代带止于 1501）；getWorldInfoM=x（1401=w 断代）；
-     * invGetM=d_（1401 c_ 断代带止于 1401，严禁借表）；hudDebugGateF=B
-     * （kr.B=showDebugInfo @1142——1401=A 翻面）；healthF=X（lo public int——
-     * 活体勘误件，173=Y 非同字母；1401=V/1501=W 洗牌链 +1/版严格成立）；difficultyF=q（1401=j/1501=l 再洗牌）；
-     * setBlockM=f/getLightM=n（1401/1501=e/l 断代）；setMetaSilentM=e(IIII)Z
-     * （1501 d(IIII)V 断代回摆 boolean，与 getMetaM=e(III)I 同字母异描述符共存；
-     * WorldOps 名+形解析不依赖返回型，setmeta OK 判决成立）。主类六字段全洗牌
-     * （vs 1401/1501 弱断代在 16 翻脸）：theWorld=f（1401/1501=e）/thePlayer=
-     * h:da（声明类型=EntityPlayerSP——1401/1501 声明 EntityLiving 断代）/
-     * ingameGUI=v/gameSettings=z/fontRenderer=q/mcDataDir=Z。saveWorld 断代带
-     * 延续：a(ZLxs;)V 双参实体无 1 参包装（xs null 守卫 @14/@30 与 1401 逐位
-     * 同形；a(Z)Z=TickUpdates 禁钩同形预避；saveLevel=D()V private——1501
-     * public D 访问位翻面注）。三边界判决全翻面（vs 1401）：①capWeather=TRUE
-     * ——fb protected float j/l（fb.E()V 反汇编语义钉：eg.o()Z=getRaining→j/
-     * eg.m()Z=getThundering→l，prev=i/k @242-245 lerp）+eg 天气键 l/n 在位+
-     * setter b(Z)V/a(Z)V（1501 dy 同字母）；②biome 三锚 a/a/n 在位（fb.a()
-     * Lxm;→xm.a(II)Ljz;→jz.n=biomeName——1501 wl/jj/m 字母漂移，判决②翻面）；
-     * ③mobClasses.giant=np 已到世（EntityGiantZombie extends gx=EntityMob
-     * concrete——1401 null/1501=mx 断代链，判决③翻面）。睡眠面（gq_c @0-329
-     * 反汇编全套）：三槽 u protected:Z/b private:I/a private:Lbp;（⚠️tiny
-     * u/a/v 错位件警示——真 jar 为准）；四门序 e→b→c→d 三版同形；OK 尾
-     * u=true/b=0/a=new bp(x,y,z)/动量 aO-aQ 清零/!fb.B→fb.y()V/返 cu.a；
-     * isPlayerSleeping=N()Z（1501=O 断代）/isEntityAlive=si.W()Z（1501 同
-     * 字母）；wakeUpPlayer=gq.a(ZZZ)V（@24 a:Lbp; ifnull null-safe）；tick
-     * NPE 红线 am()Z 裸解引用 a:Lbp;（写面恒走 b(III) API，FakeOps16Test 假件
-     * 复刻在案）；remote 旁路=fb.B:Z public（链 1401 t→1501 v→16 B→173 B，
-     * 门位三版同构=仅 OK 尾/wake/tick 黎明段）。RUN_TICK=k()V（⚠️1401/1501=
-     * j 断代——j→k 翻面下界提前至 b1.6 实锤，173=k 同字母；fb.l()V 调用点
-     * mc_c @1260）。撞车位实录（严禁跨表借字母）：16 hj=EntityItem↔1501
-     * hj=EntityList；16 iz=EntityList↔1401 iz=Render 系；16 np=EntityGiant
-     * Zombie↔1401 np=TNTPrimed；16 gq=EntityPlayer↔1501 gq=Item；16 dj=
-     * EntitySheep↔1401 dj=WorldInfo；16 fp=EntitySkeleton↔1501 fp=ItemStack；
-     * 16 cl=EntitySpider↔181 cl=ItemStack；16 sf=TileEntityFurnace↔1401
-     * sf=Hell。
+     * [L-65 十刀，账本 §76] b1.6 表 build16()/家族派生 derive16() 硬编码
+     * 退役=运行时 JSON b1.6.json+b1.6.{1..6}.json 七件（mca-runtime-v1）承接
+     * （删码前反射转写+逐字段等值校验 0 diff 在案；取证原文与断代判决
+     * 见各件 provenance+草稿锚旧档案件 mca-fingerprint-v1，git 史）。
      */
-    private static VersionTable build16() {
-        VersionTable t = new VersionTable();
-        t.versionId = "b1.6";
-        t.blockClassG = "un"; // Block 类（static un[] 字段=m，86 实例字段；⚠️ 撞车：gk 在 0629=Block 在本代=Item，逐代钉死禁复用）
-        t.family = "G3"; // 扁平散件+未混淆主类（G3-beta，1501/1401/173 同族）
-        t.jarSha1 = "ecc0288d218fd7479027a17c150cbf283fa950a1"; // 对榫版本索引 L363
-
-        // World 写读面（fb；b16 javap+tiny 实锤）
-        t.setBlockM = "f";        // f(IIII)Z setBlockWithNotify（⚠️1401/1501=e 断代）
-        t.getBlockM = "a";        // a(III)I ✓历代同字母
-        t.getMetaM = "e";         // e(III)I getBlockMetadata（同字母异描述符共存）
-        t.setMetaSilentM = "e";   // e(IIII)Z setBlockMetadata（⚠️1501 d(IIII)V 断代回摆
-                                  // boolean 同 1401 形；d(IIII)V=setBlockMetadataWithNotify
-                                  // 不消费；WorldOps 名+形解析不依赖返回型）
-        t.getLightM = "n";        // n(III)I（⚠️1401/1501=l 断代）
-        t.teGetM = "b";           // b(III)Los;（TileEntity=os——1401 ma/1501 nx 断代）
-        t.saveWorldM = "a";       // a(ZLxs;)V 双参实体——⚠️ 无 1 参 public 包装
-        t.saveWorldDesc = "(ZLxs;)V"; // （断代带 b1.4→b1.6 延续：xs null 守卫 @14/@30
-                                  // 与 1401 逐位同形；前置 v:Lcj; 旗；a(Z)Z=
-                                  // TickUpdates 禁钩同形预避；saveLevel=D()V private）
-        // WorldInfo 架构（eg 承载五 private 槽；取用器 x 同 1501——1401=w 断代）
-        t.getWorldInfoM = "x";    // fb.x()Leg; getWorldInfo（1401=w/1501=x）
-        t.worldTimeF = "e";       // eg.e:J=worldTime（NBT "Time"，五版同形链）
-        t.randSeedF = "a";        // eg.a:J=randomSeed（NBT "RandomSeed"）
-        t.spawnXF = "b";          // eg.b/c/d:I=SpawnX/Y/Z（五版同形链）
-        t.spawnYF = "c";
-        t.spawnZF = "d";
-
-        // 玩家/实体定位面（Entity=si；档位三：World 无玩家直字段）
-        t.playerF = null;         // fb 无玩家直字段（同族判决）
-        t.playerListF = "d";      // fb public List d=playerEntities（三版稳定）
-        t.entityClassG = "si";
-        t.setPosRotM = "b";       // b(DDDFF)V ✓历代同字母同形
-        t.setPosRotDesc = "(DDDFF)V";
-        t.posXF = "aL";           // ⚠️真 jar 实锤 aL（sister tiny 错位一位 aM 勿借——
-        t.posYF = "aM";           //   gq_c 门4 |aL-x|>3 实锤；+1/版规律 1301=aI..→
-        t.posZF = "aN";           //   1401=aJ..→1501=aK..→16=aL..→173=aM.. 严格成立）
-        t.motXF = "aO";
-        t.motYF = "aP";
-        t.motZF = "aQ";
-        t.yawF = "aR";
-        t.pitchF = "aS";
-        t.healthF = "X";          // lo.X public int（⚠️活体勘误批 2026-11-28：原钉 Y 系
-        // 抄 173 字母违 +1/版规律——1401=V/1501=W/16=X/173=Y。三重实锤：
-        // NBT 写读双向 b(nq)/a(nq) ldc "Health"↔getfield/putfield X:I +
-        // 构造器 bipush 10→X 保底 + heal clamp 20；活体反证=sethealth 写 Y
-        // 心形 HUD 不动。Y=hurt 快照备份（attackEntityFrom @90 getfield X→
-        // putfield Y），非 health 本尊）
-        t.iframesF = null;        // 全 tiny 零 heartsLife 命中→invulnerable UNSUPPORTED
-                                  // （同 1401/1501 惯例）
-
-        // HUD 面（GuiIngame=uk；门读面两点 @117 kr.A=thirdPersonView/@1142
-        // kr.B=showDebugInfo——偏移与 1401/1501 逐位同形；主类字段全洗牌见头注）
-        t.hudPlayerF = "h";       // thePlayer=h:da（声明类型 EntityPlayerSP 断代）
-        t.hudFontF = "q";         // fontRenderer=q(se)（1401/1501=p 断代）
-        t.hudSettingsF = "z";     // gameSettings=z(kr)（1401/1501=y 断代）
-        t.hudDebugGateF = "B";    // kr.B=showDebugInfo（1401 is.A 断代；1501 同侧 B）
-        t.hudXyzPaint = Boolean.FALSE; // a1.2.3 边界线：F3 自带坐标=注入免做
-
-        // 物品栏面（EntityPlayer=gq.c→iu；⚠️ invF=c——1401/1501=f 断代回摆 173 形）
-        t.invF = "c";
-        t.invMainF = "a";         // iu.a=mainInventory[36]（四字母三版全稳定）
-        t.invArmorF = "b";
-        t.invCurF = "c";          // ⚠️ iu.d=player 回指非 cur（1401/1501 同形陷阱）
-        t.isCountF = "a";         // iw a=stackSize/c=itemID public、d=itemDamage private
-        t.isIdF = "c";
-        t.isDmgF = "d";
-        t.addStackM = "a";        // iu.a(iw)Z addItemStackToInventory public ✓
-        t.itemClassG = "gk";      // Item=gk（⚠️撞车位链，头注实录）
-        t.itemsF = "c";           // public static gk[] c ✓
-        t.itemEntityG = "hj";     // ⚠️ 撞车位：16 hj=EntityItem↔1501 hj=EntityList；
-                                  // EntityItem (fb,DDD,iw)V（iw 仅 (III)V 无 (II)V——
-                                  // javap 实锤，newStack dmg=0 等价配方前提）
-
-        // 实体/世界事件面（⚠️ 三件全回摆 1501 字母：entityJoinedWorld=b/
-        // setEntityDead=e/entityList=o——1401 a/d/n 断代带止于 1501）
-        t.explodeM = "a";         // a(Lsi;DDDF)Lqs;（返回值不消费）
-        t.spawnEntityM = "b";     // b(Lsi;)Z entityJoinedWorld
-        t.setEntityDeadM = "e";   // e(Lsi;)V
-        t.entityListM = "o";      // o()List getLoadedEntityList
-        t.entityTypeM = null;     // per-instance 命名面未钉（同族判决）
-        t.entityListClassG = "iz"; // ⚠️ 撞车位：16 iz=EntityList↔1401 iz=Render 系
-        t.entityListLookupM = "b"; // iz.b(si)String static ✓字母 b 三版稳定
-        t.playSoundM = "a";       // a(DDD,String,F,F)V ✓
-
-        // getinfo 面
-        t.difficultyF = "q";      // fb.q=difficultySetting（⚠️1401=j/1501=l 再洗牌）
-
-        // D8 天气面（判决①翻面 OK 世代：fb protected float j/l——fb.E()V 反汇编
-        // 语义钉死 eg.o()Z→j/eg.m()Z→l，prev=i/k；eg 天气键 l/n+setter b/a 在位，
-        // 1501 dy 同字母——T1 双写机制直接适用）
-        t.capWeather = Boolean.TRUE;
-        t.rainStrF = "j";         // fb.j=rainingStrength protected float
-        t.thunderStrF = "l";      // fb.l=thunderingStrength protected float
-        t.wiSetRainM = "b";       // eg.b(Z)V setIsRaining
-        t.wiSetThunderM = "a";    // eg.a(Z)V setIsThundering
-
-        // 未钉面（同族判决：light6/observers 三件套未钉→setmeta 静默面走
-        // setMetaSilentM；genscatter 散布器未钉）
-        t.light6M = null;
-        t.observersF = null;
-        t.scatterClassG = null;
-
-        // TE 容器面（真 jar javap+tiny 对榫：ls=IInventory a()I/d_(I)Liw;/a(ILiw;)V；
-        // ⚠️ 取件字母 d_ 同 1501——1401 c_ 断代带止于 1401，严禁按 1401 抄 c_；
-        // sf=TileEntityFurnace public a/c/b+private iw[] h 3 槽（三版同字母）；
-        // jo=TileEntityChest private iw[] a 27 槽——无 public int a→getFurnace
-        // int 类型门天然区分同形）
-        t.invSizeM = "a";
-        t.invGetM = "d_";
-        t.invSetM = "a";
-        t.teBurnF = "a";          // sf.a=furnaceBurnTime public int
-        t.teCookF = "c";          // sf.c=furnaceCookTime public int
-
-        // sleep 面（gq_c @0-329 反汇编全套：gq.b(III)Lcu;=sleepInBedAt 四门
-        // e→b→c→d（门1 @1 N()Z||!W()Z→cu.e——isPlayerSleeping=N 1501=O 断代、
-        // isEntityAlive=si.W()Z 1501 同字母；门2 @22 aH:fb→fb.t:wr.c:Z→cu.b；
-        // 门3 @39 fb.f()Z→cu.c；门4 @50/67/84 |aL-x|>3|||aM-y|>2|||aN-z|>3→cu.d；
-        // OK 尾 @272 u=true/@277 b=0/@291 a=new bp(x,y,z)/@298-306 动量清零/
-        // @313 !fb.B:Z→fb.y()V/返 cu.a——门序三版同形判决复验通过）。
-        // 三槽 u protected:Z/b private:I/a private:Lbp;（⚠️tiny u/a/v 错位件——
-        // 真 jar javap 为准）。wakeUpPlayer=gq.a(ZZZ)V（@24 a:Lbp; ifnull
-        // null-safe/@204 b=p1?0:100 偏移与 1401 逐位同形）。⚠️ tick NPE 红线：
-        // w_() @33 invokespecial am()Z 裸解引用 a:Lbp;——写面恒走 b(III) API
-        // （FakeOps16Test 假件复刻在案）。updateAllPlayersSleepingFlag=fb.y()V
-        // （1401=x 断代、1501 同字母）。
-        t.capSleep = Boolean.TRUE;
-        t.sleepInBedM = "b";
-        t.wakeUpM = "a";
-        t.sleepOkF = "a";         // cu.a=EnumStatus OK（1401 cb/1501 co 同字母 a）
-
-        // grow 面（骨粉 id 未钉——同 1501 惯例 UNSUPPORTED）
-        t.idCrops = null;
-        t.idSapling = null;
-        t.cropsRipeMeta = null;
-
-        // biome 面（判决②翻面 OK 世代：三锚链 fb.a()Lxm;→xm.a(II)Ljz;→jz.n:
-        // String 全在位；⚠️ biomeNameF=n——1501 jj.m 字母漂移；BiomeGenHell=s）
-        t.biomeWcmM = "a";        // fb.a()Lxm; getWorldChunkManager（与 a(III)I 共存）
-        t.biomeAtM = "a";         // xm.a(II)Ljz; getBiomeGenAt（1501 wl.a 同形）
-        t.biomeNameF = "n";       // jz.n=biomeName public String（javap 复验）
-
-        // spawn 白名单（EntityList=iz 注册表+tiny 类级直钉，ctor (Lfb;)V 全中；
-        // tnt=qr（(fb)V 在位实锤，(fb,DDD)V 面待活体复验）；⚠️ 判决③翻面
-        // giant=np 已到世（EntityGiantZombie extends gx=EntityMob concrete——
-        // 1401 null/1501=mx 断代链）；mob=if=EntityCreature public 非 abstract
-        // （extends lo；181 abstract 断代未到，同 1501 ht 语义））
-        t.mobClasses.put("pig", "vz");
-        t.mobClasses.put("sheep", "dj"); // ⚠️ 撞车位：16 dj=EntitySheep↔1401 dj=WorldInfo
-        t.mobClasses.put("creeper", "fz");
-        t.mobClasses.put("skeleton", "fp"); // ⚠️ 16 fp=EntitySkeleton↔1501 fp=ItemStack
-        t.mobClasses.put("zombie", "ur");
-        t.mobClasses.put("spider", "cl");    // ⚠️ 16 cl=EntitySpider↔181 cl=ItemStack
-        t.mobClasses.put("tnt", "qr");       // ⚠️ 16 np=EntityGiant↔1401 np=TNT 对偶撞位
-        t.mobClasses.put("giant", "np");     // 判决③翻面：GiantZombie 已到世
-        t.mobClasses.put("mob", "if");
-
-        return t;
-    }
-
-    /**
-     * b1.6 家族派生表（全覆盖批产试点转正批 2026-11-28）：单源=build16() 全 76 槽
-     * +9 mob+钩能力面继承，覆写 versionId/jarSha1+语义锚槽；dblShift=true 时
-     * si double 组同步右移（pos aM-aO/mot aP-aR）。1.6.1-1.6.4 传
-     * X/aR/aS+false=零断代继承（SlotVerify 69/69 全绿）；1.6.5/1.6.6 传
-     * Y/aS/aT+**true**=断代采纳（lo int 组 D→E/S→T/X→Y/Z→aa/aa→ab/ac→ad 与
-     * si aD 起整段右移：double aD,aI-aQ→aE,aJ-aR、float aR-aU→aS-aV）。
-     * 证据=SlotVerify v1 语义锚（java/agent/tools/SlotVerify.java，防移位假绿
-     * 两案：pitchF=aS 字母假绿唯语义腿抓到=首案；「double 组不动」字母假绿被
-     * b1.6.5 活体 getplayer 循环错位戳破=二案，工具已补 pos DLOAD 1/3/5→
-     * PUTFIELD D 语义腿+mot 声明序布局腿）；活体复验腿（b1.6.5 已跑）=
-     * sethealth 写 Y 回读+setlook aS/aT 转向+tp 错位对榫。
-     */
-    private static VersionTable derive16(String versionId, String jarSha1,
-            String healthF, String yawF, String pitchF, boolean dblShift) {
-        VersionTable t = build16();
-        t.versionId = versionId;
-        t.jarSha1 = jarSha1;
-        t.healthF = healthF;
-        t.yawF = yawF;
-        t.pitchF = pitchF;
-        if (dblShift) {
-            // 活体翻案腿（b1.6.5 W1.6.5 批 2026-11-28）：si aD 起整段右移 +1——
-            // javap 三版对拍 double aD,aI-aQ→aE,aJ-aR（float aR-aU→aS-aV 同批
-            // 采纳）；SlotVerify 原判「double 组 aL-aQ 不动」=字母存在性假绿
-            // （pos/mot 缺语义腿）。活体铁证=getplayer 回读 (x,y,z) 循环错位
-            // (z,x,y)+motX≡posZ；tp(-100,68,103) 后回读 (103.5,-99.5,68.0) 逐位
-            // 对榫。修正=pos aM/aN/aO、mot aP/aQ/aR（posZ 后三连 double 布局腿）。
-            t.posXF = "aM";
-            t.posYF = "aN";
-            t.posZF = "aO";
-            t.motXF = "aP";
-            t.motYF = "aQ";
-            t.motZF = "aR";
-        }
-        return t;
-    }
 
     /** b1.8-pre1-1 内建表——G3 家族 TinyAnchor 直建（b1.8-pre1 取证批 L-16
      *  2026-11-28，L-14 留案翻正）。值源=锚库 b1.8-pre1-1.json（PASS=97 零 MISS，

@@ -1,6 +1,7 @@
-// b1.6 假件面活体（JSON-only 版，无头窗 V-7 批 2026-11-27）：root16 假件树 + WorldOps
-// 全反射面。表源=b1.6.json（mca-fingerprint-v1 档案件，经 A2Table16Test.injectTable()
-// 测试侧转写注入 BY_ID/BY_SHA1/active——非 FingerprintLoader 运行时件，详 A2 头注）。
+// b1.6 假件面活体（无头窗 V-7 批 2026-11-27 建；L-65 十刀 2026-12-06 换轨，账本 §76）：
+// root16 假件树 + WorldOps 全反射面。表源=b1.6.json（mca-runtime-v1 运行时件，经
+// A2Table16Test.injectTable()=FingerprintLoader.buildOrThrow 同配方注入 BY_ID/BY_SHA1/
+// active——build16 硬编码已随十刀退役，详 A2 头注）。
 // 重点腿：方块读写（setBlockM=f/getBlockM=a——1401/1501=e 断代）、tp（d.get(0)+aL..aQ
 // 直写+b(DDDFF)V）、getinfo/settime/setspawn（WorldInfo 分支：fb.x()Leg; 五 private 槽）、
 // save 双参 (false,null)（a(ZLxs;)V null 守卫逐位同形 1401）、**weather 双写 OK 腿**

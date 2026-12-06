@@ -263,10 +263,12 @@ foreach ($cls in @("com.mcworldagent.agent.A2Table1401Test",
                    "com.mcworldagent.agent.InjectSmoke1401Test")) {
   Invoke-Test $cls $cp1401 $cls @()
 }
-# b1.6 trio (2026-11-28 转正批: builtin build16()+TARGETS_16 in, InjectSmoke added;
-# A2Table16Test keeps injectTable as anchor-regression leg after builtin cross-check)
-# + family test (2026-11-28 全覆盖批产试点转正批: derive16 x6 vs draft JSONs +
-# TARGETS_16 reuse + per-version transform smoke)
+# b1.6 quartet (2026-11-28 转正批 established; L-65 knife-10 2026-12-06 reroute:
+# build16/derive16/TARGETS_16 hardcoded retired=runtime JSON b1.6*.json take over;
+# A2Table16Test injectTable=buildOrThrow same-recipe leg=FakeOps16 table source;
+# InjectSmoke16 zero-change JSON-path self-proof)
+# + family test (L-65 knife-10 reroute: derive x6 vs runtime JSONs 69 ops/mobs 9 +
+# groupFor fromTable 八字段 json label + per-version transform smoke)
 $cp16 = "$O\a2out16;out\classes;libs\asm-9.7.jar"
 foreach ($cls in @("com.mcworldagent.agent.A2Table16Test",
                    "com.mcworldagent.agent.FakeOps16Test",
