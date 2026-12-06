@@ -51,3 +51,20 @@
 **余账更正（2026-12-06 用户指偏）**：本批初稿误记「0227/0313 六叶回填=纯数据操作另令」——**实已做**：era 件无 Notch 自然生成腿，配方面走 spawn 手置路线 `ReimplSpawn.setupResurrected`（一卷账本 §52 判决+L-60 拆分件在册）：TEXTURES 六 kind `/mob/*.png` 覆写+SIZES 七 kind setSize（boundingBox 零尺寸=渲染阈不出的必置腿）+creeper fuse=30 苦力怕腿；giant=不覆写 texture（0313 树体空+RenderGiantZombie 无 getTexture 覆写=原生 /char.png，2026-12-05 用户核对判决）。与 0413/0414 JSON 配方段的已知差面=era 路不置 moveSpeed/attackStrength（era 判决=渲染/尺寸腿优先，行为腿取链默认）——era 六件活体全链已收口在案，**非欠账**。
 
 **状态**=实现批收口（机制+数据+台架+活体四腿全绿），gap259 单提交（机制+数据+台架+账本原子面）+gap260 余账更正。
+
+## §93 ⑤高仿覆盖批-Infdev 四件钉表（2026-12-06，用户令「继续⑤」+更正「1414 不缺件=本地 1419 名同构建别名」）
+
+**①名单与取件**：14 高仿=索引标记「有对应jar，但基于其他版本mod过」（Infdev 4+Alpha 10）；**全 14 件本地** `%APPDATA%\.betacraft\versions`——1414 件本地落名 `inf-20100227-1419.jar`（同构建启动器别名，索引无 1419 行；用户更正销「缺件」误记），**无 nasko222 取件腿**。SHA1 实算对榫：1414=`066af618`、1545=`cbf081f0`、1203=`acac0c8b`、2210=`e6480b6f`。
+
+**②F1 覆盖腿**：`f1_compile.py` 新增 `--world-class` 手工钉覆盖（重建件存档层无 NBT 键=家族探针零中，World 类改 javap 形状扫描手工定位后入编译链）。1414/1545 覆盖后 F1 出 28/42、41/49 facet；1203/2210 直编 78/80 HIGH。
+
+**③手工取证判决（1414/1545）**：
+- **母本归属**：1414 World=`a.a.e`+spawn f/g/h(ctor 0/64/0 实锤)+entityMap a.a.h(a/b/c/d)+chunk g(a/b)/c(byte[]a)/f.h Map+RUN_TICK `client/d.f()V`（调用点 World.d@1087 实锤，**F1 误选 a()V 已纠**）=**原始 0227 带**；1545 World=`a.a.g` 全槽（getBlock a/setBlock c/getMeta d/entityList g/spawnEntity a/setEntityDead b/chunk a.a.e.d 十槽/worldTime l=(l+1)%24000 实锤）=**原始 0325 带**。
+- **重建件差面（「基于其他版本mod过」实锤）**：两件 mot j/k/l=**D** 非母本 F（物理面后移）；无 NBT 存档层六探针零+`.mclevel` 残留；无 worldTime 腿（1414 c:I 零引用）；无 health 写腿（全 jar 零 Entity float 写=战斗面缺）；HUD 仅 `c.l|a|(F)V` 钩形、信息腿 f/n/w/d 全缺；1414 mob 构造器 giant/spider/skeleton/creeper/zombie/sheep/pig **被 ProGuard 剥光**=不可生成（仅 monster/creature/tnt/arrow/item 有 ctor），1545 mob 全家在册（giant 无 ctor=与原始 0325 同相）。
+- entityTypeM 两件 o/p=()String——消费面 `(String)` 转型兼容（WorldOps L2000）=在册。
+
+**④钉表入 registry**：`inf-20100227-1414.json`(64 ops/7 hooks/4 mobs)、`inf-20100325-1545.json`(65/12/10)、`inf-20100330-1203.json`、`inf-20100616-2210.json` 四件独立全谱（禁并表禁派生；status=fingerprint=未活测）。1203 母本=真实 0330（五槽对榫全中，LOAD 单参形同 0330 段）；2210 母本=0616 邻带（run l+entityList j+teGet i 同 0615/0618 带、spawn g/save a=0615 形非 0618 的 i/b、randSeed k 新字母、Entity pos 右移 h/i/j=0616 断代腿）。loader 协议课：`getChunkM`/`teSetM`/`updateNeighborsM`/`setBlockSilentM` 非 VersionTable 表槽=剔键（F1 facet 名≠表槽名，0618 真件同缺先例）。
+
+**⑤台架**：GuardTest/B5LoaderTest 计数门 114→118 runtime+json 117→121+id 清单四件入列；**run.ps1 64/64 全绿**。
+
+**余账**：Alpha 10 件同法续批（F1 直编预期可行=Alpha G3 带探针）；高仿件兼容面三态标注；1414/1545 的 render/TE-chest/drops/GUI 腿+1203/2210 的 GUI/health/scatter 腿留后续批；活体窗未开。

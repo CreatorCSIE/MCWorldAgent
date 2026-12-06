@@ -2445,7 +2445,7 @@ def compile_extended(db, family, world_cls, entity_cls, mc_cls, facets,
 # ---------------------------------------------------------------------------
 # top-level
 # ---------------------------------------------------------------------------
-def compile_jar(jarpath, version_id):
+def compile_jar(jarpath, version_id, world_override=None):
     db = ClassDb(jarpath)
     result = {"versionId": version_id, "jar": jarpath}
     try:
@@ -2456,7 +2456,18 @@ def compile_jar(jarpath, version_id):
             result["error"] = "unknown jar family"
             return result
         chain_w = []
-        world_cls = find_world_class(db, family, chain_w)
+        if world_override:
+            # manual forensic pin (recon jars without NBT-key save layer);
+            # caller must supply javap shape evidence
+            world_cls = norm_cls(world_override)
+            if world_cls + ".class" not in db.names:
+                result["error"] = "override world class not in jar: " + world_cls
+                return result
+            chain_w.append("MANUAL-PIN override: %s (javap shape evidence)"
+                           % world_cls)
+            result["worldClassOverride"] = world_cls
+        else:
+            world_cls = find_world_class(db, family, chain_w)
         result["worldClass"] = world_cls
         result["worldChain"] = chain_w
         if world_cls is None:
@@ -3149,6 +3160,10 @@ def main():
     ap = argparse.ArgumentParser(description="F1 anchor compiler / F5 recon")
     ap.add_argument("--jar")
     ap.add_argument("--version-id")
+    ap.add_argument("--world-class", metavar="CLASS",
+                    help="manual forensic pin of World class (slash/dot form)"
+                         " for recon jars whose save layer lacks the"
+                         " family NBT-key probes")
     ap.add_argument("--recon", action="store_true")
     ap.add_argument("--draft", metavar="VERSION",
                     help="full-facet draft table -> drafts/VERSION.md")
@@ -3173,7 +3188,7 @@ def main():
         return 0
     if not args.jar or not args.version_id:
         ap.error("--jar and --version-id required in compile mode")
-    res = compile_jar(args.jar, args.version_id)
+    res = compile_jar(args.jar, args.version_id, args.world_class)
     json.dump(res, sys.stdout, indent=2)
     print()
     return 0
