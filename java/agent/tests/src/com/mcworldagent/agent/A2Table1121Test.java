@@ -76,6 +76,9 @@ public class A2Table1121Test {
                 {"motXF", "an"}, {"motYF", "ao"}, {"motZF", "ap"},
                 {"yawF", "aq"}, {"pitchF", "ar"},
                 {"healthF", "E"}, {"iframesF", "aW"},
+                // [§85 HUD 缺口批] 链四槽入谱（javap 钉 g=bi/o=kd/y=fr；门=按住 F3 哨兵）
+                {"hudPlayerF", "g"}, {"hudFontF", "o"},
+                {"hudSettingsF", "y"}, {"hudDebugGateF", "F3"},
                 {"invF", "b"}, {"invMainF", "a"}, {"invArmorF", "b"}, {"invCurF", "d"},
                 {"isCountF", "a"}, {"isIdF", "c"}, {"isDmgF", "d"},
                 {"addStackM", "a"}, {"itemClassG", "di"}, {"itemsF", "c"},
@@ -85,7 +88,7 @@ public class A2Table1121Test {
                 {"playSoundM", "a"}, {"difficultyF", "l"},
                 {"setMetaSilentM", "b"}, {"getLightM", "j"}, {"blockClassG", "ly"},
         };
-        ok(consumed.length == 47, "47 consumed slots");
+        ok(consumed.length == 51, "51 consumed slots");
         for (String[] c : consumed) {
             ok(c[1].equals(str(ops.get(c[0]))), c[0] + " json");
             ok(c[1].equals(slot(t, c[0])), c[0] + " table");
