@@ -28,6 +28,7 @@
         "healthF": "J",
         "hudDebugGateF": "F3",
         "hudFontF": "o",
+        "hudPaintY0": 92,
         "hudPlayerF": "g",
         "hudSettingsF": "y",
         "hudXyzPaint": false,
@@ -85,5 +86,5 @@
         "SAVE_WORLD": "cx|a|(Lpt;)V|1|1|ENTRY",
         "WORLD_CTOR": "cx|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY"
     },
-    "provenance": "L-65 JSON data-fication (ledger sec.77): transcription of retired hardcoded build125()+TARGETS_125 (VersionRegistry/HookTargets) via reflection dump, per-field equality verified pre-removal (0 diff). Alpha a1.2 sub-band batch L-17 TinyAnchor final anchor (jar sha f48c7b6442ad8d01099ecee1c7c7332f1b1a80da real-computed). build123 three deltas: entityClassG lu->lv, mob pig on->oo + zombie nr->ns, IProgress ps->pt (saveWorldDesc (Lpt;)V) with GuiIngame nj->nk (HUD_RENDER hook letter); blockClassG no->np. Everything else=a1.2.3 baseline full spectrum (structural breaks/mob=fb on-roll/14 UNSUPPORTED pins/cap six FALSE/saveNullArgOk=null: see a1.2.3.json provenance). Hooks five entries all public 0x0001: SAVE_WORLD cx.a(Lpt;)V ENTRY, WORLD_CTOR cx.<init>(File,String) ENTRY, LOAD_WORLD Minecraft.a(Lcx;String;Lea;)V EXIT three-param, RUN_TICK Minecraft.i()V ENTRY, HUD_RENDER nk.a(FZII)V EXIT. Old mca-fingerprint-v1 draft archived in git history. [sec.88 HUD chain nail] four slots explicit (band fallback f/m/u/d wrong): Minecraft g/o/y -> bq/lr/gp gui nk, gate=F3 sentinel hold-form (isKeyDown(61) in gui render a(FZII)V)."
+    "provenance": "L-65 JSON data-fication (ledger sec.77): transcription of retired hardcoded build125()+TARGETS_125 (VersionRegistry/HookTargets) via reflection dump, per-field equality verified pre-removal (0 diff). Alpha a1.2 sub-band batch L-17 TinyAnchor final anchor (jar sha f48c7b6442ad8d01099ecee1c7c7332f1b1a80da real-computed). build123 three deltas: entityClassG lu->lv, mob pig on->oo + zombie nr->ns, IProgress ps->pt (saveWorldDesc (Lpt;)V) with GuiIngame nj->nk (HUD_RENDER hook letter); blockClassG no->np. Everything else=a1.2.3 baseline full spectrum (structural breaks/mob=fb on-roll/14 UNSUPPORTED pins/cap six FALSE/saveNullArgOk=null: see a1.2.3.json provenance). Hooks five entries all public 0x0001: SAVE_WORLD cx.a(Lpt;)V ENTRY, WORLD_CTOR cx.<init>(File,String) ENTRY, LOAD_WORLD Minecraft.a(Lcx;String;Lea;)V EXIT three-param, RUN_TICK Minecraft.i()V ENTRY, HUD_RENDER nk.a(FZII)V EXIT. Old mca-fingerprint-v1 draft archived in git history. [sec.88 HUD chain nail] four slots explicit (band fallback f/m/u/d wrong): Minecraft g/o/y -> bq/lr/gp gui nk, gate=F3 sentinel hold-form (isKeyDown(61) in gui render a(FZII)V). [sec.89 list-leg split + nail] hudXyzPaint=false semantics narrowed = XYZ-line-only exempt (seed+javaagents list now drawn at hudPaintY0=92; HudYScan gate left-col bottom y=80 x:/y:/z: lines javap-pinned = vanilla coords built in). cx band list leg unblocked (a1.2.3_05 live: top early-return blocked javaagents entirely)."
 }
