@@ -57,10 +57,10 @@ public class A2Table18Pre1FamilyTest {
         return A2TableTest.slot(t, name);
     }
 
-    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
     static boolean same(Object jv, Object lv) {
-        if (jv instanceof Long && lv instanceof Integer) {
-            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
         }
         return jv != null && jv.equals(lv);
     }
@@ -141,7 +141,7 @@ public class A2Table18Pre1FamilyTest {
             if (i == 0) {
                 t1 = t;
             }
-            // ---- 2. 运行时件 ops 98 键全扫+mobs 8 ----
+            // ---- 2. 运行时件 ops 99 键全扫+mobs 8（[§89] hudPaintY0=116 入谱） ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
@@ -150,14 +150,14 @@ public class A2Table18Pre1FamilyTest {
             ok(sha.equals(str(j.get("jarSha1"))), id + " JSON jarSha1 对榫");
             ok("live".equals(str(j.get("status"))), id + " status live");
             Map ops = obj(j.get("ops"));
-            ok(ops.size() == 98, id + " ops 98 keys got " + ops.size());
+            ok(ops.size() == 99, id + " ops 99 keys got " + ops.size());
             int bc = 0;
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
                 ok(same(ops.get(key), slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 98, id + " 98 槽 compared got " + bc);
+            ok(bc == 99, id + " 99 槽 compared got " + bc);
             Map mobs = obj(j.get("mobs"));
             ok(mobs.size() == 8 && t.mobClasses.size() == 8, id + " mobClasses 8（mob 槽不登记）");
             for (Object mk : mobs.keySet()) {
