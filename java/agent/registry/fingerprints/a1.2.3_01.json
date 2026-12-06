@@ -26,6 +26,10 @@
         "getLightM": "j",
         "getMetaM": "e",
         "healthF": "J",
+        "hudDebugGateF": "F3",
+        "hudFontF": "o",
+        "hudPlayerF": "g",
+        "hudSettingsF": "y",
         "hudXyzPaint": false,
         "iframesF": "be",
         "invArmorF": "b",
@@ -81,5 +85,5 @@
         "SAVE_WORLD": "cx|a|(Lps;)V|1|1|ENTRY",
         "WORLD_CTOR": "cx|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY"
     },
-    "provenance": "L-65 JSON data-fication (ledger sec.77): derive123 single-source face retired with the knife=this file is a same full-spectrum copy of the a1.2.3 baseline except versionId/jarSha1 two keys (jar sha 1d46e65022f3a7cf4b8ad30ee5a8d52b3b2b9486 real-computed, Alpha a1.2 sub-band batch L-17 TinyAnchor cross-check 62 keys identical=same mapping multiple builds verdict). Baseline provenance=a1.2.3.json: structural breaks (no WorldInfo/no BiomeGenBase, biome substitution chain, 14 UNSUPPORTED pins, mob=fb on-roll, explodeM DRIFT adopted, saveNullArgOk unpinned) and hook group five six-tuples (cx/ps/ea/nj letters) all inherited verbatim. Old mca-fingerprint-v1 draft archived in git history."
+    "provenance": "L-65 JSON data-fication (ledger sec.77): derive123 single-source face retired with the knife=this file is a same full-spectrum copy of the a1.2.3 baseline except versionId/jarSha1 two keys (jar sha 1d46e65022f3a7cf4b8ad30ee5a8d52b3b2b9486 real-computed, Alpha a1.2 sub-band batch L-17 TinyAnchor cross-check 62 keys identical=same mapping multiple builds verdict). Baseline provenance=a1.2.3.json: structural breaks (no WorldInfo/no BiomeGenBase, biome substitution chain, 14 UNSUPPORTED pins, mob=fb on-roll, explodeM DRIFT adopted, saveNullArgOk unpinned) and hook group five six-tuples (cx/ps/ea/nj letters) all inherited verbatim. Old mca-fingerprint-v1 draft archived in git history. [sec.88 HUD chain nail] four slots explicit (band fallback f/m/u/d wrong): Minecraft g/o/y -> bq/lq/gp gui nj, gate=F3 sentinel hold-form (isKeyDown(61) in gui render a(FZII)V)."
 }
