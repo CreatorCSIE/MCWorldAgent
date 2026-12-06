@@ -100,7 +100,8 @@ New-Item -ItemType Directory -Force "$O\a2out18pre1" | Out-Null
   "$T\src\com\mcworldagent\agent\A2Table18Pre1FamilyTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite 18pre1 javac failed' }
 
-# [Alpha a1.2 子带批 2026-11-28 L-17] TinyAnchor 直建五版家族批（同体例——
+# [Alpha a1.2 子带批 2026-11-28 L-17；L-65 十一刀账本 §77 换轨 JSON 对榫]
+# TinyAnchor 直建五版家族批（同体例——
 # WORLD_CTOR 五元组+mob=fb 在册+跨组 cu/mz 零钩隔离腿）
 New-Item -ItemType Directory -Force "$O\a2out12a" | Out-Null
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\a2out12a" `
@@ -108,8 +109,9 @@ New-Item -ItemType Directory -Force "$O\a2out12a" | Out-Null
   "$T\src\com\mcworldagent\agent\A2Table12FamilyTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite 12a javac failed' }
 
-# [Alpha a1.1 子带批 2026-11-28 L-18] 三版家族批（TARGETS_110 新组 nt 断代+
-# a1.1.2→表 hookSpecs 承接（L-65 四刀）+两参 LOAD_WORLD 冒烟）
+# [Alpha a1.1 子带批 2026-11-28 L-18；L-65 十一刀账本 §77 换轨 JSON 对榫]
+# 三版家族批（TARGETS_110 新组 nt 断代→fromTable JSON 路+
+# a1.1.2→件 hooks 段承接（四刀表 hookSpecs 先例）+两参 LOAD_WORLD 冒烟）
 New-Item -ItemType Directory -Force "$O\a2out11a" | Out-Null
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\a2out11a" `
   "$T\src\com\mcworldagent\agent\A2TableTest.java" `
@@ -220,12 +222,14 @@ Invoke-Test 'com.mcworldagent.agent.A2TableRcFamilyTest' `
 # vs 终账锚 98 槽+跨组隔离+ASM 合成冒烟+XP 右移/扩展面专项钉值）
 Invoke-Test 'com.mcworldagent.agent.A2Table18Pre1FamilyTest' `
   "$O\a2out18pre1;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table18Pre1FamilyTest' @()
-# Alpha a1.2 子带批（2026-11-28 全覆盖批产 L-17: TinyAnchor 直建 a1.2.3 系四件+
-# a1.2.5 五版 vs 终账锚 61 槽+mobClasses 9+mob=fb 在册+WORLD_CTOR+跨组零钩+ASM 冒烟）
+# Alpha a1.2 子带批（2026-11-28 全覆盖批产 L-17；[L-65 十一刀 2026-12-06 账本 §77]
+# build123/derive123/build125+TARGETS_123/125 硬编码退役=运行时 JSON 换轨对榫：
+# ops 57+mobs 9（mob=fb 在册）+hooks 5 六元组 json label+WORLD_CTOR+跨组零钩+ASM 冒烟）
 Invoke-Test 'com.mcworldagent.agent.A2Table12FamilyTest' `
   "$O\a2out12a;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table12FamilyTest' @()
-# Alpha a1.1 子带批（2026-11-28 全覆盖批产 L-18: TinyAnchor 直建 a1.1.0-1/-2+
-# a1.1.2 三版 vs 终账锚 58 槽+mob=ek+TARGETS_110 复用/a1.1.2 hookSpecs 承接+两参 LOAD 冒烟）
+# Alpha a1.1 子带批（2026-11-28 全覆盖批产 L-18；[L-65 十一刀 2026-12-06 账本 §77]
+# build110/derive1102/build112+TARGETS_110 硬编码退役=运行时 JSON 换轨对榫：
+# ops 54+mobs 9（mob=ek）+hooks 5 六元组 json label（nt/nu 断代）+两参 LOAD 冒烟）
 Invoke-Test 'com.mcworldagent.agent.A2Table11FamilyTest' `
   "$O\a2out11a;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2Table11FamilyTest' @()
 # Infdev 带批（2026-11-28 全覆盖批产 L-19: TinyAnchor 直建十版运行时 JSON vs
