@@ -153,6 +153,11 @@ public class A2TableA10FamilyTest {
         VersionTable t11 = VersionRegistry.byVersionId("a1.0.1_01");
         ok(t11.playerListF == null, "a1.0.1_01 playerListF null structural");
         ok(VersionRegistry.byVersionId("a1.0.4").playerListF.equals("i"), "a1.0.4 playerListF i");
+        // gap265 收口批 a1.0.4 封装别名腿（账本二卷 §96）：betacraft 件 c4a1074d
+        // 与官方 manifest 件 e5838277 375/375 class 逐字节全等=同代码异封装。
+        VersionTable t104 = VersionRegistry.byVersionId("a1.0.4");
+        ok(VersionRegistry.byJarSha1("c4a1074d4b82b4409cd58c7f9eab2023740c4488") == t104,
+                "a1.0.4 BY_SHA1 alias c4a1074d same-object");
         // ---- 缺口批三波一波结构腿（账本 §81）----
         // a1.0.2 带无 playerEntities List（WorldOps 档位三消费=List 强转，
         // playerEntity eu 单字段不可钉）；hudDebugGateF=d 随 a1.0.3 先例。

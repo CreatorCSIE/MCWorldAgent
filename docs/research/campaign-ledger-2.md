@@ -100,3 +100,22 @@
 **雷（新记）**：①provenance 追加句禁裸双引号（MiniJson 早闭合=rc1 首改 RED 教训）；②单串 ≤4096 硬门——b1.9-pre6 原 4064 字符=追加预算仅 32 字符，超长=静默 VERSION-JSON-SKIP（B5LoaderTest 计数门兜住，戒律 2.2-11 size 断言先例再证）。
 
 **改动账**：五 JSON provenance 尾注（rc1 删「Live pending」+四件 `[sec.95 RC live window]` 判决句+pre6 短注）；status 面**零改动**（四件账面 live 与本窗实证对齐，欠账清偿）。在册实算（本窗后，status 全扫 128 件）=**live 64**（RC 四件账面原已计入，本窗=实证补齐非计数翻正）+**fingerprint 14**（§93/§94 高仿件，未活测）+**draft 50**（§84 口径活体窗欠账不变）。台架 **64/64 全绿**（GuardTest 328 checks，131 json/128 runtime 门不回退）。**RC 带=四件全 live 实证闭环**；在册顶件（1.0.0-rc2-1656）活体锚到位。
+
+## §96 Infdev~Beta 收口判决批：SHA1 全库定榫+四缺口件入表+a1.2.6 旧锚转写（2026-12-06，用户令「继续处理余账：②收口判决、draft 50 件活体窗、高仿 14 件」）
+
+**①全库 SHA1 定榫（alias_map.py，registry 133 件 jarSha1 ↔ 本地 744 件实算哈希反查）**：17 件别名行钉死（a1.0.5→a1.0.5-2/2149、a1.2.2-1→1624、a1.2.2-2→1938、a1.2.3_01→0958、b1.3-1→1713、b1.3-2→1750、b1.4-2→1634、b1.8-pre1-1→081459、b1.8-pre1-2→091357/091358、b1.8-pre2→131225、inf-20100227-1414→1419、inf-20100617-2→0617-1/1205、inf-20100625-1→0922、inf-20100625-2→1917 等）。**两处旧假设翻正**：①recon v2 的 `inf-20100227-1414→1419` ALIAS 删除（索引无 1419 行，1419=本地落名）；②**b1.3 带别名翻转**——旧账「b1.3-2↔1713」错，实算=**b1.3-1 表绑 1713 字节、b1.3-2 表绑 1750 字节**（本地 b1.3-2.jar 文件=1713 字节同 b1.3-1713.jar，落名陷阱第四例）；0617 带同法钉死=**inf-20100617-2 表绑 1205 字节**（本地 inf-20100617-2.jar 文件=1531 字节）。
+
+**②NOLOCAL 两件判决**：**a1.2.0**=§71 manifest 双陷阱旧案（主表绑官方 8632ea71，别名腿 43ffc4de 在静态块）非新问题；**a1.0.4**=主表绑官方 manifest 件 e5838277（launchermeta 实拉对榫 MATCH），本地 betacraft 件 c4a1074d 经 **375/375 class 逐字节 SHA256 全等+symdiff=0** 判决=同代码异封装（SlotVerify 双件对照 MISS 集全等=工具 a1.0 带启发腿伪影非件差）→VersionRegistry 静态块补**第三条封装别名腿 c4a1074d→a1.0.4**（attic 启动通路实拉 betacraft 件，无腿运行时不可达）；台架腿=A2TableA10FamilyTest alias same-object 断言。
+
+**③四缺口件入表（逐槽实 jar 证据，禁借表兑现）**：
+- **a1.1.1**（原始，灰屏 bug 版）：TinyAnchor specA11 × 姊妹仓 src-minecraft-alpha-v1.1.1 client.tiny × 实 jar **PASS=57 零 MISS**；与 a1.1.2_01 表逐槽 diff 零=同映射两构建判决（逐槽证据非借表）；补腿 javap：WORLD_CTOR=cn(File,String)V public、blockClassG=ly、hudPlayerF=g/hudFontF=o/hudSettingsF=y=Minecraft 字段（bi/kd/fr 型同 a1.1.2_01）、9 mobs 超类链同形。终稿 51 ops+9 mobs+5 hooks。
+- **inf-20100616-1808**（原始）：TinyAnchor specInf × 姊妹仓 0616-1 tiny × 实 jar **PASS=42 零 MISS**；vs 0615 表唯 **randSeedF=k** 字母差（0615=y/0617-2=l=独立钉）；playerF=c javap World public a.c.b c 实锤；mobs 十键=EntityList a.c.e 静态注册串 javap -c 逐对实锤（a.d=Creeper…b.b=Sheep 全中）。35 ops+10 mobs+4 hooks。
+- **inf-20100617-1531**（原始，索引行 1531=本地件 inf-20100617-2.jar 别名）：TinyAnchor specInf × 姊妹仓 0617-2 tiny × 实 jar **PASS=42 零 MISS**；vs 1205 件 classlist symdiff=0/18 类字节漂移（含 World）=同映射异构建判决；补腿 javap：playerF=d、randSeedF=l、spawn h/i/j、blockClassG=a.a.b.aa、mobs 十键 EntityList 逐对全中。35 ops+10 mobs+4 hooks。
+- **b1.3-1733**（原始）：同形判决双对照=vs 1713 件 613 类 symdiff=0 唯 fd（IProgress）漂移、vs 1750 件 4 类漂移（含 Minecraft 宿主）=**1733 亲 1713 代**；逐槽非借表=SlotVerify 实 jar **PASS=59**（derived World=dt/EP=fd/GI=qg/Entity=om/TE=ll/WI=dc 全中），6 MISS 经 1713 自件对照实验复现=工具伪影；TinyAnchor b1.3-pcg tiny 路 PASS=25 死（pcg 映射代异，§79 同款教训）不采信。62 ops+8 mobs+4 hooks。
+- **a1.2.6 旧 schema 转写**：L-17 三件套锚件→`mca-runtime-v1`（62 ops+9 mobs+5 hooks，形制=a1.2.5 先例）——TinyAnchor specA12 × retromcp a1.2.6 tiny × 实 jar **PASS=59**（唯 LOAD_WORLD tiny 陈旧 a1.2.0 代形）；手工腿 javap 实锤：**LOAD_WORLD=Minecraft.a(Lcy;String;Leb;)V public 三参 EXIT**、WORLD_CTOR=cy(File,String)V、hudPlayerF=g(bq)/hudFontF=o(ls)/hudSettingsF=y(gq)、blockClassG=nq、mobs 九键=EntityList fq 静态注册串逐对（mob=fc=EntityMob 链位 dq→ef→fc→hf→lw 实锤）；旧锚证据链全文存 verscan a1.2.6.md。收口硬伤销（L-65 零硬编码后 a1.2.6 运行时可达）。
+
+**④收口判决（recon3.py，索引 infdev~beta 138 行=原始 121+高仿 14+无jar 3）**：**已覆盖 130 行**=原始 116（115 独立表+1 别名判决行 a1.2.3_01-0958=双构建单表，0958 仅签名差）+高仿 14（§93/§94 fingerprint 件）；**不覆盖 8 行**=无 jar 3 件物理不可达（inf-20100413-1951/a1.2.0-2051/b1.0.2-0836）+留案 5 行逐件判决（b1.2_02-20110517=未公开内部构建 G1 形不收 L-14 同款、b1.3_01-pcg=PC Gamer 特供演示映射代异不收、b1.8-pre2-121559=不在库不收 L-14、b1.9-pre4-1415/1434=无 tiny 留案 L-15）。带外在册=RC 四件（索引 RC 段，§95 闭环）。**Infdev~Beta 收口判决=宣**：registry 133 runtime 件（live 64/draft 55/fingerprint 14）对索引 138 行全覆盖可宣面闭合，余 8 行=物理/留案判决非欠账。
+
+**⑤台架**：GuardTest strict/lenient/runtime-marked 128→**133**、json 131→**135**、id 清单+5（a1.1.1/a1.2.6/b1.3-1733/inf-20100616-1808/inf-20100617-1531 按 TreeSet 序插位）、旧 schema 标记 3→2；B5LoaderTest 同步；A2Table12FamilyTest/A2Table18Pre1FamilyTest a1.2.6 老锚负断言翻正为转写件正断言；A2TableA10FamilyTest 新 a1.0.4 alias 腿。**run.ps1 64/64 全绿**（GuardTest 336 checks）。
+
+**余账**：③draft **55** 件活体窗（原 50+本批 5）；④高仿 14 件活体窗；a1.0.4 官方件已落 `%TEMP%\mcaut\origjars\a1.0.4-official.jar`（活体窗双件可用）。

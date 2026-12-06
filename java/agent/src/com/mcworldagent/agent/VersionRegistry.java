@@ -141,6 +141,14 @@ public final class VersionRegistry {
         if (t1202 != null) {
             BY_SHA1.put("093f371e1a05d89664cfb8068d607953687d5d94", t1202);
         }
+        // [gap265 收口批，账本二卷 §96] a1.0.4 封装别名腿：主表绑官方 manifest 件 e5838277
+        // （索引原始行权威），本地 betacraft 件 c4a1074d=同代码异封装（375/375 class 逐字节
+        // SHA256 全等+symdiff=0，2026-12-06 实算判决，SlotVerify 双件对照 MISS 集全等=
+        // 工具启发腿伪影非件差）——attic 启动通路实拉 betacraft 件，无此腿运行时不可达。
+        VersionTable t104 = BY_ID.get("a1.0.4");
+        if (t104 != null) {
+            BY_SHA1.put("c4a1074d4b82b4409cd58c7f9eab2023740c4488", t104);
+        }
         // [L-65] 0327 硬编码退役：默认表=运行时 JSON 件（VersionResolver 的
         // DEFAULT_ID 回退同走此表；未知 jar 指纹五项全中门仍在，错版错钩不可能）。
         // 限定名=豁免前向引用规则（active 声明在本块之后）。

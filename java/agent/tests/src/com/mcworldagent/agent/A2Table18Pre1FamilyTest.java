@@ -15,7 +15,7 @@ import org.objectweb.asm.Opcodes;
 /**
  * b1.8-pre1 两件转正对榫（L-65 十二刀改轨，账本 §78）：
  * 1. 注册三态（sha=运行时 JSON 实算值）+负判决（b1.8-pre1 裸 id 不收=launcher
- *    目录只有 -1/-2 两件；a1.2.6 老 B5 锚保留不覆盖）；
+ *    目录只有 -1/-2 两件；a1.2.6=gap265 收口批旧锚转写 runtime 件，账本二卷 §96）；
  * 2. ops 98 键全扫 vs registry/fingerprints/<id>.json（mca-runtime-v1 运行时件，
  *    缺槽=键缺席协议形态）+mobs 顶层 8 键（mob 槽不登记=EntityCreature tz 抽象
  *    两件 javap 实锤，L-14 说法翻正判决固化）；
@@ -122,7 +122,8 @@ public class A2Table18Pre1FamilyTest {
     public static void main(String[] a) throws Exception {
         // ---- 0. 负判决：裸 id 不收（launcher 目录只有 -1/-2 两件） ----
         ok(VersionRegistry.byVersionId("b1.8-pre1") == null, "b1.8-pre1 裸 id 不收");
-        ok(VersionRegistry.byVersionId("a1.2.6") == null, "a1.2.6 老锚保留不覆盖");
+        // [gap265 更正，账本二卷 §96] a1.2.6 已由旧 B5 锚转写 runtime 件（本断言随转写翻正）
+        ok(VersionRegistry.byVersionId("a1.2.6") != null, "a1.2.6 runtime 转写件在册");
 
         VersionTable t1 = null;
         for (int i = 0; i < TWO.length; i++) {

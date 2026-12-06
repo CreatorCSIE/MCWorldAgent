@@ -18,7 +18,7 @@ import org.objectweb.asm.Opcodes;
 /**
  * Alpha a1.2 子带十二版转正对榫（L-65 十一刀改轨，账本 §77；三波扩 §83）：
  * 1. 注册三态（sha=运行时 JSON 实算值；三波七件已转正——a1.2.1_01/a1.2.2-1/-2/
- *    a1.2.3_05/a1.2.4_01 留案清空；a1.2.6 老 B5 锚保留不覆盖）；
+ *    a1.2.3_05/a1.2.4_01 留案清空；a1.2.6=gap265 收口批旧锚转写 runtime 件（账本二卷 §96））；
  * 2. ops 键谱全扫 vs registry/fingerprints/<id>.json（mca-runtime-v1 运行时件；
  *    cu 代三件=54 键（[§85] a1.2.0 先例形状+HUD 链四槽）、cx 代七件=57 键含 caps
  *    七布尔+xyz false 豁免、cw 代两件=60 键（caps 七布尔+HUD 链四槽，§85 翻案）；
@@ -150,8 +150,13 @@ public class A2Table12FamilyTest {
     public static void main(String[] a) throws Exception {
         // ---- 0. 三波转正+留案负判决 ----
         // [账本 §83] a1.2.1_01/a1.2.2-1/-2/a1.2.3_05/a1.2.4_01 五件留案已转正入 FIVE 表。
-        // a1.2.6=老 B5 锚保留（非内建表）
-        ok(VersionRegistry.byVersionId("a1.2.6") == null, "a1.2.6 老锚保留不覆盖");
+        // a1.2.6=gap265 收口批旧锚转写 runtime 件（账本二卷 §96，TinyAnchor PASS=59+手工腿）
+        VersionTable t126 = VersionRegistry.byVersionId("a1.2.6");
+        ok(t126 != null && "a68c817afd6c05c253ba5462287c2c19bbb57935".equals(t126.jarSha1)
+                && VersionRegistry.byJarSha1(t126.jarSha1) == t126
+                && "lw".equals(t126.entityClassG) && "nq".equals(t126.blockClassG)
+                && "g".equals(t126.hudPlayerF) && "F3".equals(t126.hudDebugGateF),
+                "a1.2.6 runtime 转写件合榫");
 
         for (int i = 0; i < FIVE.length; i++) {
             String id = FIVE[i][0];
