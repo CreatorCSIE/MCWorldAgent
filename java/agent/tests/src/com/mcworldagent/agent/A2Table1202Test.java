@@ -65,7 +65,7 @@ public class A2Table1202Test {
         ok(VersionRegistry.current() == t, "current==b1.2_02 table");
 
         Map<String, Object> ops = obj(j.get("ops"));
-        // 消费槽 49 件（=120 的 50 减 iframesF 档位一；断代字母重点=旧锚三面终账值：
+        // 消费槽 53 件（=49+HUD 链四槽 [sec.88]；断代字母重点=旧锚三面终账值：
         // setBlockM e（d(IIII)Z=setBlockMetadata 同形陷阱严禁按签名猜名）、healthF S、
         // pos aF..aH、mot aI..aK、yaw/pitch aL/aM、inv f、invCur c、entityList l、
         // randSeed u、spawn m/n/o、getLight l、setMetaSilent c）
@@ -90,8 +90,12 @@ public class A2Table1202Test {
                 {"playSoundM", "a"}, {"difficultyF", "k"},
                 {"setMetaSilentM", "c"}, {"getLightM", "l"}, {"blockClassG", "pj"},
                 {"biomeWcmM", "a"}, {"biomeAtM", "a"}, {"biomeNameF", "m"},
+                // [sec.88 HUD 链入谱] b1.2 代四槽实钉（HudNail: pe render isKeyDown(61)
+                // 按住制；Minecraft bz=thePlayer nh=fontRenderer hq=GameSettings）
+                {"hudPlayerF", "g"}, {"hudFontF", "o"},
+                {"hudSettingsF", "y"}, {"hudDebugGateF", "F3"},
         };
-        ok(consumed.length == 49, "49 consumed slots");
+        ok(consumed.length == 53, "53 consumed slots");
         for (String[] c : consumed) {
             ok(c[1].equals(str(ops.get(c[0]))), c[0] + " json");
             ok(c[1].equals(slot(t, c[0])), c[0] + " table");
