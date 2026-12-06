@@ -1,4 +1,7 @@
 // [全覆盖批产 Alpha a1.2 子带批 2026-11-28 L-17] a1.2.3 系四件+a1.2.5 五版
+// [L-65 缺口批三波 2026-12-06 账本 §83] +a1.2.0_01/02、a1.2.1_01（cu 代 TinyAnchor
+// 直建）、a1.2.2-1/-2（cw 代 GenBridge 结构桥）、a1.2.3_05/a1.2.4_01（cx 代借
+// a1.2.5 tiny）七件=十二版对榫
 // 内建表对榫（仿 A2Table18Pre1FamilyTest 体例；TinyAnchor 直建终账锚双对榫；
 // [L-65 十一刀 2026-12-06] build123/derive123/build125+TARGETS_123/TARGETS_125
 // 硬编码退役（账本 §77）——本测改轨运行时 JSON（mca-runtime-v1）对榫，
@@ -13,14 +16,15 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * Alpha a1.2 子带五版转正对榫（L-65 十一刀改轨，账本 §77）：
- * 1. 注册三态（sha=运行时 JSON 实算值）+留案负判决（a1.2.3_05/a1.2.4_01/a1.2.2-1
- *    无 tiny 未转正=BY_ID/BY_SHA1 双 null；a1.2.6 老 B5 锚保留不覆盖）；
- * 2. ops 57 键全扫 vs registry/fingerprints/<id>.json（mca-runtime-v1 运行时件，
- *    缺槽=键缺席=表值 null 协议形态；另 mobs 顶层 9 键（mob=fb concrete 在册
+ * Alpha a1.2 子带十二版转正对榫（L-65 十一刀改轨，账本 §77；三波扩 §83）：
+ * 1. 注册三态（sha=运行时 JSON 实算值；三波七件已转正——a1.2.1_01/a1.2.2-1/-2/
+ *    a1.2.3_05/a1.2.4_01 留案清空；a1.2.6 老 B5 锚保留不覆盖）；
+ * 2. ops 键谱全扫 vs registry/fingerprints/<id>.json（mca-runtime-v1 运行时件；
+ *    cu 代三件=50 键 a1.2.0 先例形状、cx/cw 代九件=57 键含 caps 七布尔；
+ *    缺槽=键缺席=表值 null 协议形态；另 mobs 顶层 9 键（mob=fb/ex concrete
  *    ——beta 带 mob:null 断代反向专项腿）；
  * 3. 钩组：TARGETS_123/TARGETS_125 硬编码退役=groupFor fromTable JSON 路
- *    （五元组+json:id:KEY label 钉）+跨组隔离（激活后 a1.2.0 字母 cu/mz 零钩）；
+ *    （五元组+json:id:KEY label 钉）+跨代隔离（cu/cx/cw 三代字母互斥零钩）；
  * 4. ASM 合成织入冒烟（World 包装+ctor/GuiIngame/Minecraft 三件实形）；
  * 5. alpha 结构缺位腿：capSleep/capXp/capEffect/capHunger/capWeather/
  *    capGamemode=FALSE+saveNullArgOk=null（禁假绿，键缺席双查）+hud 四槽 null；
@@ -39,13 +43,22 @@ public class A2Table12FamilyTest {
 
     static final String FP = "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/";
 
-    /** {versionId, jarSha1, World类, IProg类, EP类, Gui类}。 */
+    /** {versionId, jarSha1, World类, IProg类, EP类, Gui类, mob基类, ops键数, status}。 */
     static final String[][] FIVE = {
-        {"a1.2.3", "f4be258122cb62208b350cd2068685ad859bb447", "cx", "ps", "ea", "nj"},
-        {"a1.2.3_01", "1d46e65022f3a7cf4b8ad30ee5a8d52b3b2b9486", "cx", "ps", "ea", "nj"},
-        {"a1.2.3_02", "dc61158e1df763f87483abb6ab540dc1c42e63c4", "cx", "ps", "ea", "nj"},
-        {"a1.2.3_04", "7f60cb9d0d40af20001d15287b78aa26a217a910", "cx", "ps", "ea", "nj"},
-        {"a1.2.5", "f48c7b6442ad8d01099ecee1c7c7332f1b1a80da", "cx", "pt", "ea", "nk"},
+        {"a1.2.3", "f4be258122cb62208b350cd2068685ad859bb447", "cx", "ps", "ea", "nj", "fb", "57", "live"},
+        {"a1.2.3_01", "1d46e65022f3a7cf4b8ad30ee5a8d52b3b2b9486", "cx", "ps", "ea", "nj", "fb", "57", "live"},
+        {"a1.2.3_02", "dc61158e1df763f87483abb6ab540dc1c42e63c4", "cx", "ps", "ea", "nj", "fb", "57", "live"},
+        {"a1.2.3_04", "7f60cb9d0d40af20001d15287b78aa26a217a910", "cx", "ps", "ea", "nj", "fb", "57", "live"},
+        {"a1.2.5", "f48c7b6442ad8d01099ecee1c7c7332f1b1a80da", "cx", "pt", "ea", "nk", "fb", "57", "live"},
+        // [三波 2026-12-06 账本 §83] a1.2 带缺口七件（cu 代 50 键谱×3、
+        // cw 代 GenBridge 桥×2、cx 代借 a1.2.5 tiny×2；draft=待活体冒烟）
+        {"a1.2.0_01", "332bfe7bf26f6a5cc93ee85e6759ce33784409d0", "cu", "ph", "dv", "mz", "ex", "50", "draft"},
+        {"a1.2.0_02", "b99da0a683e6dc1ade4df1bf159e021ad07d4fca", "cu", "ph", "dv", "mz", "ex", "50", "draft"},
+        {"a1.2.1_01", "e4226f9ba622634e3101681bc641eec7ee9e72fd", "cu", "ph", "dv", "mz", "ex", "50", "draft"},
+        {"a1.2.2-1", "7d9d85eaca9627d3a40e6d122182f2d22d39dbf9", "cw", "pp", "dz", "ng", "fb", "57", "draft"},
+        {"a1.2.2-2", "1c28c8431392641045b59e98a81877d7c94ff0ca", "cw", "pp", "dz", "ng", "fb", "57", "draft"},
+        {"a1.2.3_05", "cce2759614f05c7dd46670a536c006056b779a8f", "cx", "pt", "ea", "nk", "fb", "57", "draft"},
+        {"a1.2.4_01", "7be6298b05d1b0832ab45467a87a425640bc6bf0", "cx", "pt", "ea", "nk", "fb", "57", "draft"},
     };
 
     static String str(Object o) {
@@ -132,11 +145,8 @@ public class A2Table12FamilyTest {
 
     @SuppressWarnings("unchecked")
     public static void main(String[] a) throws Exception {
-        // ---- 0. 留案负判决 ----
-        String[] open = {"a1.2.3_05", "a1.2.4_01", "a1.2.2-1", "a1.2.2-2", "a1.2.1_01"};
-        for (int i = 0; i < open.length; i++) {
-            ok(VersionRegistry.byVersionId(open[i]) == null, open[i] + " 留案 BY_ID null");
-        }
+        // ---- 0. 三波转正+留案负判决 ----
+        // [账本 §83] a1.2.1_01/a1.2.2-1/-2/a1.2.3_05/a1.2.4_01 五件留案已转正入 FIVE 表。
         // a1.2.6=老 B5 锚保留（非内建表）
         ok(VersionRegistry.byVersionId("a1.2.6") == null, "a1.2.6 老锚保留不覆盖");
 
@@ -147,35 +157,38 @@ public class A2Table12FamilyTest {
             String iprog = FIVE[i][3];
             String epCls = FIVE[i][4];
             String gui = FIVE[i][5];
+            String mobCls = FIVE[i][6];
+            int opsN = Integer.parseInt(FIVE[i][7]);
+            String st = FIVE[i][8];
             // ---- 1. 注册三态（JSON 装载路）----
             VersionTable t = VersionRegistry.byJarSha1(sha);
             ok(t != null && id.equals(t.versionId), id + " byJarSha1 反查");
             ok(t == VersionRegistry.byVersionId(id), id + " byVersionId 同表");
             ok(VersionRegistry.activate(id), id + " activate");
             ok("G3".equals(t.family), id + " family=G3");
-            // ---- 2. 运行时件 ops 57 键全扫+mobs 9 ----
+            // ---- 2. 运行时件 ops 键谱全扫+mobs 9 ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
             ok("mca-runtime-v1".equals(str(j.get("schema"))), id + " runtime schema");
             ok(id.equals(str(j.get("versionId"))), id + " JSON versionId 对榫");
             ok(sha.equals(str(j.get("jarSha1"))), id + " JSON jarSha1 对榫");
-            ok("live".equals(str(j.get("status"))), id + " status live");
+            ok(st.equals(str(j.get("status"))), id + " status " + st);
             Map ops = obj(j.get("ops"));
-            ok(ops.size() == 57, id + " ops 57 keys got " + ops.size());
+            ok(ops.size() == opsN, id + " ops " + opsN + " keys got " + ops.size());
             int bc = 0;
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
                 ok(same(ops.get(key), slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 57, id + " 57 槽 compared got " + bc);
+            ok(bc == opsN, id + " " + opsN + " 槽 compared got " + bc);
             Map mobs = obj(j.get("mobs"));
-            ok(mobs.size() == 9 && t.mobClasses.size() == 9, id + " mobClasses 9（mob=fb 在册）");
+            ok(mobs.size() == 9 && t.mobClasses.size() == 9, id + " mobClasses 9");
             for (Object mk : mobs.keySet()) {
                 ok(str(mobs.get(mk)).equals(t.mobClasses.get(mk)), id + " mob " + mk);
             }
-            ok("fb".equals(t.mobClasses.get("mob")), id + " mob=fb concrete 专项钉");
+            ok(mobCls.equals(t.mobClasses.get("mob")), id + " mob=" + mobCls + " concrete 专项钉");
             // ---- 3. 钩组=groupFor fromTable JSON 路+json label+跨组隔离 ----
             Map hooks = obj(j.get("hooks"));
             ok(hooks.size() == 5, id + " hooks 5 got " + hooks.size());
@@ -202,8 +215,20 @@ public class A2Table12FamilyTest {
             ok(lw != null && lw.injectMode == HookTargets.EXIT
                             && lw.desc.equals("(L" + wCls + ";Ljava/lang/String;L" + epCls + ";)V"),
                     id + " LOAD_WORLD 三参 EXIT");
-            ok(HookTargets.forClass("cu").length == 0 && HookTargets.forClass("mz").length == 0,
-                    id + " a1.2.0 字母 cu/mz 跨组零钩");
+            // 跨代隔离（三波扩）：非本代字母零钩
+            if (!"cu".equals(wCls)) {
+                ok(HookTargets.forClass("cu").length == 0 && HookTargets.forClass("mz").length == 0,
+                        id + " cu 代字母 cu/mz 跨组零钩");
+            }
+            if (!"cx".equals(wCls)) {
+                ok(HookTargets.forClass("cx").length == 0 && HookTargets.forClass("nj").length == 0
+                                && HookTargets.forClass("nk").length == 0,
+                        id + " cx 代字母 cx/nj/nk 跨组零钩");
+            }
+            if (!"cw".equals(wCls)) {
+                ok(HookTargets.forClass("cw").length == 0 && HookTargets.forClass("ng").length == 0,
+                        id + " cw 代字母 cw/ng 跨组零钩");
+            }
             // ---- 4. ASM 合成织入冒烟 ----
             byte[] w1 = new Transformers().transform(null, wCls, null, null, synthWorld(wCls, iprog));
             ok(w1 != null && w1.length > synthWorld(wCls, iprog).length, id + " SAVE/CTOR 织入增长");
@@ -214,10 +239,22 @@ public class A2Table12FamilyTest {
                     null, null, mcBase);
             ok(w3 != null && w3.length > mcBase.length, id + " LOAD/RUN_TICK 织入增长");
             // ---- 5. alpha 结构缺位腿（键缺席+表值 null 双查）----
-            ok(t.capSleep == Boolean.FALSE && t.capXp == Boolean.FALSE
-                    && t.capEffect == Boolean.FALSE && t.capHunger == Boolean.FALSE
-                    && t.capWeather == Boolean.FALSE && t.capGamemode == Boolean.FALSE,
-                    id + " caps 六面 FALSE（alpha 结构缺位实钉）");
+            if (opsN == 57) {
+                ok(t.capSleep == Boolean.FALSE && t.capXp == Boolean.FALSE
+                        && t.capEffect == Boolean.FALSE && t.capHunger == Boolean.FALSE
+                        && t.capWeather == Boolean.FALSE && t.capGamemode == Boolean.FALSE,
+                        id + " caps 六面 FALSE（alpha 结构缺位实钉）");
+                ok(Boolean.FALSE.equals(ops.get("capSleep"))
+                        && Boolean.FALSE.equals(ops.get("hudXyzPaint")),
+                        id + " capSleep/hudXyzPaint=false 入谱");
+            } else {
+                ok(t.capSleep == null && t.capXp == null
+                        && t.capEffect == null && t.capHunger == null
+                        && t.capWeather == null && t.capGamemode == null,
+                        id + " cu 代 caps 键缺席=null（a1.2.0 先例形状）");
+                ok(!ops.containsKey("capSleep") && !ops.containsKey("hudXyzPaint"),
+                        id + " cu 代 cap 键缺席");
+            }
             ok(t.saveNullArgOk == null, id + " saveNullArgOk 未钉 null（禁假绿）");
             ok(!ops.containsKey("saveNullArgOk"), id + " saveNullArgOk 键缺席");
             ok(t.hudPlayerF == null && t.hudFontF == null && t.hudSettingsF == null
@@ -227,9 +264,6 @@ public class A2Table12FamilyTest {
             ok(!ops.containsKey("getWorldInfoM") && !ops.containsKey("hudPlayerF")
                     && !ops.containsKey("invGetM") && !ops.containsKey("xpF"),
                     id + " 缺位槽键缺席");
-            ok(Boolean.FALSE.equals(ops.get("capSleep"))
-                    && Boolean.FALSE.equals(ops.get("hudXyzPaint")),
-                    id + " capSleep/hudXyzPaint=false 入谱");
         }
         // ---- 6. a1.2.5 delta+组独立+基线不回退 ----
         VersionTable t125 = VersionRegistry.byVersionId("a1.2.5");
