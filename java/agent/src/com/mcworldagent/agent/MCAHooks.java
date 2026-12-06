@@ -302,16 +302,12 @@ public final class MCAHooks {
             return;
         }
         try {
-            // a1.2.3 边界线单钩开关（主卷 §5.1，用户判决 2026-11-18）：此后原版自带
-            // 坐标显示面（Beta=F3 showDebugInfo），XYZ 注入从"必须"降为"免做"——
-            // 钩保留=渲染循环存活观测（HUD_RENDER），不触字体绘制链。
-            if (Boolean.FALSE.equals(VersionRegistry.current().hudXyzPaint)) {
-                long obs = ++hudPaints;
-                if (obs == 1 || obs % 200 == 0) {
-                    log("HUD_RENDER #" + obs + " (xyz-injection-exempt: vanilla coords built in)");
-                }
-                return;
-            }
+            // [§89 拆列表腿] a1.2.3 边界线豁免（主卷 §5.1）语义收窄=false 只免我方
+            // XYZ 行（原版 F3 列自带 x:/y:/z:，重复行废除），seed+javaagents 列表
+            // 照常绘制——旧形制顶部早退把列表一起挡死（b1.2_02 活体实锤重叠+
+            // a1.2.3_05 列表不显），本批翻案。链/门全代照常解析（§88 已钉四槽）。
+            final VersionTable vtEx = VersionRegistry.current();
+            final boolean xyzExempt = Boolean.FALSE.equals(vtEx.hudXyzPaint);
             java.lang.reflect.Field mcF = hudMcF;
             if (mcF == null) { // 首帧一次性解析；链=构造器参数类型+Field.getType() 推导，零硬编码 FQCN
                 // GuiIngame 唯一构造 (Minecraft)V → 参数类型即 Minecraft 类；
@@ -327,7 +323,7 @@ public final class MCAHooks {
                 // 次级链字母表化（2026-11-17 清 173/181 欠账；null=0327 形态 f/m/u/d）：
                 // 0327/0618 门=showFPS P 键调试列；Beta 门=showDebugInfo F3（P 键列 b1.5
                 // 起并入 F3，语义后继；173=kv.B、181=fv.E——javap 布尔读点+姊妹仓树对榫）。
-                VersionTable vt = VersionRegistry.current();
+                VersionTable vt = vtEx;
                 java.lang.reflect.Field pf = mcF.getType().getDeclaredField(
                         vt.hudPlayerF != null ? vt.hudPlayerF : "f"); // thePlayer
                 pf.setAccessible(true);
@@ -387,7 +383,13 @@ public final class MCAHooks {
                 gate = hudShowFPSF.getBoolean(hudSettingsF.get(mc));
             }
             if (!gate) {
-                return; // 用户判决：仅原版调试信息开启时显示（同开关同列）
+                // 用户判决：仅原版调试信息开启时显示（同开关同列）。
+                // 门关=渲染循环存活观测（HUD_RENDER 计数，§88 活体判据沿用）。
+                long obs = ++hudPaints;
+                if (obs == 1 || obs % 200 == 0) {
+                    log("HUD_RENDER #" + obs + " (gate-closed)");
+                }
+                return;
             }
             Object player = hudPlayerF.get(mc);
             if (player == null) {
@@ -400,17 +402,17 @@ public final class MCAHooks {
             // 零 GL 状态改动（hud-1 实锤教训）：EXIT 点状态=原版调试行绘制态
             // （BLEND 关、透明像素靠全局 ALPHA_TEST 丢弃）。曾在此 glEnable(GL_BLEND)
             // 反被准星段残留的反色 blendFunc 污染出伪色——原版怎么做就怎么画。
-            // 排版钉原版调试列：x=2；原版尾行 "P: ... T: ..." 在 y=32，
-            // XYZ 接 y=42；[getinfo 种子源批] 种子行=y=52（用户判决：XYZ 下方、
-            // javaagent 上方，仅 era noiseSeedLeg 缓存就位时绘制）；agent 列表=
-            // y=62 头行 "javaagents:" + y=72 起 "- jar" 行
-            // （用户判决 2026-11-14：头行+列表结构，行距 10）。
-            hudDrawM.invoke(fr, String.format("XYZ %.2f / %.2f / %.2f", x, y, z),
-                    2, 42, 0xFFFFFF);
-            int yy = 52;
+            // 排版钉原版调试列：x=2；[§89] 块起点 y=hudPaintY0（逐带 javap 实钉，
+            // null=42 原形制：原版尾行 "P:... T:..." y=32 下方）。XYZ@y0（豁免带不绘，
+            // 原版列自带 x:/y:/z:）；seed 次行（[L-64b] 恒渲染：未取到=Fetching...
+            // 占位不撤行，取到=纯数值）；javaagents 头行+列表，行距 10。
+            int yy = vtEx.hudPaintY0 != null ? vtEx.hudPaintY0.intValue() : 42;
+            if (!xyzExempt) {
+                hudDrawM.invoke(fr, String.format("XYZ %.2f / %.2f / %.2f", x, y, z),
+                        2, yy, 0xFFFFFF);
+                yy += 10;
+            }
             String seed = seedCacheText;
-            // [L-64b 用户判决] seed 行恒渲染：未取到=Fetching... 占位（不撤行），
-            // 取到=纯数值（"field " 标签废除）。
             hudDrawM.invoke(fr, "seed " + (seed != null ? seed : "Fetching..."),
                     2, yy, 0xFFFFFF);
             yy += 10;
