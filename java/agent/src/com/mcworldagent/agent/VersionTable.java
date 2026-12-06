@@ -70,7 +70,10 @@ public final class VersionTable {
     public String hudPlayerF;       // Minecraft.thePlayer
     public String hudFontF;         // Minecraft.fontRenderer
     public String hudSettingsF;     // Minecraft.gameSettings
-    public String hudDebugGateF;    // GameSettings 调试显示布尔门
+    public String hudDebugGateF;    // GameSettings 调试显示布尔门；[§85]="F3" 哨兵=
+                                    // 按住制门（a1.1.1~b1.2 带原版直读 Keyboard.isKeyDown(61)
+                                    // 无布尔可钉，agent 反射轮询同键；按住 F3 是 a1.1.1 加入，
+                                    // F3 切换制=b1.3+ showDebugInfo）
     public Boolean hudXyzPaint;     // null=绘制（<a1.2.3：0327/0618 原版无坐标面）；
                                     // false=注入免做仅观测（§5.1 a1.2.3 边界线：原版自带
                                     // 坐标显示，Beta 面=F3；链字母仍钉=锚数据非消费面）
