@@ -665,6 +665,40 @@ public final class WorldOps {
         }
     }
 
+    /** [§86 案一] era 行面（仅游戏线程，MCAHooks onTick 每 capturedWorld 实例一次）：
+     *  NoiseSeed.capture → 裸数值行数组（噪声根逐枚；头行/行距由渲染腿定）。
+     *  未取证（0227 mapMode/形状不符/providerF 未钉）=null → HUD 优雅回退旧单行
+     *  Fetching... 形制（seedCacheText 腿），不炸渲染。CPG.rand 行随案二翻案撤腿
+     *  出局（用户判决 2026-12-06：实 jar 证伪「常驻连续流根」前提——0313/0316 单
+     *  Random 字段=基岩/顶板逐区块坐标 setSeed（imul→i2l 实锤），写回零效；
+     *  0320+ 双 Random 字段单数走链歧义）。 */
+    public static String[] seedRows(Object world) {
+        if (T.providerF == null) {
+            return null;
+        }
+        try {
+            Object prov = ReimplSave.providerFor(world);
+            NoiseSeed.Captured ns = NoiseSeed.capture(prov);
+            return formatSeedRows(ns.seeds);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** [§86 案一] 行面格式化纯函数（台架面）：seeds[] → 裸数值行数组（无符号 48bit，
+     *  用户定稿 2026-12-06：`seed` 头行+次行起裸数据，零标签——CJK/GL 字体议题就此消解）；
+     *  空/零长=null（回退信号，与 seedRows 同纪律）。 */
+    public static String[] formatSeedRows(long[] seeds) {
+        if (seeds == null || seeds.length == 0) {
+            return null;
+        }
+        String[] rows = new String[seeds.length];
+        for (int i = 0; i < rows.length; i++) {
+            rows[i] = Long.toUnsignedString(seeds[i] & NoiseSeed.MASK48);
+        }
+        return rows;
+    }
+
     /** 设置 worldTime（op=settime）。渲染每帧经 b(F) 实时读，无通知面；返回旧值供回滚。 */
     public static long setTime(Object world, long time) throws Exception {
         Object wi = timeHolder(world);

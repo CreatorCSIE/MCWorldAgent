@@ -5,6 +5,8 @@
 //    字段跳过+Object[] 环数组跳过+回边防护）capture→replay 全等（三 double+洗牌数组）。
 // 3. 响亮负腿：无形状 provider=UnsupportedOp；计数不符/指纹不符=Rejected。
 // 4. 幂等腿：replay 后 capture 复得同 streams（会话 B 再导出稳定性）。
+// 5. [§86 案一] 行面腿：formatSeedRows 纯函数（null/空=回退信号、48bit 掩码无符号、
+//    实树行数对榫+值回读恒等）。
 package com.mcworldagent.agent;
 
 import java.util.Arrays;
@@ -184,6 +186,23 @@ public class NoiseSeedTest {
                         NoiseSeed.replay(new FakeLosg(1L), cap.seeds, "net.minecraft.a.a.c.a.a");
                     }
                 });
+
+        // ---- 8. [§86 案一] 行面格式化纯函数腿（WorldOps.formatSeedRows） ----
+        ok(WorldOps.formatSeedRows(null) == null, "rows null seed");
+        ok(WorldOps.formatSeedRows(new long[0]) == null, "rows empty seed (0227 回退信号)");
+        String[] r2 = WorldOps.formatSeedRows(new long[]{5L, -7L});
+        ok(r2 != null && r2.length == 2, "rows count 2");
+        ok(r2[0].equals("5"), "row1=" + r2[0]);
+        // -7 & MASK48 = 2^48−7（无符号显示，与 noiseSeedInfo seeds[0] 同口径）
+        ok(r2[1].equals("281474976710649"), "row2=" + r2[1]);
+        String[] r1 = WorldOps.formatSeedRows(new long[]{0x123456789ABCDEFL});
+        ok(r1[0].equals(Long.toUnsignedString(0x123456789ABCDEFL & NoiseSeed.MASK48)),
+                "row mask 48bit: " + r1[0]);
+        // 实树对榫：capture → 行数=噪声根数、首行值=seeds[0] 掩码无符号（回读恒等）
+        String[] rTree = WorldOps.formatSeedRows(cap.seeds);
+        ok(rTree != null && rTree.length == cap.seeds.length, "tree rows=" + cap.seeds.length);
+        ok(Long.parseUnsignedLong(rTree[0]) == (cap.seeds[0] & NoiseSeed.MASK48),
+                "tree row0 value roundtrip");
 
         System.out.println("NoiseSeedTest GREEN checks=" + checks);
     }

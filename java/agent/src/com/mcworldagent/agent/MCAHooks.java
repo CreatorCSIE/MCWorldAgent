@@ -96,6 +96,15 @@ public final class MCAHooks {
                 log("SEED_CACHE " + s);
             }
         }
+        // [§86 案一] era 行面缓存（noiseSeedLeg 门；每 capturedWorld 实例一次，
+        // 不逐 tick 重试——0227 未取证时免重跑 2²² 枚举/形状扫描。null=回退旧单行）。
+        if (w != null && Boolean.TRUE.equals(VersionRegistry.current().noiseSeedLeg)
+                && w != seedRowsCacheWorld) {
+            seedRowsCacheWorld = w;
+            seedRowsCache = WorldOps.seedRows(w);
+            log("SEED_ROWS " + (seedRowsCache == null ? "unavailable(fallback single)"
+                    : seedRowsCache.length + " rows"));
+        }
         // [E1/E2 §52 修复批] era tick 挪至 onEraWorldTick（World.d()V ENTRY）：
         // 原版调用点被暂停标志门控=暂停自动停 tick，RUN_TICK 入口无此门（用户活报）。
         if (n <= 3 || n % 20 == 0 || drained > 0) {
@@ -243,6 +252,11 @@ public final class MCAHooks {
     // volatile 可见性足够；每 capturedWorld 实例一次）。
     private static volatile Object seedCacheWorld;
     private static volatile String seedCacheText;
+    // [§86 案一] era 行面缓存（游戏线程 onTick 每 capturedWorld 实例一次性写、
+    // 渲染线程 onHud 只读；2²² 枚举禁触渲染线程。null=未取证(0227 mapMode) →
+    // HUD 回退旧单行 Fetching... 形制）。数组写前全量构造，volatile 安全发布。
+    private static volatile Object seedRowsCacheWorld;
+    private static volatile String[] seedRowsCache;
     private static volatile boolean sessionPingBroken; // [L-38] 心跳线程单点降级门
     private static long sessionPings;                  // 诊断计数（心跳线程独占）
 
@@ -411,7 +425,9 @@ public final class MCAHooks {
             // 排版钉原版调试列：x=2；[§89] 块起点 y=hudPaintY0（逐带 javap 实钉，
             // null=42 原形制：原版尾行 "P:... T:..." y=32 下方）。XYZ@y0（豁免带不绘，
             // 原版列自带 x:/y:/z:）；seed 次行（[L-64b] 恒渲染：未取到=Fetching...
-            // 占位不撤行；[§89b] hudSeedPaint=false=b1.8-pre1 起原版自带 Seed: 行
+            // 占位不撤行；[§86 案一] era 件=seed 头行+seed1..N 多行（行距 10，
+            // javaagents 顺次下移；era 全 <a1.2.3 零原版列碰撞，§86 案一判决）；
+            // [§89b] hudSeedPaint=false=b1.8-pre1 起原版自带 Seed: 行
             // @104，我方 seed 整带废除，头行直接落 y0）；javaagents 头行+列表，行距 10。
             int yy = vtEx.hudPaintY0 != null ? vtEx.hudPaintY0.intValue() : 42;
             if (!xyzExempt) {
@@ -420,10 +436,22 @@ public final class MCAHooks {
                 yy += 10;
             }
             if (!seedExempt) {
-                String seed = seedCacheText;
-                hudDrawM.invoke(fr, "seed " + (seed != null ? seed : "Fetching..."),
-                        2, yy, 0xFFFFFF);
-                yy += 10;
+                String[] rows = seedRowsCache;
+                if (rows != null) {
+                    // [§86 案一] era 多行：seed 头行+次行起裸数值行（用户定稿零标签，
+                    // 行距 10，javaagents 块顺次下移；CPG.rand 行随案二翻案撤腿出局）。
+                    hudDrawM.invoke(fr, "seed", 2, yy, 0xFFFFFF);
+                    yy += 10;
+                    for (int i = 0; i < rows.length; i++) {
+                        hudDrawM.invoke(fr, rows[i], 2, yy + i * 10, 0xFFFFFF);
+                    }
+                    yy += rows.length * 10;
+                } else {
+                    String seed = seedCacheText;
+                    hudDrawM.invoke(fr, "seed " + (seed != null ? seed : "Fetching..."),
+                            2, yy, 0xFFFFFF);
+                    yy += 10;
+                }
             }
             java.util.List<String> agents = agentArgs();
             hudDrawM.invoke(fr, "javaagents:", 2, yy, 0xAAAAAA);
