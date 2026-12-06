@@ -40,6 +40,7 @@
         "healthF": "bz",
         "hudDebugGateF": "E",
         "hudFontF": "q",
+        "hudPaintY0": 116,
         "hudPlayerF": "h",
         "hudSettingsF": "z",
         "hudXyzPaint": false,
@@ -118,5 +119,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|k|()V|1|1|ENTRY",
         "HUD_RENDER": "abj|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "L-65 JSON data-fication knife-7 (ledger sec.73): b1.8 band derived piece -- full-spectrum copy of b1.8.1 base JSON with only versionId/jarSha1 two keys differing (derive18 zero-drift case JSON-ified, same verdict shape as knife-6 b1.7 band). SlotVerify v2.1 auto-inheritance check vs base anchor b1.8.1 (T_181 formal piece + el181-* live verdicts on file): 74 slots zero drift, hooks four six-tuples all-equal (shared TARGETS_181 group), derivation chain same-shape (World=rv/EP=sz/Entity=kj/EntityLiving=wd/WorldInfo=rl/ TileEntity=ij). jar SHA1 44191f2895bf1e064269c9279778f2e3e9c3c9c7 = version-index L378 original jar (b1.8-pre2-131225 build in library; 121559 build not in library, not collected). b1.8-pre1 two builds = independent obfuscation mapping band, NOT covered by this piece. Old mca archive draft overwritten (git history preserved)."
+    "provenance": "L-65 JSON data-fication knife-7 (ledger sec.73): b1.8 band derived piece -- full-spectrum copy of b1.8.1 base JSON with only versionId/jarSha1 two keys differing (derive18 zero-drift case JSON-ified, same verdict shape as knife-6 b1.7 band). SlotVerify v2.1 auto-inheritance check vs base anchor b1.8.1 (T_181 formal piece + el181-* live verdicts on file): 74 slots zero drift, hooks four six-tuples all-equal (shared TARGETS_181 group), derivation chain same-shape (World=rv/EP=sz/Entity=kj/EntityLiving=wd/WorldInfo=rl/ TileEntity=ij). jar SHA1 44191f2895bf1e064269c9279778f2e3e9c3c9c7 = version-index L378 original jar (b1.8-pre2-131225 build in library; 121559 build not in library, not collected). b1.8-pre1 two builds = independent obfuscation mapping band, NOT covered by this piece. Old mca archive draft overwritten (git history preserved). [sec.89 list-leg split + nail] XYZ exempt, list drawn at hudPaintY0=116 (left-col bottom y=104 Seed: line, HudYScan javap-pinned; ChunkCache debug string folded into existing fps/chunk line, bottom unchanged)."
 }
