@@ -23,7 +23,10 @@
         "getLightM": "j",
         "getMetaM": "e",
         "healthF": "E",
-        "hudXyzPaint": false,
+        "hudDebugGateF": "F3",
+        "hudFontF": "o",
+        "hudPlayerF": "g",
+        "hudSettingsF": "y",
         "iframesF": "aW",
         "invArmorF": "b",
         "invCurF": "d",
@@ -78,5 +81,5 @@
         "SAVE_WORLD": "cn|a|(Lnu;)V|1|1|ENTRY",
         "WORLD_CTOR": "cn|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY"
     },
-    "provenance": "L-65 JSON data-fication (ledger sec.77): transcription of retired hardcoded build112() incl. its table hookSpecs five six-tuples (VersionRegistry) via reflection dump, per-field equality verified pre-removal (0 diff). Alpha a1.1 sub-band batch L-18 TinyAnchor final anchor (jar sha f9b4b66f9c18bf4800d80f1c8865a837f92c6105 real-computed, tiny=v1.1.1). build110 two deltas: IProgress nt->nu (back to 1121 shape, saveWorldDesc (Lnu;)V) + mob pig mu->mv. Hook group=identical six-tuples to the a1.1.2_01 runtime file hooks (L-18 same-shape verdict; since L-65 fourth knife GROUPS TARGETS_1121 retired, a1.1.2 hooks were carried by table hookSpecs, ledger sec.68): SAVE_WORLD cn.a(Lnu;)V ENTRY, WORLD_CTOR cn.<init>(File,String) ENTRY, LOAD_WORLD Minecraft.a(Lcn;String;)V two-param ENTRY, RUN_TICK Minecraft.i()V ENTRY, HUD_RENDER lu.a(FZII)V EXIT. Ops/mobs=a1.1.0 baseline full spectrum with the two deltas (structural pins see a1.1.0-1.json provenance). Old mca-fingerprint-v1 draft archived in git history."
+    "provenance": "L-65 JSON data-fication (ledger sec.77): transcription of retired hardcoded build112() incl. its table hookSpecs five six-tuples (VersionRegistry) via reflection dump, per-field equality verified pre-removal (0 diff). Alpha a1.1 sub-band batch L-18 TinyAnchor final anchor (jar sha f9b4b66f9c18bf4800d80f1c8865a837f92c6105 real-computed, tiny=v1.1.1). build110 two deltas: IProgress nt->nu (back to 1121 shape, saveWorldDesc (Lnu;)V) + mob pig mu->mv. Hook group=identical six-tuples to the a1.1.2_01 runtime file hooks (L-18 same-shape verdict; since L-65 fourth knife GROUPS TARGETS_1121 retired, a1.1.2 hooks were carried by table hookSpecs, ledger sec.68): SAVE_WORLD cn.a(Lnu;)V ENTRY, WORLD_CTOR cn.<init>(File,String) ENTRY, LOAD_WORLD Minecraft.a(Lcn;String;)V two-param ENTRY, RUN_TICK Minecraft.i()V ENTRY, HUD_RENDER lu.a(FZII)V EXIT. Ops/mobs=a1.1.0 baseline full spectrum with the two deltas (structural pins see a1.1.0-1.json provenance). Old mca-fingerprint-v1 draft archived in git history. [sec.85 HUD gap fix] hudXyzPaint=false misnail removed (<a1.2.3); chain javap-pinned Minecraft g=bi/o=kd/y=fr, gate=F3 sentinel (lu@923 Keyboard.isKeyDown(61) hold-form, a1.1.1+)."
 }
