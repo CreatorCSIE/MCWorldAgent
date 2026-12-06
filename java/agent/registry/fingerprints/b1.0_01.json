@@ -22,8 +22,10 @@
         "healthF": "T",
         "hudDebugGateF": "F3",
         "hudFontF": "o",
+        "hudPaintY0": 92,
         "hudPlayerF": "g",
         "hudSettingsF": "y",
+        "hudXyzPaint": false,
         "invArmorF": "b",
         "invCurF": "c",
         "invF": "f",
@@ -77,5 +79,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|i|()V|1|1|ENTRY",
         "HUD_RENDER": "oa|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "L-65 gap-forensics batch2 (ledger sec.80): b1.0-table full inheritance, jar SHA1 4caf6988 (542 classes, %TEMP%/mcaut/exp/b1001). Classlist isomorphic with b1.0 (542/542 zero diff); byte-diff classes only ax/do/fg/fx/oa/Minecraft. SlotVerify v2.1 base=b1.0.json vs real jar: PASS=55 all in-table slots green (hooks four + World dd + Entity mm + hp/eh/fx/fy/of/ed/fz/eu chains + mob ctors incl. giant jc and byte-drifted skeleton do); 13 MISS = era-absent slots only (getWorldInfoM/rain*/hud*/chest/sleep, b1.0 shape). Manual legs re-nailed on this jar: giant jc (EntityList fz unique string-table scan), biome chain dd.a()Lqd; qd.a(II)Lgq; gq.m (MobSpawnerBase era), WORLD_CTOR dd(File,String)V public, SAVE_WORLD a(Lqj;)V wrapper iconst_1->a(ZLqj;)V (dd.class byte-identical with b1.0). b1.0_01=b1.0 same table. Draft: live smoke pending. [sec.88 HUD chain nail] four slots explicit (band fallback f/m/u/d wrong): Minecraft g/o/y -> bs/mi/ha gui oa, gate=F3 sentinel hold-form (isKeyDown(61) in gui render a(FZII)V)."
+    "provenance": "L-65 gap-forensics batch2 (ledger sec.80): b1.0-table full inheritance, jar SHA1 4caf6988 (542 classes, %TEMP%/mcaut/exp/b1001). Classlist isomorphic with b1.0 (542/542 zero diff); byte-diff classes only ax/do/fg/fx/oa/Minecraft. SlotVerify v2.1 base=b1.0.json vs real jar: PASS=55 all in-table slots green (hooks four + World dd + Entity mm + hp/eh/fx/fy/of/ed/fz/eu chains + mob ctors incl. giant jc and byte-drifted skeleton do); 13 MISS = era-absent slots only (getWorldInfoM/rain*/hud*/chest/sleep, b1.0 shape). Manual legs re-nailed on this jar: giant jc (EntityList fz unique string-table scan), biome chain dd.a()Lqd; qd.a(II)Lgq; gq.m (MobSpawnerBase era), WORLD_CTOR dd(File,String)V public, SAVE_WORLD a(Lqj;)V wrapper iconst_1->a(ZLqj;)V (dd.class byte-identical with b1.0). b1.0_01=b1.0 same table. Draft: live smoke pending. [sec.88 HUD chain nail] four slots explicit (band fallback f/m/u/d wrong): Minecraft g/o/y -> bs/mi/ha gui oa, gate=F3 sentinel hold-form (isKeyDown(61) in gui render a(FZII)V). [sec.89 list-leg split + nail] hudXyzPaint=false semantics narrowed = XYZ-line-only exempt (seed+javaagents list now drawn at hudPaintY0=92; HudYScan gate left-col bottom y=80 x:/y:/z: lines javap-pinned = vanilla coords built in). Beta band hudXyzPaint=false newly added (sec.88 no-key ruling reversed: b1.2_02 live duplicate+occlusion verdict)."
 }
