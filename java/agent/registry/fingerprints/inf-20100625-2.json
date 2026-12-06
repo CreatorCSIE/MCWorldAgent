@@ -59,7 +59,7 @@
                 "yawF":  "p",
                 "blockClassG":  "net.minecraft.a.a.b.aa"
             },
-    "provenance":  "TinyAnchor L-19 draft; live pilot 3/5 2026-11-29 PASS: 5 hooks HOOKED incl WORLD_CTOR, playerF=f (healthF=ac, yawF=p/pitchF=q), spawnEntityM=a live Giant h=200, explodeM=a javap no-fire, getinfo difficultyF verdict, save a(La/b;)V. Doc s15",
+    "provenance":  "TinyAnchor L-19 draft; live pilot 3/5 2026-11-29 PASS: 5 hooks HOOKED incl WORLD_CTOR, playerF=f (healthF=ac, yawF=p/pitchF=q), spawnEntityM=a live Giant h=200, explodeM=a javap no-fire, getinfo difficultyF verdict, save a(La/b;)V. Doc s15 [sec.88 HUD chain check] f/m/u/d fallback javap-verified true (gate=settings bool d toggle-form, no F3 hold in render).",
     "schema":  "mca-runtime-v1",
     "status":  "live",
     "versionId":  "inf-20100625-2"
