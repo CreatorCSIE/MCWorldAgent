@@ -24,6 +24,7 @@
                 "playerF":  "f",
                 "addStackM":  "a",
                 "capSleep":  false,
+                "difficultyF": "g",
                 "entityListClassG":  "hy",
                 "entityListLookupM":  "a",
                 "entityListM":  "j",
@@ -67,7 +68,7 @@
                 "worldTimeF":  "b",
                 "yawF":  "p"
             },
-    "provenance":  "TinyAnchor batch L-19 Infdev (2026-11-28): spec from inf-20100618/0629 dump+genspec, per-version tiny forward + real-jar ASM verify; hooks javap-pinned; unattended batch, no live window yet [sec.88 HUD chain nail] drift vs fallback: player=g font=o settings=y pinned (aw.g->dd / aw.o->ej / aw.y->ja); gate=d fallback-verified true.",
+    "provenance":  "TinyAnchor batch L-19 Infdev (2026-11-28): spec from inf-20100618/0629 dump+genspec, per-version tiny forward + real-jar ASM verify; hooks javap-pinned; unattended batch, no live window yet [sec.88 HUD chain nail] drift vs fallback: player=g font=o settings=y pinned (aw.g->dd / aw.o->ej / aw.y->ja); gate=d fallback-verified true.; difficultyF=g pinned 2026-12-06 live-window batch (javap: Minecraft getfield GS-int adjacent putfield fe.g:I; public-int minus spawnXYZ unique)",
     "schema":  "mca-runtime-v1",
     "status":  "draft",
     "versionId":  "inf-20100630-1"

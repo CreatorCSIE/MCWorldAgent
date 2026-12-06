@@ -119,3 +119,23 @@
 **⑤台架**：GuardTest strict/lenient/runtime-marked 128→**133**、json 131→**135**、id 清单+5（a1.1.1/a1.2.6/b1.3-1733/inf-20100616-1808/inf-20100617-1531 按 TreeSet 序插位）、旧 schema 标记 3→2；B5LoaderTest 同步；A2Table12FamilyTest/A2Table18Pre1FamilyTest a1.2.6 老锚负断言翻正为转写件正断言；A2TableA10FamilyTest 新 a1.0.4 alias 腿。**run.ps1 64/64 全绿**（GuardTest 336 checks）。
 
 **余账**：③draft **55** 件活体窗（原 50+本批 5）；④高仿 14 件活体窗；a1.0.4 官方件已落 `%TEMP%\mcaut\origjars\a1.0.4-official.jar`（活体窗双件可用）。
+
+## §97 ③draft 活体窗-infdev 首批三件 PASS+缺槽补钉批（2026-12-06，用户令「继续处理余账」+「0608 之后暂停活测（挂起），走连跑」）
+
+**①jar 投放协议（55 件预备，`java/agent/tmp/rcLive/seed_jars.py` 可复跑）**：启动器侧 `.attic\versions` 仅缓存 5 件 draft——若放任启动器现下载，落件 SHA1 不保证=registry 钉榫件。判决=**本地 `.betacraft` 实物按 registry SHA1 直投启动器缓存**（别名映射 13 件：0617-2→1205/0625-1→0922/0630-1→1340/b1.1-1→1245/b1.1-2→1255/b1.3-1→1713/b1.3-2→1750/b1.4-1→1507/b1.4-2→1634/a1.0.13_01-1→1038/a1.0.13_01-2→1444/a1.0.14-1→1603/a1.0.14-2→1659）；49 件投放+a1.0.4 官方件（e5838277）单投=**55 件全预备**；投后启动 transform log 逐件 `VERSION id=... sha=...` 对榫实锤（0414/0420/0608 三件已验）。落名陷阱再现一笔：`inf-20100616.jar` 文件=1808 构建、`inf-20100617-2.jar` 文件=1531 构建（SHA1 实算归位，同 §96 先例）。
+
+**②通用验证器**：`java/agent/tmp/rcLive/verify_live.ps1`——读 registry JSON hooks 段自动构 HOOKED 正则（LOAD/RUN/SAVE/HUD[+WORLD_CTOR]），十腿+HUD_PAINT 判据同 §95 RC 形制；**infdev 带修正一笔**：WORLD_CREATED 日志打全限定类名（`world=net.minecraft.a.a.g@hash`）非 RC 带简名，匹配改「类名段=World 简名或 .简名」双形。
+
+**③difficultyF 11 件补钉（活测暴露）**：0414 首跑 getinfo UNSUPPORTED=`slot difficultyF not pinned`——infdev 11 件 draft 全缺该槽（era 六件+RC 四件在册先例，infdev 带 B5 转写时未钉）。逐件 javap 实锤（`pin_diff.py` 可复跑）：**Minecraft 类 getfield GameSettings-int 相邻 putfield World-int**（=源码 `theWorld.difficultySetting = gameSettings.difficulty` 腿）∩ public int − spawnXYZ 唯一；0414 另加 EntityMonster `g.e==0` 读腿双证。钉值：0414/0617-1531/0617-2=**e**；0420/0608/0611/0615/1808=**d**；0625-1/0627/0630-1=**g**。
+
+**④spawnEntityM 7 件补钉**：0608 首跑 spawn 腿 UNSUPPORTED=槽未钉（0608→0625-1 七件缺；0414/0627/0630-1 在册）。逐件 javap 实锤（`pin_spawn.py`）：World `public final a(net.minecraft.a.c.b)V` 体=chunk 坐标换算→`b(II)Z` 装载判定→`chunk.a(Entity)`→`entityList.add`——与活测 PASS 件 0414 同件方法逐指令同构；static `b(Entity)V`/private `c(Entity)V` 异相排除。**七件全钉 a**（0625-1 World=h 类同法）。台架 `A2TableInfdevFamilyTest` 五行 expected-unpinned 翻正 a；**run.ps1 64/64 全绿**（GuardTest 336）。
+
+**⑤活体窗三件全 PASS（bad=0）**：
+- **inf-20100414**（86dd3b15）：首跑 9/10+HUD 绿（唯 getinfo 缺槽）→补钉重启复验十腿全绿：health 19→10→20/setlook yaw=90/getinfo `seed=4102303228418633019 difficulty=2`/giant h=200 entitylist 可见/saveWorld ✓；**HUD_PAINT 无 F3 门**（provenance 旧注「no F3 hold in render」兑现，用户令「0414 不需要 F3 可直接测」）。
+- **inf-20100420**（27010a51）：十腿+HUD 一把过 bad=0。
+- **inf-20100608**（a9efb36c）：首跑 bad=3（spawn 腿缺槽）→补钉重启复验 bad=0（spawn-giant/entitylist-giant-visible 转绿）。
+- 三件 status draft→**live**，provenance 各追加活测判决句。
+
+**状态**：registry 133 runtime=**live 67 / draft 52 / fingerprint 14**。用户判决=**0608 后活测暂停挂起**（③余 52 件+④高仿 14 件窗未开）。
+
+**余账（活测恢复即用）**：infdev 8 件（0611/0615/1808/1531/0617-2/0625-1/0627/0630-1——**槽已全预备**，launch+进界+verify 即跑）→beta 16→alpha 28→高仿 14；投放/验证脚本链 `seed_jars.py`+`launch_rc.ps1`+`verify_live.ps1` 就绪。非活测欠账不变：a1.0.4 双件活体窗（官方件已投）、高仿件 render/TE/GUI 腿后续批。
