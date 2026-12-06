@@ -83,6 +83,10 @@ public final class VersionTable {
     // 116=b1.8~1.0.0-rc 带（+Seed: 行 y=104；ChunkCache 系并入既有行不改尾高）。
     // null=42（<a1.2.3 代原形制：XYZ@42/seed@52/列表@62+）。
     public Integer hudPaintY0;
+    // [§89b 用户判决] false=b1.8-pre1 起我方 seed 行废除（原版调试列自带 Seed: 行
+    // y=104，HudYScan 15 件 javap 实锤=重复信息）；null=绘制（<b1.8-pre1 代原版无
+    // Seed 行，我方 seed=增量信息，[L-64b] Fetching... 占位语义保留）。
+    public Boolean hudSeedPaint;
 
     // 物品栏面
     public String invF;             // EntityHuman.b（InventoryPlayer）
