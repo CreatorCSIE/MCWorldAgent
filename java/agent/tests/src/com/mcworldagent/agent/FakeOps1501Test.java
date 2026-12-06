@@ -1,6 +1,7 @@
 // b1.5_01 假件面活体（JSON-only 版，无头窗批 2026-11-27）：root1501 假件树 + WorldOps
-// 全反射面。表源=b1.5_01.json（mca-fingerprint-v1 档案件，经 A2Table1501Test.injectTable()
-// 测试侧转写注入 BY_ID/BY_SHA1/active——非 FingerprintLoader 运行时件，详 A2 头注）。
+// 全反射面。表源=b1.5_01.json（L-65 九刀起=mca-runtime-v1 运行时件，经
+// A2Table1501Test.injectTable()=FingerprintLoader.buildOrThrow 同配方注入
+// BY_ID/BY_SHA1/active，详 A2 头注）。
 // 重点腿：sleep 四门（1501 真实序 e→b→c→d，gh_disasm b(III)Lco; @0-104 实锤——无 173/181
 // 头部 isRemote 旁路）、tick NPE 崩溃面（x=true+a=null→am() 裸解引用）、wake null-safe、
 // setchest/getchest（ii.d private 回环 + iy private ii[] a 27 槽 + rg public a/c 熔炉门）。

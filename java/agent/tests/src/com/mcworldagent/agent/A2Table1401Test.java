@@ -1,20 +1,24 @@
-// b1.4_01 A2 表对榫（JSON-only 版：无内建表，无头窗 V-2 批 2026-11-27）。
-// 锚库 b1.4_01.json 为 mca-fingerprint-v1 档案 schema（>4096B=FingerprintLoader
-// 静默跳过，运行时不消费=草稿锚纪律），故本测试自带测试侧转写注入 injectTable()
-// （与 A2Table1501Test 同配方：ops→VersionTable 槽、嵌套 hooks→六元组、
-// ops.mobClasses→t.mobClasses、BY_ID/BY_SHA1/active 反射注入）。
-// 重点断代腿（vs 1501，JSON note 钉值）：getWorldInfoM=w 非 x；pos aJ..aQ 整体右移
-// 一位；healthF=V；睡眠三槽 a/c/b 全 private（1501 x protected/b/a）；isEntityAlive=
-// pb.U()Z（边界批 N()Z 勘误件）；setMetaSilent d(IIII)Z 返回 boolean（1501 V 断代）；
-// entityJoinedWorld/spawn=a、setEntityDead=d、entityList=n（1501 b/e/o 全洗牌）；
-// invGetM=c_（1501 d_）；hudDebugGateF=A（1501 B）；四大边界：weather/getbiome/
-// invulnerable/giant 五 UNSUPPORTED 槽位 null。
+// b1.4_01 A2 表对榫（无头窗 V-2 批 2026-11-27 建；2026-11-28 活体批转正；
+// [L-65 九刀 2026-12-06] build1401/TARGETS_1401 硬编码退役（账本 §75）——
+// 本测改轨运行时 JSON（mca-runtime-v1）对榫，仿 A2Table181Test 七刀体例）。
 package com.mcworldagent.agent;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Map;
 
+/**
+ * b1.4_01 接入批验收 1（L-65 九刀改轨，账本 §75）：b1.4_01 运行时 JSON
+ * （mca-runtime-v1）逐字段对榫——文件 ops/mobs/hooks vs 期望值 literal vs 登记表
+ * （BY_ID/BY_SHA1 三路合榫）+ HookTargets.groupFor JSON 路消费腿。
+ * 期望值=旧 mca-fingerprint-v1 档案三面终账（capabilities 37 OK/5 UNSUPPORTED
+ * ⇔ 槽 null 性由 nullSlots/键缺席覆盖；判决①天气下界 capWeather=false+四槽
+ * null、判决②群系下界三槽 null、判决③giant 键缺席（get=null=bad-kind
+ * Rejected 响亮面与退役 null 值同形）；断代群已固化为表值/provenance，
+ * 旧档案件存 git 史）。
+ * injectTable()=FingerprintLoader.buildOrThrow 同配方+反射注入（FakeOps1401Test
+ * 表源腿，签名不变）；假件实形访问位复核段=root1401 合成件反射，零改动保留。
+ */
 public class A2Table1401Test {
     static int checks = 0;
     static void ok(boolean c, String n) {
@@ -22,44 +26,37 @@ public class A2Table1401Test {
         if (!c) { System.out.println("FAIL: " + n); throw new RuntimeException("check failed: " + n); }
     }
 
+    static String str(Object o) {
+        return A2TableTest.str(o);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> obj(Object o) {
+        return A2TableTest.obj(o);
+    }
+
+    static Object slot(VersionTable t, String name) throws Exception {
+        return A2TableTest.slot(t, name);
+    }
+
+    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    static boolean same(Object jv, Object lv) {
+        if (jv instanceof Long && lv instanceof Integer) {
+            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        }
+        return jv != null && jv.equals(lv);
+    }
+
+    /**
+     * 运行时 JSON 件→表（FingerprintLoader.buildOrThrow 同配方，九刀起替代
+     * 旧测试侧手转写）+BY_ID/BY_SHA1/active 反射注入。FakeOps1401Test 表源腿。
+     */
     @SuppressWarnings("unchecked")
     static VersionTable injectTable() throws Exception {
         byte[] buf = java.nio.file.Files.readAllBytes(new java.io.File(
                 "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/b1.4_01.json").toPath());
-        Map j = A2TableTest.obj(A2TableTest.parseJson(new String(buf, "UTF-8")));
-        VersionTable t = new VersionTable();
-        t.versionId = A2TableTest.str(j.get("versionId"));
-        t.family = A2TableTest.str(j.get("family"));
-        t.jarSha1 = A2TableTest.str(j.get("jarSha1"));
-        Map ops = A2TableTest.obj(j.get("ops"));
-        for (Object ko : ops.keySet()) {
-            String key = (String) ko;
-            if ("mobClasses".equals(key)) {
-                Map mobs = A2TableTest.obj(ops.get(key));
-                for (Object mk : mobs.keySet()) {
-                    t.mobClasses.put((String) mk, A2TableTest.str(mobs.get(mk)));
-                }
-                continue;
-            }
-            Object v = ops.get(key);
-            if (v == null) { continue; }
-            Field f = VersionTable.class.getDeclaredField(key);
-            f.setAccessible(true);
-            if (v instanceof String || v instanceof Boolean) {
-                f.set(t, v);
-            } else {
-                throw new RuntimeException("ops " + key + " unsupported type " + v.getClass());
-            }
-        }
-        Map hooks = A2TableTest.obj(j.get("hooks"));
-        for (Object hk : hooks.keySet()) {
-            String key = (String) hk;
-            Map h = A2TableTest.obj(hooks.get(key));
-            t.hookSpecs.put(key, A2TableTest.str(h.get("class")) + "|" + A2TableTest.str(h.get("method"))
-                    + "|" + A2TableTest.str(h.get("desc")) + "|"
-                    + Integer.parseInt(A2TableTest.str(h.get("access")).substring(2), 16) + "|"
-                    + ((Double) h.get("expectedHits")).intValue() + "|" + A2TableTest.str(h.get("injectMode")));
-        }
+        VersionTable t = FingerprintLoader.buildOrThrow("fingerprints/b1.4_01.json",
+                new String(buf, "UTF-8"));
         Field bid = VersionRegistry.class.getDeclaredField("BY_ID");
         bid.setAccessible(true);
         ((Map<String, VersionTable>) bid.get(null)).put(t.versionId, t);
@@ -74,94 +71,35 @@ public class A2Table1401Test {
 
     @SuppressWarnings("unchecked")
     public static void main(String[] args) throws Exception {
-        // ---- 转正对榫段（2026-11-28 活体批，注入前取内建表）----
-        VersionTable builtin = VersionRegistry.byJarSha1("6f157f26955c35006c1afa8b0479e0ce785fb864");
-        ok(builtin != null && "b1.4_01".equals(builtin.versionId), "builtin registered");
-        Map opsJ = A2TableTest.obj(A2TableTest.obj(A2TableTest.parseJson(new String(
-                java.nio.file.Files.readAllBytes(new java.io.File(
-                "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/b1.4_01.json").toPath()),
-                "UTF-8"))).get("ops"));
-        int bc = 0;
-        for (Object ko : opsJ.keySet()) {
-            String key = (String) ko;
-            if ("mobClasses".equals(key)) { continue; }
-            Object jv = opsJ.get(key);
-            ok(jv == null ? A2TableTest.slot(builtin, key) == null
-                    : jv.equals(A2TableTest.slot(builtin, key)), "builtin ops " + key);
-            bc++;
-        }
-        ok(bc == 76, "builtin 76 slots got " + bc);
-        Map mobJ = A2TableTest.obj(opsJ.get("mobClasses"));
-        for (Object mk : mobJ.keySet()) {
-            String jv = A2TableTest.str(mobJ.get(mk));
-            Object bv = builtin.mobClasses.get(mk);
-            ok(jv == null ? bv == null : jv.equals(bv), "builtin mob " + mk);
-        }
-        ok(builtin.mobClasses.size() == 9, "builtin mobClasses 9");
-        ok(Boolean.FALSE.equals(builtin.hudXyzPaint), "builtin hudXyzPaint=false（≥a1.2.3 边界线）");
-        ok(Boolean.FALSE.equals(builtin.capWeather), "builtin capWeather=false（判决①下界自证）");
-        // hooks 六元组 vs TARGETS_1401 硬编码组（激活=GROUPS 命中，非 hookSpecs）
-        HookTargets.activate("b1.4_01");
-        Map hooksJ = A2TableTest.obj(A2TableTest.obj(A2TableTest.parseJson(new String(
-                java.nio.file.Files.readAllBytes(new java.io.File(
-                "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/b1.4_01.json").toPath()),
-                "UTF-8"))).get("hooks"));
-        String[][] ids = {
-            {"SAVE_WORLD", HookTargets.SAVE_WORLD, "eb"},
-            {"LOAD_WORLD", HookTargets.LOAD_WORLD, "net/minecraft/client/Minecraft"},
-            {"RUN_TICK", HookTargets.RUN_TICK, "net/minecraft/client/Minecraft"},
-            {"HUD_RENDER", HookTargets.HUD_RENDER, "qv"},
-        };
-        for (int i = 0; i < ids.length; i++) {
-            Map h = A2TableTest.obj(hooksJ.get(ids[i][0]));
-            HookTargets.Target tg = null;
-            HookTargets.Target[] all = HookTargets.forClass(ids[i][2]);
-            for (int k = 0; k < all.length; k++) {
-                if (ids[i][1].equals(all[k].hookId)) { tg = all[k]; }
-            }
-            ok(tg != null, "TARGETS_1401 has " + ids[i][0]);
-            ok(A2TableTest.str(h.get("class")).equals(tg.className), "builtin hook " + ids[i][0] + " class");
-            ok(A2TableTest.str(h.get("method")).equals(tg.methodName), "builtin hook " + ids[i][0] + " method");
-            ok(A2TableTest.str(h.get("desc")).equals(tg.desc), "builtin hook " + ids[i][0] + " desc");
-            ok(Integer.parseInt(A2TableTest.str(h.get("access")).substring(2), 16) == tg.access,
-                    "builtin hook " + ids[i][0] + " access");
-            ok(((Double) h.get("expectedHits")).intValue() == tg.expectedHits,
-                    "builtin hook " + ids[i][0] + " hits");
-            String mode = A2TableTest.str(h.get("injectMode"));
-            ok("ENTRY".equals(mode) ? tg.injectMode == HookTargets.ENTRY
-                    : "EXIT".equals(mode) && tg.injectMode == HookTargets.EXIT,
-                    "builtin hook " + ids[i][0] + " mode");
-        }
-        ok(HookTargets.forClass("eb").length == 1, "TARGETS_1401 eb 单钩");
-        // ---- 原 JSON-only 对榫段（injectTable 转写注入=锚库回归面，后置执行）----
-        VersionTable t = injectTable();
-        // ---- 身份三锚 ----
-        VersionTable bySha = VersionRegistry.byJarSha1("6f157f26955c35006c1afa8b0479e0ce785fb864");
-        ok(bySha != null && "b1.4_01".equals(bySha.versionId), "byJarSha1 main");
-        ok(t == bySha, "inject==bySha same table");
+        String path = args.length > 0 ? args[0]
+                : "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/b1.4_01.json";
+        byte[] buf = java.nio.file.Files.readAllBytes(new java.io.File(path).toPath());
+        Map<String, Object> j = obj(A2TableTest.parseJson(new String(buf, "UTF-8")));
+        ok("mca-runtime-v1".equals(str(j.get("schema"))), "runtime schema");
+        ok("b1.4_01".equals(str(j.get("versionId"))), "versionId");
+        ok("G3".equals(str(j.get("family"))), "family G3");
+        ok("live".equals(str(j.get("status"))), "status live");
+        ok("6f157f26955c35006c1afa8b0479e0ce785fb864".equals(str(j.get("jarSha1"))), "anchor sha");
+        VersionTable t = VersionRegistry.byJarSha1(str(j.get("jarSha1")));
+        ok(t != null && "b1.4_01".equals(t.versionId), "byJarSha1 finds b1.4_01 table (JSON-loaded)");
+        ok(t == VersionRegistry.byVersionId("b1.4_01"), "BY_ID/BY_SHA1 same-object");
         ok(VersionRegistry.activate("b1.4_01"), "activate");
-        ok(VersionRegistry.current() == t, "current==injected");
-        ok("G3".equals(t.family), "family G3");
+        ok(VersionRegistry.current() == t, "current==b1.4_01 table");
+        ok(t.jarSha1.equals(str(j.get("jarSha1"))), "table jarSha1==anchor");
+        ok("G3".equals(t.family), "table family G3");
 
-        // ---- ops 全表逐槽对榫（77 键含 mobClasses；capSleep/capWeather 为 Boolean）----
-        Map ops = A2TableTest.obj(A2TableTest.obj(A2TableTest.parseJson(new String(
-                java.nio.file.Files.readAllBytes(new java.io.File(
-                "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/b1.4_01.json").toPath()),
-                "UTF-8"))).get("ops"));
-        ok(ops.size() == 77, "ops 77 keys got " + ops.size());
+        // ops 全表逐槽对榫（62 键=表非 null 槽全谱，缺槽=键缺席=表值 null 协议形态）
+        Map<String, Object> ops = obj(j.get("ops"));
+        ok(ops.size() == 62, "ops 62 keys got " + ops.size());
         int compared = 0;
         for (Object ko : ops.keySet()) {
             String key = (String) ko;
-            if ("mobClasses".equals(key)) { continue; }
-            ok(ops.get(key) == null
-                            ? A2TableTest.slot(t, key) == null
-                            : ops.get(key).equals(A2TableTest.slot(t, key)),
-                    "ops " + key);
+            ok(same(ops.get(key), slot(t, key)), "ops " + key);
             compared++;
         }
-        ok(compared == 76, "76 slots compared got " + compared);
+        ok(compared == 62, "62 slots compared got " + compared);
 
-        // ---- 断代面重点复核（vs 1501/173 漂移项，JSON note 钉值）----
+        // b1.4_01 断代面重点复核（vs 1501/173 漂移项，JSON note 钉值）
         ok("w".equals(t.getWorldInfoM), "getWorldInfoM w（dj=WorldInfo 同架构；⚠️1501=x 同形陷阱）");
         ok("e".equals(t.worldTimeF) && "a".equals(t.randSeedF), "worldTimeF e/randSeedF a（dj 字母同形）");
         ok("b".equals(t.spawnXF) && "c".equals(t.spawnYF) && "d".equals(t.spawnZF), "spawnXYZ b/c/d");
@@ -184,7 +122,7 @@ public class A2Table1401Test {
         ok("n".equals(t.entityListM) && "a".equals(t.spawnEntityM) && "d".equals(t.setEntityDeadM),
                 "eb n/a/d（entityList/spawn/setEntityDead——1501 o/b/e 全洗牌）");
         ok("e".equals(t.setBlockM) && "a".equals(t.getBlockM) && "e".equals(t.getMetaM)
-                && "d".equals(t.setMetaSilentM) && "l".equals(t.getLightM) && "j".equals(t.difficultyF),
+                        && "d".equals(t.setMetaSilentM) && "l".equals(t.getLightM) && "j".equals(t.difficultyF),
                 "eb 方块面 e/a/e/d/l/j（⚠️本代 d(IIII)Z 返回 boolean——1501 V 断代；difficultyF j 非 1501 l）");
         ok("a".equals(t.explodeM) && "a".equals(t.playSoundM) && "a".equals(t.addStackM), "a 三撞名槽留档");
         ok("a".equals(t.saveWorldM) && "(ZLtw;)V".equals(t.saveWorldDesc),
@@ -194,16 +132,16 @@ public class A2Table1401Test {
                 "sleep 三槽 b/a/a（fm.b(III)Lcb;/fm.a(ZZZ)V/cb.a——字母同 1501 形，槽面全洗牌）");
         ok(Boolean.TRUE.equals(t.capSleep) && Boolean.FALSE.equals(t.capWeather),
                 "capSleep true/capWeather false（判决①天气下界负半轴）");
+        ok(Boolean.FALSE.equals(t.hudXyzPaint), "hudXyzPaint=false（≥a1.2.3 边界线免做）");
         ok("h".equals(t.hudPlayerF) && "p".equals(t.hudFontF) && "y".equals(t.hudSettingsF)
-                && "A".equals(t.hudDebugGateF), "HUD 链 h/p/y/A（qv/is.A=showDebugInfo——1501 tl/B 断代翻面）");
+                        && "A".equals(t.hudDebugGateF), "HUD 链 h/p/y/A（qv/is.A=showDebugInfo——1501 tl/B 断代翻面）");
 
-        // ---- hooks 四节对榫（HookTargets.activate 经 hookSpecs 六元组）----
-        Map hooks = A2TableTest.obj(A2TableTest.obj(A2TableTest.parseJson(new String(
-                java.nio.file.Files.readAllBytes(new java.io.File(
-                "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/b1.4_01.json").toPath()),
-                "UTF-8"))).get("hooks"));
+        // hooks 四节对榫=JSON 路（L-65 九刀：TARGETS_1401 退役，groupFor fromTable）
+        Map<String, Object> hooks = obj(j.get("hooks"));
         ok(hooks.size() == 4, "hooks 4 got " + hooks.size());
         HookTargets.activate("b1.4_01");
+        HookTargets.Target[] g = HookTargets.groupFor("b1.4_01");
+        ok(g != null && g.length == 4, "groupFor JSON path 4 targets");
         String[][] hookTriples = {
             {"SAVE_WORLD", HookTargets.SAVE_WORLD, "eb"},
             {"LOAD_WORLD", HookTargets.LOAD_WORLD, "net/minecraft/client/Minecraft"},
@@ -211,67 +149,61 @@ public class A2Table1401Test {
             {"HUD_RENDER", HookTargets.HUD_RENDER, "qv"},
         };
         for (int i = 0; i < hookTriples.length; i++) {
-            Map h = A2TableTest.obj(hooks.get(hookTriples[i][0]));
-            ok(h != null, "anchor hook " + hookTriples[i][0]);
+            Object cell = hooks.get(hookTriples[i][0]);
+            ok(cell instanceof String, "anchor hook flat string " + hookTriples[i][0]);
+            if (!(cell instanceof String)) {
+                continue;
+            }
             HookTargets.Target tg = null;
             HookTargets.Target[] all = HookTargets.forClass(hookTriples[i][2]);
             for (int k = 0; k < all.length; k++) {
                 if (hookTriples[i][1].equals(all[k].hookId)) { tg = all[k]; }
             }
-            ok(tg != null, "hookSpecs has " + hookTriples[i][1]);
-            ok(A2TableTest.str(h.get("class")).equals(tg.className), tg.hookId + " class");
-            ok(A2TableTest.str(h.get("method")).equals(tg.methodName), tg.hookId + " method");
-            ok(A2TableTest.str(h.get("desc")).equals(tg.desc), tg.hookId + " desc");
-            ok(Integer.parseInt(A2TableTest.str(h.get("access")).substring(2), 16) == tg.access,
-                    tg.hookId + " access 0x0001");
-            ok(((Double) h.get("expectedHits")).intValue() == tg.expectedHits, tg.hookId + " hits");
-            String mode = A2TableTest.str(h.get("injectMode"));
-            ok("ENTRY".equals(mode) ? tg.injectMode == HookTargets.ENTRY
-                            : "EXIT".equals(mode) ? tg.injectMode == HookTargets.EXIT
-                            : false,
-                    tg.hookId + " mode " + mode);
+            ok(tg != null, "JSON group has " + hookTriples[i][1]);
+            if (tg == null) {
+                continue;
+            }
+            String[] p = ((String) cell).split("\\|", -1);
+            ok(p[0].equals(tg.className), tg.hookId + " class");
+            ok(p[1].equals(tg.methodName), tg.hookId + " method");
+            ok(p[2].equals(tg.desc), tg.hookId + " desc");
+            ok(Integer.parseInt(p[3]) == tg.access, tg.hookId + " access 0x0001");
+            ok(Integer.parseInt(p[4]) == tg.expectedHits, tg.hookId + " hits");
+            ok(HookTargets.modeOf(p[5]) == tg.injectMode, tg.hookId + " mode " + p[5]);
+            ok(tg.superOwner == null, tg.hookId + " superOwner null");
+            ok(("json:b1.4_01:" + hookTriples[i][0]).equals(tg.label), tg.hookId + " json label");
         }
+        // WORLD_CTOR/GIANT_CTOR 省略断言（判决③ giant 未到世，家族判决省略）
         ok(hooks.get("WORLD_CTOR") == null, "no WORLD_CTOR hook");
         ok(HookTargets.forClass("eb").length == 1, "eb 单钩（仅 SAVE_WORLD）");
 
-        // ---- mob 白名单 9 项对榫（JSON ops.mobClasses 嵌套；giant=null 判决③）----
-        Map mobJson = A2TableTest.obj(ops.get("mobClasses"));
-        ok(t.mobClasses.size() == 9 && mobJson.size() == 9, "mobClasses 9");
+        // mob 白名单 8 项对榫（mobs 顶层段；giant 键缺席=判决③未到世，
+        // MOB_CLASSES.get giant→null=bad-kind Rejected 响亮面与退役 null 值同形）
+        Map<String, Object> mobJson = obj(j.get("mobs"));
+        ok(t.mobClasses.size() == 8 && mobJson.size() == 8, "mobClasses 8");
         String[][] mobs = {
             {"pig", "si"}, {"sheep", "cq"}, {"creeper", "ex"}, {"skeleton", "eo"},
             {"zombie", "re"}, {"spider", "bt"}, {"tnt", "np"}, {"mob", "gv"},
         };
         for (int i = 0; i < mobs.length; i++) {
             ok(mobs[i][1].equals(t.mobClasses.get(mobs[i][0])), "mob " + mobs[i][0]);
-            ok(mobs[i][1].equals(A2TableTest.str(mobJson.get(mobs[i][0]))), "mob json " + mobs[i][0]);
+            ok(mobs[i][1].equals(str(mobJson.get(mobs[i][0]))), "mob json " + mobs[i][0]);
         }
-        ok(t.mobClasses.get("giant") == null && mobJson.get("giant") == null,
-                "mob giant null（判决③：tiny 零 Giant 命中，未到世）");
+        ok(!mobJson.containsKey("giant") && t.mobClasses.get("giant") == null,
+                "mob giant 键缺席（判决③：tiny 零 Giant 命中，未到世）");
         ok("gv".equals(t.mobClasses.get("mob")) && "np".equals(t.mobClasses.get("tnt")),
                 "gv=EntityCreature public 非 abstract（181 abstract 断代未到）/np=TNT ctor 同 1501 型");
 
-        // ---- capabilities：37 OK / 5 UNSUPPORTED（grow/genscatter/getbiome/invulnerable/weather）----
-        Map caps = A2TableTest.obj(A2TableTest.obj(A2TableTest.parseJson(new String(
-                java.nio.file.Files.readAllBytes(new java.io.File(
-                "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/b1.4_01.json").toPath()),
-                "UTF-8"))).get("capabilities"));
-        int okN = 0;
-        int unN = 0;
-        for (Object v : caps.values()) {
-            String s = A2TableTest.str(v);
-            if ("OK".equals(s)) { okN++; }
-            else if ("UNSUPPORTED".equals(s)) { unN++; }
-            else { throw new RuntimeException("bad cap value " + s); }
-        }
-        ok(okN == 37, "caps 37 OK got " + okN);
-        ok(unN == 5, "caps 5 UNSUPPORTED got " + unN);
+        // capabilities 终账固化（37 OK/5 UNSUPPORTED=旧档案 capabilities 段，
+        // L-65 九刀起随码退役=期望值 literal 化，provenance 在案）
         String[][] unPairs = {
             {"grow", "idCrops"}, {"genscatter", "scatterClassG"}, {"invulnerable", "iframesF"},
             {"weather", "rainStrF"}, {"getbiome", "biomeWcmM"},
         };
         for (int i = 0; i < unPairs.length; i++) {
-            ok("UNSUPPORTED".equals(A2TableTest.str(caps.get(unPairs[i][0]))), "un " + unPairs[i][0]);
-            ok(A2TableTest.slot(t, unPairs[i][1]) == null, unPairs[i][0] + " slot null");
+            ok(ops.get(unPairs[i][0]) == null && !ops.containsKey(unPairs[i][0]),
+                    "unconfirmed " + unPairs[i][0]);
+            ok(slot(t, unPairs[i][1]) == null, unPairs[i][0] + " slot " + unPairs[i][1] + " null");
         }
         String[][] okPairs = {
             {"place", "setBlockM"}, {"dig", "setBlockM"}, {"getblock", "getBlockM"},
@@ -291,12 +223,11 @@ public class A2Table1401Test {
         };
         ok(okPairs.length == 36, "36 slot-backed OK pairs");
         for (int i = 0; i < okPairs.length; i++) {
-            ok("OK".equals(A2TableTest.str(caps.get(okPairs[i][0]))), "OK " + okPairs[i][0]);
-            ok(A2TableTest.slot(t, okPairs[i][1]) != null, okPairs[i][0] + " slot non-null");
+            ok(slot(t, okPairs[i][1]) != null, okPairs[i][0] + " slot " + okPairs[i][1] + " non-null");
         }
-        ok("OK".equals(A2TableTest.str(caps.get("listops"))), "listops OK");
 
-        // ---- null 槽断言（16 件，JSON 显式 null）----
+        // null 槽断言（16 件：旧档案显式 null→九刀协议=JSON 键缺席+表值 null 双查；
+        // 含判决①天气四槽+判决②群系三槽负腿）
         String[] nullSlots = {
             "light6M", "observersF", "scatterClassG", "entityTypeM", "idCrops",
             "idSapling", "cropsRipeMeta", "playerF", "iframesF",
@@ -304,7 +235,8 @@ public class A2Table1401Test {
             "biomeWcmM", "biomeAtM", "biomeNameF",
         };
         for (int i = 0; i < nullSlots.length; i++) {
-            ok(A2TableTest.slot(t, nullSlots[i]) == null, nullSlots[i] + " null");
+            ok(!ops.containsKey(nullSlots[i]), nullSlots[i] + " json absent");
+            ok(slot(t, nullSlots[i]) == null, nullSlots[i] + " null");
         }
 
         // ---- 假件实形访问位复核（钉表纪律：private 就 private，防假绿）----

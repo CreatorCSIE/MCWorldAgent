@@ -247,16 +247,16 @@ Invoke-Test 'com.mcworldagent.agent.A2TableInfdevProtoTest' `
 # Alpha a1.0.x 子带批（2026-11-28 L-21: TinyAnchor specA10 直建六版运行时 JSON）
 Invoke-Test 'com.mcworldagent.agent.A2TableA10FamilyTest' `
   "$O\a2outa10;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableA10FamilyTest' @()
-# b1.5_01 trio (2026-11-28 转正批: builtin build1501()+TARGETS_1501 in, InjectSmoke added;
-# A2Table1501Test keeps injectTable as anchor-regression leg after builtin cross-check)
+# b1.5_01 trio (2026-11-28 promoted; L-65 knife-9: build1501/TARGETS_1501 retired,
+# runtime JSON b1.5_01.json is the table source; injectTable=buildOrThrow same-recipe leg)
 $cp1501 = "$O\a2out1501;out\classes;libs\asm-9.7.jar"
 foreach ($cls in @("com.mcworldagent.agent.A2Table1501Test",
                    "com.mcworldagent.agent.FakeOps1501Test",
                    "com.mcworldagent.agent.InjectSmoke1501Test")) {
   Invoke-Test $cls $cp1501 $cls @()
 }
-# b1.4_01 trio (2026-11-28 转正批: builtin build1401()+TARGETS_1401 in, InjectSmoke added;
-# A2Table1401Test keeps injectTable as anchor-regression leg after builtin cross-check)
+# b1.4_01 trio (2026-11-28 promoted; L-65 knife-9: build1401/TARGETS_1401 retired,
+# runtime JSON b1.4_01.json is the table source; injectTable=buildOrThrow same-recipe leg)
 $cp1401 = "$O\a2out1401;out\classes;libs\asm-9.7.jar"
 foreach ($cls in @("com.mcworldagent.agent.A2Table1401Test",
                    "com.mcworldagent.agent.FakeOps1401Test",

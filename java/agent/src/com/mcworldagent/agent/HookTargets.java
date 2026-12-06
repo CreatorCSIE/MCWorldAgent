@@ -10,12 +10,14 @@ import java.util.Map;
  * inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/
  * b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/
  * b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/
- * 1.0.0-rc2-1656 组=L-65 数据化退役
- * （运行时 JSON hooks 八件/四件/四件/五件/五件/五件/四件x4/四件x3/四件x10=旧
+ * 1.0.0-rc2-1656/b1.5_01/b1.4_01 组=L-65 数据化退役
+ * （运行时 JSON hooks 八件/四件/四件/五件/五件/五件/四件x4/四件x3/四件x10/
+ * 四件x2=旧
  * TARGETS_0327/TARGETS_0618/TARGETS_0629/TARGETS_1121/TARGETS_120/TARGETS_1202/
  * TARGETS_173/TARGETS_181/TARGETS_19pre2/TARGETS_19pre3/TARGETS_19pre1/
- * TARGETS_19pre5/TARGETS_19pre6/TARGETS_100rc1/TARGETS_100rc2 同形制，反射转写+
- * 逐字段等值校验在案，账本 §65/§66/§67/§68/§71/§72/§73/§74）；premain
+ * TARGETS_19pre5/TARGETS_19pre6/TARGETS_100rc1/TARGETS_100rc2/TARGETS_1501/
+ * TARGETS_1401 同形制，反射转写+
+ * 逐字段等值校验在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75）；premain
  * 默认钩组=空组（resolver 必以已知 id 或 DEFAULT_ID 调 activate=JSON 组承接）。
  * 0327 原始 jar（SHA1 47b1b32430a211520993552ba0a5e00c1af44724）javap 全量扫描
  * 钉死的混淆实名。
@@ -242,59 +244,11 @@ public final class HookTargets {
     };
 
     /**
-     * b1.5_01 钩组（Beta 1.5_01，活体批转正 2026-11-28）。
-     * 锚库 java/agent/registry/fingerprints/b1.5_01.json hooks 段四节对榫
-     * （A2Table1501Test 六元组断言在案）；取证=%TEMP%\mcaut\exp\b1501\。
-     * SAVE_WORLD：et.a(ZLwr;)V public **双参实体**——⚠️ 本版无 1 参包装
-     * （173/181/pre2 包装配方不适用；wr null 守卫 @14/@30 实锤；a(Z)Z=
-     * TickUpdates 禁钩同形预避）。WorldOps save (false,null) 双参分支直触本钩。
-     * LOAD_WORLD：Minecraft.a(Let;Ljava/lang/String;Lgh;)V public 0x0001——
-     * 3 参实体（判决 B 同 173：2 参壳 aconst_null 委托 3 参实锤 mc_c@3398，
-     * 三径全汇超集）；注入位=EXIT，slot1=活体 World。
-     * RUN_TICK：Minecraft.j()V public（⚠️ 173/181/pre2=k 断代——j→k 翻面
-     * 下界=b1.6，本版仍 j；et.l:()V=World.tick 调用点 @1239 实锤）。
-     * HUD_RENDER：tl.a(FZII)V public EXIT（GuiIngame uq→tl 断代；onHud 链
-     * h/p/y/B 已钉=观测+降级双路；≥a1.2.3 边界线 XYZ 注入免做）。
-     * 省略：WORLD_CTOR（et 构造族=(wt,String,J) 系，dir 面走 cmd=，173 先例）、
-     * LOAD_CHUNK/GEN_HEIGHT/GIANT_CTOR（同族判决，mx 构造健在）。
+     * [L-65 九刀，账本 §75] b1.5_01/b1.4_01 钩组 TARGETS_1501/TARGETS_1401
+     * （各四钩）硬编码退役=运行时 JSON b1.5_01.json/b1.4_01.json hooks 四件
+     * 承接（groupFor fromTable 路，六元组全等校验 0 diff 在案；断代判决原文
+     * 见各件 provenance+详表 verscan/b1.5_01.md、b1.4_01.md §钩面段）。
      */
-    public static final Target[] TARGETS_1501 = {
-        new Target("et", "a", "(ZLwr;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(boolean,IProgressUpdate) two-arg entity"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Let;Ljava/lang/String;Lgh;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
-        new Target("net/minecraft/client/Minecraft", "j", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("tl", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
-
-    /**
-     * b1.4_01 钩组（Beta 1.4_01，活体批转正 2026-11-28）。
-     * 锚库 java/agent/registry/fingerprints/b1.4_01.json hooks 段四节对榫
-     * （A2Table1401Test 六元组断言在案）；取证=%TEMP%\mcaut\exp\b1401\。
-     * SAVE_WORLD：eb.a(ZLtw;)V public **双参实体**（断代带与 1501 同形：
-     * tw null 守卫 @14/@30；a(Z)Z=TickUpdates 禁钩同形预避）。
-     * LOAD_WORLD：Minecraft.a(Leb;Ljava/lang/String;Lfm;)V public EXIT
-     * （2 参壳 aconst_null 委托 3 参实锤 mc_c@3 同 173/1501 判决 B；
-     * 3 参头 putfield h aconst_null=thePlayer 复位）。
-     * RUN_TICK：Minecraft.j()V public（eb.l:()V 调用点 @1209 实锤；
-     * ⚠️173=k 断代同 1501 字母——j→k 翻面下界=b1.6）。
-     * HUD_RENDER：qv.a(FZII)V public EXIT（GuiIngame.renderGameOverlay；
-     * is.A=showDebugInfo 门字母 A 非 1501 B——hudDebugGateF 断代）。
-     * 省略：WORLD_CTOR（eb 构造族=(dj,String,Z) 系，dir 面走 cmd=，173 先例）、
-     * LOAD_CHUNK/GEN_HEIGHT/GIANT_CTOR（判决③ giant 未到世）。
-     */
-    public static final Target[] TARGETS_1401 = {
-        new Target("eb", "a", "(ZLtw;)V",
-                0x0001, 1, ENTRY, SAVE_WORLD, "World.saveWorld(boolean,IProgressUpdate) two-arg entity"),
-        new Target("net/minecraft/client/Minecraft", "a", "(Leb;Ljava/lang/String;Lfm;)V",
-                0x0001, 1, EXIT, LOAD_WORLD, "Minecraft.changeWorld(World,String,Entity)"),
-        new Target("net/minecraft/client/Minecraft", "j", "()V",
-                0x0001, 1, ENTRY, RUN_TICK, "Minecraft.runTick()"),
-        new Target("qv", "a", "(FZII)V",
-                0x0001, 1, EXIT, HUD_RENDER, "GuiIngame.renderGameOverlay(float,boolean,int,int)"),
-    };
 
     /**
      * b1.6 钩组（Beta 1.6，转正批 2026-11-28）。
@@ -336,8 +290,8 @@ public final class HookTargets {
         // [L-65 八刀，账本 §74] b1.9-pre 六组+RC 四组=TARGETS_19pre2/19pre3/
         // 19pre1/19pre5/19pre6/100rc1/100rc2 七数组+GROUPS×10 硬编码退役
         // =各件 JSON hooks 四件承接（同路；1350/1649/1656 派生件自载全谱）。
-        GROUPS.put("b1.5_01", TARGETS_1501);
-        GROUPS.put("b1.4_01", TARGETS_1401);
+        // [L-65 九刀，账本 §75] b1.5_01/b1.4_01 组硬编码退役=各件 JSON hooks
+        // 四件承接（groupFor fromTable 路）。
         GROUPS.put("b1.6", TARGETS_16);
         // 全覆盖批产试点转正批（2026-11-28）：b1.6 家族六版复用 TARGETS_16——
         // SlotVerify v1 已验钩四项 class/method/desc/access 六版全等

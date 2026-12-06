@@ -1,6 +1,7 @@
 // b1.4_01 假件面活体（JSON-only 版，无头窗 V-2 批 2026-11-27）：root1401 假件树 + WorldOps
-// 全反射面。表源=b1.4_01.json（mca-fingerprint-v1 档案件，经 A2Table1401Test.injectTable()
-// 测试侧转写注入 BY_ID/BY_SHA1/active——非 FingerprintLoader 运行时件，详 A2 头注）。
+// 全反射面。表源=b1.4_01.json（L-65 九刀起=mca-runtime-v1 运行时件，经
+// A2Table1401Test.injectTable()=FingerprintLoader.buildOrThrow 同配方注入
+// BY_ID/BY_SHA1/active，详 A2 头注）。
 // 重点腿：方块读写（setBlockM=e/getBlockM=a）、tp（playerListF=d + aJ..aO 直写 +
 // setPosRot b(DDDFF)V）、getinfo/settime/setspawn（WorldInfo 分支：eb.w()Ldj; 五 private 槽
 // ——⚠️取用器 w 非 1501 x）、save 双参 (false,null)（a(ZLtw;)V）、sleep 四门（1401 真实序

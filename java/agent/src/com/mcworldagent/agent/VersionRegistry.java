@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656=L-65 数据化批退役硬编码
+ * 版本登记表（A1 迁移批 + A2 双表）。inf-20100327/inf-20100618/inf-20100629/a1.1.2_01/a1.2.0/b1.2_02/b1.7.3/b1.7/b1.7_01/b1.7.2/b1.8.1/b1.8/b1.8-pre2/b1.9-pre1/b1.9-pre2/b1.9-pre3-1350/b1.9-pre3-1402/b1.9-pre5/b1.9-pre6/1.0.0-rc1/1.0.0-rc2-1633/1.0.0-rc2-1649/1.0.0-rc2-1656/b1.5_01/b1.4_01=L-65 数据化批退役硬编码
  * （运行时 JSON=java/agent/registry/fingerprints/inf-20100327.json 全谱 70 ops+10 mobs+8 hooks、
  * inf-20100618.json 34 ops+4 hooks、inf-20100629.json 42 ops+10 mobs+4 hooks、
  * a1.1.2_01.json 47 ops+9 mobs+5 hooks、a1.2.0.json 50 ops+9 mobs+5 hooks、
@@ -16,9 +16,12 @@ import java.util.Map;
  * 仅 versionId/jarSha1 两键差异=derive18 零断代案的 JSON 化）、
  * b1.9-pre1/pre2/pre3-1350/pre3-1402/pre5/pre6+1.0.0-rc1/rc2-1633/rc2-1649/
  * rc2-1656 十件=八刀退役（账本 §74，build19pre 五法+build100rc 两法+derive 三法
- * +HookTargets 七钩组+GROUPS 十腿全转 JSON 承接）
+ * +HookTargets 七钩组+GROUPS 十腿全转 JSON 承接）、
+ * b1.5_01/b1.4_01 两件=九刀退役（账本 §75，build1501/build1401 两法
+ * +HookTargets 两钩组+GROUPS 两腿全转 JSON 承接；1401 giant=null 判决
+ * =键缺席面 get null→bad-kind 响亮同形，JSON mobs 八项）
  * （覆盖旧 mca-anchor 锚件，原件存 git 史），
- * 转写=反射 dump 不手抄，删码前逐字段等值校验 0 diff 在案，账本 §65/§66/§67/§68/§71/§72/§73/§74；
+ * 转写=反射 dump 不手抄，删码前逐字段等值校验 0 diff 在案，账本 §65/§66/§67/§68/§71/§72/§73/§74/§75；
  * 三档建模见 spec .trae/specs/version-registry-a2/spec.md）。
  * A2 激活模型：premain 期 VersionResolver 选表 → activate(versionId)；
  * WorldOps 类初始化在其后，static final 表值别名即取激活表（现网时序天然保证；
@@ -41,8 +44,10 @@ public final class VersionRegistry {
     private VersionRegistry() {
     }
 
-    private static final VersionTable T_1501 = build1501();
-    private static final VersionTable T_1401 = build1401();
+    // [L-65 九刀，账本 §75] b1.5_01/b1.4_01 两版=build1501/build1401 两字段两方法
+    // 随硬编码退役，b1.5_01.json/b1.4_01.json 两件 JSON 承接（69 ops+9 mobs+4 hooks /
+    // 62 ops+8 mobs+4 hooks；判决原文=各件 provenance；对榫=A2Table1501Test/
+    // A2Table1401Test 换轨）。16 带七件不在本刀。
     private static final VersionTable T_16 = build16();
     // 全覆盖批产试点转正批（2026-11-28，L-12）：b1.6 家族六版=SlotVerify v1 自动
     // 继承校验草稿锚（registry/fingerprints/b1.6.{1..6}.json）转写转正。
@@ -121,7 +126,7 @@ public final class VersionRegistry {
     private static final Map<String, VersionTable> BY_SHA1 = new HashMap<String, VersionTable>();
 
     static {
-        VersionTable[] tables = { T_1501, T_1401, T_16,
+        VersionTable[] tables = { T_16,
                 T_161, T_162, T_163, T_164, T_165, T_166,
                 T_18pre1_1, T_18pre1_2,
                 T_123, T_123_01, T_123_02, T_123_04, T_125,
@@ -207,349 +212,11 @@ public final class VersionRegistry {
     }
 
     /**
-     * b1.5_01 表（Beta 1.5_01，天气/群系首例版——活体批转正 2026-11-28，仿
-     * b1.9-pre2 锚库件体例）。值源=锚库 java/agent/registry/fingerprints/b1.5_01.json
-     * （mca-fingerprint-v1 草稿锚，A2Table1501Test 逐槽对榫在案）；取证=
-     * docs/compatibility/verscan/b1.5_01.md + %TEMP%\mcaut\exp\b1501\
-     * （javap 全量 9052 行+et_c/mc_c/tl_c 定向 -c+client.tiny 直钉；件 SHA1
-     * e2a692e5… 对榫版本索引行 L362）。三大边界判决：①WorldInfo 架构确立版
-     * （et 不再持 time/seed/spawn——dy 承载全 private，字母与 173 ei 全同）；
-     * ②天气引入首例（et 四浮值 B/C/D/E+dy 持久化四键 l/m/n/o 小写 NBT；
-     * ⑰批 javap -c 裁决 C=rainStrength/E=thunderStrength——getter 错位自食已销案）；
-     * ③saveWorld 无 1 参包装世代（仅 a(ZLwr;)V 双参实体，wr null 守卫 @14/@30
-     * 实锤——173/181/pre2 包装配方不适用，WorldOps (false,null) 双参分支）。
-     * vs 173 字母断代（详表 note）：World fd→et、Entity sn→rj、EntityLiving
-     * ls→kw、EntityPlayer gs→gh、InventoryPlayer ix→ih、ItemStack iz→ii、
-     * Item gm→gb、EntityList jc→ik、GuiIngame uq→tl、WorldInfo ei→dy、
-     * IProgressUpdate yb→wr。pos 面整体左移两位（aK..aR vs 173 aM..aT——
-     * 严禁借表；+1/版规律 1301=aI..→1401=aJ..→1501=aK..→16=aL..→173=aM..）。
-     * iframes=null（kw 无 heartsLife；⚠️rj.by=skinUrl 撞车位陷阱）→invulnerable
-     * UNSUPPORTED。RUN_TICK=j（⚠️173/181/pre2=k 断代——j→k 翻面下界=b1.7，
-     * V-5 批 b1.6 复验后修正为 b1.6=k/1501=j）。
+     * [L-65 九刀，账本 §75] b1.5_01/b1.4_01 表 build1501()/build1401() 硬编码
+     * 退役=运行时 JSON b1.5_01.json/b1.4_01.json（mca-runtime-v1）承接
+     * （删码前反射转写+逐字段等值校验 0 diff 在案；取证原文与边界判决
+     * 见各件 provenance+详表 verscan/b1.5_01.md、b1.4_01.md）。
      */
-    private static VersionTable build1501() {
-        VersionTable t = new VersionTable();
-        t.versionId = "b1.5_01";
-        t.blockClassG = "to"; // Block 类（static to[] 字段=m，87 实例字段，姊妹仓交叉对榫；⚠️ 撞车：to 在 pre2=BlockCauldron 死代码件，跨 JVM 无碍禁复用）
-        t.family = "G3"; // 扁平散件+未混淆主类（G3-beta，173 同族）
-        t.jarSha1 = "e2a692e5e8160c84b29c834ecbf398618db9749c"; // 对榫版本索引 L362
-
-        // World 写读面（et；详表 §2 javap 实锤）
-        t.setBlockM = "e";        // e(IIII)Z setBlockWithNotify（⚠️173=f/1401=e/16=f）
-        t.getBlockM = "a";        // a(III)I ✓历代同字母
-        t.getMetaM = "e";         // e(III)I getBlockMetadata（同字母异描述符共存）
-        t.setMetaSilentM = "d";   // d(IIII)V setBlockMetadata（⚠️16=e(IIII)Z 断代）
-        t.getLightM = "l";        // l(III)I（⚠️173=n/16=n 断代）
-        t.teGetM = "b";           // b(III)Lnx;（TileEntity=nx）
-        t.saveWorldM = "a";       // a(ZLwr;)V 双参实体——⚠️ 无 1 参 public 包装
-        t.saveWorldDesc = "(ZLwr;)V"; // （173/181/pre2 包装配方不适用；wr null 守卫
-                                  // @14/@30 实锤；a(Z)Z=TickUpdates 禁钩同形预避）
-        // WorldInfo 架构确立版（判决①）：字段在 dy 非 et——
-        t.getWorldInfoM = "x";    // et.x()Ldy; getWorldInfo（⚠️1401=w 断代/16=x 同）
-        t.worldTimeF = "e";       // dy.e:J=worldTime（NBT "Time"）
-        t.randSeedF = "a";        // dy.a:J=randomSeed（NBT "RandomSeed"）
-        t.spawnXF = "b";          // dy.b/c/d:I=SpawnX/Y/Z（五版同形链）
-        t.spawnYF = "c";
-        t.spawnZF = "d";
-
-        // 玩家/实体定位面（Entity=rj；档位三：World 无玩家直字段）
-        t.playerF = null;
-        t.playerListF = "d";      // et public List d=playerEntities（1401/16 同字母）
-        t.entityClassG = "rj";
-        t.setPosRotM = "b";       // b(DDDFF)V ✓历代同字母同形
-        t.setPosRotDesc = "(DDDFF)V";
-        t.posXF = "aK";           // ⚠️ 左移两位 vs 173 aM..（NBT "Pos" 配对）
-        t.posYF = "aL";
-        t.posZF = "aM";
-        t.motXF = "aN";           // NBT "Motion" 配对
-        t.motYF = "aO";
-        t.motZF = "aP";
-        t.yawF = "aQ";            // NBT "Rotation" 配对
-        t.pitchF = "aR";
-        t.healthF = "W";          // kw.W public int（⚠️173=Y/1401=V/16=Y 洗牌链）
-        t.iframesF = null;        // kw 无 heartsLife（⚠️rj.by=skinUrl 撞车位勿混）
-                                  // →invulnerable UNSUPPORTED
-
-        // HUD 面（GuiIngame=tl；门读面两点 @117 jz.A=thirdPersonView/@1142
-        // jz.B=showDebugInfo——偏移与 173 逐位同形；主类 h/p/y 字母同 173）
-        t.hudPlayerF = "h";
-        t.hudFontF = "p";         // ⚠️173=q 断代（fontRenderer=p(Lrf)）
-        t.hudSettingsF = "y";     // gameSettings=y(Ljz)
-        t.hudDebugGateF = "B";    // jz.B=showDebugInfo（非 173 kv.B=showFPS 语义——
-                                  // 同字母异名陷阱在案）
-        t.hudXyzPaint = Boolean.FALSE; // a1.2.3 边界线（§5.1）：F3 自带坐标=注入免做
-
-        // 物品栏面（EntityPlayer=gh.f→ih；⚠️ invF=f 同 1401/173=c 断代）
-        t.invF = "f";
-        t.invMainF = "a";         // ih.a=mainInventory[ii]
-        t.invArmorF = "b";
-        t.invCurF = "c";          // ⚠️ ih.d=player 回指非 cur（1401/16 同形陷阱）
-        t.isCountF = "a";         // ii a=stackSize/c=itemID public、d=itemDamage private
-        t.isIdF = "c";
-        t.isDmgF = "d";
-        t.addStackM = "a";        // ih.a(ii)Z addItemStackToInventory ✓
-        t.itemClassG = "gb";      // ⚠️ 撞车位：1401 gb=EntityItem↔1501 gb=Item
-        t.itemsF = "c";           // public static gb[] c ✓
-        t.itemEntityG = "gz";     // EntityItem (et,DDD,ii)V（ii 无 (II)V——newStack (III)V）
-
-        // 实体/世界事件面（⚠️ entityJoinedWorld/setEntityDead/entityList 三件
-        // 与 173 同字母——1401 a/d/n 断代带止于 1501，16 亦 b/e/o 同形）
-        t.explodeM = "a";         // a(Lrj;DDDF)Lpx;（返回值不消费）
-        t.spawnEntityM = "b";     // b(Lrj;)Z entityJoinedWorld
-        t.setEntityDeadM = "e";   // e(Lrj;)V
-        t.entityListM = "o";      // o()List getLoadedEntityList
-        t.entityTypeM = null;     // per-instance 命名面未钉（同族判决）
-        t.entityListClassG = "ik"; // ⚠️ 撞车位：1401 ik=…↔1501 ik=EntityList
-        t.entityListLookupM = "b"; // ik.b(rj)String static ✓同字母
-        t.playSoundM = "a";       // a(DDD,String,F,F)V ✓
-
-        // getinfo 面
-        t.difficultyF = "l";      // et.l=difficultySetting（⚠️1401=j/16=q/173=q 洗牌）
-
-        // D8 天气面（判决②首例版：et 四浮值 protected——B/D=prev 拷贝槽、
-        // C=rainStrength/E=thunderStrength（⑰批 javap -c 裁决，getter 错位自食销案）；
-        // dy 旗标 setter b(Z)V→l:Z=raining/a(Z)V→n:Z=thundering 全 public
-        // （四版 dy/ei/rl/sx 同形）——T1 双写机制直接适用）
-        t.capWeather = Boolean.TRUE;
-        t.rainStrF = "C";         // et.C=rainingStrength protected float
-        t.thunderStrF = "E";      // et.E=thunderingStrength protected float
-        t.wiSetRainM = "b";       // dy.b(Z)V setIsRaining
-        t.wiSetThunderM = "a";    // dy.a(Z)V setIsThundering
-
-        // 未钉面（同族判决：light6/observers 三件套未钉→setmeta 静默面走
-        // setMetaSilentM；genscatter 散布器未钉）
-        t.light6M = null;
-        t.observersF = null;
-        t.scatterClassG = null;
-
-        // TE 容器面（⑲批真 jar javap 对榫：la=IInventory a()I/d_(I)Lii/a(ILii)V；
-        // rg=TileEntityFurnace public a/c+private ii[] h；iy=TileEntityChest
-        // private ii[] a 27 槽——a 撞数组字段形，getFurnace int 门天然区分）
-        t.invSizeM = "a";
-        t.invGetM = "d_";         // ⚠️1401=c_ 断代（尾下划线链 1301/1401 c_→1501/16 d_）
-        t.invSetM = "a";
-        t.teBurnF = "a";          // rg.a=furnaceBurnTime public int
-        t.teCookF = "c";          // rg.c=furnaceCookTime public int
-
-        // h10 批 sleep 面（⑲批钉面：gh.b(III)Lco;=sleepInBedAt 四门 e→b→c→d
-        // （gh_disasm 实锤：O()Z||!W()Z→co.e/et.o:Lvr;.c:Z→co.b/et.f()Z→co.c/
-        // 距 aK/aL/aM 3/2/3→co.d；OK 尾 x=true(Sleeping protected)/b=0/
-        // a:Lbk;=new bk/动量 aN-aP 清零/!et.v→et.y()V/返 co.a）、
-        // gh.a(ZZZ)V=wakeUpPlayer（a:Lbk; ifnull @24 null-safe）。
-        // ⚠️ tick NPE 红线：gh.am()Z 裸解引用 a:Lbk;——T2 裸字段配方退役，
-        // 写面恒走 b(III) API（173 崩溃活体实锤同构，FakeOps1501Test 假件复刻）。
-        // updateAllPlayersSleepingFlag=et.y()V（1401=x 断代；173/16=y 同）。
-        t.capSleep = Boolean.TRUE;
-        t.sleepInBedM = "b";
-        t.wakeUpM = "a";
-        t.sleepOkF = "a";         // co.a=EnumStatus OK（1401 cb/16 cu 同字母 a）
-
-        // grow 面（骨粉 id 未钉——同 173 惯例 UNSUPPORTED）
-        t.idCrops = null;
-        t.idSapling = null;
-        t.cropsRipeMeta = null;
-
-        // biome 面（判决群系首例版：三锚链 et.a()Lwl→wl.a(II)Ljj→jj.m:String
-        // 全 public；⚠️ biomeNameF=m——173=n 断代，16=n 亦漂移）
-        t.biomeWcmM = "a";        // et.a()Lwl; getWorldChunkManager
-        t.biomeAtM = "a";         // wl.a(II)Ljj; getBiomeGenAt ✓
-        t.biomeNameF = "m";       // jj.m=biomeName public String
-
-        // spawn 白名单（EntityList=ik 注册表+tiny 直钉，ctor (et)V 全中；
-        // tnt=pw (et,DDD)V DDD 型同 173 fallback；giant=mx 构造健在；
-        // mob=ht=EntityCreature public 非 abstract（181 abstract 断代未到））
-        t.mobClasses.put("pig", "va");
-        t.mobClasses.put("sheep", "dd");
-        t.mobClasses.put("creeper", "fq");
-        t.mobClasses.put("skeleton", "fg");
-        t.mobClasses.put("zombie", "ts");
-        t.mobClasses.put("spider", "cg");
-        t.mobClasses.put("tnt", "pw");
-        t.mobClasses.put("giant", "mx");
-        t.mobClasses.put("mob", "ht");
-
-        return t;
-    }
-
-    /**
-     * b1.4_01 表（Beta 1.4_01，睡眠面在位但天气/群系双 UNSUPPORTED 的下界锚版；
-     * 活体批转正 2026-11-28，仿 build1501 体例）。值源=锚库
-     * java/agent/registry/fingerprints/b1.4_01.json（mca-fingerprint-v1 草稿锚，
-     * A2Table1401Test 逐槽对榫在案）；取证=docs/compatibility/verscan/b1.4_01.md
-     * + %TEMP%\mcaut\exp\b1401\（javap 全量 9903 行+eb_c/mc_c/qv_c/ob_c 定向
-     * -c+client.tiny 三级直钉；件 SHA1 6f157f26… 对榫版本索引行 L360）。
-     * 四大边界判决入表：①天气下界自证（eb 无 B/C/D/E 浮值+dj 无天气键）
-     * →capWeather=FALSE 四 null 槽；②群系下界=b1.5_01（源树零 BiomeGen*，
-     * tq=前群系气候件非群系链）→biome 三 null 槽；③GiantZombie 未到世
-     * →mobClasses.giant=null；④worldTime=dj e:J 五版同形（W-3 复验补记）。
-     * vs 1501 断代重点（严禁借表）：World=eb/Entity=pb/EntityLiving=jm/
-     * EntityPlayer=fm/WorldInfo=dj（取用器 w——同形陷阱勿抄 1501 x）；
-     * pos 面左移一位 aJ..aQ（+1/版规律 1301=aI..→1401=aJ..→1501=aK..）；
-     * entityJoinedWorld=a/setEntityDead=d/entityList=n（1501 b/e/o 断代带——
-     * 16 回摆 1501 字母，1401 独异）；getWorldInfoM=w（1501=x/16=x）；
-     * invGetM=c_（1301/1401 c_→1501/16 d_ 尾下划线链）；hudDebugGateF=A
-     * （is.A=showDebugInfo——1501 jz.B 断代，W-7 同字母同义链在 1401 翻面）；
-     * health=jm V（1501=W/173=Y）；difficulty=eb j（1501=l/16=q）。
-     * 睡眠面（边界批 W-9+tiny 终核）：fm 三槽 a:Z/c:I/b:Lay; private
-     * （与 1501 x/b/a 全不同）；四门序同 1501 形 e→b→c→d；EnumStatus cb
-     * a=OK；isPlayerSleeping=M()Z（⚠️边界批 §2 勘误：N()Z=isPlayerFullyAsleep，
-     * isEntityAlive=pb.U()Z）。saveWorld 断代带延续：a(ZLtw;)V 双参实体无包装
-     * （tw null 守卫 @14/@30 同 1501 位形；a(Z)Z=TickUpdates 禁钩预避）；
-     * saveLevel=A()V（1501=D 断代）。RUN_TICK=j（173=k 断代同 1501 字母，
-     * eb.l:()V 调用点 @1209 实锤）。撞车位实录入注：rj/gb/fg/iy/rg/jj 六件
-     * 跨代异义——严禁跨表借字母。
-     */
-    private static VersionTable build1401() {
-        VersionTable t = new VersionTable();
-        t.versionId = "b1.4_01";
-        t.blockClassG = "ra"; // Block 类（static ra[] 字段=m，87 实例字段，姊妹仓交叉对榫）
-        t.family = "G3"; // 扁平散件+未混淆主类（G3-beta，1501/173 同族）
-        t.jarSha1 = "6f157f26955c35006c1afa8b0479e0ce785fb864"; // 对榫版本索引 L360
-
-        // World 写读面（eb；b1.4_01.md §2 javap+tiny 实锤）
-        t.setBlockM = "e";        // e(IIII)Z setBlockWithNotify（1501 同字母；16=f 断代）
-        t.getBlockM = "a";        // a(III)I ✓历代同字母
-        t.getMetaM = "e";         // e(III)I getBlockMetadata（同字母异描述符共存）
-        t.setMetaSilentM = "d";   // d(IIII)Z setBlockMetadata（⚠️本代返回 boolean=
-                                  // 源 L391；1501 d(IIII)V 断代——WorldOps getMethod
-                                  // 名+四 int 形解析不依赖返回型，setmeta OK 判决成立）
-        t.getLightM = "l";        // l(III)I getBlockLightValue（1501 同字母；16=n 断代）
-        t.teGetM = "b";           // b(III)Lma;（TileEntity=ma）
-        t.saveWorldM = "a";       // a(ZLtw;)V 双参实体——无 1 参 public 包装
-        t.saveWorldDesc = "(ZLtw;)V"; // （断代带与 1501 同形：tw null 守卫 @14/@30
-                                  // 两处齐全；a(Z)Z=TickUpdates 禁钩同形预避；
-                                  // saveLevel=A()V 1501=D 断代经 sr 落 level.dat）
-        // WorldInfo 架构（dj 承载五 private 槽；⚠️ 取用器 w——同形陷阱勿抄 1501 x）
-        t.getWorldInfoM = "w";    // eb.w()Ldj; getWorldInfo（1501=x/16=x 断代）
-        t.worldTimeF = "e";       // dj.e:J=worldTime（NBT "Time"，判决④五版同形）
-        t.randSeedF = "a";        // dj.a:J=randomSeed（NBT "RandomSeed"）
-        t.spawnXF = "b";          // dj.b/c/d:I=SpawnX/Y/Z（tiny 命名全中）
-        t.spawnYF = "c";
-        t.spawnZF = "d";
-
-        // 玩家/实体定位面（Entity=pb；档位三：World 无玩家直字段）
-        t.playerF = null;
-        t.playerListF = "d";      // eb public List d=playerEntities（1501/16 同字母）
-        t.entityClassG = "pb";
-        t.setPosRotM = "b";       // b(DDDFF)V ✓历代同字母同形
-        t.setPosRotDesc = "(DDDFF)V";
-        t.posXF = "aJ";           // ⚠️ 左移一位 vs 1501 aK..（+1/版规律 1301=aI..
-        t.posYF = "aK";           //   →1401=aJ..→1501=aK..→16=aL..→173=aM.. 严格成立）
-        t.posZF = "aL";
-        t.motXF = "aM";
-        t.motYF = "aN";
-        t.motZF = "aO";
-        t.yawF = "aP";
-        t.pitchF = "aQ";
-        t.healthF = "V";          // jm.V public int（1501=W/173=Y 洗牌链）
-        t.iframesF = null;        // jm 无 heartsLife（同 1501 惯例）→invulnerable UNSUPPORTED
-
-        // HUD 面（GuiIngame=qv；门读面两点 @117 is.z=thirdPersonView/@1142
-        // is.A=showDebugInfo——偏移与 1501 tl 逐位同形；主类 h/p/y 字母同 1501）
-        t.hudPlayerF = "h";
-        t.hudFontF = "p";         // fontRenderer=p(ox) ✓同 1501
-        t.hudSettingsF = "y";     // gameSettings=y(is) ✓
-        t.hudDebugGateF = "A";    // ⚠️ is.A=showDebugInfo——1501 jz.B 断代
-                                  // （W-7 同字母同义链在 1401 翻面，勿抄 1501 B）
-        t.hudXyzPaint = Boolean.FALSE; // a1.2.3 边界线：F3 自带坐标=注入免做
-
-        // 物品栏面（EntityPlayer=fm.f→hh；invF=f 同 1501/173）
-        t.invF = "f";
-        t.invMainF = "a";         // hh.a=mainInventory[hi]（四字母全同 1501）
-        t.invArmorF = "b";
-        t.invCurF = "c";          // ⚠️ hh.d=player 回指非 cur（同 1501 陷阱）
-        t.isCountF = "a";         // hi a=stackSize/c=itemID public、d=itemDamage private
-        t.isIdF = "c";
-        t.isDmgF = "d";
-        t.addStackM = "a";        // hh.a(hi)Z addItemStackToInventory ✓
-        t.itemClassG = "fg";      // ⚠️ 撞车位：1401 fg=Item↔1501 fg=Skeleton
-        t.itemsF = "c";           // public static fg[] c ✓
-        t.itemEntityG = "gb";     // ⚠️ 撞车位：1401 gb=EntityItem↔1501 gb=Item
-                                  // EntityItem (eb,DDD,hi)V（hi 仅 (III)V 无 (II)V 同形）
-
-        // 实体/世界事件面（⚠️ 三件独异断代带：entityJoinedWorld=a/
-        // setEntityDead=d/entityList=n——1501=b/e/o、16 回摆 1501 字母，1401 全不同）
-        t.explodeM = "a";         // a(Lpb;DDDF)Lnq;（返回值不消费）
-        t.spawnEntityM = "a";     // a(Lpb;)Z entityJoinedWorld（1501=b 断代）
-        t.setEntityDeadM = "d";   // d(Lpb;)V（1501=e 断代）
-        t.entityListM = "n";      // n()List getLoadedEntityList（1501=o 断代）
-        t.entityTypeM = null;     // per-instance 命名面未钉（同族判决）
-        t.entityListClassG = "hj"; // ⚠️ 撞车位：1401 hj=EntityList↔1501 hj=Render 系
-        t.entityListLookupM = "b"; // hj.b(pb)String static ✓同字母
-        t.playSoundM = "a";       // a(DDD,String,F,F)V ✓
-
-        // getinfo 面
-        t.difficultyF = "j";      // eb.j=difficultySetting（1501=l/16=q 洗牌链）
-
-        // D8 天气面（判决①下界自证 UNSUPPORTED）：eb 无 B/C/D/E 浮值字段+
-        // dj 无 raining/rainTime/thundering/thunderTime 键（b1.5_01.md 首例判决
-        // 负半轴实锤）——capWeather=FALSE，四槽 null 响亮。
-        t.capWeather = Boolean.FALSE;
-        t.rainStrF = null;
-        t.thunderStrF = null;
-        t.wiSetRainM = null;
-        t.wiSetThunderM = null;
-
-        // 未钉面（同族判决：light6/observers 三件套未钉→setmeta 静默面走
-        // setMetaSilentM；genscatter 散布器未钉）
-        t.light6M = null;
-        t.observersF = null;
-        t.scatterClassG = null;
-
-        // TE 容器面（真 jar javap+tiny 对榫：jp=IInventory a()I/c_(I)Lhi/a(ILhi)V；
-        // ⚠️ 取件字母 c_（1301/1401 c_→1501/16 d_ 尾下划线链，严禁按 1501 抄 d_）；
-        // oy=TileEntityFurnace public a/c+private hi[] h（与 1501 rg 全同字母）；
-        // hx=TileEntityChest private hi[] a 27 槽——hx 无 public int a→
-        // getFurnace int 类型门天然区分同形）
-        t.invSizeM = "a";
-        t.invGetM = "c_";
-        t.invSetM = "a";
-        t.teBurnF = "a";          // oy.a=furnaceBurnTime public int
-        t.teCookF = "c";          // oy.c=furnaceCookTime public int
-
-        // h10 批 sleep 面（边界批 W-9+tiny 终核：fm.b(III)Lcb;=sleepInBedAt
-        // 四门 e→b→c→d（门1 !M()Z&&U()Z 源 L513/门2 sy.c:Z provider 旗/
-        // 门3 eb.f()Z 白天/门4 距离 aJ/aK/aL 3/2/3；OK 尾 a=true(Sleeping
-        // private)/c=0/b=new ay(x,y,z)/动量 aM-aO 清零/!eb.t→eb.x()V/返 cb.a）。
-        // fm 三槽 a:Z/c:I/b:Lay; 全 private（与 1501 x/b/a 三字母全不同）。
-        // ⚠️ 边界批 §2 勘误：fm.N()Z=isPlayerFullyAsleep（非 isEntityAlive——
-        // isEntityAlive=pb.U()Z，1501=rj.W()Z）；isPlayerSleeping=M()Z。
-        // wakeUpPlayer=a(ZZZ)V（b:Lay; ifnull null-safe 同 1501 @24 位形）。
-        // tick NPE 红线：eb.x()V 黎明段裸解引用 b:Lay;——写面恒走 b(III) API
-        // （FakeOps1401Test 假件复刻在案）。updateAllPlayersSleepingFlag=
-        // eb.x()V（1501=y 断代）。
-        t.capSleep = Boolean.TRUE;
-        t.sleepInBedM = "b";
-        t.wakeUpM = "a";
-        t.sleepOkF = "a";         // cb.a=EnumStatus OK（1501 co/16 cu 同字母 a）
-
-        // grow 面（骨粉 id 未钉——同 1501 惯例 UNSUPPORTED）
-        t.idCrops = null;
-        t.idSapling = null;
-        t.cropsRipeMeta = null;
-
-        // biome 面（判决②群系下界未到世 UNSUPPORTED：源树零 BiomeGen* 文件，
-        // tq=WorldChunkManager 为前群系气温/湿度气候件 a(II)Lig;=MobSpawnerBase
-        // 返回型系 retromcp 桩名错配，非群系链——三槽 null 响亮）
-        t.biomeWcmM = null;
-        t.biomeAtM = null;
-        t.biomeNameF = null;
-
-        // spawn 白名单（EntityList=hj 注册表+tiny 直钉，ctor (eb)V 全中；
-        // tnt=np (eb,DDD)V 同 1501 型；⚠️ 判决③ giant=null 未到世（tiny 零命中）；
-        // mob=gv=EntityCreature public 非 abstract（181 abstract 断代未到））
-        t.mobClasses.put("pig", "si");
-        t.mobClasses.put("sheep", "cq");
-        t.mobClasses.put("creeper", "ex");
-        t.mobClasses.put("skeleton", "eo");
-        t.mobClasses.put("zombie", "re");
-        t.mobClasses.put("spider", "bt");
-        t.mobClasses.put("tnt", "np");
-        t.mobClasses.put("giant", null); // 判决③：GiantZombie 未到世——require 响亮
-        t.mobClasses.put("mob", "gv");
-
-        return t;
-    }
 
     /**
      * b1.6 表（Beta 1.6，天气/群系/giant 三判决全翻面在位+RUN_TICK j→k 翻面
