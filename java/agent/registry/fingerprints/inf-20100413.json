@@ -58,7 +58,7 @@
                 "yawF":  "n",
                 "blockClassG":  "net.minecraft.a.a.b.x"
             },
-    "provenance":  "TinyAnchor L-20 early batch (2026-11-28) + live 2026-11-29 six legs OK (difficultyF/getxp UNSUPPORTED=correct); spawnEntityM=a per attach-api matrix (a(Entity)V in a.a.g) + GIANT_CTOR resurrect (leaf ctor missing, parent a.c.a.e alive, 0327 recipe)",
+    "provenance":  "TinyAnchor L-20 early batch (2026-11-28) + live 2026-11-29 six legs OK (difficultyF/getxp UNSUPPORTED=correct); spawnEntityM=a per attach-api matrix (a(Entity)V in a.a.g) + GIANT_CTOR resurrect (leaf ctor missing, parent a.c.a.e alive, 0327 recipe) [sec.88 HUD chain check] f/m/u/d fallback javap-verified true (gate=settings bool d toggle-form, no F3 hold in render).",
     "schema":  "mca-runtime-v1",
     "status":  "live",
     "versionId":  "inf-20100413"
