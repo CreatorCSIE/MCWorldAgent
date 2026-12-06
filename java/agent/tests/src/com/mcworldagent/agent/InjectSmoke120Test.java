@@ -89,6 +89,10 @@ public class InjectSmoke120Test {
         cw.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC,
                 "net/minecraft/client/Minecraft", null, "java/lang/Object", null);
         cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "e", "Lcu;", null, null).visitEnd();
+        // [§85 HUD 缺口批] onHud 链三字段实形对榫：g=bo(thePlayer)/o=lg(font)/y=gi(settings)
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "g", "Lbo;", null, null).visitEnd();
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "o", "Llg;", null, null).visitEnd();
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, "y", "Lgi;", null, null).visitEnd();
         org.objectweb.asm.MethodVisitor mv = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC,
                 "<init>", "()V", null, null);
         mv.visitCode();
@@ -127,6 +131,38 @@ public class InjectSmoke120Test {
         mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
         mv.visitMaxs(0, 1);
         mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+
+    // [§85] onHud 链三假类：bo=EntityClientPlayer 面（pos 字母 ap/aq/ar 对榫版本表）、
+    // lg=font 绘制方法 a(String,int,int,int)、gi=settings（F3 哨兵门不读布尔，占位即可）
+    static byte[] asmClass(String name, String[] fields, boolean fontDraw) {
+        org.objectweb.asm.ClassWriter cw =
+                new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        cw.visit(org.objectweb.asm.Opcodes.V1_8, org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                name, null, "java/lang/Object", null);
+        for (int i = 0; i < fields.length; i++) {
+            cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC, fields[i], "D", null, null)
+                    .visitEnd();
+        }
+        org.objectweb.asm.MethodVisitor mv = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC,
+                "<init>", "()V", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        mv.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL,
+                "java/lang/Object", "<init>", "()V", false);
+        mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        mv.visitMaxs(1, 1);
+        mv.visitEnd();
+        if (fontDraw) {
+            mv = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "a",
+                    "(Ljava/lang/String;III)V", null, null);
+            mv.visitCode();
+            mv.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+            mv.visitMaxs(1, 5);
+            mv.visitEnd();
+        }
         cw.visitEnd();
         return cw.toByteArray();
     }
@@ -232,6 +268,11 @@ public class InjectSmoke120Test {
                 "非空 ph：b/d 进度回调对榫 " + progress);
 
         // ---- 4. 织入 Minecraft（ASM 实形）：LOAD_WORLD + RUN_TICK 回调计数 ----
+        // [§85] onHud 链三假类先定义（合成 Minecraft 字段表 g/o/y 引用其类型，
+        // getDeclaredFields0 即解析）
+        l.put("bo", asmClass("bo", new String[] {"ap", "aq", "ar"}, false));
+        l.put("lg", asmClass("lg", new String[0], true));
+        l.put("gi", asmClass("gi", new String[0], false));
         byte[] rawMc = asmMinecraft120();
         byte[] wovenMc = new Transformers().transform(null, "net/minecraft/client/Minecraft", null, null, rawMc);
         ok(wovenMc != null, "Minecraft transformed");
@@ -274,7 +315,8 @@ public class InjectSmoke120Test {
         runTick.invoke(mc);
         ok(MCAHooks.tickCount() == t0 + 2, "RUN_TICK 回调计数 +2");
 
-        // ---- 5. 织入 mz：HUD_RENDER EXIT；onHud 链 f 字母必断=HUD_HOOK_DISABLED ----
+        // ---- 5. 织入 mz：HUD_RENDER EXIT；[§85] 链四槽已钉 g/o/y+F3 哨兵=链完整，
+        // 无头无 LWJGL=门恒闭静默（不 PAINT 不 DISABLED，仿 b1.4/b1.8-pre2 腿形制） ----
         byte[] rawMz = readTmp("a2out120\\mz.class");
         byte[] wovenMz = new Transformers().transform(null, "mz", null, null, rawMz);
         ok(wovenMz != null, "mz transformed");
@@ -287,8 +329,10 @@ public class InjectSmoke120Test {
         MCAHooks.out.flush();
         String logged3 = sw1.toString();
         MCAHooks.out = null;
-        ok(logged3.contains("HUD_HOOK_DISABLED"),
-                "EXIT 注入触发 onHud，链断（120 thePlayer=g 非 f）=优雅降级，log=" + logged3.trim());
+        ok(!logged3.contains("HUD_HOOK_DISABLED"),
+                "[§85] 链完整（g/o/y+假类齐备）不再断链，log=" + logged3.trim());
+        ok(!logged3.contains("HUD_PAINT"),
+                "F3 哨兵门无 LWJGL=恒闭静默（活体按住 F3 出行为 §85 复验腿），log=" + logged3.trim());
         ok(((Integer) mzC.getField("hud").get(gui)) == 1, "HUD 渲染本体跑过（hud=1）");
 
         System.out.println("InjectSmoke120Test PASS (" + checks + " checks)");
