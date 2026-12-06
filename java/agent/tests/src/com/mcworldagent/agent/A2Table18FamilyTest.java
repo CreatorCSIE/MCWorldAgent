@@ -53,6 +53,14 @@ public class A2Table18FamilyTest {
                 new File(System.getProperty("java.io.tmpdir"), "mcaut\\tests-out\\" + rel).toPath());
     }
 
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
+    static boolean same(Object jv, Object lv) {
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
+        }
+        return jv != null && jv.equals(lv);
+    }
+
     @SuppressWarnings("unchecked")
     public static void main(String[] a) throws Exception {
         VersionTable base = VersionRegistry.byVersionId("b1.8.1");
@@ -97,7 +105,7 @@ public class A2Table18FamilyTest {
             ok("v".equals(t.difficultyF) && "q".equals(t.hudFontF) && "z".equals(t.hudSettingsF),
                     id + " difficultyF/hudFontF/hudSettingsF=v/q/z（旧 F6 draft q/p/y 漂移终裁）");
             ok("l".equals(t.biomeNameF) && "d_".equals(t.invGetM), id + " biomeNameF/invGetM=l/d_");
-            // ---- 4. 运行时 JSON 件对榫（96 ops+mobs 8，逐键 vs 表 vs 基准件） ----
+            // ---- 4. 运行时 JSON 件对榫（97 ops+mobs 8，逐键 vs 表 vs 基准件；[§89] hudPaintY0=116 入谱） ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
@@ -109,11 +117,11 @@ public class A2Table18FamilyTest {
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
                 Object jv = ops.get(key);
-                ok(jv.equals(A2TableTest.slot(t, key)), id + " ops " + key);
+                ok(same(jv, A2TableTest.slot(t, key)), id + " ops " + key);
                 ok(jv.equals(baseOps.get(key)), id + " ops " + key + " vs 基准件");
                 bc++;
             }
-            ok(bc == 96, id + " 96 槽 got " + bc);
+            ok(bc == 97, id + " 97 槽 got " + bc);
             Map mobs = A2TableTest.obj(j.get("mobs"));
             int mn = 0;
             for (Object mk : mobs.keySet()) {
