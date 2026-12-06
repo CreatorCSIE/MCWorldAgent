@@ -137,7 +137,7 @@ public class A2TableRcFamilyTest {
                 ok(same(jv, A2TableTest.slot(t, key)), id + " ops " + key);
                 bc++;
             }
-            ok(bc == 99 && ops.size() == 99, id + " ops 99 槽 got " + bc);
+            ok(bc == 100 && ops.size() == 100, id + " ops 100 槽 got " + bc);
             Map mobs = A2TableTest.obj(j.get("mobs"));
             int mn = 0;
             for (Object mk : mobs.keySet()) {
