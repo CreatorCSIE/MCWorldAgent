@@ -15,8 +15,9 @@ import org.objectweb.asm.Opcodes;
  * b1.0/b1.0_01/b1.0.2/b1.1-1/b1.1_01/b1.1_02/b1.1-2/b1.2/b1.2_01/b1.3-1/b1.3-2/
  * b1.3_01/b1.4-1/b1.4-2/b1.5 十五件对榫：
  * 1. 注册三态（BY_SHA1 反查+BY_ID 同表+activate，sha=JSON 实算值）；
- * 2. ops 全谱逐槽 vs registry/fingerprints/<id>.json（53/61/62/69 键谱
- *    三形状=无 hud 代/有 hud 无 block 代/有 block 代/天气全谱代）+mobs
+ * 2. ops 全谱逐槽 vs registry/fingerprints/<id>.json（55/62/63/70 键谱
+ *    三形状=无 hud 代/有 hud 无 block 代/有 block 代/天气全谱代；[§89]
+ *    hudPaintY0 全入谱+beta 豁免键 hudXyzPaint 入谱）+mobs
  *    9/8 键（giant 断代 b1.3-b1.4）+hooks 5/4（WORLD_CTOR 随 b1.2 代形状）；
  * 3. 钩组 JSON fromTable 路：六元组八字段+json label 逐版+forClass 命中形制；
  * 4. 注入冒烟腿：逐版 ASM 合成实形（World 保存法+WORLD_CTOR/GuiIngame/
@@ -45,27 +46,27 @@ public class A2TableGapBetaFamilyTest {
 
     /** {id, sha, World类, IProgress类, EP类, Gui类, saveDesc, RUN_TICK字母, ops, mobs, hooks}。 */
     static final String[][] TEN = {
-        {"b1.0", "93faf3398ebf8008d59852dc3c2b22b909ca8a49", "dd", "qj", "eh", "oa", "(Lqj;)V", "i", "53", "9", "5"},
-        {"b1.0_01", "4caf69885b64132e42d3ce49996dbdb1691d7111", "dd", "qj", "eh", "oa", "(Lqj;)V", "i", "53", "9", "5"},
-        {"b1.0.2", "76d35cb452e739bd4780e835d17faf0785d755f9", "dd", "qj", "eh", "oa", "(Lqj;)V", "i", "53", "9", "5"},
-        {"b1.1-1", "366af727742cff91e37af5cb3155927dfe44fc66", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "53", "9", "5"},
-        {"b1.1_01", "6d778940f48389a2741f03c9f17f3c57476fb208", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "53", "9", "5"},
-        {"b1.1_02", "e1c682219df45ebda589a557aadadd6ed093c86c", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "53", "9", "5"},
-        {"b1.1-2", "e6499cd774ebc3f0b633d6fdd8c5a84149ad0aad", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "53", "9", "5"},
-        {"b1.2", "ba05d7a97926c61c03cf956f7ae92f3bede9474e", "dn", "ru", "eu", "pe", "(Lru;)V", "i", "53", "9", "5"},
-        {"b1.2_01", "f71a5b58c9bd0e458878d78a34c9fb35e97d5222", "dn", "ru", "eu", "pe", "(Lru;)V", "i", "53", "9", "5"},
-        {"b1.3-1", "a0f70bcb29666cd4d43a7782bd03ee187772093c", "dt", "tb", "fd", "qg", "(ZLtb;)V", "j", "61", "8", "4"},
-        {"b1.3-2", "e19cfb3a2043f185c44237ef05eac80e8ad2d8e7", "dt", "tb", "fd", "qg", "(ZLtb;)V", "j", "61", "8", "4"},
-        {"b1.3_01", "add3809d2c075e985d4b583632dac3d9c3872945", "dt", "ta", "fd", "qf", "(Lta;)V", "j", "61", "8", "4"},
-        {"b1.4-1", "9a6dca2dde3291320aaef0d80146b5a8a218f074", "eb", "tw", "fm", "qv", "(ZLtw;)V", "j", "62", "8", "4"},
-        {"b1.4-2", "f6dbca5223ea2a7e89806e93d0b18162b2d58c20", "eb", "tw", "fm", "qv", "(ZLtw;)V", "j", "62", "8", "4"},
-        {"b1.5", "f5ce1699cd728213c21054fa2f1490d162b002b4", "et", "wr", "gh", "tl", "(ZLwr;)V", "j", "69", "9", "4"},
+        {"b1.0", "93faf3398ebf8008d59852dc3c2b22b909ca8a49", "dd", "qj", "eh", "oa", "(Lqj;)V", "i", "55", "9", "5"},
+        {"b1.0_01", "4caf69885b64132e42d3ce49996dbdb1691d7111", "dd", "qj", "eh", "oa", "(Lqj;)V", "i", "55", "9", "5"},
+        {"b1.0.2", "76d35cb452e739bd4780e835d17faf0785d755f9", "dd", "qj", "eh", "oa", "(Lqj;)V", "i", "55", "9", "5"},
+        {"b1.1-1", "366af727742cff91e37af5cb3155927dfe44fc66", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "55", "9", "5"},
+        {"b1.1_01", "6d778940f48389a2741f03c9f17f3c57476fb208", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "55", "9", "5"},
+        {"b1.1_02", "e1c682219df45ebda589a557aadadd6ed093c86c", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "55", "9", "5"},
+        {"b1.1-2", "e6499cd774ebc3f0b633d6fdd8c5a84149ad0aad", "dd", "qk", "ei", "ob", "(Lqk;)V", "i", "55", "9", "5"},
+        {"b1.2", "ba05d7a97926c61c03cf956f7ae92f3bede9474e", "dn", "ru", "eu", "pe", "(Lru;)V", "i", "55", "9", "5"},
+        {"b1.2_01", "f71a5b58c9bd0e458878d78a34c9fb35e97d5222", "dn", "ru", "eu", "pe", "(Lru;)V", "i", "55", "9", "5"},
+        {"b1.3-1", "a0f70bcb29666cd4d43a7782bd03ee187772093c", "dt", "tb", "fd", "qg", "(ZLtb;)V", "j", "62", "8", "4"},
+        {"b1.3-2", "e19cfb3a2043f185c44237ef05eac80e8ad2d8e7", "dt", "tb", "fd", "qg", "(ZLtb;)V", "j", "62", "8", "4"},
+        {"b1.3_01", "add3809d2c075e985d4b583632dac3d9c3872945", "dt", "ta", "fd", "qf", "(Lta;)V", "j", "62", "8", "4"},
+        {"b1.4-1", "9a6dca2dde3291320aaef0d80146b5a8a218f074", "eb", "tw", "fm", "qv", "(ZLtw;)V", "j", "63", "8", "4"},
+        {"b1.4-2", "f6dbca5223ea2a7e89806e93d0b18162b2d58c20", "eb", "tw", "fm", "qv", "(ZLtw;)V", "j", "63", "8", "4"},
+        {"b1.5", "f5ce1699cd728213c21054fa2f1490d162b002b4", "et", "wr", "gh", "tl", "(ZLwr;)V", "j", "70", "9", "4"},
     };
 
-    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
     static boolean same(Object jv, Object lv) {
-        if (jv instanceof Long && lv instanceof Integer) {
-            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
         }
         return jv != null && jv.equals(lv);
     }
