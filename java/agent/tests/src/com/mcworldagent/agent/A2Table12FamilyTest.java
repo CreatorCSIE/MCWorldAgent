@@ -20,7 +20,8 @@ import org.objectweb.asm.Opcodes;
  * 1. 注册三态（sha=运行时 JSON 实算值；三波七件已转正——a1.2.1_01/a1.2.2-1/-2/
  *    a1.2.3_05/a1.2.4_01 留案清空；a1.2.6 老 B5 锚保留不覆盖）；
  * 2. ops 键谱全扫 vs registry/fingerprints/<id>.json（mca-runtime-v1 运行时件；
- *    cu 代三件=50 键 a1.2.0 先例形状、cx/cw 代九件=57 键含 caps 七布尔；
+ *    cu 代三件=54 键（[§85] a1.2.0 先例形状+HUD 链四槽）、cx 代七件=57 键含 caps
+ *    七布尔+xyz false 豁免、cw 代两件=60 键（caps 七布尔+HUD 链四槽，§85 翻案）；
  *    缺槽=键缺席=表值 null 协议形态；另 mobs 顶层 9 键（mob=fb/ex concrete
  *    ——beta 带 mob:null 断代反向专项腿）；
  * 3. 钩组：TARGETS_123/TARGETS_125 硬编码退役=groupFor fromTable JSON 路
@@ -50,13 +51,14 @@ public class A2Table12FamilyTest {
         {"a1.2.3_02", "dc61158e1df763f87483abb6ab540dc1c42e63c4", "cx", "ps", "ea", "nj", "fb", "57", "live"},
         {"a1.2.3_04", "7f60cb9d0d40af20001d15287b78aa26a217a910", "cx", "ps", "ea", "nj", "fb", "57", "live"},
         {"a1.2.5", "f48c7b6442ad8d01099ecee1c7c7332f1b1a80da", "cx", "pt", "ea", "nk", "fb", "57", "live"},
-        // [三波 2026-12-06 账本 §83/§84] a1.2 带缺口七件（cu 代 50 键谱×3、
-        // cw 代 GenBridge 桥×2、cx 代借 a1.2.5 tiny×2；§84 活体冒烟七件全绿转正 live）
-        {"a1.2.0_01", "332bfe7bf26f6a5cc93ee85e6759ce33784409d0", "cu", "ph", "dv", "mz", "ex", "50", "live"},
-        {"a1.2.0_02", "b99da0a683e6dc1ade4df1bf159e021ad07d4fca", "cu", "ph", "dv", "mz", "ex", "50", "live"},
-        {"a1.2.1_01", "e4226f9ba622634e3101681bc641eec7ee9e72fd", "cu", "ph", "dv", "mz", "ex", "50", "live"},
-        {"a1.2.2-1", "7d9d85eaca9627d3a40e6d122182f2d22d39dbf9", "cw", "pp", "dz", "ng", "fb", "57", "live"},
-        {"a1.2.2-2", "1c28c8431392641045b59e98a81877d7c94ff0ca", "cw", "pp", "dz", "ng", "fb", "57", "live"},
+        // [三波 2026-12-06 账本 §83/§84] a1.2 带缺口七件（cu 代 54 键谱×3、
+        // cw 代 GenBridge 桥×2、cx 代借 a1.2.5 tiny×2；§84 活体冒烟七件全绿转正 live；
+        // [§85] cu/cw 代 HUD 链四槽入谱（cx 代 ≥a1.2.3 保 false 豁免+四槽 null））
+        {"a1.2.0_01", "332bfe7bf26f6a5cc93ee85e6759ce33784409d0", "cu", "ph", "dv", "mz", "ex", "54", "live"},
+        {"a1.2.0_02", "b99da0a683e6dc1ade4df1bf159e021ad07d4fca", "cu", "ph", "dv", "mz", "ex", "54", "live"},
+        {"a1.2.1_01", "e4226f9ba622634e3101681bc641eec7ee9e72fd", "cu", "ph", "dv", "mz", "ex", "54", "live"},
+        {"a1.2.2-1", "7d9d85eaca9627d3a40e6d122182f2d22d39dbf9", "cw", "pp", "dz", "ng", "fb", "60", "live"},
+        {"a1.2.2-2", "1c28c8431392641045b59e98a81877d7c94ff0ca", "cw", "pp", "dz", "ng", "fb", "60", "live"},
         {"a1.2.3_05", "cce2759614f05c7dd46670a536c006056b779a8f", "cx", "pt", "ea", "nk", "fb", "57", "live"},
         {"a1.2.4_01", "7be6298b05d1b0832ab45467a87a425640bc6bf0", "cx", "pt", "ea", "nk", "fb", "57", "live"},
     };
@@ -238,32 +240,50 @@ public class A2Table12FamilyTest {
             byte[] w3 = new Transformers().transform(null, "net/minecraft/client/Minecraft",
                     null, null, mcBase);
             ok(w3 != null && w3.length > mcBase.length, id + " LOAD/RUN_TICK 织入增长");
-            // ---- 5. alpha 结构缺位腿（键缺席+表值 null 双查）----
+            // ---- 5. alpha 结构缺位腿（键缺席+表值 null 双查；[§85] 按代拆三路）----
             if (opsN == 57) {
+                // cx 代（≥a1.2.3）：caps 六面 FALSE+xyz false 实钉、HUD 链四槽 null 豁免
                 ok(t.capSleep == Boolean.FALSE && t.capXp == Boolean.FALSE
                         && t.capEffect == Boolean.FALSE && t.capHunger == Boolean.FALSE
                         && t.capWeather == Boolean.FALSE && t.capGamemode == Boolean.FALSE,
                         id + " caps 六面 FALSE（alpha 结构缺位实钉）");
                 ok(Boolean.FALSE.equals(ops.get("capSleep"))
                         && Boolean.FALSE.equals(ops.get("hudXyzPaint")),
-                        id + " capSleep/hudXyzPaint=false 入谱");
+                        id + " capSleep/hudXyzPaint=false 入谱（豁免代）");
+                ok(t.hudPlayerF == null && t.hudFontF == null
+                        && t.hudSettingsF == null && t.hudDebugGateF == null,
+                        id + " cx 代 HUD 四槽 null（≥a1.2.3 不注入）");
+            } else if (opsN == 60) {
+                // cw 代（<a1.2.3）：caps FALSE 实钉；[§85] 误钉 false 翻案=键缺席
+                // +链四槽实钉（javap g=bq/o=ln/y=gn，门=F3 按住制哨兵）
+                ok(t.capSleep == Boolean.FALSE && t.capXp == Boolean.FALSE
+                        && t.capEffect == Boolean.FALSE && t.capHunger == Boolean.FALSE
+                        && t.capWeather == Boolean.FALSE && t.capGamemode == Boolean.FALSE,
+                        id + " caps 六面 FALSE（alpha 结构缺位实钉）");
+                ok(Boolean.FALSE.equals(ops.get("capSleep"))
+                        && !ops.containsKey("hudXyzPaint"),
+                        id + " capSleep=false 入谱+xyz 误钉翻案（键缺席=绘制）");
+                ok("g".equals(t.hudPlayerF) && "o".equals(t.hudFontF)
+                        && "y".equals(t.hudSettingsF) && "F3".equals(t.hudDebugGateF),
+                        id + " cw 代 HUD 四槽实钉 g/o/y/F3");
             } else {
+                // cu 代（<a1.2.3）：caps 键缺席；[§85] 链四槽实钉（g=bo/o=lg/y=gi，F3）
                 ok(t.capSleep == null && t.capXp == null
                         && t.capEffect == null && t.capHunger == null
                         && t.capWeather == null && t.capGamemode == null,
                         id + " cu 代 caps 键缺席=null（a1.2.0 先例形状）");
                 ok(!ops.containsKey("capSleep") && !ops.containsKey("hudXyzPaint"),
                         id + " cu 代 cap 键缺席");
+                ok("g".equals(t.hudPlayerF) && "o".equals(t.hudFontF)
+                        && "y".equals(t.hudSettingsF) && "F3".equals(t.hudDebugGateF),
+                        id + " cu 代 HUD 四槽实钉 g/o/y/F3");
             }
             ok(t.saveNullArgOk == null, id + " saveNullArgOk 未钉 null（禁假绿）");
             ok(!ops.containsKey("saveNullArgOk"), id + " saveNullArgOk 键缺席");
-            ok(t.hudPlayerF == null && t.hudFontF == null && t.hudSettingsF == null
-                    && t.hudDebugGateF == null && t.getWorldInfoM == null
-                    && t.invGetM == null && t.teBurnF == null,
-                    id + " hud/WorldInfo/TE 缺位 null 群");
-            ok(!ops.containsKey("getWorldInfoM") && !ops.containsKey("hudPlayerF")
-                    && !ops.containsKey("invGetM") && !ops.containsKey("xpF"),
-                    id + " 缺位槽键缺席");
+            ok(t.getWorldInfoM == null && t.invGetM == null && t.teBurnF == null,
+                    id + " WorldInfo/TE 缺位 null 群");
+            ok(!ops.containsKey("getWorldInfoM") && !ops.containsKey("invGetM")
+                    && !ops.containsKey("xpF"), id + " 缺位槽键缺席");
         }
         // ---- 6. a1.2.5 delta+组独立+基线不回退 ----
         VersionTable t125 = VersionRegistry.byVersionId("a1.2.5");
