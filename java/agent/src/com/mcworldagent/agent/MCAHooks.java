@@ -308,6 +308,9 @@ public final class MCAHooks {
             // a1.2.3_05 列表不显），本批翻案。链/门全代照常解析（§88 已钉四槽）。
             final VersionTable vtEx = VersionRegistry.current();
             final boolean xyzExempt = Boolean.FALSE.equals(vtEx.hudXyzPaint);
+            // [§89b 用户判决] b1.8-pre1 起原版调试列自带 Seed: 行（y=104 javap 实锤，
+            // HudYScan 15 件全带）→我方 seed 行整带废除（重复），javaagents 头直接落 y0。
+            final boolean seedExempt = Boolean.FALSE.equals(vtEx.hudSeedPaint);
             java.lang.reflect.Field mcF = hudMcF;
             if (mcF == null) { // 首帧一次性解析；链=构造器参数类型+Field.getType() 推导，零硬编码 FQCN
                 // GuiIngame 唯一构造 (Minecraft)V → 参数类型即 Minecraft 类；
@@ -405,17 +408,20 @@ public final class MCAHooks {
             // 排版钉原版调试列：x=2；[§89] 块起点 y=hudPaintY0（逐带 javap 实钉，
             // null=42 原形制：原版尾行 "P:... T:..." y=32 下方）。XYZ@y0（豁免带不绘，
             // 原版列自带 x:/y:/z:）；seed 次行（[L-64b] 恒渲染：未取到=Fetching...
-            // 占位不撤行，取到=纯数值）；javaagents 头行+列表，行距 10。
+            // 占位不撤行；[§89b] hudSeedPaint=false=b1.8-pre1 起原版自带 Seed: 行
+            // @104，我方 seed 整带废除，头行直接落 y0）；javaagents 头行+列表，行距 10。
             int yy = vtEx.hudPaintY0 != null ? vtEx.hudPaintY0.intValue() : 42;
             if (!xyzExempt) {
                 hudDrawM.invoke(fr, String.format("XYZ %.2f / %.2f / %.2f", x, y, z),
                         2, yy, 0xFFFFFF);
                 yy += 10;
             }
-            String seed = seedCacheText;
-            hudDrawM.invoke(fr, "seed " + (seed != null ? seed : "Fetching..."),
-                    2, yy, 0xFFFFFF);
-            yy += 10;
+            if (!seedExempt) {
+                String seed = seedCacheText;
+                hudDrawM.invoke(fr, "seed " + (seed != null ? seed : "Fetching..."),
+                        2, yy, 0xFFFFFF);
+                yy += 10;
+            }
             java.util.List<String> agents = agentArgs();
             hudDrawM.invoke(fr, "javaagents:", 2, yy, 0xAAAAAA);
             for (int i = 0; i < agents.size(); i++) {
