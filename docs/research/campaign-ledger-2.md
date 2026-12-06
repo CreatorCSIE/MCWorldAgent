@@ -82,3 +82,21 @@
 **⑤台架**：GuardTest/B5LoaderTest 计数门 118→128 runtime+json 121→131+id 清单十件入列（TreeSet 字典序：`a1.0.1`<`a1.0.10`、`a1.0.17`<`a1.0.17_01`<`a1.0.17_02`、`a1.0.1_01`<`a1.0.2`、`a1.0.5`<`a1.0.5-2133`、`a1.1.0-1`<`a1.1.0-101840`<`a1.1.0-2`、`a1.2.2-1`<`a1.2.2-1617`<`a1.2.2-2`）；**run.ps1 64/64 全绿**（GuardTest 328 checks fails=0）。
 
 **⑤批收口**：14 高仿件（Infdev 4+Alpha 10）全部入 registry=⑤高仿覆盖批完成；兼容登记表三态标注已落 `docs/compatibility/high-clone-registry.md`（14 件总表+逐件兼容面三态+使用规则）。**余账**：十件 render/TE-chest/drops/GUI/难度腿+活体窗留后续批。
+
+## §95 RC 带活体窗：1.0.0-rc 四件全 PASS + pre6 iframes 复验收账（2026-12-06，用户令「那先做RC活体窗」）
+
+**范围**=RC 带四件（1.0.0-rc1 / rc2-1633 / rc2-1649 / rc2-1656，registry 在册 status=live 但 provenance 挂「Live pending (RC live batch)」=八刀转写继承硬编码账面标记，活体实证欠账——本窗收口）。配方=§84 同法（attic sidecar `launch --version <id>` + JDK 1.8.0_202 + asm bootcp + agent javaagent；脚本=`java/agent/tmp/rcLive/launch_rc.ps1`+`verify_rc.ps1`，RC 形制=**四钩**无 WORLD_CTOR、RUN_TICK=`k()V`、HUD=rc1 `afq`/rc2 `afr`）。
+
+**jar 对榫（实算）**：四件 SHA1 全中在册值——rc1=`4df7880d…`（.betacraft+.attic 双位一致）、1633=`9e04e60e…`、1649=`6a6b67d3…`、1656=`6e54fbe1…`；launcher ID 实查=四件同名无后缀（`attic-cli versions` 清单；a8cdf3f 时点 1649/1656=rc2-1/-2 旧 ID 已被 launcher 侧规正）。
+
+**逐件判决**（live 目录=`%TEMP%\mcaut\exp\{rc1,rc21633,rc21649,rc21656}\live`；进界=用户手动，四窗全配合）：
+- **rc1**：四钩 HOOKED `json:1.0.0-rc1:` label 全中（LOAD `a(Luy;String;Lwh;)V`/RUN `k()V`/SAVE `uy.a(Lqi;)V`/HUD `afq.a(FZII)V`）+WORLD_CREATED uy；十腿全 OK——health 20→10→20 读回、setlook yaw→90/pitch→-45 读回、getinfo **seed=-7660169124369764010+difficulty=2**（RC 带 difficultyF=v 首活体兑现，Infdev 带 UNSUPPORTED 对照）、spawn kind=giant→`Giant@-70.5,87.0,93.5[h=100]` 入 entitylist N=146（**h=100=RC 巨人血量**，vs Infdev/Alpha h=200 断代随带确认）、saveWorld(false) called；HUD_PAINT #1 pos 读回（F3 门开）。**PASS**。
+- **rc2-1633**：四钩 HOOKED label 全中（HUD=`afr`=与 rc1 afq 区分实证=TARGETS_100rc2 独立组活锤）+WORLD_CREATED uy；十腿 OK（Giant[h=100] 入列 N=145、seed 同值=同 saves 复用无害）。**PASS**。
+- **rc2-1649**：同形全中；十腿 OK（Giant[h=100]、getinfo seed/difficulty=2、save）。**PASS**。
+- **rc2-1656**：同形全中；十腿 OK（Giant[h=100] 入列 N=139）+HUD_PAINT。**PASS**（在册顶件活体锚到位）。
+
+**iframesF=Y 翻案活体复验（rc1 主证件，a8cdf3f 留账兑现）**：补窗 `send_iframes.ps1`——op=invulnerable ticks=20→0 双腿 CHANNEL_DONE OK，读回 `iframes 0 -> 20` / `iframes 20 -> 0`（Entity mh.Y:I 活读写实锤）；**双窗 PASS**（首窗 Start-Process 参数面虽报启动异常、游戏实际在位跑通；二窗复跑同果）。b1.9-pre6.json provenance 尾注 `[sec.95] iframes rc1 live OK.` 收账（同映射带内交叉旁证=戒律 2.2-8 允许面，非跨族外推；pre6 件自身未另起窗）。
+
+**雷（新记）**：①provenance 追加句禁裸双引号（MiniJson 早闭合=rc1 首改 RED 教训）；②单串 ≤4096 硬门——b1.9-pre6 原 4064 字符=追加预算仅 32 字符，超长=静默 VERSION-JSON-SKIP（B5LoaderTest 计数门兜住，戒律 2.2-11 size 断言先例再证）。
+
+**改动账**：五 JSON provenance 尾注（rc1 删「Live pending」+四件 `[sec.95 RC live window]` 判决句+pre6 短注）；status 面**零改动**（四件账面 live 与本窗实证对齐，欠账清偿）。在册实算（本窗后，status 全扫 128 件）=**live 64**（RC 四件账面原已计入，本窗=实证补齐非计数翻正）+**fingerprint 14**（§93/§94 高仿件，未活测）+**draft 50**（§84 口径活体窗欠账不变）。台架 **64/64 全绿**（GuardTest 328 checks，131 json/128 runtime 门不回退）。**RC 带=四件全 live 实证闭环**；在册顶件（1.0.0-rc2-1656）活体锚到位。
