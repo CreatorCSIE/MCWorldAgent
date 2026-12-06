@@ -138,14 +138,24 @@ public final class HookTargets {
         public final String hookId;
         public final String label;
         public final String superOwner; // 仅 NEW_CTOR：INVOKESPECIAL 目标父类 internal name
+        // [L-66 实现批，账本 §92] 仅 NEW_CTOR：super 后常量初始化段（4 元组
+        // owner|name|desc|const 逐条，0415 原生叶构造器逐指令转写 oracle）；null=super-only。
+        public final String[][] ctorFields;
 
         Target(String className, String methodName, String desc, int access,
                int expectedHits, int injectMode, String hookId, String label) {
-            this(className, methodName, desc, access, expectedHits, injectMode, hookId, label, null);
+            this(className, methodName, desc, access, expectedHits, injectMode, hookId, label, null, null);
         }
 
         Target(String className, String methodName, String desc, int access,
                int expectedHits, int injectMode, String hookId, String label, String superOwner) {
+            this(className, methodName, desc, access, expectedHits, injectMode, hookId, label,
+                    superOwner, null);
+        }
+
+        Target(String className, String methodName, String desc, int access,
+               int expectedHits, int injectMode, String hookId, String label,
+               String superOwner, String[][] ctorFields) {
             this.className = className;
             this.methodName = methodName;
             this.desc = desc;
@@ -155,6 +165,7 @@ public final class HookTargets {
             this.hookId = hookId;
             this.label = label;
             this.superOwner = superOwner;
+            this.ctorFields = ctorFields;
         }
     }
 
@@ -265,8 +276,11 @@ public final class HookTargets {
 
     /** JSON hookSpecs→钩组（class|name|desc|access|hits|mode 六元组逐条解析，
      *  key 升序=确定性）。GIANT_CTOR 例外七元组（末位 superOwner，NEW_CTOR
-     *  补构造器=0327 resurrect 配方运行时化，0413/0414 复缺窗口件）；其余
-     *  NEW_CTOR 违例=响亮跳过整组返回 null（调用方=空组+响亮日志，L-65 起）。 */
+     *  补构造器=0327 resurrect 配方运行时化，0413/0414 复缺窗口件）；
+     *  [L-66 实现批，账本 §92] CTOR 白名单键再容 7+4k 元组（七元组尾追加
+     *  k 条 owner|name|desc|const 常量段=0415 原生叶构造器 putfield 面，
+     *  super-only 旧形 k=0 零变化）；其余 NEW_CTOR 违例=响亮跳过整组返回
+     *  null（调用方=空组+响亮日志，L-65 起）。 */
     static Target[] fromTable(VersionTable t) {
         if (t == null || t.hookSpecs.isEmpty()) {
             return null;
@@ -283,18 +297,24 @@ public final class HookTargets {
             int access;
             int hits;
             String superOwner = null;
+            String[][] ctorFields = null;
             try {
+                boolean ctorKey = isSevenCtorKey(key);
                 if (hookId == null || (p.length != 6
-                        && !(p.length == 7 && isSevenCtorKey(key)))) {
+                        && !(ctorKey && p.length >= 7 && (p.length - 7) % 4 == 0))) {
                     throw new IllegalArgumentException("bad key/arity");
                 }
                 mode = modeOf(p[5]);
-                if (mode < 0 || (mode == NEW_CTOR && p.length != 7)
+                if (mode < 0 || (mode == NEW_CTOR && !(ctorKey && p.length >= 7
+                        && (p.length - 7) % 4 == 0))
                         || (mode == REPLACE && !isReplaceKey(key))) {
                     throw new IllegalArgumentException("mode '" + p[5] + "' unsupported from JSON");
                 }
-                if (p.length == 7) {
+                if (p.length >= 7) {
                     superOwner = p[6];
+                }
+                if (p.length > 7) {
+                    ctorFields = parseCtorFields(key, p);
                 }
                 access = Integer.parseInt(p[3]);
                 hits = Integer.parseInt(p[4]);
@@ -304,13 +324,46 @@ public final class HookTargets {
                 return null;
             }
             out.add(new Target(p[0], p[1], p[2], access, hits, mode, hookId,
-                    "json:" + t.versionId + ":" + key, superOwner));
+                    "json:" + t.versionId + ":" + key, superOwner, ctorFields));
         }
         return out.toArray(new Target[0]);
     }
 
-    /** 七元组白名单（NEW_CTOR 补构造器面）：GIANT_CTOR 原件 + [L-48k] 六叶
-     *  （0227/0313 mob 叶类构造器复缺窗口，账本 §50）。 */
+    /** NEW_CTOR 尾段配方解析（七元组后每 4 段=owner|name|desc|const，账本 §92）：
+     *  desc 白名单=Ljava/lang/String;/F/I/Z，const 按 desc 可解析校验；
+     *  发射面=Transformers NEW_CTOR 段（ALOAD0/LDC/PUTFIELD 逐条）。违例抛。 */
+    static String[][] parseCtorFields(String key, String[] p) {
+        int n = (p.length - 7) / 4;
+        String[][] fields = new String[n][4];
+        for (int i = 0; i < n; i++) {
+            String owner = p[7 + i * 4];
+            String name = p[8 + i * 4];
+            String desc = p[9 + i * 4];
+            String cv = p[10 + i * 4];
+            if (owner.length() == 0 || name.length() == 0) {
+                throw new IllegalArgumentException(key + " ctor field " + i + " empty owner/name");
+            }
+            if ("Ljava/lang/String;".equals(desc)) {
+                // 常量=任意串（texture 路径等，MiniJson 已剥 JSON 转义）
+            } else if ("F".equals(desc)) {
+                Float.parseFloat(cv);
+            } else if ("I".equals(desc)) {
+                Integer.parseInt(cv);
+            } else if ("Z".equals(desc)) {
+                if (!"0".equals(cv) && !"1".equals(cv)) {
+                    throw new IllegalArgumentException(key + " ctor field " + i + " bool wants 0/1");
+                }
+            } else {
+                throw new IllegalArgumentException(key + " ctor field " + i
+                        + " desc '" + desc + "' unsupported");
+            }
+            fields[i] = new String[] { owner, name, desc, cv };
+        }
+        return fields;
+    }
+
+    /** 七元组白名单（NEW_CTOR 补构造器面，[L-66] 起兼 7+4k 配方段载体）：
+     *  GIANT_CTOR 原件 + [L-48k] 六叶（0227/0313 mob 叶类构造器复缺窗口，账本 §50）。 */
     static boolean isSevenCtorKey(String key) {
         return "GIANT_CTOR".equals(key) || "PIG_CTOR".equals(key)
                 || "SHEEP_CTOR".equals(key) || "SPIDER_CTOR".equals(key)

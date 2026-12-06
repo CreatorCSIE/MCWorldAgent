@@ -81,15 +81,47 @@ public class A2TableInfdevEarlyTest {
             ok(hook3(t.hookSpecs.get("RUN_TICK")).endsWith("|" + r[8] + "|()V"), id + " RUN_TICK m");
             eq(id + " HUD", r[7] + "|a|(F)V", hook3(t.hookSpecs.get("HUD_RENDER")));
             // 2026-11-29 补测批：0413/0414=叶类构造器复缺窗口→GIANT_CTOR 七元组
-            // resurrect 在册（attach-api 案底矩阵，0327 配方运行时化首例）=5 钩；
+            // resurrect 在册（attach-api 案底矩阵，0327 配方运行时化首例）；
+            // [L-66 实现批 2026-12-06，账本 §92] 六叶 CTOR 入表+七键全挂
+            // 7+4k 常量段（oracle=0415 原生体逐指令转写）=11 钩；
             // 0415/0420=七叶全存直通窗口=4 钩免补。
             boolean earlyPair = id.equals("inf-20100413") || id.equals("inf-20100414");
-            eq(id + " hookSpecs size", Integer.valueOf(earlyPair ? 5 : 4),
+            eq(id + " hookSpecs size", Integer.valueOf(earlyPair ? 11 : 4),
                     Integer.valueOf(t.hookSpecs.size()));
             if (earlyPair) {
-                eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a|<init>|"
-                        + "(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                String w = "(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|";
+                String el = "net/minecraft/a/c/f|W|Ljava/lang/String;|";
+                eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a|<init>|" + w
+                        + "net/minecraft/a/c/a/e|" + el + "/mob/zombie.png"
+                        + "|net/minecraft/a/c/f|an|F|0.5|net/minecraft/a/c/a/e|a|I|50"
+                        + "|net/minecraft/a/c/f|X|I|200|net/minecraft/a/c/b|w|F|3.6"
+                        + "|net/minecraft/a/c/b|x|F|10.8",
                         t.hookSpecs.get("GIANT_CTOR"));
+                eq(id + " ZOMBIE_CTOR", "net/minecraft/a/c/a/f|<init>|" + w
+                        + "net/minecraft/a/c/a/e|" + el + "/mob/zombie.png"
+                        + "|net/minecraft/a/c/f|an|F|0.5|net/minecraft/a/c/a/e|a|I|5",
+                        t.hookSpecs.get("ZOMBIE_CTOR"));
+                eq(id + " SKELETON_CTOR", "net/minecraft/a/c/a/c|<init>|" + w
+                        + "net/minecraft/a/c/a/e|" + el + "/mob/skeleton.png",
+                        t.hookSpecs.get("SKELETON_CTOR"));
+                eq(id + " CREEPER_CTOR", "net/minecraft/a/c/a/d|<init>|" + w
+                        + "net/minecraft/a/c/a/e|net/minecraft/a/c/a/d|R|I|30"
+                        + "|net/minecraft/a/c/a/d|S|I|-1|" + el + "/mob/creeper.png",
+                        t.hookSpecs.get("CREEPER_CTOR"));
+                eq(id + " SPIDER_CTOR", "net/minecraft/a/c/a/b|<init>|" + w
+                        + "net/minecraft/a/c/a/e|" + el + "/mob/spider.png"
+                        + "|net/minecraft/a/c/b|w|F|1.4|net/minecraft/a/c/b|x|F|0.9"
+                        + "|net/minecraft/a/c/f|an|F|0.8",
+                        t.hookSpecs.get("SPIDER_CTOR"));
+                eq(id + " SHEEP_CTOR", "net/minecraft/a/c/b/b|<init>|" + w
+                        + "net/minecraft/a/c/b/a|net/minecraft/a/c/b/b|a|Z|0|" + el
+                        + "/mob/sheep.png|net/minecraft/a/c/b|w|F|0.9"
+                        + "|net/minecraft/a/c/b|x|F|1.3",
+                        t.hookSpecs.get("SHEEP_CTOR"));
+                eq(id + " PIG_CTOR", "net/minecraft/a/c/b/c|<init>|" + w
+                        + "net/minecraft/a/c/b/a|" + el + "/mob/pig.png"
+                        + "|net/minecraft/a/c/b|w|F|0.9|net/minecraft/a/c/b|x|F|0.9",
+                        t.hookSpecs.get("PIG_CTOR"));
             }
             // mobs 10 键在册（tnt/giant=断代别名 EntityTNT/EntityGiant；
             // L-35 kind 正名：mob=a.c.c EntityCreature、monster=a.c.a.e EntityMob/Monster
@@ -106,10 +138,31 @@ public class A2TableInfdevEarlyTest {
         HookTargets.activate("inf-20100413");
         ok(HookTargets.forClass("net/minecraft/a/a/g").length > 0, "0413 World hooked");
         // fromTable 七元组解析腿：superOwner 面入 Target（NEW_CTOR 注入消费面）
+        // [L-66 实现批，账本 §92] +常量段解析腿：GIANT 6 段入 ctorFields、
+        // 六叶各就位（forClass 逐类命中=白名单+hookId 分派全通）。
         HookTargets.Target[] gc = HookTargets.forClass("net/minecraft/a/c/a/a");
         ok(gc.length == 1 && gc[0].injectMode == HookTargets.NEW_CTOR
-                && "net/minecraft/a/c/a/e".equals(gc[0].superOwner),
-                "0413 GIANT_CTOR parsed superOwner=a.c.a.e");
+                && "net/minecraft/a/c/a/e".equals(gc[0].superOwner)
+                && gc[0].ctorFields != null && gc[0].ctorFields.length == 6
+                && "net/minecraft/a/c/f".equals(gc[0].ctorFields[0][0])
+                && "W".equals(gc[0].ctorFields[0][1])
+                && "/mob/zombie.png".equals(gc[0].ctorFields[0][3])
+                && "200".equals(gc[0].ctorFields[3][3])
+                && "10.8".equals(gc[0].ctorFields[5][3]),
+                "0413 GIANT_CTOR parsed superOwner=a.c.a.e + 6 ctorFields");
+        ok(HookTargets.forClass("net/minecraft/a/c/a/f").length == 1
+                && HookTargets.forClass("net/minecraft/a/c/a/f")[0].ctorFields.length == 3,
+                "0413 ZOMBIE_CTOR 3 fields");
+        ok(HookTargets.forClass("net/minecraft/a/c/a/c")[0].ctorFields.length == 1,
+                "0413 SKELETON_CTOR 1 field");
+        ok(HookTargets.forClass("net/minecraft/a/c/a/d")[0].ctorFields.length == 3,
+                "0413 CREEPER_CTOR 3 fields");
+        ok(HookTargets.forClass("net/minecraft/a/c/a/b")[0].ctorFields.length == 4,
+                "0413 SPIDER_CTOR 4 fields");
+        ok(HookTargets.forClass("net/minecraft/a/c/b/b")[0].ctorFields.length == 4,
+                "0413 SHEEP_CTOR 4 fields");
+        ok(HookTargets.forClass("net/minecraft/a/c/b/c")[0].ctorFields.length == 3,
+                "0413 PIG_CTOR 3 fields");
         ok(HookTargets.forClass("cn").length == 0, "alpha cn zero-hook");
         ok(HookTargets.forClass("net/minecraft/src/cn").length == 0, "alpha cn(slash) zero-hook");
         HookTargets.activate("inf-20100420");

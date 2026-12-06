@@ -22,13 +22,14 @@ import java.util.jar.JarFile;
  * 无头测试以 classes 目录运行 → 目录枚举。读取一律 getResourceAsStream 之外的
  * 枚举路径（ClassLoader 无法枚举资源名，jar/目录枚举=唯一零硬编码清单方案）。
  * 协议纪律（MiniJson 整数子集）：运行时 JSON 无 null（缺槽=键缺席=表值 null，
- * 档位一形态）、嵌套≤1 层（mobs/hooks 平铺字符串值）、全文≤4096 字符、
- * 单个解码字符串≤256（MiniJson MAX_STRING，provenance 补记勿超长，详账进提交消息）。
+ * 档位一形态）、嵌套≤1 层（mobs/hooks 平铺字符串值）；解析走 parseFile 放宽面
+ * （§52 起：总长≤65536、单串≤4096，命令通道 4096/256 限不适用指纹资源）。
  * 容错纪律：锚库旧 schema 文件（无 mca-runtime-v1 标记）静默跳过（数据档案，
  * 非运行时件）；带标记但解析/校验失败=响亮跳过（VERSION-JSON-SKIP 日志），
  * 绝不让数据错误崩 premain。ops 键名=VersionTable 字段名，未知键=文件作废
  * （防手改打错槽静默生效）。hooks 段=织入锚数据（class|name|desc|access|
- * expectedHits|injectMode 平铺），装载时校验形态（六元组+access/hits 整数+
+ * expectedHits|injectMode 平铺），装载时校验形态（六元组；NEW_CTOR 白名单键
+ * =7+4k 元组（superOwner+常量段）+access/hits 整数+
  * 钩名/注入位白名单），入 VersionTable.hookSpecs 由 HookTargets.activate 消费。
  */
 public final class FingerprintLoader {
@@ -250,12 +251,16 @@ public final class FingerprintLoader {
                 String[] p0 = v == null ? new String[0] : v.split("\\|", -1);
                 // NEW_CTOR 七元组白名单（末位=superOwner，补构造器面，
                 // GIANT_CTOR 0327 resurrect 配方运行时化 + [L-48k] 六叶 0227/0313
-                // mob 叶构造器复缺窗口，账本 §50）；其余钩一律六元组。
-                boolean seven = p0.length == 7 && HookTargets.isSevenCtorKey(e.getKey())
+                // mob 叶构造器复缺窗口，账本 §50）；[L-66 实现批，账本 §92] 白名单
+                // 键再容 7+4k 元组（七元组尾 k 条 owner|name|desc|const 常量段，
+                // 形制校验在此，深校验=HookTargets.parseCtorFields）；其余钩一律六元组。
+                boolean seven = p0.length >= 7 && (p0.length - 7) % 4 == 0
+                        && HookTargets.isSevenCtorKey(e.getKey())
                         && "NEW_CTOR".equals(p0[5]);
                 if (v == null || (p0.length != 6 && !seven)) {
                     throw new IllegalArgumentException("hook '" + e.getKey()
-                            + "' wants class|name|desc|access|hits|mode[|superOwner]");
+                            + "' wants class|name|desc|access|hits|mode"
+                            + "[|superOwner[|owner|name|desc|const]*]");
                 }
                 String[] p = v.split("\\|", -1);
                 Integer.parseInt(p[3]); // access 十进制

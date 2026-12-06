@@ -324,6 +324,25 @@ if ((Test-Path $eraJ27) -and (Test-Path $eraJ13)) {
   $results += [pscustomobject]@{ Name = 'EraInjectTest'; Status = 'SKIP'; Summary = 'era jar absent' }
   Write-Host 'SKIP EraInjectTest (betacraft jars not found)'
 }
+# [L-66 impl batch, ledger 92] 0413/0414 six-leaf+Giant NEW_CTOR recipe bench:
+# real-jar transform -> define -> getConstructor(World).newInstance(null)
+# (super chain has zero world dereference, javap-verified) -> putfield values
+# vs 0415 native bodies (natural-spawn leg revival acceptance).
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
+  "$T\src\com\mcworldagent\agent\InjectCtor0413Test.java"
+if ($LASTEXITCODE -ne 0) { throw 'InjectCtor0413Test javac failed' }
+$ctorJ13 = Join-Path $env:APPDATA '.betacraft\versions\inf-20100413.jar'
+$ctorJ14 = Join-Path $env:APPDATA '.betacraft\versions\inf-20100414.jar'
+if (Test-Path $ctorJ13) {
+  Invoke-Test 'InjectCtor0413Test(0413)' "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.InjectCtor0413Test' @($ctorJ13)
+} else {
+  $results += [pscustomobject]@{ Name = 'InjectCtor0413Test(0413)'; Status = 'SKIP'; Summary = '0413 jar absent' }
+}
+if (Test-Path $ctorJ14) {
+  Invoke-Test 'InjectCtor0413Test(0414)' "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.InjectCtor0413Test' @($ctorJ14)
+} else {
+  $results += [pscustomobject]@{ Name = 'InjectCtor0413Test(0414)'; Status = 'SKIP'; Summary = '0414 jar absent' }
+}
 # D8 gate: weather must UNSUPPORTED loudly on L0 lines (own JVMs, static T bind)
 Invoke-Test 'D8GateTest(0624)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('inf-20100624')
 Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('a1.0.3')

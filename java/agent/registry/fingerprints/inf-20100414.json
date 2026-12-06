@@ -5,7 +5,13 @@
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V|2|1|ENTRY",
                   "RUN_TICK":  "net/minecraft/client/d|h|()V|2|1|ENTRY",
                   "HUD_RENDER":  "net/minecraft/client/c/m|a|(F)V|17|1|EXIT",
-                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
+                  "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e|net/minecraft/a/c/f|W|Ljava/lang/String;|/mob/zombie.png|net/minecraft/a/c/f|an|F|0.5|net/minecraft/a/c/a/e|a|I|50|net/minecraft/a/c/f|X|I|200|net/minecraft/a/c/b|w|F|3.6|net/minecraft/a/c/b|x|F|10.8",
+                  "ZOMBIE_CTOR":  "net/minecraft/a/c/a/f|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e|net/minecraft/a/c/f|W|Ljava/lang/String;|/mob/zombie.png|net/minecraft/a/c/f|an|F|0.5|net/minecraft/a/c/a/e|a|I|5",
+                  "SKELETON_CTOR":  "net/minecraft/a/c/a/c|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e|net/minecraft/a/c/f|W|Ljava/lang/String;|/mob/skeleton.png",
+                  "CREEPER_CTOR":  "net/minecraft/a/c/a/d|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e|net/minecraft/a/c/a/d|R|I|30|net/minecraft/a/c/a/d|S|I|-1|net/minecraft/a/c/f|W|Ljava/lang/String;|/mob/creeper.png",
+                  "SPIDER_CTOR":  "net/minecraft/a/c/a/b|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e|net/minecraft/a/c/f|W|Ljava/lang/String;|/mob/spider.png|net/minecraft/a/c/b|w|F|1.4|net/minecraft/a/c/b|x|F|0.9|net/minecraft/a/c/f|an|F|0.8",
+                  "SHEEP_CTOR":  "net/minecraft/a/c/b/b|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a|net/minecraft/a/c/b/b|a|Z|0|net/minecraft/a/c/f|W|Ljava/lang/String;|/mob/sheep.png|net/minecraft/a/c/b|w|F|0.9|net/minecraft/a/c/b|x|F|1.3",
+                  "PIG_CTOR":  "net/minecraft/a/c/b/c|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a|net/minecraft/a/c/f|W|Ljava/lang/String;|/mob/pig.png|net/minecraft/a/c/b|w|F|0.9|net/minecraft/a/c/b|x|F|0.9"
               },
     "jarSha1":  "86dd3b1558352b38d4d15c7ec51b9131bd7aed4b",
     "mobs":  {

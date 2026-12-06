@@ -25,3 +25,27 @@
 - 附带一笔：0413 GIANT_CTOR 在册体=super-only（§18 时点认知），Giant 不在自然生成表=无渲染腿急症，但同配方表就绪后宜一并补 texture（"/mob/zombie.png"）——实现批顺案。
 
 **状态**=取证批落账，实现批（Java 配方扩展+两 JSON 六叶入表+台架+活体窗）待令。
+
+## §92 L-66 0413/0414 六叶构造器配方实现批（2026-12-06，用户令「按这个方案开工」，§91 判决批兑现）
+
+**①机制面（Java，NEW_CTOR 形制泛化）**：七元组尾追加 **4 元组×k 常量段**（`owner|name|desc|const`，arity=7+4k，k=0=旧七元组零变化）——
+- FingerprintLoader hooks 装载校验：白名单键 seven→7+4k 形制闸（深校验下沉）；类头协议纪律注释随正（parseFile 放宽面 §52 起=总长 65536/单串 4096，旧 4096/256 行=陈旧）。
+- HookTargets：`Target.ctorFields`（String[k][4]）+fromTable 解析+`parseCtorFields` 深校验（desc 白名单 `Ljava/lang/String;`/`F`/`I`/`Z`，const 按型可解析、Z=0/1，owner/name 非空）；违例=HOOK-JSON-SKIP 响亮跳整组（既有纪律）。
+- Transformers NEW_CTOR 发射：super 四指令后逐条 `ALOAD0/LDC/PUTFIELD` 再 RETURN；`CTOR-INJECTED ... fields=N` 日志面。
+
+**②配方表（oracle=0415 原生体 `javap -c` 逐指令转写，转储=`%TEMP%\mcaut\ctor0415\`）**：
+- **§91 猜案翻正一笔**：attackStrength 声明位**非** EntityCreature（a.c.c 的 `a`=PathFinder 对象）——**=Monster `a.c.a.e` `protected int a`**（super 默认 a=2、X=20，链体 0413 实锤）。
+- EntityLiving a.c.f：W=texture(String)/an=moveSpeed(F)；Entity a.c.b：w/x=width/height(F)——setSize `a(FF)V` 体=纯 putfield w/x **无包围盒副作用**（Entity 体读实锤）⇒ 各叶 setSize 常量分解直挂。
+- 叶自有字段 0413/0414 **在位**（NMS 只剥构造器不剥字段，javap -p 逐件实锤）：Creeper `R=30/S=-1`、Sheep `a:Z=false`。
+- Giant 缩放腿化常量（确定性推导）：`X=X*10`→**200**（super 后 Monster 已置 X=20，非 100——链体校正）、`w/x=*6`→3.6/10.8、`v*6=0` 无操作弃。
+- 七键全表：ZOMBIE(W"/mob/zombie.png"+an0.5+a5) SKELETON(W"/mob/skeleton.png") CREEPER(R30+S-1+W"/mob/creeper.png") SPIDER(W"/mob/spider.png"+w1.4+x0.9+an0.8) SHEEP(a0+W"/mob/sheep.png"+w0.9+x1.3) PIG(W"/mob/pig.png"+w0.9+x0.9) GIANT(W"/mob/zombie.png"+an0.5+a50+X200+w3.6+x10.8)。
+
+**③数据面**：0413/0414 JSON hooks **5→11 键**（六叶入表+GIANT_CTOR 七元组→13 元组；World 字母 a.a.g 同形，父链 pig/sheep→a.c.b.a 余→a.c.a.e）。
+
+**④台架面**：run.ps1 **62→64 全绿**——新腿 `InjectCtor0413Test`（真 jar 双件各 75 checks：原体确无 (World) ctor+CTOR-INJECTED 日志 fields 对数+**自然生成同形反射** `getConstructor(World).newInstance(null)`（super 链零 world 解引用=javap 链体实锤，null 可跑）+字段逐一对榫含链默认值腿 zombie X=20/skeleton an=0.7）；A2TableInfdevEarlyTest 11 键钉+ctorFields 解析腿（GIANT 6 段+六叶各段数）；GuardTest 114 runtime 全库门过。
+
+**⑤活体窗（0413，2026-12-06）**：七键 CTOR-INJECTED fields 计数全中、零 UNSUPPORTED；进世界 tick 3580@20TPS 健康；**stdout NoSuchMethod 刷屏=0（§91 1560 根因销案——被真生成取代）**；用户目视=全正常。**自然生成复活实锤**。
+
+**判决兑现**：§91 实现批全案落地；**Infdev~Beta 收口判决可宣**（宣否仍待用户令）。余账=0227/0313 六叶在册体仍 super-only 旧形（§50 时点认知），同配方表就绪后回填=纯数据操作（0227/0313 World 字母 e/f 换形另钉）——另令。
+
+**状态**=实现批收口（机制+数据+台架+活体四腿全绿），gap259 单提交（机制+数据+台架+账本原子面）。

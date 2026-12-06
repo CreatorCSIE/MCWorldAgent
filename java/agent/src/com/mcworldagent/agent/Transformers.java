@@ -130,7 +130,10 @@ public final class Transformers implements ClassFileTransformer {
         }
 
         // 受限构造器补全（NEW_CTOR，戒律唯一豁免见 HookTargets 注释）：
-        // 标准四指令序列，构造器先 super=verifier 合法；无分支=无 StackMapTable 新增需求。
+        // super 四指令序列，构造器先 super=verifier 合法；无分支=无 StackMapTable 新增需求。
+        // [L-66 实现批，账本 §92] super 后可追加 ctorFields 常量段（逐条
+        // ALOAD0/LDC/PUTFIELD，形制校验=HookTargets.parseCtorFields，
+        // owner 可为任意在位父类/本类——0415 原生体逐指令等价）。
         for (HookTargets.Target t : targets) {
             if (t.injectMode != HookTargets.NEW_CTOR) {
                 continue;
@@ -140,11 +143,25 @@ public final class Transformers implements ClassFileTransformer {
             mv.visitVarInsn(Opcodes.ALOAD, 0);
             mv.visitVarInsn(Opcodes.ALOAD, 1);
             mv.visitMethodInsn(Opcodes.INVOKESPECIAL, t.superOwner, "<init>", t.desc, false);
+            if (t.ctorFields != null) {
+                for (String[] f : t.ctorFields) {
+                    mv.visitVarInsn(Opcodes.ALOAD, 0);
+                    if ("Ljava/lang/String;".equals(f[2])) {
+                        mv.visitLdcInsn(f[3]);
+                    } else if ("F".equals(f[2])) {
+                        mv.visitLdcInsn(Float.valueOf(Float.parseFloat(f[3])));
+                    } else {
+                        mv.visitLdcInsn(Integer.valueOf(Integer.parseInt(f[3])));
+                    }
+                    mv.visitFieldInsn(Opcodes.PUTFIELD, f[0], f[1], f[2]);
+                }
+            }
             mv.visitInsn(Opcodes.RETURN);
             mv.visitMaxs(2, 2); // COMPUTE_MAXS 重算，此处仅占位合法
             mv.visitEnd();
             MCWorldAgent.logTransform("CTOR-INJECTED " + t.label + " @ " + className
-                    + " super=" + t.superOwner);
+                    + " super=" + t.superOwner
+                    + (t.ctorFields != null ? " fields=" + t.ctorFields.length : ""));
         }
 
         byte[] out = writer.toByteArray();
