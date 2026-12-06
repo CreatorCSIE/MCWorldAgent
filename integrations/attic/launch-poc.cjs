@@ -21,8 +21,10 @@ const { spawn } = require('child_process');
 // ---------- 常量（勘察已核实，见 spec §2） ----------
 const ATTIC_RUNTIME_DIST =
   'e:/4k/github-projects/Attic-Minecraft-Launcher/packages/runtime/dist/index.js';
-const VERSION_ID = 'inf-20100327';
-const JAR_SHA1 = '47b1b32430a211520993552ba0a5e00c1af44724'; // betacraft 基地原始件（三态准入=原始）
+// [sec.88 活体抽验] --version/--sha 覆盖缺省（缺省保持 0327 三态准入纪律原值）
+const VERSION_ID = process.env.MCA_VERSION_ID || 'inf-20100327';
+const JAR_SHA1 = process.env.MCA_JAR_SHA1 ||
+  '47b1b32430a211520993552ba0a5e00c1af44724'; // betacraft 基地原始件（三态准入=原始）
 const JAVA8 = 'C:\\Program Files\\Java\\jdk1.8.0_202\\bin\\java.exe';
 
 const REPO = path.resolve(__dirname, '..', '..');
