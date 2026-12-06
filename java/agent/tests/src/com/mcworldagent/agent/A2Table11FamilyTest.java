@@ -58,10 +58,10 @@ public class A2Table11FamilyTest {
         return A2TableTest.slot(t, name);
     }
 
-    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
     static boolean same(Object jv, Object lv) {
-        if (jv instanceof Long && lv instanceof Integer) {
-            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
         }
         return jv != null && jv.equals(lv);
     }
