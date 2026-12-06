@@ -1,10 +1,13 @@
 // [全覆盖批产 Alpha a1.0.x 子带批 2026-11-28 L-21] a1.0.1_01~a1.0.14-2 六版运行时
 // JSON 转正对榫（B5 数据路线=registry/fingerprints/*.json mca-runtime-v1，零 Java 表；
 // TinyAnchor specA10 直建+实 jar ASM 核验；a1.0.3=既有活体件不重复入列）
+// [L-65 缺口批三波一波 2026-12-06 账本 §81] 扩 a1.0.2_01/a1.0.2_02/a1.0.5_01/
+// a1.0.6/a1.0.7/a1.0.8_01/a1.0.9 七件（同 specA10 直建产线，a1.0.2 带 World
+// 字母对 tiny 漂移=实 jar javap 手工重钉五槽）
 package com.mcworldagent.agent;
 
 /**
- * a1.0.x 六版对榫：
+ * a1.0.x 十三版对榫：
  * 1. 注册三态（BY_ID/BY_SHA1+activate，sha=在库 jar 实算）；
  * 2. ops 关键槽钉值（带判决=setBlockM d/getBlockM a/getMetaM e/worldTime b/
  *    hud 三槽 g/o/y 恒定；healthF au→z 断代（1.0.4→1.0.5）；saveWorldDesc
@@ -46,6 +49,21 @@ public class A2TableA10FamilyTest {
             "cl", "B", "b", "cf", "net/minecraft/client/Minecraft", "kf", "cf"},
         {"a1.0.14-2", "5f2965a915fa9f040e6f908cf64e1ee5ba1db44e", "z", "(Lnc;)V", "q", "m",
             "cq", "D", "b", "cj", "net/minecraft/client/Minecraft", "lf", "cj"},
+        // ---- L-65 缺口批三波一波（账本 §81）七件 ----
+        {"a1.0.2_01", "7457e763ad81eee1e63628d628647f53806dab7c", "au", "(Ljm;)V", "n", "j",
+            "fo", "u", "f", "fi", "av", "gq", "fi"},
+        {"a1.0.2_02", "4f9ce27cfc6394af533fde11a90b6a233dd908bf", "au", "(Ljm;)V", "p", "l",
+            "fo", "u", "f", "fi", "av", "gq", "fi"},
+        {"a1.0.5_01", "73f569bf5556580979606049204835ae1a54f04d", "z", "(Lld;)V", "q", "m",
+            "ck", "D", "b", "cf", "y", "jn", "cf"},
+        {"a1.0.6", "5f26478ce68ead9fc1e3557645ebbd4ce15434a6", "z", "(Llx;)V", "q", "m",
+            "cl", "B", "b", "cf", "net/minecraft/client/Minecraft", "kf", "cf"},
+        {"a1.0.7", "4432fd447b644b033499bd32f2c8441753ade34a", "z", "(Lmc;)V", "q", "m",
+            "cn", "B", "b", "ch", "net/minecraft/client/Minecraft", "kj", "ch"},
+        {"a1.0.8_01", "d8cf8d4bb7ef7e244c367966e859f9d5e4a3839d", "z", "(Lmf;)V", "q", "m",
+            "co", "B", "b", "ci", "net/minecraft/client/Minecraft", "kl", "ci"},
+        {"a1.0.9", "282a23b83310c1e56b46c6e7362dad6a1f448ca0", "z", "(Lmg;)V", "q", "m",
+            "co", "B", "b", "ci", "net/minecraft/client/Minecraft", "km", "ci"},
     };
 
     static String hook3(String flat) {
@@ -101,6 +119,34 @@ public class A2TableA10FamilyTest {
         VersionTable t11 = VersionRegistry.byVersionId("a1.0.1_01");
         ok(t11.playerListF == null, "a1.0.1_01 playerListF null structural");
         ok(VersionRegistry.byVersionId("a1.0.4").playerListF.equals("i"), "a1.0.4 playerListF i");
+        // ---- 缺口批三波一波结构腿（账本 §81）----
+        // a1.0.2 带无 playerEntities List（WorldOps 档位三消费=List 强转，
+        // playerEntity eu 单字段不可钉）；hudDebugGateF=d 随 a1.0.3 先例。
+        VersionTable u01 = VersionRegistry.byVersionId("a1.0.2_01");
+        VersionTable u02 = VersionRegistry.byVersionId("a1.0.2_02");
+        ok(u01.playerListF == null && u02.playerListF == null, "a1.0.2 带 playerListF null");
+        eq("a1.0.2_01 gate", "d", u01.hudDebugGateF);
+        eq("a1.0.2_02 gate", "d", u02.hudDebugGateF);
+        // a1.0.2_01 World 字母对 0.2_02 漂移带（rand n/j vs p/l）
+        eq("a1.0.2_01 rand", "n", u01.randSeedF);
+        eq("a1.0.2_02 rand", "p", u02.randSeedF);
+        eq("a1.0.2_01 spawnX", "j", u01.spawnXF);
+        eq("a1.0.2_02 spawnX", "l", u02.spawnXF);
+        eq("a1.0.2_01 entityListM", "j", u01.entityListM);
+        eq("a1.0.2_02 entityListM", "k", u02.entityListM);
+        // a1.0.5+ 带 playerListF=i、无 gate
+        VersionTable v51 = VersionRegistry.byVersionId("a1.0.5_01");
+        eq("a1.0.5_01 playerListF", "i", v51.playerListF);
+        ok(v51.hudDebugGateF == null, "a1.0.5_01 gate null");
+        // a1.0.6=a1.0.6_01 同表（classlist 同形 61 字节漂移不改字母）
+        VersionTable v6 = VersionRegistry.byVersionId("a1.0.6");
+        VersionTable v601 = VersionRegistry.byVersionId("a1.0.6_01");
+        eq("a1.0.6/6_01 setBlockM", v601.setBlockM, v6.setBlockM);
+        eq("a1.0.6/6_01 healthF", v601.healthF, v6.healthF);
+        eq("a1.0.6/6_01 saveWorldDesc", v601.saveWorldDesc, v6.saveWorldDesc);
+        eq("a1.0.6/6_01 scatter", v601.scatterClassG, v6.scatterClassG);
+        eq("a1.0.6/6_01 entityClassG", v601.entityClassG, v6.entityClassG);
+        eq("a1.0.6/6_01 giant", v601.mobClasses.get("giant"), v6.mobClasses.get("giant"));
         // a1.0.6_01=6_03 全等（同映射两构建）
         VersionTable a = VersionRegistry.byVersionId("a1.0.6_01");
         VersionTable b = VersionRegistry.byVersionId("a1.0.6_03");
@@ -114,6 +160,9 @@ public class A2TableA10FamilyTest {
         ok(HookTargets.forClass("cn").length == 0, "a1.1 cn zero-hook");
         HookTargets.activate("a1.0.14-2");
         ok(HookTargets.forClass("cj").length > 0, "a1.0.14-2 World hooked");
+        HookTargets.activate("a1.0.9");
+        ok(HookTargets.forClass("ci").length > 0, "a1.0.9 World hooked");
+        ok(HookTargets.forClass("cf").length == 0, "a1.0.9 cf zero-hook");
         // 基线不回退：a1.0.3 既有活体件
         VersionTable t03 = VersionRegistry.byVersionId("a1.0.3");
         ok(t03 != null, "a1.0.3 present");
