@@ -42,6 +42,7 @@
         "hudFontF": "q",
         "hudPaintY0": 116,
         "hudPlayerF": "h",
+        "hudSeedPaint": false,
         "hudSettingsF": "z",
         "hudXyzPaint": false,
         "iframesF": "aa",
@@ -121,5 +122,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|k|()V|1|1|ENTRY",
         "SAVE_WORLD": "ru|a|(Lnx;)V|1|1|ENTRY"
     },
-    "provenance": "L-65 JSON data-fication (ledger sec.78): derive18pre1_2 single-source face retired with the knife=this file is a same full-spectrum copy of the b1.8-pre1-1 baseline except versionId/jarSha1 two keys (jar sha 6789c69ede3aedf83b800c76bea56855d38a0afc real-computed; b1.9-pre3-1350-style derivation verdict: two files tiny SHA1 tables identical+draft 99 keys cross-check identical+four hooks six-tuples identical=single mapping two builds, jar size diff 1890166/1893151=resource face not mapping face, L-16 forensics batch). Baseline provenance=b1.8-pre1-1.json: independent mapping band (ru/nx/abi), four identity breaks, XP right-shift group, saveNullArgOk=TRUE, effects/hunger/gamemode faces and EntityCreature abstract verdict all inherited verbatim. Old mca-anchor draft file archived in git history. [sec.89 list-leg split + nail] XYZ exempt, list drawn at hudPaintY0=116 (left-col bottom y=104 Seed: line, HudYScan javap-pinned; ChunkCache debug string folded into existing fps/chunk line, bottom unchanged)."
+    "provenance": "L-65 JSON data-fication (ledger sec.78): derive18pre1_2 single-source face retired with the knife=this file is a same full-spectrum copy of the b1.8-pre1-1 baseline except versionId/jarSha1 two keys (jar sha 6789c69ede3aedf83b800c76bea56855d38a0afc real-computed; b1.9-pre3-1350-style derivation verdict: two files tiny SHA1 tables identical+draft 99 keys cross-check identical+four hooks six-tuples identical=single mapping two builds, jar size diff 1890166/1893151=resource face not mapping face, L-16 forensics batch). Baseline provenance=b1.8-pre1-1.json: independent mapping band (ru/nx/abi), four identity breaks, XP right-shift group, saveNullArgOk=TRUE, effects/hunger/gamemode faces and EntityCreature abstract verdict all inherited verbatim. Old mca-anchor draft file archived in git history. [sec.89 list-leg split + nail] XYZ exempt, list drawn at hudPaintY0=116 (left-col bottom y=104 Seed: line, HudYScan javap-pinned; ChunkCache debug string folded into existing fps/chunk line, bottom unchanged). [sec.89b] hudSeedPaint=false: b1.8-pre1+ vanilla Seed: line @104 (HudYScan javap), our seed row dropped band-wide (user ruling, javaagents header lands on y0)."
 }
