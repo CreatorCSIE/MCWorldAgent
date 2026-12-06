@@ -46,11 +46,11 @@ public class A2Table12FamilyTest {
 
     /** {versionId, jarSha1, World类, IProg类, EP类, Gui类, mob基类, ops键数, status}。 */
     static final String[][] FIVE = {
-        {"a1.2.3", "f4be258122cb62208b350cd2068685ad859bb447", "cx", "ps", "ea", "nj", "fb", "61", "live"},
-        {"a1.2.3_01", "1d46e65022f3a7cf4b8ad30ee5a8d52b3b2b9486", "cx", "ps", "ea", "nj", "fb", "61", "live"},
-        {"a1.2.3_02", "dc61158e1df763f87483abb6ab540dc1c42e63c4", "cx", "ps", "ea", "nj", "fb", "61", "live"},
-        {"a1.2.3_04", "7f60cb9d0d40af20001d15287b78aa26a217a910", "cx", "ps", "ea", "nj", "fb", "61", "live"},
-        {"a1.2.5", "f48c7b6442ad8d01099ecee1c7c7332f1b1a80da", "cx", "pt", "ea", "nk", "fb", "61", "live"},
+        {"a1.2.3", "f4be258122cb62208b350cd2068685ad859bb447", "cx", "ps", "ea", "nj", "fb", "62", "live"},
+        {"a1.2.3_01", "1d46e65022f3a7cf4b8ad30ee5a8d52b3b2b9486", "cx", "ps", "ea", "nj", "fb", "62", "live"},
+        {"a1.2.3_02", "dc61158e1df763f87483abb6ab540dc1c42e63c4", "cx", "ps", "ea", "nj", "fb", "62", "live"},
+        {"a1.2.3_04", "7f60cb9d0d40af20001d15287b78aa26a217a910", "cx", "ps", "ea", "nj", "fb", "62", "live"},
+        {"a1.2.5", "f48c7b6442ad8d01099ecee1c7c7332f1b1a80da", "cx", "pt", "ea", "nk", "fb", "62", "live"},
         // [三波 2026-12-06 账本 §83/§84] a1.2 带缺口七件（cu 代 54 键谱×3、
         // cw 代 GenBridge 桥×2、cx 代借 a1.2.5 tiny×2；§84 活体冒烟七件全绿转正 live；
         // [§85] cu/cw 代 HUD 链四槽入谱；[§88] cx 代 ≥a1.2.3 四槽入谱 g/o/y/F3
@@ -60,8 +60,8 @@ public class A2Table12FamilyTest {
         {"a1.2.1_01", "e4226f9ba622634e3101681bc641eec7ee9e72fd", "cu", "ph", "dv", "mz", "ex", "54", "live"},
         {"a1.2.2-1", "7d9d85eaca9627d3a40e6d122182f2d22d39dbf9", "cw", "pp", "dz", "ng", "fb", "60", "live"},
         {"a1.2.2-2", "1c28c8431392641045b59e98a81877d7c94ff0ca", "cw", "pp", "dz", "ng", "fb", "60", "live"},
-        {"a1.2.3_05", "cce2759614f05c7dd46670a536c006056b779a8f", "cx", "pt", "ea", "nk", "fb", "61", "live"},
-        {"a1.2.4_01", "7be6298b05d1b0832ab45467a87a425640bc6bf0", "cx", "pt", "ea", "nk", "fb", "61", "live"},
+        {"a1.2.3_05", "cce2759614f05c7dd46670a536c006056b779a8f", "cx", "pt", "ea", "nk", "fb", "62", "live"},
+        {"a1.2.4_01", "7be6298b05d1b0832ab45467a87a425640bc6bf0", "cx", "pt", "ea", "nk", "fb", "62", "live"},
     };
 
     static String str(Object o) {
@@ -77,10 +77,10 @@ public class A2Table12FamilyTest {
         return A2TableTest.slot(t, name);
     }
 
-    /** JSON 值（String/Boolean/Long）与表槽值等值归一比较。 */
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
     static boolean same(Object jv, Object lv) {
-        if (jv instanceof Long && lv instanceof Integer) {
-            return ((Long) jv).intValue() == ((Integer) lv).intValue();
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
         }
         return jv != null && jv.equals(lv);
     }
@@ -242,10 +242,10 @@ public class A2Table12FamilyTest {
                     null, null, mcBase);
             ok(w3 != null && w3.length > mcBase.length, id + " LOAD/RUN_TICK 织入增长");
             // ---- 5. alpha 结构缺位腿（键缺席+表值 null 双查；[§85] 按代拆三路）----
-            if (opsN == 61) {
+            if (opsN == 62) {
                 // cx 代（≥a1.2.3）：caps 六面 FALSE+xyz false 实钉；[§88] HUD 链
                 // 四槽实钉 g/o/y/F3（HudNail: nj/nk render isKeyDown(61) 按住制，
-                // bq/lq|lr/gp 件形）
+                // bq/lq|lr/gp 件形）；[§89] hudPaintY0=92 入谱（拆列表腿钉位）
                 ok(t.capSleep == Boolean.FALSE && t.capXp == Boolean.FALSE
                         && t.capEffect == Boolean.FALSE && t.capHunger == Boolean.FALSE
                         && t.capWeather == Boolean.FALSE && t.capGamemode == Boolean.FALSE,
