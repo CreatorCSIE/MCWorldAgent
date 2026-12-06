@@ -81,6 +81,9 @@ public class A2Table120Test {
                 {"motXF", "as"}, {"motYF", "at"}, {"motZF", "au"},
                 {"yawF", "av"}, {"pitchF", "aw"},
                 {"healthF", "J"}, {"iframesF", "aW"},
+                // [§85 HUD 缺口批] 链四槽入谱（javap 钉 g=bo/o=lg/y=gi；门=按住 F3 哨兵）
+                {"hudPlayerF", "g"}, {"hudFontF", "o"},
+                {"hudSettingsF", "y"}, {"hudDebugGateF", "F3"},
                 {"invF", "e"}, {"invMainF", "a"}, {"invArmorF", "b"}, {"invCurF", "d"},
                 {"isCountF", "a"}, {"isIdF", "c"}, {"isDmgF", "d"},
                 {"addStackM", "a"}, {"itemClassG", "dr"}, {"itemsF", "c"},
@@ -91,7 +94,7 @@ public class A2Table120Test {
                 {"setMetaSilentM", "b"}, {"getLightM", "j"}, {"blockClassG", "ne"},
                 {"biomeWcmM", "a"}, {"biomeAtM", "a"}, {"biomeNameF", "m"},
         };
-        ok(consumed.length == 50, "50 consumed slots");
+        ok(consumed.length == 54, "54 consumed slots");
         for (String[] c : consumed) {
             ok(c[1].equals(str(ops.get(c[0]))), c[0] + " json");
             ok(c[1].equals(slot(t, c[0])), c[0] + " table");
@@ -129,7 +132,8 @@ public class A2Table120Test {
         // 钩六元组（旧 TARGETS_120 同形制，五钩全 public 0x0001 档位二：
         // SAVE_WORLD=cu.a(Lph;)V 包装 ENTRY（a(Z)Z=TickUpdates 禁钩同字母预避）；
         // LOAD_WORLD=Minecraft.a(cu,String,dv) EXIT 三参实体（判决 B 移植批）；
-        // HUD_RENDER=mz.a(FZII)V EXIT（onHud 链未钉→HUD_HOOK_DISABLED 优雅降级））
+        // HUD_RENDER=mz.a(FZII)V EXIT（[§85] onHud 链已钉 g/o/y+F3 哨兵=链完整，
+        // 无头无 LWJGL=门恒闭静默；活体按住 F3 出 XYZ/seed/javaagents 行））
         Map<String, Object> hooks = obj(j.get("hooks"));
         ok(hooks.size() == 5, "hooks size 5");
         String[][] hookSpecs = {
