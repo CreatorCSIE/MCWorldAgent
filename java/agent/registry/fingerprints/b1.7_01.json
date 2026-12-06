@@ -25,6 +25,7 @@
         "healthF": "Y",
         "hudDebugGateF": "B",
         "hudFontF": "q",
+        "hudPaintY0": 100,
         "hudPlayerF": "h",
         "hudSettingsF": "z",
         "hudXyzPaint": false,
@@ -93,5 +94,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|k|()V|1|1|ENTRY",
         "HUD_RENDER": "uq|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "L-65 JSON data-fication knife-6 (ledger sec.72): reflection dump of retired hardcoded b1.7 band table b1.7_01 (VersionRegistry derive17/build173 + HookTargets TARGETS_173), per-field equality verified pre-removal (0 diff). SlotVerify v2.1 auto-inheritance check base=b1.7.3 (T_173 formal piece + h10 live verdict on file) PASS=75 MISS=0: 75 slots zero drift, hooks four six-tuples all-equal (shared TARGETS_173 group), derivation chain same-shape (World=fd/EP=gs/GI=uq/Entity=sn/EntityLiving=ls/TE=ow/WI=ei/Chest=js/InvPlayer=ix/IS=iz/EnumStatus=cw). First-round MISS setMetaSilentM=tool false-red (real piece (IIII)V void, WorldOps getMethod return-type-agnostic, value d inherited; v2.1 relaxed Z|V). jar SHA1 b0f67f3105e32b1a905d934f1e56117ef45d7148 = version-index L371 original jar; b1.7 band official list=b1.7/b1.7_01/b1.7.2/b1.7.3 (b1.7.1 nonexistent, b1.7.10 fake piece not collected). Derive piece: table=build173 copy with only versionId/jarSha1 overwritten, zero slot change. Live red-line: no live evidence for this version, archive-grade provenance. Old mca archive draft overwritten (git history preserved)."
+    "provenance": "L-65 JSON data-fication knife-6 (ledger sec.72): reflection dump of retired hardcoded b1.7 band table b1.7_01 (VersionRegistry derive17/build173 + HookTargets TARGETS_173), per-field equality verified pre-removal (0 diff). SlotVerify v2.1 auto-inheritance check base=b1.7.3 (T_173 formal piece + h10 live verdict on file) PASS=75 MISS=0: 75 slots zero drift, hooks four six-tuples all-equal (shared TARGETS_173 group), derivation chain same-shape (World=fd/EP=gs/GI=uq/Entity=sn/EntityLiving=ls/TE=ow/WI=ei/Chest=js/InvPlayer=ix/IS=iz/EnumStatus=cw). First-round MISS setMetaSilentM=tool false-red (real piece (IIII)V void, WorldOps getMethod return-type-agnostic, value d inherited; v2.1 relaxed Z|V). jar SHA1 b0f67f3105e32b1a905d934f1e56117ef45d7148 = version-index L371 original jar; b1.7 band official list=b1.7/b1.7_01/b1.7.2/b1.7.3 (b1.7.1 nonexistent, b1.7.10 fake piece not collected). Derive piece: table=build173 copy with only versionId/jarSha1 overwritten, zero slot change. Live red-line: no live evidence for this version, archive-grade provenance. Old mca archive draft overwritten (git history preserved). [sec.89 list-leg split + nail] XYZ exempt, list drawn at hudPaintY0=100 (left-col bottom y=88 f: line, HudYScan javap-pinned)."
 }
