@@ -11,7 +11,8 @@ import java.util.Map;
  * b1.7/b1.7_01/b1.7.2 三版转正对榫（L-65 六刀改轨，账本 §72）：
  * 1. BY_SHA1 反查+BY_ID 同表+activate 三态（戒律 14 严格指纹，sha=version-index
  *    L370-372 原始 jar 实算值）；
- * 2. 70 ops 槽逐槽 vs registry/fingerprints/b1.7{,_01,.2}.json（mca-runtime-v1）+
+ * 2. 71 ops 槽逐槽 vs registry/fingerprints/b1.7{,_01,.2}.json（mca-runtime-v1，
+ *    [§89] hudPaintY0=100 入谱）+
  *    mobs 9 键——derive17 零断代案的 JSON 化实证（三件 vs 基准件 b1.7.3 逐槽全等，
  *    仅 versionId/jarSha1 两键差异）；
  * 3. 零断代钉值：三版全等基准锚 b1.7.3——healthF=Y/yawF=aS/pitchF=aT+
@@ -51,6 +52,14 @@ public class A2Table17FamilyTest {
                 new File(System.getProperty("java.io.tmpdir"), "mcaut\\tests-out\\" + rel).toPath());
     }
 
+    /** JSON 值（String/Boolean/Number，测试侧解析器数字=Double）与表槽值等值归一比较。 */
+    static boolean same(Object jv, Object lv) {
+        if (lv instanceof Integer && jv instanceof Number) {
+            return ((Number) jv).intValue() == ((Integer) lv).intValue();
+        }
+        return jv != null && jv.equals(lv);
+    }
+
     @SuppressWarnings("unchecked")
     public static void main(String[] a) throws Exception {
         VersionTable base = VersionRegistry.byVersionId("b1.7.3");
@@ -85,7 +94,7 @@ public class A2Table17FamilyTest {
                     && "aP".equals(t.motXF) && "aQ".equals(t.motYF) && "aR".equals(t.motZF),
                     id + " double 组 pos aM-aO/mot aP-aR");
             ok("d".equals(t.setMetaSilentM), id + " setMetaSilentM=d（v2.1 假红槽=void 真件继承）");
-            // ---- 4. 运行时 JSON 件对榫（70 ops+mobs 9，逐键 vs 表 vs 基准件） ----
+            // ---- 4. 运行时 JSON 件对榫（71 ops+mobs 9，逐键 vs 表 vs 基准件） ----
             Map j = A2TableTest.obj(A2TableTest.parseJson(new String(
                     java.nio.file.Files.readAllBytes(new File(FP + id + ".json").toPath()),
                     "UTF-8")));
@@ -97,11 +106,11 @@ public class A2Table17FamilyTest {
             for (Object ko : ops.keySet()) {
                 String key = (String) ko;
                 Object jv = ops.get(key);
-                ok(jv.equals(A2TableTest.slot(t, key)), id + " ops " + key);
+                ok(same(jv, A2TableTest.slot(t, key)), id + " ops " + key);
                 ok(jv.equals(baseOps.get(key)), id + " ops " + key + " vs 基准件");
                 bc++;
             }
-            ok(bc == 70, id + " 70 槽 got " + bc);
+            ok(bc == 71, id + " 71 槽 got " + bc);
             Map mobs = A2TableTest.obj(j.get("mobs"));
             int mn = 0;
             for (Object mk : mobs.keySet()) {
