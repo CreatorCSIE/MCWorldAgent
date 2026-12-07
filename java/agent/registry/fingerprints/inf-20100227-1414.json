@@ -2,7 +2,7 @@
     "schema":  "mca-runtime-v1",
     "versionId":  "inf-20100227-1414",
     "family":  "G2",
-    "jarSha1":  "066af6180c170acf485017a7faa5d98f58303462",
+    "jarSha1":  "954f0f9a67fb8a905e1eab841934c7fe68646b03",
     "status":  "fingerprint",
     "ops":  {
                 "entityClassG":  "net.minecraft.a.c.b",
@@ -85,5 +85,5 @@
                   "ERA_WORLD_TICK":  "net/minecraft/a/a/e|d|()V|17|1|ENTRY",
                   "ERA_ARROW_ADD":  "net/minecraft/a/c/d/a|<init>|(Lnet/minecraft/a/a/e;Lnet/minecraft/a/c/e;)V|1|1|EXIT"
               },
-    "provenance":  "高仿重建件（索引标基于其他版本mod过），母本=Infdev 20100227 带：World=a.a.e spawn f/g/h(ctor 0/64/0 实锤) rand e entityMap a.a.h(f a, ctor(III)V 256^3) chunk g(a/b)+c(byte[]a)+f.h Map 逐字母同原始0227表；RUN_TICK client/d.f()V 调用点实锤(World.d@1087 in f())，F1 误选 a()V 已纠；LOAD_WORLD d.a(e)V+theWorldField d+playerF=b 实锤；HUD 仅 c.l|a|(F)V 钩形，信息腿(f/n/w/d)全缺=无debug面；mob 构造器 giant/spider/skeleton/creeper/zombie/sheep/pig 被 ProGuard 剥光=不可生成，仅 monster/creature/tnt/arrow/item 有ctor；无 NBT 存档层(SpawnX/RandomSeed 六探针零)+.mclevel 残留=存档面 absent；无 worldTime 腿(c:I 零引用)、无 health 写腿(全 jar 零 putfield a/c/b.*:F 战斗面缺)、entityType o()String=消费面 (String) 转型兼容；mot j/k/l 类型=D 非母本 F=重建件物理面后移签名；1419 名件=同构建启动器别名，索引行 1414；未活测=status fingerprint，render/TE-chest/drops 腿待后续批"
+    "provenance":  "高仿重建件（索引标基于其他版本mod过），母本=Infdev 20100227 带：World=a.a.e spawn f/g/h(ctor 0/64/0 实锤) rand e entityMap a.a.h(f a, ctor(III)V 256^3) chunk g(a/b)+c(byte[]a)+f.h Map 逐字母同原始0227表；RUN_TICK client/d.f()V 调用点实锤(World.d@1087 in f())，F1 误选 a()V 已纠；LOAD_WORLD d.a(e)V+theWorldField d+playerF=b 实锤；HUD 仅 c.l|a|(F)V 钩形，信息腿(f/n/w/d)全缺=无debug面；mob 构造器 giant/spider/skeleton/creeper/zombie/sheep/pig 被 ProGuard 剥光=不可生成，仅 monster/creature/tnt/arrow/item 有ctor；无 NBT 存档层(SpawnX/RandomSeed 六探针零)+.mclevel 残留=存档面 absent；无 worldTime 腿(c:I 零引用)、无 health 写腿(全 jar 零 putfield a/c/b.*:F 战斗面缺)、entityType o()String=消费面 (String) 转型兼容；mot j/k/l 类型=D 非母本 F=重建件物理面后移签名；改钉判决（2026-12-07）：nasko 本人将件重命名回 1414 并重传（SHA1 变 954f0f9a，旧 066af618=1419 名期构建作废）；新旧件 289 类同名、288 类字节全等，唯一异类 a.a.f javap -p -c 零差=常量池排布异，全槽字节级同构确证沿用；mob 剥光面新件复检七叶仍 STRIPPED；未活测=status fingerprint，render/TE-chest/drops 腿待后续批"
 }

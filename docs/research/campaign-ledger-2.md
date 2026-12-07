@@ -139,3 +139,13 @@
 **状态**：registry 133 runtime=**live 67 / draft 52 / fingerprint 14**。用户判决=**0608 后活测暂停挂起**（③余 52 件+④高仿 14 件窗未开）。
 
 **余账（活测恢复即用）**：infdev 8 件（0611/0615/1808/1531/0617-2/0625-1/0627/0630-1——**槽已全预备**，launch+进界+verify 即跑）→beta 16→alpha 28→高仿 14；投放/验证脚本链 `seed_jars.py`+`launch_rc.ps1`+`verify_live.ps1` 就绪。非活测欠账不变：a1.0.4 双件活体窗（官方件已投）、高仿件 render/TE/GUI 腿后续批。
+
+## §98 Attic CLI 临时启动能力入账 + 1414 改钉批（2026-12-07，用户通报对面落地+令「1419 改钉回 1414，nasko 本人已重命名回 1414（SHA-1 有变化）」）
+
+**①Attic CLI `--launch-method` 临时启动（对面仓落地，本仓不改码，能力入账）**：清单外版本 ID 可做「无 .info 配置」的一次性临时启动——`ipc.ts` LaunchRequest 新增 `launchMethod?` 一次性字段（与 visualizer 同纪律）；`runtime.ts` 新增 `tempLaunchJson` 合成旁路（jar 不在位=显式报错不补下载，投放件即真件信任语义）；`launch()`/`dryRunLaunch()` 双路旁路 `refreshVersionInfo`/`getVersionJson`；带 launchMethod 时跳过 `persistInstanceVersion`（清单外 id 不污染实例档案）；`cli.ts` 透传 `--launch-method`。闸门：typecheck 全包过、runtime 测试 368/368（基线 364+新 tempLaunch.test.js 4 例：合成零网络零落盘/indev 探测链下游复用→AppletLauncher/表外值可见失败/缺件与空值前置报错）、dist 重打。CLI 实测双路：清单外 id+无 jar→显式报错 ✓；在位件→mainClass/`-Dlf.version`/gameArgs 正常合成 ✓。**对本战役意义**：高仿 14 件活体窗（④）投放通路定型=`.attic\versions\<id>.jar` 直投 + `launch --version <id> --launch-method indev`，不再依赖清单行存在。
+**已知偏差报备（不拦路）**：合成 JSON 无 `.info` 的 proxy-args 行→回落 `DEFAULT_PROXY_ARGS` **11702**（官方 .info 写 11705，info.ts 注释称 BC 监听 11702）；离线高仿取证不吃代理登录面，无实害；若取证要碰代理，`--jvm-arg -Dhttp.proxyPort=11705` 覆盖。
+
+**②1414 改钉取证（戒律 2.1-2 SHA1 对榫+戒律 2.2-5 新 jar 新表）**：nasko 将原 1419 名件重命名回 1414 并重传，新件=用户预投 `.attic\versions\inf-20100227-1414.jar`，SHA1 实算 **954f0f9a67fb8a905e1eab841934c7fe68646b03**（旧钉 066af618…3462=1419 名期构建，作废）。逐槽复核走**字节级同构证明**（`pin1414.py`/`pin1414_b.py` 可复跑）：新旧 289 类同名零增删，**288 类字节全等**，唯一异类 `net/minecraft/a/a/f`（=providerF k 指向类）`javap -p -c` 与 `-p` 签名面**零差**=仅常量池排布异，无语义变化；抽检腿（mob 七叶构造器仍全 STRIPPED、Entity pos/mot D 型、World rand/entityMap 槽）与新件相符。**判决=同构重建，全槽表沿用不翻**，registry 仅改 `jarSha1`+provenance 追加改钉判决句；GuardTest/B5LoaderTest id 清单与计数门无变（133 runtime/135 json）。
+**配套翻正**：`high-clone-registry.md` 总表 1414 行件名/SHA1 翻正；AGENTS.md 戒律 2.1-2 先例行改「曾以 1419 名落库…已重命名回 1414 重传」；§93 历史账不回改（前向修复纪律）。
+
+**状态**：registry 133 runtime=live 67 / draft 52 / fingerprint 14（1414 仍 fingerprint=未活测，件已就位可走 `--launch-method indev` 窗）。
