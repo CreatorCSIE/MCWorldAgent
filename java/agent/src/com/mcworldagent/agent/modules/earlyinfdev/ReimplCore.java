@@ -945,8 +945,17 @@ public final class ReimplCore {
             ReimplQueues.drainArrows(world);
         } catch (Throwable t) {
             MCAHooks.log("ERA_ENT_TICK_ERROR " + t);
+            if (tickErrDump < 3) { // 活体诊断腿：首三错打栈顶帧定位（1414 高仿窗引入）
+                tickErrDump++;
+                StackTraceElement[] fr = t.getStackTrace();
+                for (int i = 0; i < Math.min(6, fr.length); i++) {
+                    MCAHooks.log("  TICKERR@" + fr[i]);
+                }
+            }
         }
     }
+
+    private static int tickErrDump;
 
 
     // ---- [§52 修复批三] 四缺口腿：拾取 / 破坏掉落 / era 爆炸 ----

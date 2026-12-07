@@ -149,3 +149,17 @@
 **配套翻正**：`high-clone-registry.md` 总表 1414 行件名/SHA1 翻正；AGENTS.md 戒律 2.1-2 先例行改「曾以 1419 名落库…已重命名回 1414 重传」；§93 历史账不回改（前向修复纪律）。
 
 **状态**：registry 133 runtime=live 67 / draft 52 / fingerprint 14（1414 仍 fingerprint=未活测，件已就位可走 `--launch-method indev` 窗）。
+
+## §99 ④高仿 Infdev 四件活体窗批：1414 补接+1545/1203/2210 全 PASS 翻 live（2026-12-07，用户判决「1414 基本 99%≈1433 但实体/TE/NoiseSeed 未接线」+「剩余 3 件都是就近原版做的高仿，指纹差异差不了多少」）
+
+**①1414 补接批（用户点名三面接线）**：对原版 0227 表 42 ops+7 hooks 差集逐槽 1414 件 javap 实锤全过（entity 三槽/TE 七槽含 idChest=54/idFurnace=61,62 静态块指令窗同形/getinfo 四槽含 noiseSeedLeg=true Perlin=a.a.a.b.a/渲染 13 槽/掉落放置 15 槽）。活体窗 hc1414i **CLONE-PASS bad=0**：10 钩全织入（REPLACE 腿日志前缀=REPLACED，首窗 hc1414h 因 phase-0 只认 HOOKED 误杀教训翻正）、getinfo seed=248738786783484/difficulty=0、TE 三腿 place54→setchest→getchest 回读 0=1x5、save/giant=响亮 UNSUPPORTED（NBT 层 absent+ctor 剥光维持）→ **live**。
+
+**②1545（母本=inf-20100325）**：+37 ops+3 hooks 逐槽实锤（TE 家族字母 e[]/f/g/h、teAddM=a、nativeSmelt=true、ItemBlock=a.b.c int au 带 Block 形参消歧、onPlaced=g/stepSound=ay 系母本字母非抄 0227、EL=a.c.e healthF=W、hud n/f/w/d、Perlin=a.a.a.b.a）；GIANT_CTOR=giant 无 ctor absent。首窗 hc1545a bad=2 皆验证器预期逻辑非注入失败：h-el 实际 OK（entitylist 主路=entityListM 非仅 worldEntityMapF）、g-giant=REJECTED bad-kind（分发面无叶即响亮拒绝=absent 活体形制，非 UNSUPPORTED 字面）——verify_clone 预期修正后 hc1545b **bad=0**：TE 三腿活（chest slots=36 本代形制，异于 1414 的 27）、getinfo seed=250638147203448/difficulty=0、save UNSUPPORTED 维持 → **live**。
+
+**③1203（母本=真实 inf-20100330）**：+25 ops+4 hooks（SAVE_WORLD a/a/f a(Z)V private=本件带存档层、GEN_HEIGHT、LOAD_CHUNK、ITEM_PLACE；ibBlockIDF=au ItemBlock=a/b/f Block 引用消歧、idCrops=59/idSapling=6/cropsRipeMeta=7）。首窗 hc1203a 九腿全 MATCH 但 **HUD_HOOK_DISABLED「gui ctor shape 1」**——根因=钉表时 WORLD_CTOR spec 误写 EXIT，其 RETURN 落 Transformers else 漏支走 onHud(World 实例)（构造器双参形判失败→hudBroken 永久杀钩，§52 苦力怕漏支同型坑）；对照全 alpha 表形制应为 **ENTRY**（onWorldDir 专支）。纠表重打（135 json）后 hc1203b **bad=0**：save=OK saveWorld(false) called（四高仿件首个存档面活体 OK）、spawn-giant OK+entitylist 回读 Giant[h=200]（NEW_CTOR 织入带，异于 1414/1545 剥光带）、HUD_PAINT 在绘 → **live**。
+
+**④2210（母本=0615 邻带）**：差集仅三槽——difficultyF=d、healthF=Y（EntityLiving=a.c.f public int Y，旧「MEDIUM 未核」翻正实锤，+1 漂移带）、capSleep=false。首窗 hc2210a **bad=0**：五钩织入、getinfo seed=-4630256432481832732/difficulty=0、save OK、giant OK、entitylist entityListM=j 主路 N=2、sethealth Y 带 20→10→20 → **live**。
+
+**⑤工具账**：`verify_clone.ps1` 定型（phase-0 匹配 (HOOKED|REPLACED)、TE 三腿 HasOp idChest 门、getinfo seed=/difficulty= 回读、g-giant 接受 UNSUPPORTED|REJECTED、h-el 三路预期 entityListM/worldEntityMapF/worldGetEntitiesM）；`wire_clone.py` 已知坑备案（hook 探针 esc() 字面 in 恒假、ei 两槽无探针——b 脚本人工复核兜底）。台架 run.ps1 64/64 全绿，build.ps1 135 json 入包。
+
+**状态**：registry 133 runtime=**live 71 / draft 52 / fingerprint 10**。高仿 Infdev 四件全 live 收口。**余账**：③draft 52 件活体窗（0608 之后 infdev 8→beta 16→alpha 28，槽已预备）→高仿 Alpha 十件窗→高仿件 render/TE/GUI 腿后续批。

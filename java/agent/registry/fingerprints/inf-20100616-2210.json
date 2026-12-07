@@ -3,7 +3,7 @@
     "versionId":  "inf-20100616-2210",
     "family":  "G2",
     "jarSha1":  "e6480b6f7d0ba021f7e8af8e9502c2a26309b7de",
-    "status":  "fingerprint",
+    "status":  "live",
     "ops":  {
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityTypeM":  "n",
@@ -58,7 +58,10 @@
                 "chestClassG":  "net.minecraft.a.a.b.a.c",
                 "teBurnF":  "f",
                 "teCookF":  "h",
-                "itemEntityG":  "net.minecraft.a.c.c.b"
+                "itemEntityG":  "net.minecraft.a.c.c.b",
+                "difficultyF":  "d",
+                "healthF":  "Y",
+                "capSleep":  false
             },
     "mobs":  {
                  "creeper":  "net.minecraft.a.c.a.d",
@@ -78,7 +81,7 @@
                   "SAVE_WORLD":  "net/minecraft/a/a/g|a|(Z)V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;Ljava/lang/String;)V|2|1|ENTRY",
                   "HUD_RENDER":  "net/minecraft/client/c/m|a|(F)V|17|1|EXIT",
-                  "WORLD_CTOR":  "net/minecraft/a/a/g|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|EXIT",
+                  "WORLD_CTOR":  "net/minecraft/a/a/g|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY",
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "PIG_CTOR":  "net/minecraft/a/c/b/c|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a",
                   "SHEEP_CTOR":  "net/minecraft/a/c/b/b|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a",
@@ -87,5 +90,5 @@
                   "CREEPER_CTOR":  "net/minecraft/a/c/a/d|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "ZOMBIE_CTOR":  "net/minecraft/a/c/a/f|<init>|(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
               },
-    "provenance":  "高仿重建件，母本=真实 inf-20100616 邻带（对榫 0615/0618 判决：runTick l+entityList j+teGet i 同 0615/0618 带，spawn g/save a 同 0615 非 0618 的 i/b，randSeed k 新字母=0616 段自有序列）；World=a.a.g 带存档层(File,String)；LOAD_WORLD 双参 private a(g,String)V 实锤=0618 同形；Entity pos 右移 h/i/j mot k/l/m yaw n pitch o=0616 断代腿（+1 漂移）；ItemStack=a.b.n、blockClass y、EntityList 类 a.c.e 查表 a(Entity)String 在册；F1 直编 80 HIGH；setEntityDead MISS 未钉=absent；health Y:I 在 a.c.f MEDIUM 未核=absent；difficulty 缺；GUI 腿未取证；未活测=status fingerprint；HUD 信息腿/渲染腿/drops 腿待后续批"
+    "provenance":  "高仿重建件，母本=真实 inf-20100616 邻带（对榫 0615/0618 判决：runTick l+entityList j+teGet i 同 0615/0618 带，spawn g/save a 同 0615 非 0618 的 i/b，randSeed k 新字母=0616 段自有序列）；World=a.a.g 带存档层(File,String)；LOAD_WORLD 双参 private a(g,String)V 实锤=0618 同形；Entity pos 右移 h/i/j mot k/l/m yaw n pitch o=0616 断代腿（+1 漂移）；ItemStack=a.b.n、blockClass y、EntityList 类 a.c.e 查表 a(Entity)String 在册；F1 直编 80 HIGH；setEntityDead MISS 未钉=absent；health Y:I 在 a.c.f MEDIUM 未核=absent；difficulty 缺；GUI 腿未取证；未活测=status fingerprint；HUD 信息腿/渲染腿/drops 腿待后续批；补接判决（2026-12-07，母本 0615 差集仅三槽，逐槽实锤）：difficultyF=d（World a.a.g public int d）、healthF=Y（EntityLiving=a.c.f extends a.c.b public int Y——旧「Y 在 a.c.f MEDIUM 未核」翻正实锤，+1 漂移带 EL=f 非 e）、capSleep=false 随母本（infdev 无床面，门=响亮 UNSUPPORTED）。活体窗复核（2026-12-07 hc2210a，首窗即过）：5 钩全织入（WORLD_CTOR 已纠 ENTRY 形制免 1203 首窗误杀坑）+WORLD_CREATED net.minecraft.a.a.g；getinfo=OK seed=-4630256432481832732/difficulty=0（randSeedF k+difficultyF d 活体实锤）；sethealth 20→10→20 回读（healthF=Y 带 a.c.f 补钉翻正活体实锤）；setlook yaw=90 回读；entitylist N=2（entityListM=j 主路，Giant[h=200] 在册）；save=OK saveWorld(false) called（带存档层判决活体实锤）；spawn-giant=OK（GIANT_CTOR NEW_CTOR 织入在位，异于 1414/1545 剥光带）；HUD_PAINT 在绘（ctor 推导链，信息腿未钉=旧单行形制）；TE 腿不发（idChest 未钉）；CLONE-PASS bad=0 → status 转正 live"
 }

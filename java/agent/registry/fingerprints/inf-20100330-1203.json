@@ -3,7 +3,7 @@
     "versionId":  "inf-20100330-1203",
     "family":  "G2",
     "jarSha1":  "acac0c8b6a714f50d3e7b9ba939d9185285970ee",
-    "status":  "fingerprint",
+    "status":  "live",
     "ops":  {
                 "entityClassG":  "net.minecraft.a.c.b",
                 "entityTypeM":  "a",
@@ -57,7 +57,31 @@
                 "chestClassG":  "net.minecraft.a.a.b.a.c",
                 "teBurnF":  "f",
                 "teCookF":  "h",
-                "itemEntityG":  "net.minecraft.a.c.c.b"
+                "itemEntityG":  "net.minecraft.a.c.c.b",
+                "difficultyF":  "d",
+                "healthF":  "W",
+                "ibBlockIDF":  "au",
+                "itemClassG":  "net.minecraft.a.b.i",
+                "itemsF":  "b",
+                "observersF":  "u",
+                "worldGetEntitiesM":  "a",
+                "scatterClassG":  "net.minecraft.a.a.c.b.b",
+                "blockBlocksListF":  "c",
+                "blockCanPlaceM":  "a",
+                "blockCollisionBoxM":  "a",
+                "blockOnPlacedM":  "g",
+                "blockStepSoundF":  "ay",
+                "ssGetStepM":  "b",
+                "ssVolumeF":  "a",
+                "ssPitchF":  "b",
+                "placeGetBlockIdM":  "a",
+                "placeTargetIds":  "8,9,10,11,51",
+                "worldSetBlockMetaM":  "c",
+                "eiItemF":  "a",
+                "eiDelayF":  "N",
+                "idCrops":  59,
+                "idSapling":  6,
+                "cropsRipeMeta":  7
             },
     "mobs":  {
                  "creeper":  "net.minecraft.a.c.a.d",
@@ -76,14 +100,18 @@
                   "RUN_TICK":  "net/minecraft/client/d|h|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|ENTRY",
                   "HUD_RENDER":  "net/minecraft/client/c/m|a|(F)V|17|1|EXIT",
-                  "WORLD_CTOR":  "net/minecraft/a/a/f|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|EXIT",
+                  "WORLD_CTOR":  "net/minecraft/a/a/f|<init>|(Ljava/io/File;Ljava/lang/String;)V|1|1|ENTRY",
                   "GIANT_CTOR":  "net/minecraft/a/c/a/a|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "PIG_CTOR":  "net/minecraft/a/c/b/c|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a",
                   "SHEEP_CTOR":  "net/minecraft/a/c/b/b|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/b/a",
                   "SPIDER_CTOR":  "net/minecraft/a/c/a/b|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "SKELETON_CTOR":  "net/minecraft/a/c/a/c|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
                   "CREEPER_CTOR":  "net/minecraft/a/c/a/d|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
-                  "ZOMBIE_CTOR":  "net/minecraft/a/c/a/f|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e"
+                  "ZOMBIE_CTOR":  "net/minecraft/a/c/a/f|<init>|(Lnet/minecraft/a/a/f;)V|1|0|NEW_CTOR|net/minecraft/a/c/a/e",
+                  "SAVE_WORLD":  "net/minecraft/a/a/f|a|(Z)V|2|1|ENTRY",
+                  "GEN_HEIGHT":  "net/minecraft/a/a/e/d|a|()V|17|1|ENTRY",
+                  "LOAD_CHUNK":  "net/minecraft/a/a/e/c|d|(II)Lnet/minecraft/a/a/e/d;|2|1|ENTRY_AND_RESULT",
+                  "ITEM_PLACE":  "net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/f;IIII)Z|17|1|REPLACE"
               },
-    "provenance":  "高仿重建件，母本=真实 inf-20100330（五槽对榫全中：worldTime b:J/spawn g/h/i int/saveWorld a(Z)V/randSeed x:J/RUN_TICK d.h()V，entityList i、getChunk c(II)→a.a.e.d）；World=a.a.f 带存档层(File,String ctor)=晚Infdev形；LOAD_WORLD 单参 a(f)V 实锤（异于 0615+ 双参形，与真实 0330 段同相）；mob 全家 ctor 在册(NEW_CTOR 可挂)；F1 直编 78 HIGH facet，MEDIUM 面(entityType a()String 消费兼容、health W:I 在 a.c.e、observers u、scatter a.a.c.b.b)未全核=部分留空；difficulty 缺；GUI_SCREEN/GUI_ACTION 腿未取证=absent；未活测=status fingerprint；HUD 信息腿/渲染腿/drops 腿待后续批"
+    "provenance":  "高仿重建件，母本=真实 inf-20100330（五槽对榫全中：worldTime b:J/spawn g/h/i int/saveWorld a(Z)V/randSeed x:J/RUN_TICK d.h()V，entityList i、getChunk c(II)→a.a.e.d）；World=a.a.f 带存档层(File,String ctor)=晚Infdev形；LOAD_WORLD 单参 a(f)V 实锤（异于 0615+ 双参形，与真实 0330 段同相）；mob 全家 ctor 在册(NEW_CTOR 可挂)；F1 直编 78 HIGH facet，MEDIUM 面(entityType a()String 消费兼容、health W:I 在 a.c.e、observers u、scatter a.a.c.b.b)未全核=部分留空；difficulty 缺；GUI_SCREEN/GUI_ACTION 腿未取证=absent；未活测=status fingerprint；补接判决（2026-12-07，就近母本 0330 字母直探逐槽实锤）：difficultyF=d(World public int d)、healthF=W(a.c.e public int)、observersF=u(World private List)、worldGetEntitiesM=a(List a(Entity,AABB))、itemClassG=a.b.i+itemsF=b(static i[])、scatterClassG=a.a.c.b.b 类在位、ibBlockIDF=au(ItemBlock=a.b.f：ctor(int,int)→putfield au+Block a.a.b.x 引用消歧，候选 a/b/d 单参/a/b/p 双 int 无 Block 引用排除)、掉落放置 12 槽（onPlaced=g/stepSound=ay→StepSound a.a.b.n b()/float a/b、blocksList c[]、canPlace a(WIII)Z、collisionBox a(III)AABB、placeGetBlockId a(III)I、worldSetBlockMeta c(IIII)Z）、eiItemF=a/eiDelayF=N(ItemEntity 同 0325 形)、idCrops=59(Block 静态块 new a/a/b/f→bipush 59 指令窗)、idSapling=6(new a/a/b/z→6)、cropsRipeMeta=7 随母本、placeTargetIds 游戏常量；hooks 四腿：SAVE_WORLD a/a/f a(Z)V private=2 实锤（本件带存档层，save op 可活）、GEN_HEIGHT a/a/e/d a()V、LOAD_CHUNK a/a/e/c d(II) private、ITEM_PLACE a/b/d public final——方法面全在位随母本 spec 钉；GUI 腿/渲染腿/TE 成员面母本 0330 表本缺=absent 维持。活体窗复核（2026-12-07 hc1203a→b）：首窗九腿全 MATCH 但 HUD_HOOK_DISABLED「gui ctor shape 1」——根因=WORLD_CTOR spec 误钉 EXIT，其 RETURN 落 Transformers else 漏支走 onHud(World 实例)（§52 苦力怕漏支同型坑，构造器双参形判失败→hudBroken 误杀）；纠 ENTRY（全 alpha 表形制，onWorldDir 专支）重打后 b 窗 CLONE-PASS bad=0：6 钩全织入+WORLD_CREATED net.minecraft.a.a.f；getinfo=OK seed=1364845491749570555/difficulty=0（randSeedF x+difficultyF d 活体实锤）；save=OK saveWorld(false) called（四高仿件首个存档面活体 OK=带存档层判决翻正 1545/1414 的 absent 形）；spawn-giant=OK+entitylist 回读 Giant[h=200]（GIANT_CTOR NEW_CTOR 织入活体实锤，异于 1414/1545 剥光带）；sethealth 20→10→20/setlook yaw=90 回读/entitylist worldGetEntitiesM 路 OK；HUD_PAINT 在绘（链=ctor 推导形制，信息腿未钉=旧单行形制）；TE 腿不发（idChest 未钉=absent 维持）→ status 转正 live"
 }
