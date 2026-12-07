@@ -3,7 +3,7 @@
     "versionId": "inf-20100617-1531",
     "family": "G2",
     "jarSha1": "d3eb1dce5a6c86dd0d6483ba56223276dcf32c30",
-    "status": "draft",
+    "status": "live",
     "ops": {
         "playerF": "d",
         "capSleep": false,
@@ -61,5 +61,5 @@
         "RUN_TICK": "net/minecraft/client/d|l|()V|2|1|ENTRY",
         "HUD_RENDER": "net/minecraft/client/c/m|a|(F)V|17|1|EXIT"
     },
-    "provenance": "gap265 收口补漏批（2026-12-06）：inf-20100617-1531（原始，索引行 0617-1531=本地件 inf-20100617-2.jar 别名，sha1=d3eb1dce 实算对榫）TinyAnchor 直建 specInf + 姊妹仓 src-minecraft-infdev-20100617-2 client.tiny + 实 jar ASM PASS=42 零 MISS。同形判决 vs 0617-1205（在册 inf-20100617-2 件母本）：classlist symdiff=0（333 类）、18 类字节漂移（含 World a.a.g）=同映射异构建；逐槽非借表=42 槽实 jar 核验+补腿 javap 实锤：playerF=d（World public a.c.b d）、randSeedF=l（public long l）、spawnXF/Y/Z=h/i/j（public int h/i/j 在位）、blockClassG=a.a.b.aa 在位、mobs 十键=EntityList a.c.e 静态注册串 javap -c 逐对实锤（a.d=Creeper a.c=Skeleton a.b=Spider a.a=Giant a.f=Zombie b.c=Pig b.b=Sheep c.a=PrimedTnt）。四钩与 0617-2 全等。draft：活体窗未跑。; difficultyF=e pinned 2026-12-06 live-window batch (javap: Minecraft getfield GS-int adjacent putfield g.e:I; public-int minus spawnXYZ unique); spawnEntityM=a pinned 2026-12-06 (javap own-jar: public final a(Entity a.c.b)V body=chunkCoord+b(II)Z+chunk.addEntity+entityList.add, isomorphic to live-PASS 0414 leg; static b/private c helpers excluded)"
+    "provenance": "gap265 收口补漏批（2026-12-06）：inf-20100617-1531（原始，索引行 0617-1531=本地件 inf-20100617-2.jar 别名，sha1=d3eb1dce 实算对榫）TinyAnchor 直建 specInf + 姊妹仓 src-minecraft-infdev-20100617-2 client.tiny + 实 jar ASM PASS=42 零 MISS。同形判决 vs 0617-1205（在册 inf-20100617-2 件母本）：classlist symdiff=0（333 类）、18 类字节漂移（含 World a.a.g）=同映射异构建；逐槽非借表=42 槽实 jar 核验+补腿 javap 实锤：playerF=d（World public a.c.b d）、randSeedF=l（public long l）、spawnXF/Y/Z=h/i/j（public int h/i/j 在位）、blockClassG=a.a.b.aa 在位、mobs 十键=EntityList a.c.e 静态注册串 javap -c 逐对实锤（a.d=Creeper a.c=Skeleton a.b=Spider a.a=Giant a.f=Zombie b.c=Pig b.b=Sheep c.a=PrimedTnt）。四钩与 0617-2 全等。draft：活体窗未跑。; difficultyF=e pinned 2026-12-06 live-window batch (javap: Minecraft getfield GS-int adjacent putfield g.e:I; public-int minus spawnXYZ unique); spawnEntityM=a pinned 2026-12-06 (javap own-jar: public final a(Entity a.c.b)V body=chunkCoord+b(II)Z+chunk.addEntity+entityList.add, isomorphic to live-PASS 0414 leg; static b/private c helpers excluded); live-window PASS 2026-12-07 tag=d1531a (10 legs + HUD_PAINT bad=0, draft 判决撤销翻 live; spawnEntityM=a giant 可见且 entitylist 见 Sheep×4 自然生成, difficultyF=e 回读 OK)"
 }

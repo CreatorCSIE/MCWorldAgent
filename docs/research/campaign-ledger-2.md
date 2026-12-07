@@ -163,3 +163,19 @@
 **⑤工具账**：`verify_clone.ps1` 定型（phase-0 匹配 (HOOKED|REPLACED)、TE 三腿 HasOp idChest 门、getinfo seed=/difficulty= 回读、g-giant 接受 UNSUPPORTED|REJECTED、h-el 三路预期 entityListM/worldEntityMapF/worldGetEntitiesM）；`wire_clone.py` 已知坑备案（hook 探针 esc() 字面 in 恒假、ei 两槽无探针——b 脚本人工复核兜底）。台架 run.ps1 64/64 全绿，build.ps1 135 json 入包。
 
 **状态**：registry 133 runtime=**live 71 / draft 52 / fingerprint 10**。高仿 Infdev 四件全 live 收口。**余账**：③draft 52 件活体窗（0608 之后 infdev 8→beta 16→alpha 28，槽已预备）→高仿 Alpha 十件窗→高仿件 render/TE/GUI 腿后续批。
+
+## §100 ③draft 活体窗-infdev 八件连跑全 PASS 收口批（2026-12-08，用户令「0630 跑完后收口 Infdev 全批（Alpha~Beta 的下次再做）」）
+
+**①连跑判决（八件全 SMOKE-PASS bad=0，十腿+HUD_PAINT 全中，draft→live）**：
+- **inf-20100611**（d0611a，sha1 421318a5）：四钩织入，World=g 带；difficultyF=d/spawnEntityM=a 补钉槽活体首验（giant 入 entitylist N=2、difficulty 回读）。
+- **inf-20100615**（d0615a）：同带形制全中。
+- **inf-20100616-1808**（d1808a，sha1 510dcdef）：§96 draft 判决「活体窗未跑」撤销；entitylist N=29（Item 群在载=spawnEntityM=a 与原生掉落共路旁证）。
+- **inf-20100617-1531**（d1531a，sha1 d3eb1dce）：difficultyF=e 带；entitylist 见 **Sheep×4 自然生成**=本带 mob 面原生链路活体旁证。
+- **inf-20100617-2**（d06172a，sha1 06641eca）：difficultyF=e；giant 可见 N=12。
+- **inf-20100625-1**（d06251a，sha1 990b531a）：**五钩含 WORLD_CTOR**、World=h 带（0624 后 World 字母换形带首件活验）。
+- **inf-20100627**（d0627a）：五钩、World=ey 带；entitylist N=53=**Pig×8/Zombie/Sheep×2/FallingSand** 自然生成满屏、HUD agents=3。
+- **inf-20100630-1**（d06301a，sha1 121fff41）：五钩、World=fe 带；N=364 实体面（Sheep/Pig/FallingSand 群+Item 群）。
+
+**②启动通路账（betacraft 清单缺行三件走别名，SHA1 对榫前置兑现）**：`inf-20100617-2`→别名件 **inf-20100617-1205**（06641eca）、`inf-20100625-1`→**inf-20100625-0922**（990b531a）、`inf-20100630-1`→**inf-20100630-1340**（121fff41）——三件 `attic-cli launch` 直名 404（`files.betacraft.uk/.../inf-201006XX.info` 无行），别名件实算 SHA1 与 registry jarSha1 逐一对榫后起窗，活测结论挂 registry 名（provenance 已注启动通路）。其余五件直名在清单、launch_rc 原路跑通。
+
+**③收口判决**：**Infdev（0608 之后）draft 八件全 live**——本段 registry 133 runtime=**live 79 / draft 44 / fingerprint 10**；draft 44=beta 16+alpha 28（下批同法滚动，槽已预备 §97/§99）。台架 run.ps1 64/64 全绿、build.ps1 135 json 入包复验过。

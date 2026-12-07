@@ -58,8 +58,8 @@
                 "yawF":  "n",
                 "blockClassG":  "net.minecraft.a.a.b.aa"
             },
-    "provenance":  "TinyAnchor batch L-19 Infdev (2026-11-28): spec from inf-20100618/0629 dump+genspec, per-version tiny forward + real-jar ASM verify; hooks javap-pinned; unattended batch, no live window yet [sec.88 HUD chain check] f/m/u/d fallback javap-verified true (gate=settings bool d toggle-form, no F3 hold in render).; difficultyF=e pinned 2026-12-06 live-window batch (javap: Minecraft getfield GS-int adjacent putfield g.e:I; public-int minus spawnXYZ unique); spawnEntityM=a pinned 2026-12-06 (javap own-jar: public final a(Entity a.c.b)V body=chunkCoord+b(II)Z+chunk.addEntity+entityList.add, isomorphic to live-PASS 0414 leg; static b/private c helpers excluded)",
+    "provenance":  "TinyAnchor batch L-19 Infdev (2026-11-28): spec from inf-20100618/0629 dump+genspec, per-version tiny forward + real-jar ASM verify; hooks javap-pinned; unattended batch, no live window yet [sec.88 HUD chain check] f/m/u/d fallback javap-verified true (gate=settings bool d toggle-form, no F3 hold in render).; difficultyF=e pinned 2026-12-06 live-window batch (javap: Minecraft getfield GS-int adjacent putfield g.e:I; public-int minus spawnXYZ unique); spawnEntityM=a pinned 2026-12-06 (javap own-jar: public final a(Entity a.c.b)V body=chunkCoord+b(II)Z+chunk.addEntity+entityList.add, isomorphic to live-PASS 0414 leg; static b/private c helpers excluded); live-window PASS 2026-12-07 tag=d06172a (10 legs + HUD_PAINT bad=0, giant 可见+difficultyF=e 回读 OK; 启动通路=别名件 inf-20100617-1205, sha1 06641eca 对榫本表 jarSha1, betacraft 清单无 0617-2 行)",
     "schema":  "mca-runtime-v1",
-    "status":  "draft",
+    "status":  "live",
     "versionId":  "inf-20100617-2"
 }
