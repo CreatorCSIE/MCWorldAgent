@@ -4,6 +4,9 @@ java/storage/out/
 node_modules/
 __pycache__/
 
+# Agent 临时工装区（提交消息/取证脚本/活体窗工件，账本按路径引用但永不入库；判决 2026-12-06）
+java/agent/tmp/
+
 # Downloaded dependencies (fetched by java/agent/build.ps1)
 java/agent/libs/*.jar
 
@@ -23,3 +26,6 @@ apps/desktop/src-tauri/target/
 
 # 本地挂账/spec 工作区（用户判决 2026-12-03：不推远端，临时挂账专用）
 specs/
+
+# 本地戒律汇编（含本机绝对路径，判决 2026-12-06：永不入库；agent 自动加载用）
+AGENTS.md
