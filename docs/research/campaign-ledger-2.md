@@ -218,3 +218,5 @@
 **④台架**：A2TableInfdevEarlyTest hookSpecs 门 0413=12/0414=11 分流+放置槽/preventSpawnF 钉值腿+ITEM_PLACE Target 解析腿；build 135 json；**run.ps1 64/64 全绿**。
 
 **⑤活体窗**：0413 起窗 `REPLACED json:inf-20100413:ITEM_PLACE @ net/minecraft/a/b/d` 织入中+TICK 560 健康。**余账=右键放置终验**（放火把/树苗不崩需游戏内交互，harness 不含；ReimplPlacement 本体七版活锤在前，0413 专属面=槽字母已 javap+A2 钉死）。0414 不修=原生已带守卫（案卷 §5 对照实锤）。
+
+**⑥右键放置终验 PASS（2026-12-09，p6 窗 t0413p6）**：give 三样（id 6/50/37 各 ×8，`CHANNEL_DONE OK` tick=384，0413 物品注册=原始方块 id 直位无 +256 偏移）→用户逐件右键放置→`inv` 对账 `0=4x37 1=4x6 2=4x50`=**各扣 4 精确**、tick 2995 存活、全日志 **`ERA_PLACE_FAIL`/Exception 零命中**——**放置 NPE 案活体销案**。give 面槽（`addStackM=a(ItemStack)Z`/`itemClassG=a.b.i`/`itemsF=b`）javap 本 jar 补钉随案入账（JSON 未提交增量）。p4/p5「give 后 ~1s 静默死」**未复现**（p6 同 give 序列存活；hs_err 零+事件日志无 java 崩=非 JVM 崩，倾向外部干扰，留观不立案）；p2 崩栈=GuiSelectWorld 扫旧坏 level.dat（原生读档腿缺陷，与本批无关，另案候账）。
