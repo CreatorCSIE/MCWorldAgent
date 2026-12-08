@@ -3,7 +3,7 @@
     "versionId": "a1.0.5_01",
     "family": "G3",
     "jarSha1": "73f569bf5556580979606049204835ae1a54f04d",
-    "status": "draft",
+    "status": "live",
     "ops": {
         "addStackM": "a",
         "difficultyF": "j",
@@ -81,5 +81,5 @@
         "RUN_TICK": "y|i|()V|1|1|ENTRY",
         "HUD_RENDER": "jn|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "L-65 gap-forensics batch3-wave1 alpha (ledger sec.81): TinyAnchor direct build specA10 + retromcp a1.0.5_01 client.tiny + real-jar ASM verify PASS=68 clean (DRIFT spawnEntityM a(Lii;)V / hudPlayerF gLbd; adopted). WORLD_CTOR=cf(File,String)V public javap-verified. Shape=a1.0.5 precedent 57 keys (no hudDebugGateF). Draft: live smoke pending."
+    "provenance": "L-65 gap-forensics batch3-wave1 alpha (ledger sec.81): TinyAnchor direct build specA10 + retromcp a1.0.5_01 client.tiny + real-jar ASM verify PASS=68 clean (DRIFT spawnEntityM a(Lii;)V / hudPlayerF gLbd; adopted). WORLD_CTOR=cf(File,String)V public javap-verified. Shape=a1.0.5 precedent 57 keys (no hudDebugGateF). Draft: live smoke pending.; live-window PASS 2026-12-09 (10 legs + HUD_PAINT bad=0, alpha band full-face: save/giant/entitylist/getinfo all OK)"
 }

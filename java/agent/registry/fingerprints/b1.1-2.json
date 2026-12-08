@@ -3,7 +3,7 @@
     "versionId": "b1.1-2",
     "family": "G3",
     "jarSha1": "e6499cd774ebc3f0b633d6fdd8c5a84149ad0aad",
-    "status": "draft",
+    "status": "live",
     "ops": {
         "addStackM": "a",
         "biomeAtM": "a",
@@ -79,5 +79,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|i|()V|1|1|ENTRY",
         "HUD_RENDER": "ob|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "L-65 gap-forensics batch (ledger sec.79): TinyAnchor direct build from retromcp b1.1 client.tiny + real-jar ASM verify, PASS=58 clean (draft %TEMP%/mcaut/gap/b1.1-2.json). b1.1 build-2 jar SHA1 e6499cd7; table identical to b1.1-1 (both builds same obfuscation map, EntityList=ga same-shape verified per jar). Manual adds same as b1.1-1: mob.giant=jd (ga string scan), biomeNameF=m (qe.a(II)Lgr; gr.m), WORLD_CTOR=dd(File,String)V public. Table=b1.1 tiny direct (World dd / Entity mn pos aG..aI mot aJ..aL yaw aM pitch aN / health T / GuiIngame ob). Hooks five per b1.2_02 precedent. Shape=b1.2_02 precedent: no hud*/cap*/getWorldInfoM/region. Draft: live smoke pending. [sec.88 HUD chain nail] four slots explicit (band fallback f/m/u/d wrong): Minecraft g/o/y -> bs/mj/hb gui ob, gate=F3 sentinel hold-form (isKeyDown(61) in gui render a(FZII)V). [sec.89 list-leg split + nail] hudXyzPaint=false semantics narrowed = XYZ-line-only exempt (seed+javaagents list now drawn at hudPaintY0=92; HudYScan gate left-col bottom y=80 x:/y:/z: lines javap-pinned = vanilla coords built in). Beta band hudXyzPaint=false newly added (sec.88 no-key ruling reversed: b1.2_02 live duplicate+occlusion verdict)."
+    "provenance": "L-65 gap-forensics batch (ledger sec.79): TinyAnchor direct build from retromcp b1.1 client.tiny + real-jar ASM verify, PASS=58 clean (draft %TEMP%/mcaut/gap/b1.1-2.json). b1.1 build-2 jar SHA1 e6499cd7; table identical to b1.1-1 (both builds same obfuscation map, EntityList=ga same-shape verified per jar). Manual adds same as b1.1-1: mob.giant=jd (ga string scan), biomeNameF=m (qe.a(II)Lgr; gr.m), WORLD_CTOR=dd(File,String)V public. Table=b1.1 tiny direct (World dd / Entity mn pos aG..aI mot aJ..aL yaw aM pitch aN / health T / GuiIngame ob). Hooks five per b1.2_02 precedent. Shape=b1.2_02 precedent: no hud*/cap*/getWorldInfoM/region. Draft: live smoke pending. [sec.88 HUD chain nail] four slots explicit (band fallback f/m/u/d wrong): Minecraft g/o/y -> bs/mj/hb gui ob, gate=F3 sentinel hold-form (isKeyDown(61) in gui render a(FZII)V). [sec.89 list-leg split + nail] hudXyzPaint=false semantics narrowed = XYZ-line-only exempt (seed+javaagents list now drawn at hudPaintY0=92; HudYScan gate left-col bottom y=80 x:/y:/z: lines javap-pinned = vanilla coords built in). Beta band hudXyzPaint=false newly added (sec.88 no-key ruling reversed: b1.2_02 live duplicate+occlusion verdict).; live-window PASS 2026-12-08 (10 legs + HUD gate-closed OK bad=0; HUD band=F3 sentinel hold-form per provenance, unattended window verdict=render loop alive); launch alias b1.1-1255 (jar SHA1 verified vs registry jarSha1)"
 }

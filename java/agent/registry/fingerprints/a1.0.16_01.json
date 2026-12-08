@@ -3,7 +3,7 @@
     "versionId": "a1.0.16_01",
     "family": "G3",
     "jarSha1": "dafa923dfc1034c995380ff958dc4e3745001998",
-    "status": "draft",
+    "status": "live",
     "ops": {
         "addStackM": "a",
         "difficultyF": "k",
@@ -81,5 +81,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|i|()V|1|1|ENTRY",
         "HUD_RENDER": "lk|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "L-65 gap-forensics batch3-wave2 alpha (ledger sec.82): TinyAnchor direct build specA10 + borrowed retromcp a1.0.16 client.tiny (matches THIS jar; a1.0.16 main jar drifted instead) + real-jar ASM verify PASS=68 clean (DRIFT hudPlayerF gLbe; adopted). WORLD_CTOR=cj(File,String)V public javap-verified. Shape=57 keys. Draft: live smoke pending."
+    "provenance": "L-65 gap-forensics batch3-wave2 alpha (ledger sec.82): TinyAnchor direct build specA10 + borrowed retromcp a1.0.16 client.tiny (matches THIS jar; a1.0.16 main jar drifted instead) + real-jar ASM verify PASS=68 clean (DRIFT hudPlayerF gLbe; adopted). WORLD_CTOR=cj(File,String)V public javap-verified. Shape=57 keys. Draft: live smoke pending.; live-window PASS 2026-12-09 (10 legs + HUD_PAINT bad=0, alpha band full-face: save/giant/entitylist/getinfo all OK)"
 }

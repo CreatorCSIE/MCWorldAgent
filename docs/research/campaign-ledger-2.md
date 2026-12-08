@@ -179,3 +179,19 @@
 **②启动通路账（betacraft 清单缺行三件走别名，SHA1 对榫前置兑现）**：`inf-20100617-2`→别名件 **inf-20100617-1205**（06641eca）、`inf-20100625-1`→**inf-20100625-0922**（990b531a）、`inf-20100630-1`→**inf-20100630-1340**（121fff41）——三件 `attic-cli launch` 直名 404（`files.betacraft.uk/.../inf-201006XX.info` 无行），别名件实算 SHA1 与 registry jarSha1 逐一对榫后起窗，活测结论挂 registry 名（provenance 已注启动通路）。其余五件直名在清单、launch_rc 原路跑通。
 
 **③收口判决**：**Infdev（0608 之后）draft 八件全 live**——本段 registry 133 runtime=**live 79 / draft 44 / fingerprint 10**；draft 44=beta 16+alpha 28（下批同法滚动，槽已预备 §97/§99）。台架 run.ps1 64/64 全绿、build.ps1 135 json 入包复验过。
+
+## §101 ③draft 活体窗-Beta 十六件+Alpha 二十八件全批收口（2026-12-09，用户令「好我们继续收口 Alpha~Beta 批」）
+
+**①beta 十六件全 SMOKE-PASS 翻 live**（b1.0/b1.0_01/b1.0.2/b1.1-1/b1.1-2/b1.1_01/b1.1_02/b1.2/b1.2_01/b1.3-1/b1.3-1733/b1.3-2/b1.3_01/b1.4-1/b1.4-2/b1.5，十腿+HUD 全中）：
+- **HUD 两形制**：PAINT=b1.0_01/b1.0.2/b1.1-1/b1.2/b1.2_01/b1.5；gate-closed（F3 长按带，无人值守窗判词=渲染环存活）=b1.0/b1.1-2/b1.1_01/b1.1_02/b1.3 全系/b1.4 全系。
+- **Giant 断代活锤**（§97 静态判决运行时复核兑现）：b1.3~b1.4 带六件（b1.3-1/b1.3-1733/b1.3-2/b1.3_01/b1.4-1/b1.4-2）spawn giant=REJECTED bad-kind + entitylist 无 Giant=verdict-consistent（表 mobs.giant=ABSENT 正确，验证器豁免腿首用）；**b1.5 回归实锤**（spawn OK+可见）。
+- 别名通路六件（betacraft 清单缺行、SHA1 对榫 registry jarSha1 后起窗，provenance 已注）：b1.1-1→b1.1-1245、b1.1-2→b1.1-1255、b1.3-1→b1.3-1713、b1.3-2→b1.3-1750、b1.4-1→b1.4-1507、b1.4-2→b1.4-1634。
+- b1.3-1 首跑 WORLD-CREATED-MISS=环境误报（§100 先例同款），复跑即过。
+
+**②alpha 二十八件全 SMOKE-PASS 翻 live**（首跑 23+复跑 5）：
+- **playerF 补钉取证案（本批核心表侧发现）**：a1.0.1_01/a1.0.2_01/a1.0.2_02 首跑 getplayer=UNSUPPORTED「neither playerF nor playerListF pinned」——L-65 建表只考虑档位三 list 路线，判「era 无 playerEntities List」正确但**漏钉直接字段**。树证（姊妹仓 src-minecraft-alpha-v1.0.1_01 World.java L29 `public Entity playerEntity`=唯一 Entity 字段）+实 jar javap 对榫：三件 World fi 唯一 eu 型字段=**a1.0.1_01→f、a1.0.2_01→f、a1.0.2_02→h**（02_02 字母漂移=逐版独立钉纪律兑现），getfield 用量与源码 playerEntity 消费面吻合；高仿 a1.0.1/a1.0.2 表 playerF=f 同形旁证。补钉后重打 jar 复跑三件全 PASS（gate-closed 带）。
+- **环境误报三件销案**：a1.0.2_01/a1.0.12/a1.0.13_01-1 首跑 WORLD-CREATED-MISS（HOOKED 五键全齐+主循环 tick 正常但世界未建）；a1.0.13_01-1 二跑进世界后游戏 tick 路 NPE 退崩（伴首跑 AssetUtils JSON 崩=资产下载损坏面）——三跑全干净 SMOKE-PASS，表侧零改动。
+- HUD 形制：PAINT=a1.0.4~a1.0.17_04 二十一件；gate-closed=a1.1.1/a1.2.6+复跑四件（同带形制窗间漂移=F3 门态残留，两形制均过验）。
+- 别名通路四件注 provenance：a1.0.13_01-1→1038、a1.0.13_01-2→1444、a1.0.14-1→1603、a1.0.14-2→1659（SHA1 全对榫）。a1.0.4=官方件 e5838277 直名跑通。
+
+**③收口判决**：**draft 清零**——registry 133 runtime=**live 123 / draft 0 / fingerprint 10**（10=⑤高仿件未活测窗）。台架 run.ps1 64/64 全绿、build.ps1 135 json 入包复验过。**原始件活体窗全线收口**（Classic→Infdev→Alpha→Beta 全带）。**余账**：⑤高仿 Alpha 十件活体窗（todo 956）+高仿件 render/TE-chest/drops/GUI 腿（§93/§94 挂账）。

@@ -78,8 +78,8 @@
                 "worldTimeF":  "b",
                 "yawF":  "aj"
             },
-    "provenance":  "TinyAnchor batch L-21 Alpha a1.0x (2026-11-28): specA10=specA11+a1.0 aliases (setLocationAndAngles/options n2) +11 slots; tiny forward + real-jar ASM verify; WORLD_CTOR javap-pinned; no live window yet",
+    "provenance":  "TinyAnchor batch L-21 Alpha a1.0x (2026-11-28): specA10=specA11+a1.0 aliases (setLocationAndAngles/options n2) +11 slots; tiny forward + real-jar ASM verify; WORLD_CTOR javap-pinned; no live window yet; live-window PASS 2026-12-09 (10 legs + HUD_PAINT bad=0, alpha band full-face: save/giant/entitylist/getinfo all OK); launch alias a1.0.14-1659 (jar SHA1 verified vs registry jarSha1)",
     "schema":  "mca-runtime-v1",
-    "status":  "draft",
+    "status":  "live",
     "versionId":  "a1.0.14-2"
 }

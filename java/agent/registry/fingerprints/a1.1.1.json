@@ -3,7 +3,7 @@
     "versionId": "a1.1.1",
     "family": "G3",
     "jarSha1": "6a7c34f0cfc8607fa6ecf171df33a316ab927ced",
-    "status": "draft",
+    "status": "live",
     "ops": {
         "addStackM": "a",
         "blockClassG": "ly",
@@ -75,5 +75,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|i|()V|1|1|ENTRY",
         "HUD_RENDER": "lu|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "gap265 收口补漏批（2026-12-06）：a1.1.1（灰屏 bug 版）TinyAnchor 直建 specA11 + 姊妹仓 src-minecraft-alpha-v1.1.1 client.tiny + 实 jar ASM PASS=57 零 MISS；补腿 javap 实 jar 核验：WORLD_CTOR=cn(File,String)V public 在位、blockClassG=ly 在位、hudPlayerF=g/hudFontF=o/hudSettingsF=y=Minecraft 字段（bi/kd/fr 型与 a1.1.2_01 同）、9 mobs 超类链同形（dd/cw/ax/mb/hl→dq、mv/bo→ag、jd→kh、ek→ge）；与 a1.1.2_01 表逐槽 diff 零=同映射两构建判决（逐槽实 jar 证据非借表）。jarSha1=6a7c34f0 本地 .betacraft 实算对榫。draft：活体窗未跑。"
+    "provenance": "gap265 收口补漏批（2026-12-06）：a1.1.1（灰屏 bug 版）TinyAnchor 直建 specA11 + 姊妹仓 src-minecraft-alpha-v1.1.1 client.tiny + 实 jar ASM PASS=57 零 MISS；补腿 javap 实 jar 核验：WORLD_CTOR=cn(File,String)V public 在位、blockClassG=ly 在位、hudPlayerF=g/hudFontF=o/hudSettingsF=y=Minecraft 字段（bi/kd/fr 型与 a1.1.2_01 同）、9 mobs 超类链同形（dd/cw/ax/mb/hl→dq、mv/bo→ag、jd→kh、ek→ge）；与 a1.1.2_01 表逐槽 diff 零=同映射两构建判决（逐槽实 jar 证据非借表）。jarSha1=6a7c34f0 本地 .betacraft 实算对榫。draft：活体窗未跑。; live-window PASS 2026-12-09 (10 legs + HUD gate-closed OK bad=0; HUD band=F3 sentinel hold-form, unattended window verdict=render loop alive)"
 }

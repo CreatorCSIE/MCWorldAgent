@@ -3,7 +3,7 @@
     "versionId": "b1.3-1733",
     "family": "G3",
     "jarSha1": "4d035afafb03b8ed7dc3861fca054f44bb79cd6f",
-    "status": "draft",
+    "status": "live",
     "ops": {
         "addStackM": "a",
         "biomeAtM": "a",
@@ -84,5 +84,5 @@
         "RUN_TICK": "net/minecraft/client/Minecraft|j|()V|1|1|ENTRY",
         "HUD_RENDER": "qg|a|(FZII)V|1|1|EXIT"
     },
-    "provenance": "gap265 收口补漏批（2026-12-06）：b1.3-1733（原始，索引行 b1.3-1733，sha1=4d035afa 实算对榫）同形判决双对照：vs b1.3-1713（在册 b1.3-1 件母本）613 类 symdiff=0、唯 fd（IProgress）字节漂移；vs b1.3-1750（在册 b1.3-2 件母本）4 类漂移（含 Minecraft 宿主）=1733 亲 1713 代。逐槽非借表=SlotVerify 实 jar 核验 PASS=59（derived World=dt EP=fd GI=qg Entity=om TE=ll WI=dc 全中=表槽逐腿在位），6 MISS 经 1713 自件对照实验复现=工具启发腿伪影非件差。TinyAnchor b1.3-pcg tiny 路PASS=25 死（pcg 映射代异，账本 §79 同款教训），不采信。mobs 8 键/hooks 4 键随 b1.3-1 谱（宿主类逐件在位实锤）。draft：活体窗未跑。"
+    "provenance": "gap265 收口补漏批（2026-12-06）：b1.3-1733（原始，索引行 b1.3-1733，sha1=4d035afa 实算对榫）同形判决双对照：vs b1.3-1713（在册 b1.3-1 件母本）613 类 symdiff=0、唯 fd（IProgress）字节漂移；vs b1.3-1750（在册 b1.3-2 件母本）4 类漂移（含 Minecraft 宿主）=1733 亲 1713 代。逐槽非借表=SlotVerify 实 jar 核验 PASS=59（derived World=dt EP=fd GI=qg Entity=om TE=ll WI=dc 全中=表槽逐腿在位），6 MISS 经 1713 自件对照实验复现=工具启发腿伪影非件差。TinyAnchor b1.3-pcg tiny 路PASS=25 死（pcg 映射代异，账本 §79 同款教训），不采信。mobs 8 键/hooks 4 键随 b1.3-1 谱（宿主类逐件在位实锤）。draft：活体窗未跑。; live-window PASS 2026-12-08 (8 legs OK + spawn giant REJECTED bad-kind + entitylist no Giant = verdict-consistent: Giant class removed in b1.3-b1.4 band per index forensics, mobs.giant correctly ABSENT; HUD gate-closed OK, F3-hold band exempt)"
 }
