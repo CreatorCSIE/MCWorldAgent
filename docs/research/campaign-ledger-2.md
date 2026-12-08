@@ -206,3 +206,15 @@
 - **mclevel 钩位判决**：SAVE_WORLD=LevelLoader `a.a.a.a(g,OutputStream)V` ENTRY（args[0]=World）；load 腿 `a(InputStream)g` EXIT+setLevel **双锚刷新**（load 后 World/player 缓存全失效）。op save=反射直调游戏序列化器写 .mclevel（PlayerLoader 构造链全可达，client.a 有无参 ctor）；**era B 档 saveexport 路对 Indev 不适用**（原生全量序列化含实体/TE）。坐标/音效/爆炸全 float 时代；writeYMax 闸不适用（无 chunk 虚拟层）。
 
 **③余账**：实现批=锚更正（randSeed 撤销+增钉槽 B5 转写+hooks 形制 Indev 门）+活体窗；Indev 其余 9 原始件+4 高仿件逐件滚动（戒律 2.2-5 禁借表——0223 字母不外推，同段 World 字母已见 g/i/r 系漂移先例）。
+
+## §103 Infdev 补充账——0413 放置 NPE 修复批（2026-12-09，用户令「补 Infdev 这个案的 NPE 修复（仅 0413，0414 源码做参考）」+「只改 json 不太行，需补在 ReimplPlacement」）
+
+**①案情**（姊妹仓案卷 `minecraft-infdev-20100413-block-placement-npe-analysis.md`）：0413 原生把 era 一直「算了即弃」的 `getCollisionBoundingBoxFromPool` 接回成 `checkIfAABBIsClear1` 的 `&&` 首项——零碰撞方块（树苗 6/火把 50/蒲公英 37 等 13 id，`return null` 契约）盒=null 喂进 `getEntitiesWithinAABBExcludingEntity(null,null)` 的 `aabb.minX`=对空气放置必崩（GuiErrorScreen「The game broke!」定屏）。0414 官方修=空值守卫 `box==null || check(box)`（null=放行）。窗口收 0327（安全末件）→0413。
+
+**②修复路线**：与 0227~0327 七版同款=**ITEM_PLACE REPLACE 钩接 `ReimplPlacement.place`**（其体 `box == null || occupancyClear` 逐字=0414 语义）。表侧 [inf-20100413.json](../../java/agent/registry/fingerprints/inf-20100413.json) hooks 11→12、ops 34→50——**16 放置槽全实 jar javap 逐钉**（SHA1 7b39167f 对榫前置过；ItemBlock=a.b/d au、onItemUse access=17 hits=1、World getBlockId=a/setBlockWithNotify=c/getEntities=a、Block blocksList=c/canPlace=a/onPlaced=g/collisionBox=a/stepSound=ay、StepSound b/a/b、Entity=a.c.b；字母恰同 0327 姊妹件=独立复核非借表，戒律 2.2-5）。
+
+**③ReimplPlacement 补腿（用户指偏转正）**：初版仅 JSON 接线——漏了 0413 与 era 的实质差面：**0413 `preventEntitySpawning` 真实字段在位**（Entity 布尔群 9 枚 vs era 8；`a.c.b.c:Z`；EntityLiving a.c.f+EntityTNT a.c.c.a 构造器 `iconst_1+putfield c:Z` javap -c 实锤；0413/0414 树 checkIfAABBIsClear1 体=逐实体读该字段）。era 类形等价判别（Living∪TNT）对 0413 属降级复刻→新钉槽 **`preventSpawnF`**（VersionTable 放置腿段+1）：`occupancyClear` 钉=走真实字段逐字原生语义，null=era 六件维持类形等价**零行为变化**；类头判决注随补 0413 接入段。
+
+**④台架**：A2TableInfdevEarlyTest hookSpecs 门 0413=12/0414=11 分流+放置槽/preventSpawnF 钉值腿+ITEM_PLACE Target 解析腿；build 135 json；**run.ps1 64/64 全绿**。
+
+**⑤活体窗**：0413 起窗 `REPLACED json:inf-20100413:ITEM_PLACE @ net/minecraft/a/b/d` 织入中+TICK 560 健康。**余账=右键放置终验**（放火把/树苗不崩需游戏内交互，harness 不含；ReimplPlacement 本体七版活锤在前，0413 专属面=槽字母已 javap+A2 钉死）。0414 不修=原生已带守卫（案卷 §5 对照实锤）。

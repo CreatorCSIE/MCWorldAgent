@@ -15,6 +15,15 @@ import java.lang.reflect.Modifier;
  * =零原生修复。[L-62c 二翻] 占用门按 0415 checkIfAABBIsClear1 形制接回，账本 §62 补记二。
  * [L-63] 0327 补链=放置门全链 0227~0327 收口（0330 未支持挂账，账本 §63）——
  * 占用查询走原生 getEntities 路（T.worldGetEntitiesM 钉，同 0316+ 形）。
+ * [NPE-fix 0413 2026-12-09，账本 §102] 0413 接入=放置 NPE 回归案修复：Notch 在
+ * 0413 把 era 的死调用 getCollisionBoundingBoxFromPool 接回成 checkIfAABBIsClear1
+ * 的 && 首项（0327 前该值算了即弃），零碰撞方块（树苗/火把/花等 13 id）盒=null
+ * 喂进 getEntitiesWithinAABBExcludingEntity(null,null) 的 aabb.minX=对着空气放必崩
+ * （姊妹仓案卷 minecraft-infdev-20100413-block-placement-npe-analysis）。0414 官方
+ * 修=空值守卫 box==null||check（本腿 L178 形制逐字同）；0413 带占用门原生在位且
+ * Entity.preventEntitySpawning 真实字段未剥（javap 9 布尔群 vs era 8，
+ * Living/TNT 构造器 iconst_1+putfield c:Z 实锤）→本腿新增 preventSpawnF 真实字段
+ * 判别路（T.preventSpawnF 钉=0413 专属，era 件 null=维持类形等价零变化）。
  *
  * 判决依据（可读树对比实锤，2026-12-04）：
  * - 0223 树 ItemBlock L48-49：getCollisionBoundingBoxFromPool → World.checkIfAABBIsClear
@@ -49,6 +58,9 @@ public final class ReimplPlacement {
     private static Method blockCanPlace, blockOnPlaced, blockCollisionBox, ssGetStep;
     private static Method worldGetEntities;   // [L-62c 二翻] 0316+ 占用查询腿（null=走 ReimplCore.gridEntities）
     private static Class<?> tntCls;           // [L-62c 二翻] 0415 形挡放判别：EntityTNT（mobClasses "tnt" 槽）
+    private static Field preventSpawnF;        // [NPE-fix 0413 2026-12-09] Entity.preventEntitySpawning 真实字段
+                                                // （T.preventSpawnF 钉=0413，占用门逐字等价原生 checkIfAABBIsClear1；
+                                                // null=era 六件字段被剥→回退 Living∪TNT 类形等价）
     private static boolean boxStatic;
     private static int[] targetIds;
 
@@ -99,6 +111,12 @@ public final class ReimplPlacement {
             } catch (ClassNotFoundException ignore) {
             }
         }
+        // [NPE-fix 0413] 真实字段腿：0413 带 preventEntitySpawning 在位（javap 实锤
+        // a.c.b.c:Z，Living/TNT 构造器置真）——占用门逐字复刻原生 checkIfAABBIsClear1。
+        if (T.preventSpawnF != null) {
+            preventSpawnF = WorldOps.declaredField(
+                    Class.forName(T.entityClassG, false, cl), T.preventSpawnF);
+        }
         stepSoundF = blockc.getField(T.blockStepSoundF);
         Class<?> ssc = stepSoundF.getType();
         ssGetStep = ssc.getMethod(T.ssGetStepM);
@@ -122,6 +140,16 @@ public final class ReimplPlacement {
                 ? (java.util.List<?>) worldGetEntities.invoke(world, null, box)
                 : ReimplCore.gridEntities(world, box);
         if (l.isEmpty()) {
+            return true;
+        }
+        // [NPE-fix 0413] 字段钉=真实 preventEntitySpawning 判别（原生逐字语义，
+        // 无需 Living 探针）；era 六件字段被剥=null 走类形等价。
+        if (preventSpawnF != null) {
+            for (Object e : l) {
+                if (preventSpawnF.getBoolean(e)) {
+                    return false;
+                }
+            }
             return true;
         }
         Class<?> living = WorldOps.livingClass(world);

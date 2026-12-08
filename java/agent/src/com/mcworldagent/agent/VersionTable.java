@@ -386,6 +386,11 @@ public final class VersionTable {
     public String placeGetBlockIdM;     // 放置腿专用 World.getBlockId(III)I（两版="a"，tiny 实锤）——
                                         // 独立槽不碰 §L-43 "0227 block 面不承载" op 层判决
     public String placeTargetIds;       // 可替换目标 id 表（"8,9,10,11,51"=水8/9 岩10/11 火51，era 静态块实锤）
+    public String preventSpawnF;        // [NPE-fix 0413 2026-12-09] Entity.preventEntitySpawning 布尔字段字母
+                                        // （0413 jar javap 实锤=a.c.b.c:Z，EntityLiving/TNT 构造器 iconst_1+
+                                        // putfield c:Z 置真，与 0415 树逐字同构）。非 null=占用门走真实字段
+                                        // （原生 checkIfAABBIsClear1 逐字语义）；null=era 六件字段被剥
+                                        // （布尔群 8 vs 9）→ReimplPlacement 回退 Living∪TNT 类形等价（L-62c 二翻形）。
 
     // [§52 修复批三·掉落/拾取/爆炸/苦力怕腿] 0227/0313 四缺口面（两版树+tiny 同形实锤，
     // 2026-12-04）。判决：Block.dropBlockAsItem 原版构造 EntityItem 后从不入世界

@@ -86,7 +86,9 @@ public class A2TableInfdevEarlyTest {
             // 7+4k 常量段（oracle=0415 原生体逐指令转写）=11 钩；
             // 0415/0420=七叶全存直通窗口=4 钩免补。
             boolean earlyPair = id.equals("inf-20100413") || id.equals("inf-20100414");
-            eq(id + " hookSpecs size", Integer.valueOf(earlyPair ? 11 : 4),
+            // [NPE-fix 2026-12-09] 0413 加挂 ITEM_PLACE=12 钩（0414 原生已修=11 不动）
+            eq(id + " hookSpecs size", Integer.valueOf(
+                    id.equals("inf-20100413") ? 12 : (earlyPair ? 11 : 4)),
                     Integer.valueOf(t.hookSpecs.size()));
             if (earlyPair) {
                 String w = "(Lnet/minecraft/a/a/g;)V|1|0|NEW_CTOR|";
@@ -163,6 +165,21 @@ public class A2TableInfdevEarlyTest {
                 "0413 SHEEP_CTOR 4 fields");
         ok(HookTargets.forClass("net/minecraft/a/c/b/c")[0].ctorFields.length == 3,
                 "0413 PIG_CTOR 3 fields");
+        // [NPE-fix 2026-12-09，账本 §102] 0413 放置 NPE 修复腿：ITEM_PLACE REPLACE
+        // 解析+消费面（oracle=实 jar javap 7b39167f 逐槽，非借 0327 表）。
+        eq("0413 ibBlockIDF", "au", VersionRegistry.byVersionId("inf-20100413").ibBlockIDF);
+        eq("0413 placeGetBlockIdM", "a", VersionRegistry.byVersionId("inf-20100413").placeGetBlockIdM);
+        eq("0413 worldSetBlockMetaM", "c", VersionRegistry.byVersionId("inf-20100413").worldSetBlockMetaM);
+        eq("0413 worldGetEntitiesM", "a", VersionRegistry.byVersionId("inf-20100413").worldGetEntitiesM);
+        eq("0413 blockOnPlacedM", "g", VersionRegistry.byVersionId("inf-20100413").blockOnPlacedM);
+        eq("0413 placeTargetIds", "8,9,10,11,51", VersionRegistry.byVersionId("inf-20100413").placeTargetIds);
+        eq("0413 preventSpawnF", "c", VersionRegistry.byVersionId("inf-20100413").preventSpawnF);
+        HookTargets.Target[] ip = HookTargets.forClass("net/minecraft/a/b/d");
+        ok(ip.length == 1 && ip[0].injectMode == HookTargets.REPLACE
+                && "a".equals(ip[0].methodName)
+                && "(Lnet/minecraft/a/b/k;Lnet/minecraft/a/a/g;IIII)Z".equals(ip[0].desc)
+                && ip[0].access == 17 && ip[0].expectedHits == 1,
+                "0413 ITEM_PLACE REPLACE target parsed");
         ok(HookTargets.forClass("cn").length == 0, "alpha cn zero-hook");
         ok(HookTargets.forClass("net/minecraft/src/cn").length == 0, "alpha cn(slash) zero-hook");
         HookTargets.activate("inf-20100420");
