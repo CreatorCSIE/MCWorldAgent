@@ -195,3 +195,14 @@
 - 别名通路四件注 provenance：a1.0.13_01-1→1038、a1.0.13_01-2→1444、a1.0.14-1→1603、a1.0.14-2→1659（SHA1 全对榫）。a1.0.4=官方件 e5838277 直名跑通。
 
 **③收口判决**：**draft 清零**——registry 133 runtime=**live 123 / draft 0 / fingerprint 10**（10=⑤高仿件未活测窗）。台架 run.ps1 64/64 全绿、build.ps1 135 json 入包复验过。**原始件活体窗全线收口**（Classic→Infdev→Alpha→Beta 全带）。**余账**：⑤高仿 Alpha 十件活体窗（todo 956）+高仿件 render/TE-chest/drops/GUI 腿（§93/§94 挂账）。
+
+## §102 Indev 战役开局批——0223 静态调研（op 面终审+mclevel 钩位判决）（2026-12-09，用户令「顺利进入 Indev 阶段（mclevel 时期），第一个任务：0223 开始静态调研」）
+
+**①范围名单**：Indev 段索引原始件 10（0206-2103/0207-1101/0207-1703/0212-1210/0212-1622/0213/0214/0218-0016/0219/0223）+高仿 4（0206-2034/0207-1647/0211-2327/0218-0011）。锚件=**0223**（SHA1 `801ce486` 对榫索引 L234 已存档/原始件；309 class 全解包+树 src-minecraft-indev-20100223 双证）。
+
+**②取证判决**（详表 verscan in-20100223.md §10-11，本批零代码零改表）：
+- **翻案三件**（既有锚 in-20100223.json 误钉，更正留实现批）：①`randSeed=h` 实为 **createTime**（树 L34+tiny 双证；Indev 无种子**持久字段**→randSeedF=不存在，但**单流 new Random() 可劫持**——用户判决补正，主证=姊妹仓 `minecraft-preclassic-to-infdev-world-seed-analysis.md` 全案（单流 Classic/Indev→散流 0227~0325 例外窗→0327 收编三段史；Indev Octaves 无 `(I)V` 便利构造=单流结构保证）：LevelGenerator=`a.a.c.a` 的 `private Random i` 全族同源，**捕获/劫持点=generate ENTRY**（字段初始化→ENTRY 零消耗=原始时间种子本尊，非事后快照；实例窗后不可达=仅进程内时机），运行时流 World.q/I 与地形无关，Indev 复现本就不依赖种子（.mclevel 全量落盘=存档即答案）；**权威种子源判决（用户）：Indev/Classic=原始 64-bit 种子（ENTRY 单钩），噪声种子/Perlin 快照腿不抓（仅散流窗协议）**；noiseSeedLeg=true 相位前推 Indev，详 verscan §10.4；**信息面同权威延伸（用户）**：getinfo/HUD 种子列同源=ENTRY 捕获缓存，盘载世界无种可显=运行时条件不满足、禁陈旧值冒充）；②旧 §3 "a.c.d=EntityType 枚举" 实为 **EnumArt**（画艺术 19 值；无 EntityList 静态表，实体命名面=Entity.a()String 抽象法）；③**同名双接口**——顶层 `a.b`=IProgressUpdate vs `net.minecraft.a.b`=IInventory（LevelLoader ctor 参=前者）。
+- **op 面增钉覆盖 22 件 fingerprint-unconfirmed**：可转正候选 14 腿（tp/sethealth/spawn/drop/explode/playsound/entitylist/settime/getchest/setchest/getfurnace/setfurnace/grow/getinfo 部分腿）+结构性不存在（invulnerable/randSeed 持久字段/genscatter/EntityList 表面/beta 系能力面——种子腿本身可确认，见翻案①补正）。关键字母：setPosRot=`b(FFFFF)V` **float 档**、health=`W`、worldTime=`D`(int 档)、explode=`a(Entity,FFFF)V` float 档、setEntityDead=`k()V` 实例法（0327 static 档差）、炉 Burn/Cook=`f`/`h`（NBT 配对 javap -c 实锤）、箱 stacks=`e`、实体主表=EntityMap.entityGrid（**e=scratch 列表陷阱**）、Minecraft.setLevel=`a(g)V` load 汇聚。
+- **mclevel 钩位判决**：SAVE_WORLD=LevelLoader `a.a.a.a(g,OutputStream)V` ENTRY（args[0]=World）；load 腿 `a(InputStream)g` EXIT+setLevel **双锚刷新**（load 后 World/player 缓存全失效）。op save=反射直调游戏序列化器写 .mclevel（PlayerLoader 构造链全可达，client.a 有无参 ctor）；**era B 档 saveexport 路对 Indev 不适用**（原生全量序列化含实体/TE）。坐标/音效/爆炸全 float 时代；writeYMax 闸不适用（无 chunk 虚拟层）。
+
+**③余账**：实现批=锚更正（randSeed 撤销+增钉槽 B5 转写+hooks 形制 Indev 门）+活体窗；Indev 其余 9 原始件+4 高仿件逐件滚动（戒律 2.2-5 禁借表——0223 字母不外推，同段 World 字母已见 g/i/r 系漂移先例）。
