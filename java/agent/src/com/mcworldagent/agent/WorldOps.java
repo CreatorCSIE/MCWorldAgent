@@ -238,8 +238,10 @@ public final class WorldOps {
     private static volatile Field itemRegistry; // i.b public static（按 id 索引）
     // 实体面惰性缓存（spawn-explode-drop 批；仅游戏线程访问，无需并发容器）
     private static volatile Method explode;      // World a(Entity,DDDF)V
+    private static volatile boolean explodeIsFloat; // [Indev 批1] 0223 a(Entity,FFFF)V float 坐标档
     private static volatile Method spawnEntity;  // World a(Entity)V
     private static volatile Constructor<?> itemCtor; // EntityItem (World,DDD,ItemStack)V
+    private static volatile boolean itemCtorIsFloat; // [Indev 批1] 0223 (World,FFF,ItemStack)V（本件 javap 实锤非历代 DDD）
     private static volatile Field eIframes;      // Entity.K=heartsLife（惰性，eHealth 同模式）
     private static final Map<String, Constructor<?>> MOB_CTORS = new HashMap<String, Constructor<?>>();
     // tileentity 面惰性缓存（getchest/setchest/getfurnace 首用解析；仅游戏线程访问）
@@ -283,6 +285,7 @@ public final class WorldOps {
     private static volatile Method entityListM;   // World i()/j()List
     private static volatile Method entityListLookup; // EntityList 静态 a(Entity)String（null=槽未钉）
     private static volatile Method playSoundM;    // World a(DDD,String,F,F)V
+    private static volatile boolean playSoundIsFloat; // [Indev 批1] 0223 a(FFF,String,FF)V float 坐标档
     private static volatile Method setEntityDeadM;    // World b(Entity)V static（clear 惰性）
     private static volatile Class<?> entityItemClass; // EntityItem instanceof 缓存（clear 惰性）
     private static volatile Method getMeta;
@@ -407,7 +410,12 @@ public final class WorldOps {
                 // public 报 NoSuchMethod 并连坐整块 resolve（listops 全堵）。改 getDeclaredMethod：
                 // 两版方法均声明于 Entity 基类（=pl.getType()，非实例子类），命中即等价；
                 // setAccessible 对 0327 public 版零影响。
-                setPosRot = "(DDD)V".equals(T.setPosRotDesc)
+                setPosRot = "(FFFFF)V".equals(T.setPosRotDesc)
+                        // [Indev 批1] 0223 Entity.b(FFFFF)V 全 float 档；且声明类=Entity
+                        // 而 playerF=y 声明类型=EntityLiving（a.c.e）——爬父链解析。
+                        ? declaredMethod(ec, M_SET_POS_ROT, float.class, float.class,
+                                float.class, float.class, float.class)
+                        : "(DDD)V".equals(T.setPosRotDesc)
                         ? ec.getDeclaredMethod(M_SET_POS_ROT, double.class, double.class, double.class)
                         : ec.getDeclaredMethod(M_SET_POS_ROT, double.class, double.class, double.class,
                                 float.class, float.class);
@@ -487,6 +495,23 @@ public final class WorldOps {
         throw new NoSuchFieldException(name + " on " + c.getName());
     }
 
+    /** [Indev 批1] 声明类链方法解析（declaredField 同配方）：0223 setPosRot 声明在
+     *  Entity 基类而 playerF=y 类型=EntityLiving——getDeclaredMethod 直取必 miss。
+     *  仅新分支消费，既有代解析路零变化。 */
+    public static Method declaredMethod(Class<?> c, String name, Class<?>... pts)
+            throws NoSuchMethodException {
+        for (Class<?> k = c; k != null; k = k.getSuperclass()) {
+            try {
+                Method m = k.getDeclaredMethod(name, pts);
+                m.setAccessible(true);
+                return m;
+            } catch (NoSuchMethodException e) {
+                // 继续爬父链
+            }
+        }
+        throw new NoSuchMethodException(name + " on " + c.getName());
+    }
+
     /** [L-42] 光照冻结写闸：钉了 writeYMax 的版本（0313/0316=126）拒绝 y>上限 的
      *  方块 ID 写。机理=Chunk.setBlockID 对每次变更无条件入队 Sky+Block 两条，
      *  Block 光 y≥128 虚拟层（读恒 15/写钳位跳）永真失配→无限再入队，
@@ -519,7 +544,11 @@ public final class WorldOps {
      *  直写面不含旋转——调用方已先直写字段，yaw/pitch 未动=等价（spec §3）。 */
     public static void invokeSetPosRot(Object target, double x, double y, double z,
                                         float yaw, float pitch) throws Exception {
-        if (setPosRot.getParameterTypes().length == 5) {
+        if (setPosRot.getParameterTypes()[0] == Float.TYPE) {
+            // [Indev 批1] 0223 (FFFFF)V：invoke 装箱按形参类型，Double 进 float 参=IAE。
+            setPosRot.invoke(target, Float.valueOf((float) x), Float.valueOf((float) y),
+                    Float.valueOf((float) z), Float.valueOf(yaw), Float.valueOf(pitch));
+        } else if (setPosRot.getParameterTypes().length == 5) {
             setPosRot.invoke(target, Double.valueOf(x), Double.valueOf(y), Double.valueOf(z),
                     Float.valueOf(yaw), Float.valueOf(pitch));
         } else {
@@ -592,6 +621,17 @@ public final class WorldOps {
         return f.getDouble(o);
     }
 
+    /** [Indev 批1] double 自适应写（本机实证 2026-12-09：Field.setDouble 对 float
+     *  字段必抛 IAE，getDouble 对 float 兼容）——0223 pos/mot 全 float，
+     *  tp/setmotion/import 回灌写点统一走本腿；其余代 double=原路零行为变化。 */
+    public static void setDoubleV(Field f, Object o, double v) throws Exception {
+        if (f.getType() == Float.TYPE) {
+            f.setFloat(o, (float) v);
+            return;
+        }
+        f.setDouble(o, v);
+    }
+
     /** 世界信息快照（op=getinfo，只读）：tick 边界执行=一致读。
      *  [getinfo 种子源批] era 六件（noiseSeedLeg 闸）：WorldInfo.RandomSeed 结构性缺位
      *  （randSeedF 未钉，§52 SAVE 腿判决"游戏内 rand 无 seed 字段不可逆读"）——
@@ -608,6 +648,14 @@ public final class WorldOps {
         int sz = getIntV(spawnZ, wi);
         int diff = difficulty.getInt(world);
         String head = "time=" + time + " spawnX=" + sx + " spawnY=" + sy + " spawnZ=" + sz;
+        if (T.levelGenRandF != null) {
+            // [Indev 批1，账本 §108] 0223 World 本体无 randSeed 字段（h=createTime 非种子）——
+            // 真源=GEN_SEED 钩捕获 (seed,world) 对；盘载世界无对=unknown
+            // （§10.4 判决禁陈旧缓存冒充）。分支序=本腿先于 noiseSeedLeg 旧路。
+            Long s = MCAHooks.seedFor(world);
+            return head + " seed=" + (s == null ? "unknown(not-generated)" : s.toString())
+                    + " difficulty=" + diff;
+        }
         if (Boolean.TRUE.equals(T.noiseSeedLeg)) {
             return head + " seed=" + noiseSeedInfo(world) + " difficulty=" + diff;
         }
@@ -627,6 +675,12 @@ public final class WorldOps {
      *  seed field 种子）。只读观测面不炸账：拿不到=null → HUD 渲染 "seed Fetching..."
      *  占位并逐 tick 重试（失败串永久缓存废除）。 */
     public static String seedInfo(Object world) {
+        if (T.levelGenRandF != null) {
+            // [Indev 批1] 0223 GEN_SEED 捕获对腿（getInfo 同序先于噪声腿）；
+            // 未捕获=null → HUD "seed Fetching..." 占位重试语义沿用。
+            Long s = MCAHooks.seedFor(world);
+            return s == null ? null : Long.toString(s.longValue());
+        }
         if (Boolean.TRUE.equals(T.noiseSeedLeg)) {
             String n = noiseSeedInfo(world);
             return n != null && !n.startsWith("unavailable(") ? n : null;
@@ -750,12 +804,12 @@ public final class WorldOps {
         double nx = x + 0.5;
         double ny = y;
         double nz = z + 0.5;
-        ePosX.setDouble(p, nx);
-        ePosY.setDouble(p, ny);
-        ePosZ.setDouble(p, nz);
-        eMotX.setDouble(p, 0.0);
-        eMotY.setDouble(p, 0.0);
-        eMotZ.setDouble(p, 0.0);
+        setDoubleV(ePosX, p, nx);
+        setDoubleV(ePosY, p, ny);
+        setDoubleV(ePosZ, p, nz);
+        setDoubleV(eMotX, p, 0.0);
+        setDoubleV(eMotY, p, 0.0);
+        setDoubleV(eMotZ, p, 0.0);
         invokeSetPosRot(p, nx, ny, nz, yaw, pitch); // 档位二：5 参透传/3 参不含旋转
         return "teleported from x=" + ox + " y=" + oy + " z=" + oz
                 + " -> x=" + x + " y=" + y + " z=" + z;
@@ -915,9 +969,9 @@ public final class WorldOps {
         double ox = eMotX.getDouble(p);
         double oy = eMotY.getDouble(p);
         double oz = eMotZ.getDouble(p);
-        eMotX.setDouble(p, vx1000 / 1000.0);
-        eMotY.setDouble(p, vy1000 / 1000.0);
-        eMotZ.setDouble(p, vz1000 / 1000.0);
+        setDoubleV(eMotX, p, vx1000 / 1000.0);
+        setDoubleV(eMotY, p, vy1000 / 1000.0);
+        setDoubleV(eMotZ, p, vz1000 / 1000.0);
         return "motion x=" + Math.round(ox * 1000.0) + " y=" + Math.round(oy * 1000.0)
                 + " z=" + Math.round(oz * 1000.0)
                 + " -> x=" + vx1000 + " y=" + vy1000 + " z=" + vz1000;
@@ -1211,8 +1265,16 @@ public final class WorldOps {
                 throw new UnsupportedOp("entity class not resolved for " + T.versionId);
             }
             if (needExplode) {
-                explode = wc.getMethod(M_EXPLODE, ec,
-                        double.class, double.class, double.class, float.class);
+                try {
+                    explode = wc.getMethod(M_EXPLODE, ec,
+                            double.class, double.class, double.class, float.class);
+                    explodeIsFloat = false;
+                } catch (NoSuchMethodException e) {
+                    // [Indev 批1] 0223 createExplosion(Entity,FFFF)V 全 float 坐标档
+                    explode = wc.getMethod(M_EXPLODE, ec,
+                            float.class, float.class, float.class, float.class);
+                    explodeIsFloat = true;
+                }
             }
             if (needSpawn) {
                 spawnEntity = wc.getMethod(M_SPAWN_ENTITY, ec);
@@ -1245,8 +1307,13 @@ public final class WorldOps {
             return ReimplExplosion.explode(world, x, y, z, size);
         }
         resolveEntity(world);
-        explode.invoke(world, null,
-                Double.valueOf(x), Double.valueOf(y), Double.valueOf(z), Float.valueOf(size));
+        if (explodeIsFloat) {
+            explode.invoke(world, null, Float.valueOf((float) x), Float.valueOf((float) y),
+                    Float.valueOf((float) z), Float.valueOf(size));
+        } else {
+            explode.invoke(world, null,
+                    Double.valueOf(x), Double.valueOf(y), Double.valueOf(z), Float.valueOf(size));
+        }
         return "exploded at " + x + "," + y + "," + z + " size=" + size;
     }
 
@@ -1447,9 +1514,9 @@ public final class WorldOps {
                 double[] mot = numTriple(c.get("Motion"));
                 if (mot != null) {
                     Class<?> ec = ent.getClass();
-                    ec.getField(E_MOT_X).setDouble(ent, mot[0]);
-                    ec.getField(E_MOT_Y).setDouble(ent, mot[1]);
-                    ec.getField(E_MOT_Z).setDouble(ent, mot[2]);
+                    setDoubleV(ec.getField(E_MOT_X), ent, mot[0]);
+                    setDoubleV(ec.getField(E_MOT_Y), ent, mot[1]);
+                    setDoubleV(ec.getField(E_MOT_Z), ent, mot[2]);
                 }
                 Object hp = c.get("Health");
                 if (hp instanceof Number) {
@@ -1510,18 +1577,29 @@ public final class WorldOps {
             Constructor<?> ctor = itemCtor;
             if (ctor == null) {
                 Class<?> ic = Class.forName(T.itemEntityG, false, cl);
-                ctor = ic.getConstructor(world.getClass(), double.class,
-                        double.class, double.class, isC);
+                try {
+                    ctor = ic.getConstructor(world.getClass(), double.class,
+                            double.class, double.class, isC);
+                    itemCtorIsFloat = false;
+                } catch (NoSuchMethodException e) {
+                    // [Indev 批1] 0223 (World,FFF,ItemStack)V float 档
+                    ctor = ic.getConstructor(world.getClass(), float.class,
+                            float.class, float.class, isC);
+                    itemCtorIsFloat = true;
+                }
                 itemCtor = ctor;
             }
-            Object ent = ctor.newInstance(world, Double.valueOf(pos[0]),
-                    Double.valueOf(pos[1]), Double.valueOf(pos[2]), stack);
+            Object ent = itemCtorIsFloat
+                    ? ctor.newInstance(world, Float.valueOf((float) pos[0]),
+                            Float.valueOf((float) pos[1]), Float.valueOf((float) pos[2]), stack)
+                    : ctor.newInstance(world, Double.valueOf(pos[0]),
+                            Double.valueOf(pos[1]), Double.valueOf(pos[2]), stack);
             double[] mot = numTriple(c.get("Motion"));
             if (mot != null) {
                 Class<?> ec = ent.getClass();
-                ec.getField(E_MOT_X).setDouble(ent, mot[0]);
-                ec.getField(E_MOT_Y).setDouble(ent, mot[1]);
-                ec.getField(E_MOT_Z).setDouble(ent, mot[2]);
+                setDoubleV(ec.getField(E_MOT_X), ent, mot[0]);
+                setDoubleV(ec.getField(E_MOT_Y), ent, mot[1]);
+                setDoubleV(ec.getField(E_MOT_Z), ent, mot[2]);
             }
             if (ReimplCore.active()) {
                 ReimplCore.register(world, ent); // 双轨世代（0227/0313）
@@ -1600,16 +1678,27 @@ public final class WorldOps {
             try {
                 Class<?> wc = world.getClass();
                 Class<?> ic = Class.forName(G_ITEM_ENTITY, false, wc.getClassLoader());
-                itemCtor = ic.getConstructor(wc, double.class, double.class, double.class,
-                        stack.getClass());
+                try {
+                    itemCtor = ic.getConstructor(wc, double.class, double.class, double.class,
+                            stack.getClass());
+                    itemCtorIsFloat = false;
+                } catch (NoSuchMethodException e) {
+                    // [Indev 批1] 0223 EntityItem(World,FFF,ItemStack)V（本件 javap 实锤非历代 DDD）
+                    itemCtor = ic.getConstructor(wc, float.class, float.class, float.class,
+                            stack.getClass());
+                    itemCtorIsFloat = true;
+                }
             } catch (ClassNotFoundException e) {
                 throw new UnsupportedOp("item entity class: " + e);
             } catch (NoSuchMethodException e) {
                 throw new UnsupportedOp("item entity ctor: " + e);
             }
         }
-        Object ent = itemCtor.newInstance(world,
-                Double.valueOf(x + 0.5), Double.valueOf(y), Double.valueOf(z + 0.5), stack);
+        Object ent = itemCtorIsFloat
+                ? itemCtor.newInstance(world, Float.valueOf((float) (x + 0.5)),
+                        Float.valueOf((float) y), Float.valueOf((float) (z + 0.5)), stack)
+                : itemCtor.newInstance(world,
+                        Double.valueOf(x + 0.5), Double.valueOf(y), Double.valueOf(z + 0.5), stack);
         if (eraDrop) {
             ReimplCore.register(world, ent);
             return "dropped " + itemId + " x" + count + (damage == 0 ? "" : " dmg=" + damage)
@@ -1870,6 +1959,41 @@ public final class WorldOps {
      * 空表→`none`。
      */
     public static String entityList(Object world) throws Exception {
+        // [Indev 批1，账本 §108] 0223 通道：本件 javap 全核实锤 World 无 ()List 实体列表面
+        // →EntityMap.entities 平表直读（r→e）。判决：不钉 entityMapClassG/emGridF
+        // （era 双轨门=ReimplCore.active()，钉了误触发），本分支置 era 之前早断；
+        // kind=resolveKind(lookup=null,…) 纯 entityTypeM 链（G_ENTITY_LIST_CLASS 缺席，
+        // 本件 a()String 全叶覆写+findDeclaredMethod setAccessible 可达）。
+        if (M_ENTITY_LIST == null && T.entityMapEntitiesF != null) {
+            Object em = declaredField(world.getClass(), T.worldEntityMapF).get(world);
+            List<?> ems = em == null ? null
+                    : (List<?>) declaredField(em.getClass(), T.entityMapEntitiesF).get(em);
+            if (ems == null || ems.isEmpty()) {
+                return "none";
+            }
+            StringBuilder b = new StringBuilder();
+            for (Object e : ems) {
+                Class<?> ec = e.getClass();
+                if (b.length() > 0) {
+                    b.append(' ');
+                }
+                b.append(resolveKind(null, ec, e)).append('@')
+                        .append(fmt1(ec.getField(E_POS_X).getDouble(e))).append(',')
+                        .append(fmt1(ec.getField(E_POS_Y).getDouble(e))).append(',')
+                        .append(fmt1(ec.getField(E_POS_Z).getDouble(e)));
+                if (E_HEALTH != null) {
+                    Class<?> living = livingClass(world);
+                    if (living != null && living.isInstance(e)) {
+                        try {
+                            b.append("[h=").append(healthField(world, e).getInt(e)).append(']');
+                        } catch (Exception ignored) {
+                            // health 面不可达=省略
+                        }
+                    }
+                }
+            }
+            return "N=" + ems.size() + "=" + b;
+        }
         // [E2] era 分支（账本 §52）：0227/0313 World 无实体列表面（M_ENTITY_LIST 未钉）
         // →agent 权威表遍历；kind=ENTITY_ID_BY_CLASS 反查（entityTypeM="o" 在 era
         // 实为 getTexture，不可用）。
@@ -2079,17 +2203,33 @@ public final class WorldOps {
         }
         Method m = playSoundM;
         if (m == null) {
+            boolean isFloat = false;
             try {
                 m = world.getClass().getMethod(M_PLAY_SOUND,
                         double.class, double.class, double.class,
                         String.class, float.class, float.class);
             } catch (NoSuchMethodException e) {
-                throw new UnsupportedOp("playSoundEffect: " + e);
+                try {
+                    // [Indev 批1] 0223 playSound(FFF,String,FF)V 全 float 坐标档
+                    m = world.getClass().getMethod(M_PLAY_SOUND,
+                            float.class, float.class, float.class,
+                            String.class, float.class, float.class);
+                    isFloat = true;
+                } catch (NoSuchMethodException e2) {
+                    throw new UnsupportedOp("playSoundEffect: " + e2);
+                }
             }
             playSoundM = m;
+            playSoundIsFloat = isFloat;
         }
-        m.invoke(world, Double.valueOf(x), Double.valueOf(y), Double.valueOf(z), name,
-                Float.valueOf(vol / 10f), Float.valueOf(pitch / 10f));
+        if (playSoundIsFloat) {
+            m.invoke(world, Float.valueOf((float) x), Float.valueOf((float) y),
+                    Float.valueOf((float) z), name,
+                    Float.valueOf(vol / 10f), Float.valueOf(pitch / 10f));
+        } else {
+            m.invoke(world, Double.valueOf(x), Double.valueOf(y), Double.valueOf(z), name,
+                    Float.valueOf(vol / 10f), Float.valueOf(pitch / 10f));
+        }
         return "played " + name + " at " + x + "," + y + "," + z
                 + " vol=" + vol + " pitch=" + pitch;
     }
@@ -3188,6 +3328,13 @@ public final class WorldOps {
     }
 
     public static void saveWorld(Object world) throws Exception {
+        // [Indev 批1，账本 §108] 0223 游戏内 save 链零（World 无 saveWorld 方法）——
+        // 落盘腿=LevelLoader 实例法 a(World,OutputStream)V（本件 javap 实锤 World=slot1
+        // 非 this），agent 手构 PlayerLoader(mc,null) 直写 .mclevel 单文件（GZIP 内置）。
+        if (T.loaderSaveM != null) {
+            saveViaLoader(world, null);
+            return;
+        }
         // 缺陷二修复（2026-11-28 pre3 save 腿 NPE）：未钉代响亮 UNSUPPORTED 而非盲调 null Method
         require("saveWorldM", T.saveWorldM);
         // 档位二（spec §3）：0327 a(Z)V 传 FALSE=现行为；0618 f()V 零参；
@@ -3214,6 +3361,85 @@ public final class WorldOps {
             }
             saveWorld.invoke(world, (Object) null);
         }
+    }
+
+    /** [Indev 批1，账本 §108] LevelLoader.save 落盘腿（loaderSaveM 非 null 门=0223 专用）。
+     *  手构 PlayerLoader(mc,null)（guiLoading 全腿 ifnull 守卫=树证 null 进度件合法，批2 活体复验）
+     *  →getMethod(loaderSaveM, World, OutputStream) 实例法（World=slot1 非 this）。
+     *  path null=默认 user.dir/mca-save.mclevel。返回落盘绝对路径。 */
+    public static String saveViaLoader(Object world, String path) throws Exception {
+        Object mc = MCAHooks.capturedMinecraft;
+        if (mc == null) {
+            throw new UnsupportedOp("save: Minecraft not captured for " + T.versionId);
+        }
+        ClassLoader cl = world.getClass().getClassLoader();
+        Class<?> loaderC = Class.forName(T.playerLoaderClassG, false, cl);
+        Constructor<?> ctor = pickLoaderCtor(loaderC, mc);
+        ctor.setAccessible(true);
+        Object loader = ctor.newInstance(mc, null);
+        File f = (path == null || path.trim().isEmpty())
+                ? new File(System.getProperty("user.dir"), "mca-save.mclevel")
+                : new File(path.trim());
+        java.io.OutputStream os = new java.io.FileOutputStream(f);
+        try {
+            Method saveM = loaderC.getMethod(T.loaderSaveM, world.getClass(),
+                    java.io.OutputStream.class);
+            saveM.invoke(loader, world, os);
+        } finally {
+            os.close();
+        }
+        return f.getAbsolutePath();
+    }
+
+    /** [Indev 批1] load op 腿（loaderLoadM 非 null 门=0223 专用）：
+     *  PlayerLoader(mc,null).load(FileInputStream)→Minecraft.setLevel(world)（mcSetLevelM
+     *  public final a(g)V access=17）重绑活体世界——LOAD_WORLD 钩 ENTRY（slot1=World）
+     *  顺路捕获新世界（onWorldLoaded）。 */
+    public static String loadWorld(String path) throws Exception {
+        require("loaderLoadM", T.loaderLoadM);
+        Object mc = MCAHooks.capturedMinecraft;
+        if (mc == null) {
+            throw new UnsupportedOp("load: Minecraft not captured for " + T.versionId);
+        }
+        if (path == null || path.trim().isEmpty()) {
+            throw new Rejected("load needs path");
+        }
+        File f = new File(path.trim());
+        if (!f.isFile()) {
+            throw new Rejected("no-such-file: " + f.getAbsolutePath());
+        }
+        ClassLoader cl = mc.getClass().getClassLoader();
+        Class<?> loaderC = Class.forName(T.playerLoaderClassG, false, cl);
+        Constructor<?> ctor = pickLoaderCtor(loaderC, mc);
+        ctor.setAccessible(true);
+        Object loader = ctor.newInstance(mc, null);
+        java.io.InputStream is = new java.io.FileInputStream(f);
+        Object newWorld;
+        try {
+            Method loadM = loaderC.getMethod(T.loaderLoadM, java.io.InputStream.class);
+            newWorld = loadM.invoke(loader, is);
+        } finally {
+            is.close();
+        }
+        if (newWorld == null) {
+            throw new Rejected("load returned null (bad level file?)");
+        }
+        Method setLevel = mc.getClass().getMethod(T.mcSetLevelM, newWorld.getClass());
+        setLevel.invoke(mc, newWorld);
+        return f.getAbsolutePath();
+    }
+
+    /** [Indev 批1] PlayerLoader 双参构造器扫描（首参 isInstance(mc)，次参 IProgressUpdate
+     *  传 null=无进度 UI）。零硬编码类名，仅按已钉 playerLoaderClassG 装载。 */
+    private static Constructor<?> pickLoaderCtor(Class<?> loaderC, Object mc)
+            throws UnsupportedOp {
+        for (Constructor<?> c : loaderC.getDeclaredConstructors()) {
+            Class<?>[] pts = c.getParameterTypes();
+            if (pts.length == 2 && pts[0].isInstance(mc)) {
+                return c;
+            }
+        }
+        throw new UnsupportedOp("player loader ctor: " + T.playerLoaderClassG);
     }
 
     /** 参数校验（案卷 §7 戒律：世界边界 y∈[1,127]，x/z ±32000000）。 */

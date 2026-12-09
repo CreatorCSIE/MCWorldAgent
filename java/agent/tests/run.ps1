@@ -135,6 +135,7 @@ New-Item -ItemType Directory -Force "$O\a2outinf" | Out-Null
   "$T\src\com\mcworldagent\agent\A2TableInfdevFamilyTest.java" `
   "$T\src\com\mcworldagent\agent\A2TableInfdevEarlyTest.java" `
   "$T\src\com\mcworldagent\agent\A2TableInfdevEntityTest.java" `
+  "$T\src\com\mcworldagent\agent\A2TableIndev223Test.java" `
   "$T\src\com\mcworldagent\agent\A2TableInfdevProtoTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite inf javac failed' }
 
@@ -255,6 +256,11 @@ Invoke-Test 'com.mcworldagent.agent.A2TableInfdevEarlyTest' `
 # 部分画像负判决+0321 runTick 漂移腿+0327 kind 正名 monster=a.c.a.e）
 Invoke-Test 'com.mcworldagent.agent.A2TableInfdevEntityTest' `
   "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableInfdevEntityTest' @()
+# [Indev 战役批1 2026-12-09 账本 §108] in-20100223 改写 runtime 全谱对榫：
+# ops 77 槽+三翻案负腿+Indev 机制门八新槽+mobs 8 键 ldc 终判+hooks 5 键
+# （GEN_SEED 白名单+fromTable 解析+跨组隔离）+基线不回退（0413/0227 不受连坐）
+Invoke-Test 'com.mcworldagent.agent.A2TableIndev223Test' `
+  "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableIndev223Test' @()
 # L-35 画像批（0227/0313 两件部分画像 JSON vs entity 面钉值+三重死负腿+
 # 双钩六元组+mobs 10 键+跨组隔离+基线不回退）
 Invoke-Test 'com.mcworldagent.agent.A2TableInfdevProtoTest' `

@@ -27,6 +27,10 @@ public final class MCAHooks {
     /** 把手①：活体 World + 存档目录。 */
     public static volatile Object capturedWorld;
     public static volatile File capturedSaveDir;
+    // [Indev 批1] RUN_TICK 织入改 onTick(Object) 携带 this=Minecraft 实例（全代
+    // RUN_TICK 宿主均为 client.d 实例法，安全）——save/load op 的 PlayerLoader
+    // 腿需 mc 构造参（PlayerLoader(Minecraft,IProgressUpdate)）。
+    public static volatile Object capturedMinecraft;
     // [L-48k-bugfix] GUI 载图腿（saveimport 注入）不改 World 对象目录字段，且 0316
     // World 类根本无 File 字段（javap 实锤）——doDelete 的"当前界"比对需要旁路记账：
     // doLoad 成功=置为所载入目录；captureWorld 检出异实例（新建/换界）=清空。
@@ -66,6 +70,15 @@ public final class MCAHooks {
         capturedSaveDir = dir;
         log("WORLD_DIR dir=" + dir.getAbsolutePath()
                 + " level.dat=" + new File(dir, "level.dat").exists());
+    }
+
+    /** [Indev 批1] 织入形 onTick(Object)：缓存 mc 实例后转无参原腿
+     *  （GuiHijackFeedTest 等既有 onTick() 调用点零改）。 */
+    public static void onTick(Object mc) {
+        if (mc != null) {
+            capturedMinecraft = mc;
+        }
+        onTick();
     }
 
     /** tick 汇线：Minecraft.runTick() 入口。 */
@@ -207,6 +220,54 @@ public final class MCAHooks {
         } else {
             CHUNK_MISS.incrementAndGet();
         }
+    }
+
+    // [Indev 战役批1，账本 §108] GEN_SEED 腿（0223 机制门；树证 ctor 不消费 rand、
+    // generate(String,III) 三 int=尺寸非种子、rand=new Random() 系统种子——
+    // ENTRY 捕获=原始种子，批2 活体门保留）。
+    private static volatile long pendingGenSeed;
+    private static volatile Object seedWorld;
+    private static volatile long seedValue;
+
+    /** generate ENTRY：读 this.rand（java.util.Random）内 AtomicLong 还原原始种子。 */
+    public static void onGenerateEnter(Object gen) {
+        try {
+            String fname = VersionRegistry.current().levelGenRandF;
+            if (gen == null || fname == null) {
+                return;
+            }
+            java.lang.reflect.Field rf = gen.getClass().getDeclaredField(fname);
+            rf.setAccessible(true);
+            Object rand = rf.get(gen);
+            if (rand == null) {
+                return;
+            }
+            java.lang.reflect.Field sf = java.util.Random.class.getDeclaredField("seed");
+            sf.setAccessible(true);
+            AtomicLong aseed = (AtomicLong) sf.get(rand);
+            pendingGenSeed = aseed.get() ^ 0x5DEECE66DL;
+        } catch (Throwable t) {
+            log("GEN_SEED_ENTER_ERROR " + t);
+        }
+    }
+
+    /** generate ARETURN：绑 (seed,world) 对（仅 generate 返回实例有效，盘载世界 seedFor=null）。 */
+    public static void onGenerateResult(Object world) {
+        if (world == null) {
+            return;
+        }
+        seedWorld = world;
+        seedValue = pendingGenSeed;
+        log("GEN_SEED bound id=" + Integer.toHexString(System.identityHashCode(world))
+                + " seed=" + pendingGenSeed);
+    }
+
+    /** Indev 种子查询腿：实例相等才返；null=未捕获（§10.4 判决禁陈旧缓存冒充）。 */
+    public static Long seedFor(Object world) {
+        if (world != null && world == seedWorld) {
+            return Long.valueOf(seedValue);
+        }
+        return null;
     }
 
     /** G2：Chunk.generateHeightMap()（light/height 回退重算）。 */

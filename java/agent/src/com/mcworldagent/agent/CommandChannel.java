@@ -70,12 +70,14 @@ public final class CommandChannel {
                     // L-46 B 档外挂 save（era 六件专用，账本 §39）
                     "saveexport",
                     // L-47 saveimport（§22⑤ LOAD 腿，0313+ 五件；0227 响亮负腿）
-                    "saveimport"));
+                    "saveimport",
+                    // [Indev 批1，账本 §108] 0223 LevelLoader 落盘/载入重绑（loaderLoadM 门）
+                    "load"));
 
     /** op 自表面（op=listops，agent 侧零游戏调用）：与 runOp 分支同步维护。包内可见=守卫批一致性直测面。 */
     static final String LISTOPS =
             "ops=place(x,y,z,blockId)w;dig(x,y,z)w;getblock(x,y,z)r;getinfo r;settime(time)w;"
-          + "setspawn(x,y,z)w;tp(x,y,z)w[save-default-false];save w[explicit];"
+          + "setspawn(x,y,z)w;tp(x,y,z)w[save-default-false];save([path])w[explicit;Indev path-arg default user.dir/mca-save.mclevel];"
           + "fill(x1,y1,z1,x2,y2,z2,blockId)w[cap4096];getblocks(x1,y1,z1,x2,y2,z2)r[cap4096];"
           + "getplayer r;getmeta(x,y,z)r;setmeta(x,y,z,meta0..15)w;"
           + "genscatter(x,y,z,blockId[,seed])w;listops r;"
@@ -112,7 +114,8 @@ public final class CommandChannel {
           + "potiontest(damage0..32767)r[b1.9-pre2/pre3 gated capPotionTest;predicted=dd_d,applied=onFoodEaten,readback=activePotionsMap,reqTableSize];"
           + "saveexport([dirty bool])r[era six-piece external save: provider enum+isAtLocation verify, RLE JSON detail+Perlin noise streams(L-48b), storage SaveAssemble writes disk];"
           + "saveimport(dir)r[0313+ era self-read-self-write: read 0327-format world dir (level.dat+c.*.dat), inject Chunks via public ctor+NibbleArray reflection, swap provider to Proxy(ICPI) cache (cures regen amnesia), backfill time/spawn+MCA noise-seed replay(L-48b); 0227=CPG.h map-direct-inject (Chunk(CPG,byte[])/ChunkPosition(CPG,II) public ctor, no Proxy)(L-52); both read Entities+TileEntities 0415 keys into era registry(L-52)];"
-          + "getbiome(x,z)r[a1.2.0+;beta 前版本 UNSUPPORTED]";
+          + "getbiome(x,z)r[a1.2.0+;beta 前版本 UNSUPPORTED];"
+          + "load(path)w[Indev-20100223-only: PlayerLoader.load(FileInputStream)+Minecraft.setLevel rebind; other gens UNSUPPORTED via loaderLoadM gate]";
 
     private static String cmdDirArg;
     private static File baseDir; // 解析后的 mca/ 根
@@ -332,8 +335,19 @@ public final class CommandChannel {
     private static String runOp(Object world, Command c) throws Exception {
         Map<String, Object> a = (Map<String, Object>) c.env.get("args");
         if ("save".equals(c.op)) {
+            // [Indev 批1，账本 §108] 0223 落盘腿=LevelLoader 实例法（门 loaderSaveM）——
+            // op 可带 path（缺省 user.dir/mca-save.mclevel）；其余代走原 saveWorld 面。
+            if (VersionRegistry.current().loaderSaveM != null) {
+                Object pv = a == null ? null : a.get("path");
+                return "saved " + WorldOps.saveViaLoader(world,
+                        pv instanceof String ? (String) pv : null);
+            }
             WorldOps.saveWorld(world);
             return "saveWorld(false) called";
+        }
+        if ("load".equals(c.op)) {
+            // [Indev 批1] 0223 载入重绑（loadWorld 内 require loaderLoadM=其余代响亮 UNSUPPORTED）
+            return "loaded " + WorldOps.loadWorld(stringArg(a, "path"));
         }
         // [L-46] 外挂 save 导出（era 六件；槽未钉代=resolve 期 require 响亮 UNSUPPORTED）。
         // 读侧语义忽略 save；detail=大 JSON（outbox 无尺寸闸，单 chunk 全数组 RLE）。

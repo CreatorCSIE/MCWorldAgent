@@ -127,6 +127,11 @@ public final class HookTargets {
     // setEntityDead（createExplosion 0320 才有，树 L40-49 实锤=孤儿爆腿同 era 病）——
     // EXIT 注入 onCreeperBoom 收死件，World.a()V tick 外排空走 0320 移植爆炸。
     public static final String ERA_CREEPER_BOOM = "era-creeper-boom";
+    // [Indev 战役批1（账本 §108）] GEN_SEED=LevelGenerator.generate(String,III)World
+    // ENTRY_AND_RESULT：0223 树证 ctor 不消费 rand、generate 三 int=尺寸非种子、
+    // rand=new Random() 系统种子——ENTRY 读 Random 内 AtomicLong 捕原始种子，
+    // ARETURN 绑 (seed,world) 对供 seedInfo/getinfo（批2 活体门保留）。
+    public static final String GEN_SEED = "gen-seed";
 
     public static final class Target {
         public final String className;  // internal name
@@ -410,6 +415,7 @@ public final class HookTargets {
         if ("PLAYER_DROP".equals(key)) return PLAYER_DROP;
         if ("ERA_ARROW_ADD".equals(key)) return ERA_ARROW_ADD;
         if ("ERA_CREEPER_BOOM".equals(key)) return ERA_CREEPER_BOOM;
+        if ("GEN_SEED".equals(key)) return GEN_SEED;
         return null;
     }
 

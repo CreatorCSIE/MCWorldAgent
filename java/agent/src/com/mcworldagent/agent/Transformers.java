@@ -303,6 +303,15 @@ public final class Transformers implements ClassFileTransformer {
                     || target.injectMode == HookTargets.ENTRY_AND_RESULT) {
                 switch (target.hookId) {
                     case HookTargets.SAVE_WORLD:
+                        if (target.desc.indexOf("Ljava/io/OutputStream;") >= 0) {
+                            // [Indev 批1] LevelLoader.a(World,OutputStream)V 实例法：
+                            // slot0=this loader，slot1=World 实参（非 this！）——ALOAD 1。
+                            mv.visitVarInsn(Opcodes.ALOAD, 1);
+                            mv.visitInsn(Opcodes.ICONST_0);
+                            mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onSaveWorld",
+                                    "(Ljava/lang/Object;Z)V", false);
+                            break;
+                        }
                         mv.visitVarInsn(Opcodes.ALOAD, 0);
                         if (target.desc.startsWith("(Z")) {
                             // 0327 (Z)V / 旧 0629 本体钉 (ZLiw;)V：slot0=this slot1=boolean
@@ -326,7 +335,18 @@ public final class Transformers implements ClassFileTransformer {
                                 "(Ljava/lang/Object;)V", false);
                         break;
                     case HookTargets.RUN_TICK: // ()V
-                        mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onTick", "()V", false);
+                        // [Indev 批1] 实参改 this=全代 RUN_TICK 宿主均为 Minecraft 实例法
+                        // （0327 client.d/0618/era/beta 全同）——onTick(Object) 缓存
+                        // capturedMinecraft，供 save/load op 的 PlayerLoader 腿取 mc。
+                        mv.visitVarInsn(Opcodes.ALOAD, 0);
+                        mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onTick",
+                                "(Ljava/lang/Object;)V", false);
+                        break;
+                    case HookTargets.GEN_SEED: // [Indev 批1] LevelGenerator.generate(String,III)
+                        // ENTRY：slot0=this(LevelGenerator)，onGenerateEnter 读 rand 字段捕原始种子。
+                        mv.visitVarInsn(Opcodes.ALOAD, 0);
+                        mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onGenerateEnter",
+                                "(Ljava/lang/Object;)V", false);
                         break;
                     case HookTargets.ERA_WORLD_TICK: // [§52 修复批] World.d()V ENTRY：
                         // slot0=this World 直传（暂停门=原版调用点自带，零反射）。
@@ -398,12 +418,19 @@ public final class Transformers implements ClassFileTransformer {
                 }
             } else if (opcode == Opcodes.ARETURN
                     && target.injectMode == HookTargets.ENTRY_AND_RESULT) {
-                if (!HookTargets.LOAD_CHUNK.equals(target.hookId)) {
+                if (HookTargets.LOAD_CHUNK.equals(target.hookId)) {
+                    mv.visitInsn(Opcodes.DUP);
+                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onLoadChunkResult",
+                            "(Ljava/lang/Object;)V", false);
+                } else if (HookTargets.GEN_SEED.equals(target.hookId)) {
+                    // [Indev 批1] generate ARETURN=World 返回值，DUP 入 onGenerateResult
+                    // 绑 (seed,world) 对（seedInfo/getinfo 消费；盘载世界无对=返 null）。
+                    mv.visitInsn(Opcodes.DUP);
+                    mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onGenerateResult",
+                            "(Ljava/lang/Object;)V", false);
+                } else {
                     throw new IllegalStateException("unknown areturn hook " + target.hookId);
                 }
-                mv.visitInsn(Opcodes.DUP);
-                mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onLoadChunkResult",
-                        "(Ljava/lang/Object;)V", false);
             }
             super.visitInsn(opcode);
         }

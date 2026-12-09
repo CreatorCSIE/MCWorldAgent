@@ -258,3 +258,36 @@
 **④路线两段**：0113~0121 无存档段=运行时接管+**外挂 mclevel 回灌**（0124 schema 作底本足够给 0122 前用——用户判决；序列化腿=agent 侧 NBT 原语+逐版 schema 表）；0122~0205 原生 mclevel 段=§11 钩路直用（0124 LevelLoader=`a.a.a` 与 0206+ 同字母实测，钩位形制提前带在位）。字母仍 Band 0 独立重钉禁借。
 
 **⑤候验/候榫两笔**：a) **跨版加载耐受活测候账**（用户点名）：0124 schema 写出的文件若用 0223 loader 读，缺 tag（TimeOfDay/Difficulty/Surrounding* 存废差）是否炸——原生 load 读腿 getTag 缺键耐受性未测，活体窗定谳；b) **§9 矛盾对榫**：旧账「0114/0122 高仿零命中」vs 本窗实测 `in-20100122.jar` mclevel=1/MinecraftLevel=1——本地落名身份（别名/构建号差）开工前必须先钉。
+
+## §107 Indev 战役四批方案（2026-12-09，用户令「那就先以0223做示范，开始批1，其余落账」）
+
+Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切分：
+
+- **批1=0223 示范改表+机制门**（本批，§108）：in-20100223.json 旧 targets schema 档改写 mca-runtime-v1 全谱 + Java 侧 Indev 档位机制门（存档腿/GEN_SEED 种子腿/float 档适配/entitylist 平表通道/load op）+ 台架全绿。活体零（批2 门保留）。
+- **批2=0223 主活体窗**：起窗全 op 面探针（并 §104 op_probe 抽测）+ loader 缺 tag 耐受候验（§106⑤a 素材=0124 schema 件喂 0223 load 读腿）+ 同字母多载 hits=1 精配复验 + GEN_SEED 种子对榫 + null 进度件守卫复验 + 主表翻案（e=平表）活体门（戒律 2.2-7）。
+- **批3=13 新表批量入 registry**：§105 A 批 9 原始+4 高仿逐件 B5 转写入表（每件绑各自 SHA1 禁并表禁借 0223 字母，戒律 2.2-5/10）+ band 抽样活测（Band I/II/III 各至少一件；0213 断代点必抽）。
+- **批4=0.31 期路线**：§106 讨论稿转正（Band 0 无存盘段外挂 mclevel 回灌+0122~0205 原生段钩路；字母 Band 0 独立重钉）。
+
+依赖序：批2 活体判决回写批1 表（fingerprint→live）后才开批3 入表潮——批1 机制门若活体翻案，13 件共享同一 Java 腿，先钉死再批量。
+
+## §108 Indev 战役批1——0223 改表+Indev 机制门（2026-12-09，用户令「先以0223做示范，开始批1」）
+
+**①取证补核**（本窗 javap 本 jar 终判，全档=`%TEMP%\mcaut\indevB1\NOTES.md` §5）：
+- **mob 九键 ldc 终判**（LevelLoader.loadEntity -c 段 ldc↔new 配对，禁借表独立核）：Pig=`a.c.b.c`/Sheep=`a.c.b.b`/Creeper=`a.c.a.d`/Skeleton=`a.c.a.c`/Spider=`a.c.a.b`/Zombie=`a.c.a.f`/Giant=`a.c.a.a`/Item=`a.c.c.b`/Painting=`a.c.a`（a.c 直属单字母类；Painting kind 不入 mobs）。六叶字母与 0413 先例同形=独立核过非抄表。
+- **World a.a.g 方法面全核**：getBlock a(III)I/setBlock b(IIII)Z/setBlockSilent a(IIII)Z/light6 c(IIII)V/getMeta e(III)B/setMetaSilent f(IIII)V/teGet j/teAdd a/spawnEntity a/removeEntity b/explode **a(Entity,FFFF)V**/playSound **a(FFF,String,FF)V**/worldGetEntities a(Entity,AABB)List；字段 D=worldTime(int)/E=difficulty/i,j,k=spawn/y=player(**声明型 a.c.e=EntityLiving**)/r=entityMap。
+- **三翻案（旧 0223 档/候选不钉）**：①`entityMapClassG/emGridF` 不钉——该槽=ReimplCore.active() era 双轨门，钉了误触发；entitylist 通道改走 **worldEntityMapF(r)+entityMapEntitiesF(e) 平表直读**（javap -c insert/remove 消费腿实锤 e=主表，旧 verscan §10.2「e=scratch」翻案，scratch=h，与 §105 全带终审合流；活体门批2）；②`observersF` 不钉=幻影槽（本件无观察 List）；③`getLightM` 不钉——d(III)B=getBlockIdByte，光照读腿未取证。另 randSeedF 维持 §102 翻案不钉（h=createTime）。
+- **形制实证**：EntityItem ctor=**(World,FFF,ItemStack)** 非历代 DDD；EntityTNT=a.c.c.a ctor=(World,FFF)；pos/mot 全 float——**Field.setDouble 对 float 字段必抛 IAE（本机实证），getDouble 兼容**；entityType a()String 全叶覆写无非-String 无参 a() 撞车=遮蔽安全；HUD 四腿本件核毕（thePlayer=f/font=n/settings=w[GameSettings=client.q，client.p=Error 子类旧档误记翻案]/gate=q.d:Z getfield@1035 实锤=d）；LevelGenerator 树证 ctor 不消费 rand+generate 三 int=尺寸非种子+rand=new Random()=**ENTRY 捕获即原始种子**（批2 活体门）。
+
+**②Java 机制门**（null 槽=零行为变化，既有代全绿实证）：
+- [VersionTable.java](../../java/agent/src/com/mcworldagent/agent/VersionTable.java) +8 槽：`entityMapEntitiesF/playerLoaderClassG/loaderSaveM/loaderSaveDesc/loaderLoadM/loaderLoadDesc/levelGenRandF/mcSetLevelM`（FingerprintLoader 反射公开字段自动装载，零 loader 改动）。
+- [HookTargets.java](../../java/agent/src/com/mcworldagent/agent/HookTargets.java)：`GEN_SEED` 钩名常量+hookIdOf 白名单。
+- [Transformers.java](../../java/agent/src/com/mcworldagent/agent/Transformers.java)：SAVE_WORLD ENTRY desc 含 OutputStream→**ALOAD 1**（World=slot1 非 this）；RUN_TICK 织入改 `onTick(Object)` ALOAD 0（全代宿主均 Minecraft 实例法=安全）；GEN_SEED ENTRY→onGenerateEnter(Object)、ARETURN DUP→onGenerateResult(Object)。
+- [MCAHooks.java](../../java/agent/src/com/mcworldagent/agent/MCAHooks.java)：`onTick(Object)` 新重载转无参原腿（GuiHijackFeedTest 六调用点零改）+`capturedMinecraft`；GEN_SEED 腿=反射 levelGenRandF→Random 内 AtomicLong `seed`^0x5DEECE66D 捕原始种子，ARETURN 绑 (seed,world) 实例对（`seedFor` 实例相等才返=§10.4 禁陈旧缓存冒充）。
+- [WorldOps.java](../../java/agent/src/com/mcworldagent/agent/WorldOps.java)：setPosRot `(FFFFF)V` 分支+`declaredMethod` 爬父链（playerF 声明型=EntityLiving 而 setPosRot 声明在 Entity）；`setDoubleV` 自适应写（tp/setmotion/import 回灌写点全换）；explode DDDF miss→FFFF 回退、playSound DDD→FFF、itemCtor DDD→FFF（drop+回灌两路）；entityList Indev 平表分支（置 era 前早断）；saveWorld Indev 分支+`saveViaLoader`/`loadWorld`（PlayerLoader ctor 双参 isInstance 扫+null 进度件，load→mcSetLevelM 重绑走 LOAD_WORLD 钩捕获）；getInfo/seedInfo 分支序=`levelGenRandF` 先于 noiseSeedLeg 旧路。
+- [CommandChannel.java](../../java/agent/src/com/mcworldagent/agent/CommandChannel.java)：KNOWN_OPS+LISTOPS 入 `load(path)w`；save op Indev 腿传 args.path（缺省 user.dir/mca-save.mclevel）。
+
+**③钉表**：[in-20100223.json](../../java/agent/registry/fingerprints/in-20100223.json) 改写 mca-runtime-v1 全谱=ops 77+mobs 8+hooks 5 六元组（RUN_TICK/SAVE_WORLD/LOAD_WORLD/HUD_RENDER/GEN_SEED），provenance 单串中文全判决；**status=fingerprint**（批2 活体窗未跑=戒律 2.2-7，行为不保证标注）。README 计数行随批更新（135=134 runtime+1 旧 schema c0.30-c）。
+
+**④台架**：GuardTest/B5LoaderTest 计数门 133→134+id 清单入 in-20100223；新件 [A2TableIndev223Test.java](../../java/agent/tests/src/com/mcworldagent/agent/A2TableIndev223Test.java)（118 断言：ops 钉值+三翻案负腿+机制门八新槽+mobs 8 键+hooks 五键全等+GEN_SEED 白名单+fromTable 解析+跨组隔离+0413/0227 基线不回退）。run.ps1 **65/65 全绿**（原 64+1）。
+
+**⑤余账**：批2 活体窗（§107）=op_probe 并窗+loader 缺 tag 耐受候验+hits=1 多载精配复验+GEN_SEED 对榫+null 进度件复验+e 平表活体门+give 面 itemClassG/itemsF 补钉；劫持腿（setseed op）本批不做挂批2/3（无 op 入口=死码违戒律 2.2-10）；批3 十三件入表+band 抽样活测；批4 §106 路线。

@@ -431,6 +431,25 @@ public final class VersionTable {
     public String creeperFuseF;         // EntityCreeper.fuseDuration（"Q"，两版，手置 30=修抖动+恢复爆炸周期）
     public String creeperTsiF;          // EntityCreeper.timeSinceIgnited（"O"，两版，引信死因分流）
 
+    // [Indev 战役批1] in-20100223 机制门（账本 §108；取证=本 jar javap 全核，
+    // %TEMP%\mcaut\indevB1\NOTES.md §5。判决：0223 不钉 entityMapClassG/emGridF——
+    // 该槽=ReimplCore.active() 门，钉了误触发 era 双轨；Indev entitylist 通道
+    // =worldEntityMapF+entityMapEntitiesF 平表直读，分支置 era 之前）。null=零行为变化。
+    public String entityMapEntitiesF;   // EntityMap.entities 平表字段（0223="e"，javap -c
+                                        // insert/remove 消费腿实锤；旧 verscan §10.2 判决翻案）
+    public String playerLoaderClassG;   // PlayerLoader 类名（0223=net.minecraft.client.f，
+                                        // extends a.a.a=LevelLoader；ctor(Minecraft,IProgressUpdate)）
+    public String loaderSaveM;          // LevelLoader.save 实例法名（0223="a"，非 static——
+                                        // desc 首参=World slot1，Transformers SAVE_WORLD 腿 ALOAD 1）
+    public String loaderSaveDesc;       // save 描述符（0223=(Lnet/minecraft/a/a/g;Ljava/io/OutputStream;)V）
+    public String loaderLoadM;          // LevelLoader.load 实例法名（0223="a"）
+    public String loaderLoadDesc;       // load 描述符（0223=(Ljava/io/InputStream;)Lnet/minecraft/a/a/g;）
+    public String levelGenRandF;        // LevelGenerator.rand 字段（0223="i" java.util.Random，
+                                        // private；GEN_SEED 钩 ENTRY 读 AtomicLong 真种子——
+                                        // 树证 ctor 不消费 rand=原始种子，批2 活体门保留）
+    public String mcSetLevelM;          // Minecraft.setLevel 方法名（0223="a" (La/a/g;)V public final
+                                        // access=17；load op 重绑路：PlayerLoader.load→mc.setLevel）
+
     /** spawn 白名单：kind→实体类全名（含 tnt/giant/mob 特例）。 */
     public final Map<String, String> mobClasses = new HashMap<String, String>();
 
