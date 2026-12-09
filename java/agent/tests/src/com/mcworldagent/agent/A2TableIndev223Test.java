@@ -58,7 +58,9 @@ public class A2TableIndev223Test {
         ok(t.randSeedF == null, id + " randSeedF NOT pinned (h=createTime)");
         ok(t.entityListM == null, id + " entityListM NOT pinned (无 ()List 面)");
         ok(t.saveWorldM == null, id + " saveWorldM NOT pinned (游戏内 save 链零)");
-        ok(t.itemClassG == null && t.itemsF == null, id + " give 面批2 未钉");
+        // give 面批2 补钉（javap 本 jar 独立核非借 0413）：Item=a.b.i items=b
+        eq(id + " itemClassG", "net.minecraft.a.b.i", t.itemClassG);
+        eq(id + " itemsF", "b", t.itemsF);
         // ---- entitylist Indev 通道（平表直读，分支置 era 前）----
         eq(id + " worldEntityMapF", "r", t.worldEntityMapF);
         eq(id + " entityMapEntitiesF", "e", t.entityMapEntitiesF);
@@ -147,8 +149,8 @@ public class A2TableIndev223Test {
                 t.hookSpecs.get("LOAD_WORLD"));
         eq(id + " HUD_RENDER", "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                 t.hookSpecs.get("HUD_RENDER"));
-        eq(id + " GEN_SEED", "net/minecraft/a/a/c/a|a|(Ljava/lang/String;III)La/a/g;"
-                + "|17|1|ENTRY_AND_RESULT", t.hookSpecs.get("GEN_SEED"));
+        eq(id + " GEN_SEED", "net/minecraft/a/a/c/a|a|(Ljava/lang/String;III)"
+                + "Lnet/minecraft/a/a/g;|17|1|ENTRY_AND_RESULT", t.hookSpecs.get("GEN_SEED"));
 
         // ---- GEN_SEED 白名单+fromTable 钩组解析腿 ----
         ok(HookTargets.isKnownHookKey("GEN_SEED"), "GEN_SEED whitelist");

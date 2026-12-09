@@ -291,3 +291,25 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **④台架**：GuardTest/B5LoaderTest 计数门 133→134+id 清单入 in-20100223；新件 [A2TableIndev223Test.java](../../java/agent/tests/src/com/mcworldagent/agent/A2TableIndev223Test.java)（118 断言：ops 钉值+三翻案负腿+机制门八新槽+mobs 8 键+hooks 五键全等+GEN_SEED 白名单+fromTable 解析+跨组隔离+0413/0227 基线不回退）。run.ps1 **65/65 全绿**（原 64+1）。
 
 **⑤余账**：批2 活体窗（§107）=op_probe 并窗+loader 缺 tag 耐受候验+hits=1 多载精配复验+GEN_SEED 对榫+null 进度件复验+e 平表活体门+give 面 itemClassG/itemsF 补钉；劫持腿（setseed op）本批不做挂批2/3（无 op 入口=死码违戒律 2.2-10）；批3 十三件入表+band 抽样活测；批4 §106 路线。
+
+## §109 Indev 战役批2——0223 主活体窗（2026-12-09，用户令「执行批 2 活体窗测试」）
+
+**①窗序**：t0223p1（窗1 半程：GEN_SEED hits=0 响亮拒钩=表内 desc 简写 `La/a/g;` 非 ASM 全名——**教训：台架 JSON 自等腿网不住 desc 全名面，活体窗是唯一网**）→ 正字+give 面补钉（Item=`a.b.i`/items=`b` javap 本 jar 独立核，ops 77→79）→ t0223p2（Phase A 抓三机制 bug）→ 修 → t0223p3（**全绿收窗**）。
+
+**②窗1/2 机制翻案三笔**（WorldOps，既有代零行为变化=首候选命中）：
+- explode/spawnEntity 形参=**Entity 基类**而 0223 playerF=y 声明型=EntityLiving——getMethod 精确匹配必 miss → resolveEntity 候选改声明类爬父链（a1.1.2_01/b1.7.3 等六代 FakeOps 负腿判序不破：observersF 闸仅 Indev 门 levelGenRandF!=null 降级）。
+- getmeta **Byte 装箱**：0223 e(III)B 返 Byte，`(Integer)` 强转 CCE → 三处改 `(Number)`。
+- setmeta 通知腿：0223 无观察者 List（幻影槽翻案连坐隔离）→ Indev 门降级=f 静默写+light6 六邻（渲染器轮询方块表，活体目视+回读 meta 0→3=3 实锤，**旧「f 写高 4bit blockAdd」判决修正=meta 低 4bit 写面成立**）。
+
+**③t0223p3 判决全录**（Phase A bad=0 + Phase B bad=0）：
+- 五钩 HOOKED+hits=1 零 UNSUPPORTED（SAVE_WORLD=LevelLoader 惰性类，save 腿触发后补验 OK）；TICK=onTick(Object) 重载活体成立。
+- op_probe 40+ 腿：place/dig/fill(27)/getblocks RLE/replace/settime/setspawn/getinfo/getplayer 全对榫；**tp x=75.5 回读**（setPosRot FFFFF 爬父链活体门）；**motX=0.5 回读**（setDoubleV float 写门）；setlook/sethealth(5→回读)/invulnerable/iframes 全活；give 1x2+inv 回读（give 面补钉活验）；drop/spawn 八 kind 全 OK；**entitylist N=57 平表全 kind**（Giant[h=200]/PrimedTnt/Item/LocalPlayer——**e=主表翻案活体定谳**，批1 挂账主表判决收口）；chest slots=27+furnace TE **自动创建**（setBlock 内建，0223 无独立 teAdd 依赖）；explode FFFF/playsound FFF/EntityItem(World,FFF) 三 float 档全活。
+- 负腿七笔全响亮：saveexport/getbiome/getlight（三翻案之一活体确认）/grow/weather/clear（entityListM 未钉=诚实挂账，Indev 平表通道只接 entitylist op）/getchest-air。
+- **GEN_SEED 对榫**：bound id=WORLD_CREATED id（198464566270940）；**载入后 seed=unknown(not-generated)**（§10.4 冒充禁令活体门）；HUD_PAINT F3 后门开 agents=2。
+- **save/load 双遍**（null 进度件守卫实锤）：save 240KB 落盘 user.dir/mca-save.mclevel；load 重绑+LOAD_WORLD 捕获+getplayer 新世界可达。
+- **缺 tag 耐受定谳**（§106⑤a 用户点名案）：真 save 件剥 TimeOfDay/SurroundingWaterHeight/SurroundingWaterType/CreatedOn/Entities 组五键 → **load OK 不炸**（getTag 缺键全耐受，0124 件喂 0223 路通）；行为发现=**load 后 spawn 游戏重寻**（两遍 134,35,152 vs 133,35,153 差 1=随机重寻，Spawn tag 值被载入重算覆盖——spawn 持久化语义批3 复核，非崩溃级）。
+- 转正：in-20100223.json **status=fingerprint→live**（ops 79+mobs 8+hooks 5）；台架 65/65 绿；jar 重建含 live 态。
+
+**④工具沉淀**（tmp 不入库）：`java\agent\tmp\indevB2\`（launch_223/verify_223/load_223/mkfixture.py——NBT 剥键 fixture 生成器，TAG_End 裸字节修正；Indev 窗可复用于批3 band 抽样）。
+
+**⑤余账**：clear/kill 的 Indev 平表通道未接（挂批3 随十三件一并裁量）；setseed 劫持腿仍挂；spawn 持久化重寻语义批3 对榫；批3=§105 十三件入表+band 抽样活测（Band I/II/III 各≥1 件、0213 断代点必抽）；批4=§106 路线。

@@ -1264,20 +1264,54 @@ public final class WorldOps {
             if (ec == null) {
                 throw new UnsupportedOp("entity class not resolved for " + T.versionId);
             }
+            // [批2 活体窗1 判决] 0223 playerF=y 声明型=EntityLiving 而 explode/spawnEntity
+            // 形参声明在 Entity 基类（a.c.b）——getMethod 精确匹配必 miss。候选=声明类爬
+            // 父链（首候选命中=既有代零行为变化）。
+            java.util.List<Class<?>> cands = new java.util.ArrayList<Class<?>>();
+            for (Class<?> k = ec; k != null && k != Object.class; k = k.getSuperclass()) {
+                cands.add(k);
+            }
             if (needExplode) {
-                try {
-                    explode = wc.getMethod(M_EXPLODE, ec,
-                            double.class, double.class, double.class, float.class);
-                    explodeIsFloat = false;
-                } catch (NoSuchMethodException e) {
-                    // [Indev 批1] 0223 createExplosion(Entity,FFFF)V 全 float 坐标档
-                    explode = wc.getMethod(M_EXPLODE, ec,
-                            float.class, float.class, float.class, float.class);
-                    explodeIsFloat = true;
+                NoSuchMethodException last = null;
+                boolean done = false;
+                for (int ci = 0; ci < cands.size() && !done; ci++) {
+                    Class<?> p = cands.get(ci);
+                    try {
+                        explode = wc.getMethod(M_EXPLODE, p,
+                                double.class, double.class, double.class, float.class);
+                        explodeIsFloat = false;
+                        done = true;
+                    } catch (NoSuchMethodException e) {
+                        last = e;
+                    }
+                    try {
+                        // [Indev 批1] 0223 createExplosion(Entity,FFFF)V 全 float 坐标档
+                        explode = wc.getMethod(M_EXPLODE, p,
+                                float.class, float.class, float.class, float.class);
+                        explodeIsFloat = true;
+                        done = true;
+                    } catch (NoSuchMethodException e) {
+                        last = e;
+                    }
+                }
+                if (!done) {
+                    throw last;
                 }
             }
             if (needSpawn) {
-                spawnEntity = wc.getMethod(M_SPAWN_ENTITY, ec);
+                NoSuchMethodException last = null;
+                boolean done = false;
+                for (int ci = 0; ci < cands.size() && !done; ci++) {
+                    try {
+                        spawnEntity = wc.getMethod(M_SPAWN_ENTITY, cands.get(ci));
+                        done = true;
+                    } catch (NoSuchMethodException e) {
+                        last = e;
+                    }
+                }
+                if (!done) {
+                    throw last;
+                }
             }
         } catch (NoSuchMethodException e) {
             throw new UnsupportedOp("entity surface: " + e);
@@ -2307,7 +2341,7 @@ public final class WorldOps {
         if (id != ID_CROPS.intValue()) {
             throw new Rejected("not growable: id=" + id);
         }
-        int old = ((Integer) getMeta.invoke(world, Integer.valueOf(x), Integer.valueOf(y),
+        int old = ((Number) getMeta.invoke(world, Integer.valueOf(x), Integer.valueOf(y),
                 Integer.valueOf(z))).intValue();
         if (old == CROPS_RIPE_META.intValue()) {
             throw new NoChange("crops already ripe meta=" + CROPS_RIPE_META
@@ -3126,7 +3160,7 @@ public final class WorldOps {
     public static int getMeta(Object world, int x, int y, int z) throws Exception {
         validateCoords(x, y, z);
         require("getMetaM", M_GET_META); // [L-39] draft 画像件未钉→响亮（同 getblock 补闸族）
-        return ((Integer) getMeta.invoke(world, x, y, z)).intValue();
+        return ((Number) getMeta.invoke(world, x, y, z)).intValue();
     }
 
     /**
@@ -3135,15 +3169,26 @@ public final class WorldOps {
      */
     public static String setMeta(Object world, int x, int y, int z, int meta) throws Exception {
         require("setMetaSilentM", M_SET_META_SILENT); // 0618 未钉→UNSUPPORTED（spec §3）
-        require("observersF", F_OBSERVERS);
+        if (T.levelGenRandF == null) {
+            // [批2 活体窗1] 非 Indev 代维持观察者通知硬闸原判序（FakeOps 六代负腿不破）；
+            // Indev 门（levelGenRandF 非 null=0223）本件无观察者 List=幻影槽翻案，
+            // 写腿降级为 f(IIII)V+c(IIII)V（渲染器轮询方块表，活体目视回读判决）。
+            require("observersF", F_OBSERVERS);
+        }
         require("light6M", M_LIGHT6);
         validateCoords(x, y, z);
         if (meta < 0 || meta > 15) {
             throw new Rejected("meta-out-of-range: " + meta);
         }
-        int old = ((Integer) getMeta.invoke(world, x, y, z)).intValue();
+        int old = ((Number) getMeta.invoke(world, x, y, z)).intValue();
         setMetaSilent.invoke(world, x, y, z, meta);
-        notifyBlock(world, x, y, z, getBlockId(world, x, y, z));
+        if (observers != null) {
+            notifyBlock(world, x, y, z, getBlockId(world, x, y, z));
+        } else {
+            // [批2 活体窗1] 0223 无观察者 List（幻影槽翻案）——渲染器轮询方块表，
+            // 写腿=f(IIII)V 静默写+c(IIII)V 光照 6 邻即足（活体判决=游戏内目视回读）。
+            light6.invoke(world, x, y, z, getBlockId(world, x, y, z));
+        }
         return "meta " + old + " -> " + meta;
     }
 
