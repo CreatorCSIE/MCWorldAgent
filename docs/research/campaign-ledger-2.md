@@ -313,3 +313,5 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **④工具沉淀**（tmp 不入库）：`java\agent\tmp\indevB2\`（launch_223/verify_223/load_223/mkfixture.py——NBT 剥键 fixture 生成器，TAG_End 裸字节修正；Indev 窗可复用于批3 band 抽样）。
 
 **⑤余账**：clear/kill 的 Indev 平表通道未接（挂批3 随十三件一并裁量）；setseed 劫持腿仍挂；spawn 持久化重寻语义批3 对榫；批3=§105 十三件入表+band 抽样活测（Band I/II/III 各≥1 件、0213 断代点必抽）；批4=§106 路线。
+
+**⑥种子读回挂账（用户判决 2026-12-09「先记着，之后再说要不要存种子」）**：活体窗实证+键集取证定谳——**Indev mclevel 格式从未持久化种子**（save/load ldc 全集=About/Map/Environment/Entities/TileEntities 无 Seed 族键；World 无种子字段 h=createTime；generate 不收种子参内部 new Random()=系统时序种子——游戏自身重载亦不复现地形，非取证欠账而是格式事实，§105 横断 Indev 全段同形制；对照=种子入盘腿 Alpha 时代才有，NBT 键 "RandomSeed"，Alpha 各表 randSeedF 槽消费面）。读回三态：本会话 generate=GEN_SEED 已捕获可直读；agent 存盘件再 load=候选**旁挂 sidecar 腿**（save 时写 <件名>.seed.json、load 读回绑 seedFor，不动游戏格式，待裁量）；游戏自存档旧件=**物理不可达**（块表单向产物无键不可逆推），响亮 unknown(not-generated) 禁猜。
