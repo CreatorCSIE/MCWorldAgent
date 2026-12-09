@@ -220,3 +220,41 @@
 **⑤活体窗**：0413 起窗 `REPLACED json:inf-20100413:ITEM_PLACE @ net/minecraft/a/b/d` 织入中+TICK 560 健康。**余账=右键放置终验**（放火把/树苗不崩需游戏内交互，harness 不含；ReimplPlacement 本体七版活锤在前，0413 专属面=槽字母已 javap+A2 钉死）。0414 不修=原生已带守卫（案卷 §5 对照实锤）。
 
 **⑥右键放置终验 PASS（2026-12-09，p6 窗 t0413p6）**：give 三样（id 6/50/37 各 ×8，`CHANNEL_DONE OK` tick=384，0413 物品注册=原始方块 id 直位无 +256 偏移）→用户逐件右键放置→`inv` 对账 `0=4x37 1=4x6 2=4x50`=**各扣 4 精确**、tick 2995 存活、全日志 **`ERA_PLACE_FAIL`/Exception 零命中**——**放置 NPE 案活体销案**。give 面槽（`addStackM=a(ItemStack)Z`/`itemClassG=a.b.i`/`itemsF=b`）javap 本 jar 补钉随案入账（JSON 未提交增量）。p4/p5「give 后 ~1s 静默死」**未复现**（p6 同 give 序列存活；hs_err 零+事件日志无 java 崩=非 JVM 崩，倾向外部干扰，留观不立案）；p2 崩栈=GuiSelectWorld 扫旧坏 level.dat（原生读档腿缺陷，与本批无关，另案候账）。
+
+## §104 挂账——op_probe 全 op 面抽测窗批（2026-12-09，用户判决「大账，先记着」）
+
+**案由（0413 give 缺口暴露链）**：NPE 修复终验首按 `give` → p3 窗 `UNSUPPORTED slot addStackM not pinned` → 补钉后 p6 全链 PASS。复盘定性：**「live 状态 ≠ 全 op 面活锤」**——历次活体窗验的是标准六腿+当批目标面，未触达 op 槽长期处于「槽未钉（响亮 UNSUPPORTED=诚实缺口，运行时 fail-safe 已机械闭环：WorldOps 全入口 require() 闸，戒律 2.2-9）」或「**槽已钉但零活锤（真风险面=错钉：字母对/签名通/语义错 → ERROR 或错误结果，require() 只防缺不防错）**」两类。全库扫描：capabilities 块仅 2/135 表（声明机制不在表侧）；`addStackM` 缺钉仅 2 件（c0.30-c 待查因 + in-20100223 实现批在册）。
+
+**挂账方案（候令开工）**：`op_probe` 全 op 序列脚本（每版 listops 对齐预期集→逐 op 写腿+读回断言一发→OK/UNSUPPORTED/ERROR 归类判决）；样态按戒律 2.2-7 锚样非全量=带锚窗 0327/0415/0618/a1.0.5/a1.2.02/b1.0/b1.8/1.0.0-rc（0413 三面已锤）；每锚一窗一 probe，判决落账。**联动**：0223 实现批活体窗按此标准执行即顺案消化（活体窗成色=触达面声明纪律的脚本化兑现）；c0.30-c give 腿 javap 查因（真不存在 vs 空白）随批。
+
+## §105 Indev 战役 A 批——9 原始件+4 高仿件静态调研（2026-12-09，用户令「120 分钟无人窗完成 A 路线」，取证批零代码零改表）
+
+**①名单与对榫**：原始 9=0206-2103(`049b002c`)/0207-1101(`054e3d3f`，姊妹仓 anti-piracy 表 L215 直对榫✓)/0207-1703(`fa8525be`)/0212-1210(`5275aaf6`)/0212-1622(`f1ae7e37`)/0213(`e6bb9306`)/0214(`dcbe38d0`)/0218-0016(`2ba9e9a2`)/0219(`af3d7f95`)——全带 MOJANG_C.SF+DSA 签名；高仿 4=2034(`984b6c35`)/1647(`c3bbbf19`)/2327(`9d11660f`，本地落名 `in-20100211.jar`=索引 L224 备注别名，同 1414 先例)/0011(`9e4dc0b5`)——全无签名（高仿相同相）。索引行无 SHA1 列（0223 先例=姊妹仓案卷表），无记录件以「SHA1 实算+签名+class 计数」三点组留档。树：0206/0207-1/0212-1/0212-2/0213/0218 六件有树（client.tiny 字母→可读名对榫），0207-1703/0214/0219 无树纯 javap。转储=`%TEMP%\mcaut\indevA\<id>\`（javap-all.txt 全量 -p -s + javap -c 证据件）。详表 [verscan/indev-batch-a.md](../compatibility/verscan/indev-batch-a.md)。
+
+**②取证判决**（三路 agent 并行+主会话终审）：
+- **三字母代际**：Band I（0206/0207×3）World=`a.a.f`/Entity=`a.b.a`/ItemStack=`a.c.j`/Block=`a.a.b.s`/getBlockId=`c(III)I`/health=`U`/worldTime=`J:I` **无 24000 回绕**/survival=`x:Z` 默认 true；Band II（0212~0214×4）World=`a.a.g`/Entity=`a.c.a`/Block=`a.a.b.v`/getBlockId=`a(III)I`/health=`V`，**0213=带内断代点**（World 尾字段顺移+无参法族整体顺移=同字母异语义陷阱 `c()V`/`b()V`/`k()V` 三对+Entity `b_/f_` 法+lavaGen 新增），0214≈0213 剥死法；Band III（0218/0219）Block v→**x**(0219)、GuiIngame l→**m**(0219，0223 又搬回 l=字母回环陷阱)、**armor 双相拆分（用户纠错终审 2026-12-09）**：物品面（ItemArmor=`a.b.j`+RecipesArmor+`/armor/` 渲染层）**入带=0212-1210**（0213/0214 类在渲染串回归归零）；InventoryPlayer 独立 armor 数组腿入带=0218（0212~0214=单 40 槽数组时代）；**盔甲位存盘终审（用户问）**：0212 起 GUI 四甲位=主数组尾槽 36-39（GuiInventory 树证 `getSizeInventory()-1-i2`），EntityPlayerSP 存盘全 40 槽入 `"Inventory"`——**盔甲自 0212 即存 mclevel**；0218+ 独立数组仍写同列表 Slot=i+100（无 "Armor" 键，全带同）；**furnace 入带=0219**（`a.a.b.a.b` e/f/g/h 组+TE 基类坐标腿+World `H`=tileEntities tick 表+TE 字母 chest/furnace 对调窗）。
+- **NBT 键翻案**：h:J 全 13 件实键=**`"CreatedOn"`**——0223 verscan 所写 "createTime" 系 tiny 可读名误作键面，B5 转写以键串为准（0223 jar `-c` 复核腿挂实现批）。
+- **主表终审翻案**：0206→0219 全带 EntityMap **`e`=平表主表**（insert/remove/updateEntities 消费腿逐件 javap -c 实锤，0212 由主会话推翻 band2「d grid 主表」误判）、`h`=查询 scratch——**0223「e=scratch/grid 主表」成全带孤例**，挂活体窗复核门（戒律 2.2-7）。
+- **种子腿**：13 件全同 0223 §10.4 单流形制（LevelGenerator=`a.a.c.a`+`private Random i`+generate ENTRY 零消费+Octaves 仅 `(Random,int)`）——权威=原始 64-bit 种子判决全带适用。
+- **高仿归属（MD5 类级比对实锤）**：2034→2103（javap-all 逐字节同，唯一差=RenderArrow 悬空调用 `a.a.n(F)F` 本件无此方法=箭入屏 NoSuchMethodError 地雷；**改判（2026-12-09 用户供 wiki 案面）**：真 2034=丢失构建〔wiki「currently lost/Client not archived」〕且其历史 bug 恰为 **"Arrows crash the game"**〔IRC 引文[5] Notch 亲述，Fixes 段仅「Mobs walking backwards」〕——重建件此差=按修复前形态还原/构建期字母失配，**非跨家族 mod 注入**，同果不同机制〔原崩栈未知〕，地雷标注保留）；1647→1703（差 1 类 BlockStep JDK8 重编译剥光腿）；2327→**0212-1210**（四选一差面梯度 10/28/61/67；10 类 major=52 重编译=Item 41 vs 59 收缩+配方表收缩+LevelLoader `throws IOException`+可读名残留编译铁证）；0011→0016（4 类重编译剥 thirdPersonView，世界/存档腿逐字节全同）。高仿件主表随母本=e 平表（EntityMap 不在差集，驳回取证初报照抄 0223 陷阱文案行）。
+- **缺位横断**（三态入 §B/§C）：furnace（0218 及以前+高仿四件全缺）、armor **库存数组**腿（0214 及以前；armor **物品**面 0212-1210 已入带，见上）、getBlockId byte 形、F3 面、Painting（0212 前 spawn 白名单 8 种）、Seed/Time/Difficulty 持久键。
+
+**③钉表**：本批零改表（候选全在 verscan）；registry 增件走实现批 B5 十三件（每件绑各自 SHA1 禁并表，1210/1622 同形亦分开）。
+
+**④台架**：不适用（零代码）。
+
+**⑤余账**：实现批输入清单已列 verscan §D（四活体验证点：0223 主表复核门/Band I settime 语义/2034 箭雷预期崩/CreatedOn 键串）；Indev 段静态调研至此**全段收口**（0223+9 原始+4 高仿=14 件）；活体窗+op_probe（§104）同批候令。
+
+## §106 挂账——0.31 期探查方案讨论稿（2026-12-09，用户主导讨论，未开工）
+
+本窗新增取证事实（解包类级扫描，转储=`%TEMP%\mcaut\early\`）：
+
+**①格式分界改判**：`.mine` 在 Indev 全期六件（0113/0114/0122/0125/0129/0131-2）**零存在**——`.mine` 系 Classic 0.28~0.30 独有（用户猜测证实）。真分界=**无存盘→mclevel**：0113/0114 连 NBT 库都没有（`com.a.a` 类=0，204/205 类总量 Classic 血统形态）且无 `.mclevel` 串=**关窗即失，零持久化**；0122 起 mclevel（原始件 0125/0129/0131 全中）。
+
+**②0124-2310 mclevel schema 案底**（`javap -c net.minecraft.a.a.a` 键集全量）：根 `MinecraftLevel`（gzip NBT）→ `About`(Name/Author/CreatedOn:J) + `Map`(Width/Length/Height/Blocks[ B/Data[B/Spawn/TileEntities id="Chest") + `Environment`(CloudColor/SkyColor/FogColor/SkyBrightness/CloudHeight/SurroundingGroundHeight/WaterHeight/WaterType/GroundType) + `Entities`(id+Pos，LocalPlayer 特判=client.f PlayerLoader)。**0124 键集无 TimeOfDay/Difficulty/Seed**——mclevel 时代内部 schema 亦逐版漂移，codec 必须**逐版键集表**（同指纹表逐版钉纪律），禁写"通用 mclevel writer"。与 Infdev level.dat 三处不同构：单文件内联数组 vs level.dat+区块散件（chunk 迭代腿不需要、整块字节流写腿新增）；根/分组结构全异（仅 NBT 原语可复用 B 档）；种子面反向（mclevel 无 Seed tag，Infdev 有 RandomSeed——混用必错）。
+
+**③GUI 劫持面判决（AWT Dialog 路可行）**：0113/0114 applet 启动=我方活体通路本跑在 AWT Frame 宿主里，`FileDialog` 父窗天然存在；JDK8 窗口模式 EDT 弹对话框、选文件阻塞 tick=单机暂停语义可接受；入口两形态=我方 HUD 独立绘制按钮（era 先例）或 ops 通道命令 `savefile/loadfile`——**免钉 Band 0 菜单内部**。纪律注记：真 0122 UI=游戏内 GuiScreen 文件列表非 AWT——AWT 路=「0122 功能的 agent 扩展形态」，登记必须标注我方扩展不得冒充原貌。
+
+**④路线两段**：0113~0121 无存档段=运行时接管+**外挂 mclevel 回灌**（0124 schema 作底本足够给 0122 前用——用户判决；序列化腿=agent 侧 NBT 原语+逐版 schema 表）；0122~0205 原生 mclevel 段=§11 钩路直用（0124 LevelLoader=`a.a.a` 与 0206+ 同字母实测，钩位形制提前带在位）。字母仍 Band 0 独立重钉禁借。
+
+**⑤候验/候榫两笔**：a) **跨版加载耐受活测候账**（用户点名）：0124 schema 写出的文件若用 0223 loader 读，缺 tag（TimeOfDay/Difficulty/Surrounding* 存废差）是否炸——原生 load 读腿 getTag 缺键耐受性未测，活体窗定谳；b) **§9 矛盾对榫**：旧账「0114/0122 高仿零命中」vs 本窗实测 `in-20100122.jar` mclevel=1/MinecraftLevel=1——本地落名身份（别名/构建号差）开工前必须先钉。
