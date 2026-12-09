@@ -136,6 +136,8 @@ New-Item -ItemType Directory -Force "$O\a2outinf" | Out-Null
   "$T\src\com\mcworldagent\agent\A2TableInfdevEarlyTest.java" `
   "$T\src\com\mcworldagent\agent\A2TableInfdevEntityTest.java" `
   "$T\src\com\mcworldagent\agent\A2TableIndev223Test.java" `
+  "$T\src\com\mcworldagent\agent\A2TableTest.java" `
+  "$T\src\com\mcworldagent\agent\A2TableIndevBandTest.java" `
   "$T\src\com\mcworldagent\agent\A2TableInfdevProtoTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite inf javac failed' }
 
@@ -261,6 +263,10 @@ Invoke-Test 'com.mcworldagent.agent.A2TableInfdevEntityTest' `
 # （GEN_SEED 白名单+fromTable 解析+跨组隔离）+基线不回退（0413/0227 不受连坐）
 Invoke-Test 'com.mcworldagent.agent.A2TableIndev223Test' `
   "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableIndev223Test' @()
+# [Indev 战役批3 2026-12-09 账本 §110] 十三件静态入表带系对榫：Band I×3/II×4/III×2+
+# 高仿×4，断代槽矩阵+ops 键谱计数+缺位负腿+高仿 provenance 三态门（全件 fingerprint）
+Invoke-Test 'com.mcworldagent.agent.A2TableIndevBandTest' `
+  "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableIndevBandTest' @()
 # L-35 画像批（0227/0313 两件部分画像 JSON vs entity 面钉值+三重死负腿+
 # 双钩六元组+mobs 10 键+跨组隔离+基线不回退）
 Invoke-Test 'com.mcworldagent.agent.A2TableInfdevProtoTest' `
