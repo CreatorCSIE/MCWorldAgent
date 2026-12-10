@@ -92,7 +92,7 @@
         "worldTimeF": "J",
         "yawF": "m"
     },
-    "provenance": "高仿重建件，母本=in-0206-2103（§C 类级 MD5 全量比对+签名 diff 实锤；无 MOJANG 签名=高仿相）。 高仿差面=仅 1 类 client.a.a.b(RenderArrow)：invokestatic a/a.a(F)F→a/a.n(F)F 悬空引用（本件 a.a 无 n 方法）=箭入屏 NoSuchMethodError 地雷（活测预期崩=正常判决）。母本归属判决：javap-all MD5 逐字节同 2103=唯一候选终判。真 2034=丢失构建（wiki currently lost），历史 bug 恰=Arrows crash the game——重建件按修复前形态还原/构建期字母失配，同果不同机制。本窗目标类 diff 复核：World 仅 a/b(IIIIII)V 私有/公有对调+5 参 playSound 过载剥除（表槽 6 参 a(FFF,String,FF)V 在位），余零差。",
+    "provenance": "高仿重建件，母本=in-0206-2103（§C 类级 MD5 全量比对+签名 diff 实锤；无 MOJANG 签名=高仿相）。 高仿差面=仅 1 类 client.a.a.b(RenderArrow)：invokestatic a/a.a(F)F→a/a.n(F)F 悬空引用（本件 a.a 无 n 方法）=箭入屏 NoSuchMethodError 地雷（活测预期崩=正常判决）。母本归属判决：javap-all MD5 逐字节同 2103=唯一候选终判。真 2034=丢失构建（wiki currently lost），历史 bug 恰=Arrows crash the game——重建件按修复前形态还原/构建期字母失配，同果不同机制。本窗目标类 diff 复核：World 仅 a/b(IIIIII)V 私有/公有对调+5 参 playSound 过载剥除（表槽 6 参 a(FFF,String,FF)V 在位），余零差。批3 活体窗 b3-2034（2026-12-10）箭雷实爆定谳：Phase A bad=0（Band I 母本形制活验全中——World=a.a.f 四钩+hits=1、give/inv/drop、armor main[36..39] d14 36=1x1/d15 cleared 40、chest TE slots=27、furnace 双面 UNSUPPORTED、f01-f08 负面门全对、save 264661B 落盘）；第一轮箭监（skeleton +14）150s+tp 逼近 180s 未触发（骷髅未射击=判决留档）；skel3 近距补刷（176,45,108）+tp 贴脸后地雷引爆：java.lang.NoSuchMethodError: a.a.n(F)F @ net.minecraft.client.a.a.b.a→g.a→b.a→d.e→d.a→Minecraft.run（渲染链，与静态判决 RenderArrow 悬空引用逐字对榫）——崩=g03 save 之后，存盘件在盘。高仿差面数据点：entitylist LocalPlayer[h=-1]（healthF=U 读回异常=重建件 EntityLiving 字段面与母本存疑，表槽不改判仅留档）。status 保持 fingerprint（用户判决=高仿箭面窗不转正，崩栈留档=正常判决）。",
     "schema": "mca-runtime-v1",
     "status": "fingerprint",
     "versionId": "in-20100206-2034"

@@ -331,3 +331,22 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑥入表与台架**：13 件 JSON 入 `java/agent/registry/fingerprints/`（schema=mca-runtime-v1，ops 键谱 Band I/II=72、Band III=73、0219=79，hooks 五键 desc 全名，mobs 八键，**全件 status=fingerprint**=活体窗未跑）；GuardTest 计数门 134→147/135→148+id 清单+13；B5LoaderTest 134→147+id 清单；新增 `A2TableIndevBandTest`（688 断言：带系槽矩阵+ops 键谱计数+缺位负腿+高仿 provenance 门）；README 计数行随批；**run.ps1 66/66 全绿**（二轮 NoiseSeedTest 瞬态启动错乱=复跑两度全绿排除，非逻辑红）。Java 侧零改动（HookTargets/Transformers fromTable 路消费 JSON hooks）。
 
 **⑦余账**：band 抽样活测窗后移独立批（Band I≥1/Band II 0213 断代点必抽/Band III≥1/高仿 2034 一件；窗脚本模板 tmp\indevB2 复用，Band I World 类名换 a/a/f）；clear/kill Indev 平表通道裁量随活批；spawn 持久化重寻语义对榫随活批；0213/0214 armor 渲染串回归缺位留档不判 bug；批4=§106 路线不变。
+
+## §111 Indev 战役批3活——band 抽样四窗（2026-12-10，用户令「开始抽样活测」）
+
+**①窗序与名单**：四窗=Band I `in-20100206-2103`（b3-2103）/Band II `in-20100213`（b3-0213，断代点必抽）/Band III `in-20100219`（b3-0219）/高仿 `in-20100206-2034`（b3-2034）。窗脚本=`tmp\indevB3\`（launch/verify/load 参数化 -Version -Tag；箭雷分支/armor 双态断言/furnace 分支内建；sendcmd/arrowwatch 手动通道腿）。2034 入窗通路：betacraft 远端 version-json 404（nasko 高仿件非 betacraft 托管）——SHA1 实算对榫索引行（984b6c35）后 jar 落 `.attic\versions`，sidecar `tryCustomVersionJson` 自动检测合成 indev 元数据（本地件通路留档复用）。
+
+**②活窗网住的实现形制缺口两笔**（静态面网不住=戒律 2.2-7 价值实证；修复均 null/异常容忍式=既有代零行为变化）：
+- **WorldOps 盔甲面**：Band I/II InventoryPlayer 无独立盔甲数组（invArmorF 不钉=表形制非漏钉，§110 判决 main[36..39] 存盘腿）——resolveInvFace/inv/setArmor/clearInv 对 null 槽 `getField(null)` NPE（b3-2103 轮1 d01-03 ERROR 实锤）→ ReimplSave 同配方 null 容忍；setarmor 落 main[36+slot]、clearinv 单段返 `cleared 40`。活验=2103/0213/2034 三窗 d14 `36=1x1`、d15 `cleared 40`。
+- **WorldOps.teHandle**：0219 TE 首形件 map-miss 重建路径对非容器块无检直转 BlockContainer→游戏侧 CCE（a.a.b.o→q，b3-0219 轮1 f07 活窗崩实锤）→ InvocationTargetException(cause=ClassCastException) 映射 `Rejected no-tileentity`（同 NPE 先例）。轮2 复核 f07=REJECTED no-tileentity。
+
+**③转正三窗判决录**（全件 Phase A bad=0 + load bad=0）：
+- **b3-2103**（Band I，World=a.a.f）：Phase0 四钩+hits=1+WORLD_CREATED+GEN_SEED bound+TICK；chest TE 自动建 slots=27；furnace 双面 UNSUPPORTED（teBurnF 未钉=无熔炉面，与表一致）；f01-f08 负面门全对（clear/kill=entityListM 未钉，同 0223 形制）；save 226KB+SAVE_WORLD 惰性 HOOKED；fixture（Band I 存盘无 TimeOfDay 键=断代数据点）容错载+seed=unknown(not-generated) 不冒充；spawn 重寻实锤（saved 157,42,121→loaded 161,45,116，批2 同形）；HUD_PAINT（c.l）。
+- **b3-0213**（Band II，World=a.a.g）：断代点活验全中——无参法族顺移（c()V/b()V/k()V 同字母异语义）不波及本表有参签名 op；armor 同 Band I；存盘含 TimeOfDay 键（对照 Band I=断代数据点活验）；settime 1000→重载 time=1010 续走（worldTime D 落盘往返）；spawn 重寻同形；HUD c.l 活。
+- **b3-0219**（Band III，World=a.a.g）：TE 首形件活验——e07 furnace TE 自动建（burn=0 cook=0 burning=false）、e05 not-furnace REJECTED、f07 修复后 REJECTED no-tileentity；armor 独立数组活验（d14 A0=1x1、d15 cleared 36+4=invArmorF=b 形制，异于 Band I/II）；save 247595B；fixture 容错载；spawn 重寻（119,37,122→185,34,179）；HUD_PAINT（**c.m**）=字母回环陷阱件 GuiIngame c.m 活验定谳。
+
+**④b3-2034 高仿窗（不转正=用户判决）**：Phase A bad=0（Band I 母本形制活验全中：四钩+ops 全绿+armor main[36..39]+负面门）；箭雷第一轮（skeleton +14）150s+批后 tp 逼近 180s 未触发（骷髅未射击=判决留档）；用户令补刷 skel3（176,45,108）+tp 贴脸后地雷引爆：**`java.lang.NoSuchMethodError: a.a.n(F)F`** @ `client.a.a.b.a→g.a→g.a→b.a→d.e→d.a→Minecraft.run`（渲染链，与静态判决 RenderArrow 悬空引用逐字对榫）——崩在 g03 save 之后（264661B 在盘），崩栈留档=正常判决。高仿差面数据点：entitylist `LocalPlayer[h=-1]`（healthF=U 读回异常=重建件 EntityLiving 字段面存疑，表槽不改判仅留档）。status 保持 fingerprint+箭面判决注记。
+
+**⑤转正与台架**：2103/0213/0219 三件 **status=fingerprint→live**+provenance 窗账（余九件含 1101/1703/1210/1622/0214/0016+高仿 1647/2327/0011 保持 fingerprint 挂账=批2 先例仅活测抽样件转正）；`A2TableIndevBandTest` status 双态门（LIVE3 集）同步；WorldOps 两修复入 Java 侧；jar 重建 148 JSON 入资源；**run.ps1 66/66 全绿**。
+
+**⑥余账**：九件未活测保持 fingerprint（下批抽样或用户裁量）；2034 LocalPlayer[h=-1] health 面差面未判（该高仿族再活测时复核）；clear/kill Indev 平表通道裁量仍挂；setseed 劫持腿仍挂；spawn 重寻语义三窗同形定谳（游戏载入重算覆盖 Spawn tag，非缺陷）；批4=§106 路线不变。

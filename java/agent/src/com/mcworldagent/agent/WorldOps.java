@@ -1091,7 +1091,11 @@ public final class WorldOps {
             if (stackType == null) {
                 throw new UnsupportedOp("inventory main not an array: " + main);
             }
-            Field armor = invType.getField(INV_ARMOR);
+            // [Indev 批3活窗轮1，账本 §111] Band I/II（2103/2034/0213）InventoryPlayer
+            // 无独立盔甲数组（invArmorF 不钉=表形制非漏钉，§110 判决：盔甲=主数组尾槽
+            // 36..39 存盘腿）——getField(null) 即 NPE（d01-03 ERROR 实锤）。
+            // ReimplSave.invArmorF==null 同配方容忍。
+            Field armor = INV_ARMOR == null ? null : invType.getField(INV_ARMOR);
             Field cur = invType.getField(INV_CUR);
             Field cnt = stackType.getField(IS_COUNT);
             Field id = stackType.getField(IS_ID);
@@ -1193,7 +1197,7 @@ public final class WorldOps {
         resolveInvFace(p);
         Object inv = invField.get(p);
         Object[] main = (Object[]) invMain.get(inv);
-        Object[] armor = (Object[]) invArmor.get(inv);
+        Object[] armor = invArmor == null ? null : (Object[]) invArmor.get(inv);
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < main.length; i++) {
             if (main[i] != null) {
@@ -1203,12 +1207,14 @@ public final class WorldOps {
                 b.append(i).append('=').append(describeStack(main[i]));
             }
         }
-        for (int i = 0; i < armor.length; i++) {
-            if (armor[i] != null) {
-                if (b.length() > 0) {
-                    b.append(' ');
+        if (armor != null) {
+            for (int i = 0; i < armor.length; i++) {
+                if (armor[i] != null) {
+                    if (b.length() > 0) {
+                        b.append(' ');
+                    }
+                    b.append('A').append(i).append('=').append(describeStack(armor[i]));
                 }
-                b.append('A').append(i).append('=').append(describeStack(armor[i]));
             }
         }
         if (b.length() == 0) {
@@ -1797,6 +1803,12 @@ public final class WorldOps {
             if (ite.getCause() instanceof NullPointerException) {
                 throw new Rejected("no-tileentity");
             }
+            // [Indev 批3活窗 b3-0219 f07 实锤，账本 §111] 0219=TE 断代首形：map miss 重建路径
+            // 对非容器方块无检直转 BlockContainer（a.a.b.o→q CCE）——语义同 NPE 先例=TE 不在，
+            // 同配方映射（0223+ 无此雷，仅首形件踩）。
+            if (ite.getCause() instanceof ClassCastException) {
+                throw new Rejected("no-tileentity");
+            }
             throw ite;
         }
         if (te == null) {
@@ -2294,7 +2306,13 @@ public final class WorldOps {
             throw new Rejected("bad-itemid: " + itemId);
         }
         Object stack = newStack(itemId, count, damage);
-        ((Object[]) invArmor.get(invField.get(p)))[slot] = stack;
+        Object invObj = invField.get(p);
+        if (invArmor != null) {
+            ((Object[]) invArmor.get(invObj))[slot] = stack;
+        } else {
+            // Band I/II 形制（§110/§111）：无独立数组，盔甲位=主数组尾槽 36..39。
+            ((Object[]) invMain.get(invObj))[36 + slot] = stack;
+        }
         return "setarmor slot=" + slot + " <- " + itemId + " x" + count
                 + (damage == 0 ? "" : " dmg=" + damage);
     }
@@ -2311,11 +2329,15 @@ public final class WorldOps {
         for (int i = 0; i < main.length; i++) {
             main[i] = null;
         }
-        Object[] armor = (Object[]) invArmor.get(inv);
-        for (int i = 0; i < armor.length; i++) {
-            armor[i] = null;
+        int armorN = 0;
+        if (invArmor != null) {
+            Object[] armor = (Object[]) invArmor.get(inv);
+            for (int i = 0; i < armor.length; i++) {
+                armor[i] = null;
+            }
+            armorN = armor.length;
         }
-        return "cleared " + main.length + "+" + armor.length;
+        return "cleared " + main.length + (armorN == 0 ? "" : "+" + armorN);
     }
 
     /**

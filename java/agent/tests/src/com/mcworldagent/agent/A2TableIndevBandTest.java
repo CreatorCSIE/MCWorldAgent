@@ -1,8 +1,9 @@
 // [Indev 战役批3 2026-12-09，账本 §110] 十三件静态入表对榫（Band I×3+Band II×4+
 // Band III×2+高仿×4）。取证=indev-batch-a.md §0/A1-A3/B/C+本窗逐件 javap 复核
-// （同带兄弟件目标类清单 diff 零表槽差）。全件 status=fingerprint（活体窗后移=
-// 用户判决 2026-12-09）。断言腿=带系断代槽矩阵+ops 键谱计数+负腿（randSeedF/
-// 跨带缺位面）+高仿 provenance 三态门。
+// （同带兄弟件目标类清单 diff 零表槽差）。批3 活体窗（账本 §111，2026-12-10）：
+// b3-2103/b3-0213/b3-0219 三窗全绿转正 live，余十件保持 fingerprint（高仿 2034
+// 窗另跑，崩=预期判决不转正）。断言腿=带系断代槽矩阵+ops 键谱计数+负腿（randSeedF/
+// 跨带缺位面）+高仿 provenance 三态门+status 双态门。
 package com.mcworldagent.agent;
 
 import java.io.File;
@@ -10,6 +11,9 @@ import java.util.Map;
 
 public class A2TableIndevBandTest {
     static final String FP = "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/";
+    // 批3 活体窗全绿转正三件（b3-2103/b3-0213/b3-0219，2026-12-10）
+    static final java.util.Set<String> LIVE3 = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "in-20100206-2103", "in-20100213", "in-20100219"));
     static int checks = 0;
 
     static void ok(boolean c, String n) {
@@ -45,7 +49,7 @@ public class A2TableIndevBandTest {
         eq(id + " family", "G2", t.family);
         ok(VersionRegistry.byJarSha1(sha) == t, id + " BY_SHA1 same-object");
         Map j = rawJson(id);
-        eq(id + " status", "fingerprint", str(j.get("status")));
+        eq(id + " status", LIVE3.contains(id) ? "live" : "fingerprint", str(j.get("status")));
         eq(id + " ops keys", Integer.valueOf(opsN), Integer.valueOf(A2TableTest.obj(j.get("ops")).size()));
         eq(id + " mobs size", Integer.valueOf(8), Integer.valueOf(t.mobClasses.size()));
         if (repro) {
