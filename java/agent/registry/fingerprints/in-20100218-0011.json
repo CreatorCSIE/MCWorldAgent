@@ -93,7 +93,7 @@
         "worldTimeF": "D",
         "yawF": "m"
     },
-    "provenance": "高仿重建件，母本=in-0218-0016（§C 类级 MD5 全量比对+签名 diff 实锤；无 MOJANG 签名=高仿相）。 高仿差面=仅 4 类 major=52 重编译（Minecraft/GameSettings/RenderEngine/renderer）：GameSettings 剥 v=thirdPersonView（0011 比 0016 早 5 分钟构建=按早期形态重建）；世界/实体/存档腿逐字节全同。本窗目标类清单 diff=零差异（Minecraft 重编译但 d/f/n/w 表槽不动实锤）。",
+    "provenance": "高仿重建件，母本=in-0218-0016（§C 类级 MD5 全量比对+签名 diff 实锤；无 MOJANG 签名=高仿相）。 高仿差面=仅 4 类 major=52 重编译（Minecraft/GameSettings/RenderEngine/renderer）：GameSettings 剥 v=thirdPersonView（0011 比 0016 早 5 分钟构建=按早期形态重建）；世界/实体/存档腿逐字节全同。本窗目标类清单 diff=零差异（Minecraft 重编译但 d/f/n/w 表槽不动实锤）。批3b 活体窗 b3b-0011（2026-12-12，账本 §113）双 bad=0 窗账（高仿窗不转正，status 保持 fingerprint）：Phase0 四钩+WORLD_CREATED a.a.g+GEN_SEED bound seed=94479815329548；d14 A0=1x1/d15 cleared 36+4=母本 0016 Band III armor 独立数组形制活验同构；f07 REJECTED no-tileentity；furnace 双面 UNSUPPORTED（0218 无熔炉面）与表一致；g03 save 235KB；spawn 重锚（91,36,170→81,34,187）；HUD_PAINT #1 agents=5。",
     "schema": "mca-runtime-v1",
     "status": "fingerprint",
     "versionId": "in-20100218-0011"

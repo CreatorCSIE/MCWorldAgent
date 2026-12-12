@@ -366,3 +366,27 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **③对表影响与实现纪律**：指纹表不动（本节=op 实现设计挂账，无新槽无改判）；实现批（并入批4 §106 路线或独立批）须**逐版 javap -c 钉 type/shape/size/theme 缺省值与消费点**（戒律 2.2-5 禁借表——1 月带 GUI 是否存在四参数面未扫，Band 间 shape/theme 语义漂移先例=0122 isometric 判决），op 入口落地前本设计不占台架门。
 
 **④theme 腿带内断代补账（用户判决 2026-12-12「0107 高仿件才有 Theme，0106 高仿件无 theme」+本窗字节码对榫）**：theme 面非 Indev 全期存在——断代点=**0106→0107 之间引入**。实测（`tmp\indevB3\themescan.py`/`guiclass.py`，新界 GUI 类两带同字母 `net/minecraft/client/b/m`）：0106 件串面=Type:`Original`+Shape:`Island/Floating/Flat`+Size:`Square/Long/Deep/Small/Normal/Huge`+Create/Cancel，**无 Theme/Hell**，`generateNewLevel(III)V` 三 int；0107 件同类+`Hell`/`Theme:`，`generateNewLevel(IIII)V` 四 int（theme 入签名）。索引备注同轨（0106-2158「引入了新的世界选项…大小、外貌」/0107-1851「引入世界主题到世界选项中，并加入地狱主题」——索引备注=维护者总结口径）；六件全为高仿重建类（索引：已丢失无原始副本，mod 过件）。**落案笔**：a) ③段「1 月带 GUI 四参数面存在性未扫」即此判决收口——0106 段 theme=UNSUPPORTED 四因「不存在」，/world new theme 腿逐版门控；b) 本笔=③禁借表的带内实证（0106→0107 一步之差签名 III→IIII，同 0122 isometric 先例形制）；c) 落名差异备案：本地 `in-20100106-2159.jar` 对榫索引行 **2158**（启动器别名先例=inf-20100227-1414 同形，正式取证批须 SHA1 对榫+重命名裁决）；`0106-dev` 件非索引行不入证据链（戒律 2.2-4）。
+
+## §113 Indev 战役批3b——余量九窗活测收口（2026-12-12，用户令「好，我们继续fingerprint活测」）
+
+**①窗序与名单**：九窗=§111⑤ 挂账余量全收——Band I `in-20100207-1101`/`in-20100207-1703`、Band II `in-20100212-1210`/`in-20100212-1622`/`in-20100214`、Band III `in-20100218-0016`、高仿 `in-20100207-1647`/`in-20100211-2327`/`in-20100218-0011`。窗脚本沿用 `tmp\indevB3\`（launch/verify/load 参数化）。投件通路：九件全走 betacraft 本地库投 `.attic\versions`+SHA1 对榫 registry（远端 fetch 必失败=高仿件非托管+别名件）；2327 本地落名 `in-20100211.jar`=启动器别名（SHA1 9d11660f 对榫后按索引名重投，1414 先例同形）。
+
+**②九窗判决录**（全件 Phase A bad=0 + load bad=0，双 bad=0 九窗全绿）：
+- **b3b-1101**（Band I，World=a.a.f，seed=180002913029040）：d14 36=1x1/d15 cleared 40=单 40 槽盔甲语义活验；e05/e07 furnace 双面 UNSUPPORTED（无熔炉面与表一致）；f07 REJECTED no-tileentity（§111② teHandle 修复路全带复用零新崩）；save 257KB+SAVE_WORLD 惰性 HOOKED；fixture 容错载+spawn 重寻（79,36,127→108,34,132 批2 同形）；HUD_PAINT #1 agents=3。
+- **b3b-1703**（Band I，seed=180171914185616）：armor/f07/furnace 三判决与 1101 同形；HUD agents=3。
+- **b3b-1210**（Band II，World=a.a.g，seed=93857665744016）：d14/d15 同 Band I 语义（单 40 槽）；save 231KB；HUD agents=3。
+- **b3b-1622**（Band II，seed=210632670469060）：判决同 1210 形制；save 226KB。
+- **b3b-0214**（Band II，seed=94238974026476）：判决同 1210 形制；save 254KB。
+- **b3b-0016**（Band III，World=a.a.g，seed=94170373691544）：**armor 独立数组活验**——d14 A0=1x1/d15 cleared 36+4（invArmorF=b 形制，异于 Band I/II=带系断代面活体实锤）；f07 REJECTED no-tileentity；furnace 双面 UNSUPPORTED（0218 无熔炉面=表形制一致）；save 253KB；HUD agents=3。
+- **b3b-1647**（高仿 Band I，seed=179391340918360）：母本 1101/1703 形制活验全同构（36=1x1/cleared 40、f07 REJECTED、furnace 双面 UNSUPPORTED）；save 260KB；spawn 重锚（151,36,73→76,39,95）；HUD agents=5。
+- **b3b-2327**（高仿 Band II，seed=94526471947352）：母本 1210 形制同构；save 238KB；spawn 重锚（183,37,117→139,44,144）；HUD agents=5。
+- **b3b-0011**（高仿 Band III，seed=94479815329548）：母本 0016 形制同构（A0=1x1/cleared 36+4=armor 独立数组高仿侧实证）；save 235KB；spawn 重锚（91,36,170→81,34,187）；HUD agents=5。
+- 高仿窗 launcher-full.log 尾 `lwjgl-native` 崩=收窗杀进程正常现象（窗账双 bad=0 已收后发生，不入差面判决）。
+
+**③转正与回写**：原始六件 **status=fingerprint→live**+provenance 窗账；高仿三件 status 保持 fingerprint+窗账注记（**用户先例判决=高仿窗不转正**，§111④ 同轨）。Indev 战役 registry 现况：十三件中 **live=九件**（2103/0213/0219+本批六件），fingerprint=四件（高仿 2034/1647/2327/0011=高仿族永不转正，除非用户改判）。
+
+**④h=-1 改判笔（前向修正 §111④ 判错句）**：批3a 曾判 2034 窗 `entitylist LocalPlayer[h=-1]` 为「高仿差面数据点（healthF=U 读回异常=重建件字段面存疑）」——**判错**。批3b 实证原始 Band I 件 1101/2103 窗同现 h=-1=**healthF=U 未钉的哨兵值**（entitylist 读 health 走未钉槽回 -1），非高仿差面、非重建件字段面异常。已前向修正 `in-20100206-2034.json` provenance 该句（表槽不改判=healthF 本就未钉，仅撤「差面」定性）。教训笔：未钉槽的运行时哨兵输出须先与同形制原始件对照再定性（本笔=活体复核价值反例——静态面正确、定性腿借高仿窗单例误判）。
+
+**⑤台架**：`A2TableIndevBandTest` status 双态门 LIVE3→**LIVE9** 集同步（原三件+本批六件；高仿四件 fingerprint 断言不变）；jar 重建 148 JSON 入资源（件数不变=零增件，GuardTest 计数门无需动）；**run.ps1 66/66 全绿**（A2TableIndevBandTest 688 checks）。
+
+**⑥余账**：Indev 战役 fingerprint 余量清零（余四件=高仿族窗账已跑但不转正=终态）；批4=§106 路线不变（/world new Indev 参数面 §112 挂账随批4 或独立批）；clear/kill Indev 平表通道裁量、setseed 劫持腿仍挂（§111⑥ 原账不动）。

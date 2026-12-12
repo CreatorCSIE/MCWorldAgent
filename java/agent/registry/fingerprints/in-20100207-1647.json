@@ -92,7 +92,7 @@
         "worldTimeF": "J",
         "yawF": "m"
     },
-    "provenance": "高仿重建件，母本=in-0207-1703（§C 类级 MD5 全量比对+签名 diff 实锤；无 MOJANG 签名=高仿相）。 高仿差面=仅 1 类 a.a.b.ae(BlockStep, JDK8 重编译带 SourceFile)：ctor 尾剥 sipush 255;d(I) 光不透明腿+交互方法体改写。母本归属=旁证排除法（同带 1101 差 17 类→排除）。本窗目标类清单 diff=零差异。",
+    "provenance": "高仿重建件，母本=in-0207-1703（§C 类级 MD5 全量比对+签名 diff 实锤；无 MOJANG 签名=高仿相）。 高仿差面=仅 1 类 a.a.b.ae(BlockStep, JDK8 重编译带 SourceFile)：ctor 尾剥 sipush 255;d(I) 光不透明腿+交互方法体改写。母本归属=旁证排除法（同带 1101 差 17 类→排除）。本窗目标类清单 diff=零差异。批3b 活体窗 b3b-1647（2026-12-12，账本 §113）双 bad=0 窗账（高仿窗不转正=用户先例判决，status 保持 fingerprint）：Phase0 四钩+WORLD_CREATED a.a.f+GEN_SEED bound seed=179391340918360；d14 36=1x1/d15 cleared 40=母本 Band I 单 40 槽形制活验同构；f07 REJECTED no-tileentity；furnace 双面 UNSUPPORTED 与表一致；g03 save 260KB；load：fixture 容错载+spawn 重锚（151,36,73→76,39,95）；HUD_PAINT #1 agents=5。ops 面行为与母本一致=高仿侧数据点，不入原始件证据链。",
     "schema": "mca-runtime-v1",
     "status": "fingerprint",
     "versionId": "in-20100207-1647"

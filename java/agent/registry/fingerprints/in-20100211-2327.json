@@ -92,7 +92,7 @@
         "worldTimeF": "D",
         "yawF": "m"
     },
-    "provenance": "高仿重建件（in-20100211-2327 本地落名 in-20100211.jar），母本=in-0212-1210（§C 类级 MD5 全量比对+签名 diff 实锤；无 MOJANG 签名=高仿相）。 高仿差面=10 类 major=52 重编译（World/LevelLoader/LightEngine/BlockGrass/CraftingManager/Recipes/Item/RenderEngine/renderer×2）。地雷标注：Item 实例 41 vs 59（剥 0212-12 新增物品=give 面收缩）、配方表收缩、LevelLoader save/load 加 throws IOException（desc 不变=钩位无碍，本窗 javap 实锤）、World 新增 static updatesPerNight/updatesCountPer 可读名残留（高仿编译铁证）。本地落名 in-20100211.jar=索引 L224 备注别名（同 1414 先例）。母本归属=四选一差面梯度 10/28/61/67 终判。本窗目标类 diff：表槽零差（仅 World B 静态化+两可读名残留）。",
+    "provenance": "高仿重建件（in-20100211-2327 本地落名 in-20100211.jar），母本=in-0212-1210（§C 类级 MD5 全量比对+签名 diff 实锤；无 MOJANG 签名=高仿相）。 高仿差面=10 类 major=52 重编译（World/LevelLoader/LightEngine/BlockGrass/CraftingManager/Recipes/Item/RenderEngine/renderer×2）。地雷标注：Item 实例 41 vs 59（剥 0212-12 新增物品=give 面收缩）、配方表收缩、LevelLoader save/load 加 throws IOException（desc 不变=钩位无碍，本窗 javap 实锤）、World 新增 static updatesPerNight/updatesCountPer 可读名残留（高仿编译铁证）。本地落名 in-20100211.jar=索引 L224 备注别名（同 1414 先例）。母本归属=四选一差面梯度 10/28/61/67 终判。本窗目标类 diff：表槽零差（仅 World B 静态化+两可读名残留）。批3b 活体窗 b3b-2327（2026-12-12，账本 §113）双 bad=0 窗账（高仿窗不转正，status 保持 fingerprint）：本地落名 in-20100211.jar=启动器别名（SHA1 9d11660f 对榫索引 2327 行后投件）；Phase0 四钩+WORLD_CREATED a.a.g+GEN_SEED bound seed=94526471947352；d14 36=1x1/d15 cleared 40=母本 1210 Band II 形制活验同构；f07 REJECTED no-tileentity；g03 save 238KB；spawn 重锚（183,37,117→139,44,144）；HUD_PAINT #1 agents=5。",
     "schema": "mca-runtime-v1",
     "status": "fingerprint",
     "versionId": "in-20100211-2327"

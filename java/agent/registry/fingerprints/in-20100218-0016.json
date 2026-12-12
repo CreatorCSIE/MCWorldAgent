@@ -93,8 +93,8 @@
         "worldTimeF": "D",
         "yawF": "m"
     },
-    "provenance": "Indev 战役批3（账本 §110，2026-12-09）静态入表：本件 SHA1 对榫报告值+本地实算；全部槽位本 jar javap -p/-s 独立终判（禁借表）。Band III 形制：World=a.a.g op 字母=0212 带全同（a/b/e/f/c/j/a/i）/player y/worldTime D/difficulty E/Entity a.c.a/EntityLiving a.c.c health W/texture V（vs Band II V/U 顺移实证）/EntityPlayer a.c.e.a inv=N/InventoryPlayer a.c.e.b main a/armor b 独立数组首入带/cur c/player 回指 d（armor 库存腿=本带入带，Band I/II 缺位）/ItemStack a.b.k/EntityMap a.a.i 主表 e 平表/Chest a.a.b.a.b stacks a（TE 基类仍无坐标腿）/Block a.a.b.v/Item a.b.i/EntityItem a.c.c.b/TNT a.c.c.a/mobs 八键 loadEntity -c。furnace=不存在（TE 包仅基+chest，LevelLoader ldc 仅 Chest，EntityPlayer 无 displayGUIFurnace——0219 断代件才有）。hooks 五键=本件 javap 核（desc 全名 La/a/g;）。LevelLoader a.a.a/PlayerLoader client.f/GEN_SEED a.a.c.a rand i 同带恒定面。h:J=createTime NBT 键=CreatedOn。randSeedF 不钉。status=fingerprint：活体窗未跑=戒律 2.2-7。",
+    "provenance": "Indev 战役批3（账本 §110，2026-12-09）静态入表：本件 SHA1 对榫报告值+本地实算；全部槽位本 jar javap -p/-s 独立终判（禁借表）。Band III 形制：World=a.a.g op 字母=0212 带全同（a/b/e/f/c/j/a/i）/player y/worldTime D/difficulty E/Entity a.c.a/EntityLiving a.c.c health W/texture V（vs Band II V/U 顺移实证）/EntityPlayer a.c.e.a inv=N/InventoryPlayer a.c.e.b main a/armor b 独立数组首入带/cur c/player 回指 d（armor 库存腿=本带入带，Band I/II 缺位）/ItemStack a.b.k/EntityMap a.a.i 主表 e 平表/Chest a.a.b.a.b stacks a（TE 基类仍无坐标腿）/Block a.a.b.v/Item a.b.i/EntityItem a.c.c.b/TNT a.c.c.a/mobs 八键 loadEntity -c。furnace=不存在（TE 包仅基+chest，LevelLoader ldc 仅 Chest，EntityPlayer 无 displayGUIFurnace——0219 断代件才有）。hooks 五键=本件 javap 核（desc 全名 La/a/g;）。LevelLoader a.a.a/PlayerLoader client.f/GEN_SEED a.a.c.a rand i 同带恒定面。h:J=createTime NBT 键=CreatedOn。randSeedF 不钉。status=fingerprint：活体窗未跑=戒律 2.2-7。批3b 活体窗 b3b-0016（2026-12-12，账本 §113）全绿转正 live：Phase0 四钩+WORLD_CREATED a.a.g+GEN_SEED bound seed=94170373691544；Phase A bad=0+load bad=0。活判决：d14 A0=1x1/d15 cleared 36+4=Band III armor 独立数组活验实锤；f07 REJECTED no-tileentity；e05/e07 furnace 双面 UNSUPPORTED（0218 无熔炉面=表形制，一致）；g03 save 253KB；HUD_PAINT #1 agents=3。",
     "schema": "mca-runtime-v1",
-    "status": "fingerprint",
+    "status": "live",
     "versionId": "in-20100218-0016"
 }
