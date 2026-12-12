@@ -1,0 +1,40 @@
+{
+  "schema": "mca-runtime-v1",
+  "versionId": "in-20091231-2255",
+  "family": "G2",
+  "jarSha1": "3161652a6835c61817fda6fe13245c57528ed418",
+  "status": "fingerprint",
+  "ops": {
+    "getBlockM": "b",
+    "entityClassG": "net.minecraft.a.b.c",
+    "entityMapEntitiesF": "g",
+    "invCurF": "b",
+    "invF": "a",
+    "invMainF": "a",
+    "isCountF": "a",
+    "isIdF": "c",
+    "itemStackClassG": "net.minecraft.a.b.b.c",
+    "light6M": "c",
+    "motXF": "t",
+    "motYF": "u",
+    "motZF": "v",
+    "pitchF": "x",
+    "playerF": "n",
+    "posXF": "q",
+    "posYF": "r",
+    "posZF": "s",
+    "yawF": "w",
+    "setBlockM": "b",
+    "setEntityDeadM": "b",
+    "spawnEntityM": "a",
+    "spawnXF": "d",
+    "spawnYF": "e",
+    "spawnZF": "f",
+    "worldEntityMapF": "i"
+  },
+  "hooks": {
+    "RUN_TICK": "net/minecraft/client/e|d|()V|2|1|ENTRY",
+    "LOAD_WORLD": "net/minecraft/client/e|a|(Lnet/minecraft/a/a/a;)V|2|1|ENTRY"
+  },
+  "provenance": "批4a（账本 §114）原始件（本地实算 SHA1=索引行全值钉）。Band A 形制（同 1459 带系，逐件独立 javap）：World=a.a.a getBlock b/setBlock b/light6 c/spawnEntity a/setEntityDead b（EntityMapSlot 腿实测）/player n/spawnXYZ d/e/f/EntityMap i=a.a.d 平表 g。Entity=a.b.c pos q/r/s mot t/u/v yaw w pitch x（鼠标/出生腿同形实测）。Minecraft=client.e runTick d()V private（run() invokespecial 实测）；setLevel private=LOAD_WORLD 钩 access 2，mcSetLevelM 不钉。本件起 player 包进 entity 侧：EntityPlayer=a.b.b.a（inventory a=InventoryPlayer a.b.b.b，ItemStack[]=a+cur int=b）+ItemStack=a.b.b.c（ctor(int) 实测 iload→c=id、iconst_1→a=count=1→isIdF=c isCountF=a；isDmg 无 NBT 面不钉；无 a(ItemStack)Z 加法腿→addStackM 不钉）。无 GuiIngame 面（F1 无 /gui/gui.png 持 render 法=HUD 钩不存在级不钉）；无 mclevel/TileEntities/PrimedTnt 串=无存盘/无 TE/无掉落物；mobs=∅。randSeedF/worldTimeF/difficultyF/getMeta/setMetaSilent/explode/entityType/playSound/entityList/getLight/loader 面全不钉（不存在级）。status=fingerprint（活体窗后移）。tiny=20091231 tiny-only 件（a.b.b.e 漂移注记见 idpin-verdict.md）。"
+}

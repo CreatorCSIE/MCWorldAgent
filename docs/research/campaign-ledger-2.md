@@ -390,3 +390,26 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑤台架**：`A2TableIndevBandTest` status 双态门 LIVE3→**LIVE9** 集同步（原三件+本批六件；高仿四件 fingerprint 断言不变）；jar 重建 148 JSON 入资源（件数不变=零增件，GuardTest 计数门无需动）；**run.ps1 66/66 全绿**（A2TableIndevBandTest 688 checks）。
 
 **⑥余账**：Indev 战役 fingerprint 余量清零（余四件=高仿族窗账已跑但不转正=终态）；批4=§106 路线不变（/world new Indev 参数面 §112 挂账随批4 或独立批）；clear/kill Indev 平表通道裁量、setseed 劫持腿仍挂（§111⑥ 原账不动）。
+
+## §114 Indev 战役批4a——0.31 期原始十三件静态入表（2026-12-12，用户令「可以进0.31时期了吗？（我们专注扩版）」）
+
+**①名单与带系**：索引行原始件 13——Band A（`in-20091223-1459`/`in-20091231-2255`，World=a.a.a）、Band B（`in-20100104-2258`/`in-20100110`，World=a.b.e）、Band C（`in-20100124-2310`/`0125`/`0128-2304`/`0129-1452`/`0130`/`0131-2244`/`0201-0025`/`0201-2227`/`0202`，World=a.a.f）。高仿 30 件另批。取证案卷=`docs/compatibility/verscan/indev-031-batch-a.md`（带系判定表+留白槽判决 15 条+SHA1 全值钉+能力三态）。
+
+**②取证判决录**（13 件逐件 SHA1 本地实算对榫索引+本 jar javap -p/-c 独立终审，禁借表；MD5 分组证相邻版主类大面积重排=无同形捷径）：
+- **setMetaSilentM 全 13 件不钉=setmeta 不存在级**：Band C 无公开 nibble 写面（元数据数组 e:[B 逐坐标写=private b(IIIIII)V；公开 (IIII) 四方法实测=c light6/e 破坏粒子/f random.fizz/g 空桩）；Band A/B 无元数据概念。公开写面到 Band I（0206+，批3已钉）才出现。
+- **randSeedF/worldTimeF/difficultyF 全不钉=§106② 判决维持**：全 jar 字节面 RandomSeed/Time/TimeOfDay/Difficulty 零命中；LevelLoader 存盘键 23 键全谱无此四键；World.h:J=**CreatedOn 创建时间**（ldc 配对实测，Band I 同形）——F1 randSeed=h:J HIGH=假阳剔除。SkyBrightness/SkyColor 静态天光键=早期 Indev 无昼夜循环面证。
+- **0104/0110 runTick=d()V private（F1 MEDIUM a()V 改判）**：a()V=19 行设置腿；d()V=498 行（World.b()V tick+渲染腿），run() 主循环 invokespecial d:()V 全 jar 实测（javap 自调用无类前缀=首轮扫描 0 命中陷阱）。RUN_TICK 钩 access=2。
+- **Band C runTick=f()V 断代**：0124-0129 protected（access=4）→0130+ public（access=1）。
+- **healthF=NBT「Health」→getfield 配对金标准**：U（0124-0130）/V（0131+）；EntityLiving ctor 双 20 初始化干扰已排除。Band A/B 无 NBT 腿=未确认不钉。
+- **yaw/pitch 断代**：1459/1231 w/x 钉死（全 jar putfield 扫描：w=随机 360 出生朝向+鼠标腿、x=俯仰三写钳位）；0104/0110 pitchF 不钉（setPosRot a(FFFFF)V 第 5 参弃写、m 恒 fconst_0=无俯仰语义）；Band C m/n。
+- **setPosRotM**：1459/1231 仅 a(FFF)V（运行时 desc 三分支不支持）不钉；0104+ 九件 a(FFFFF)V ✓。
+- **isDmgF 断代=0131**：ItemStack NBT 腿 0124-0130 仅 id/Count 双键（b 字段语义未确认不钉）；0131+ 三键 → isDmgF=d。
+- **entitySetDeadM 断代**：g（0124-0129）→h（0130）→i（0131+）。
+- **mobs**：Band A/B=∅（无 EntityItem/TNT/具名 mob，spawn UNSUPPORTED=无实体面）；0124-0201={mob,tnt}（泛型 Mob a.b.d 具体类，c()String 全「Mob」）；**0202 首入具名四 mob**（纹理串定名 spider/skeleton/creeper/zombie=a.b.a.a/b/c/d，tnt 包移位 a.b.b.a）。
+- **Band A/B 稀疏表**（20-32 ops）：无存盘/无 TE/无 explode/entityType/playSound/mcSetLevelM（setLevel=private，LOAD_WORLD 钩保留 access=2）；1459 InventoryPlayer=client.a.a int[]×3 形态=物品面整体不钉；0110 对 0104 字母漂移件证（getBlock b→c、player n→q、itemStack a.a.b.a→a.d.d）。
+- **HUD 面**：1459 GuiIngame=client.d.d（HUD 钩有）；1231/0104/0110 无 GuiIngame（HUD 不存在级）；Band C gui 类逐件断代 m/m/q/q/n/l/l/l+0202=c.l；hudFontF/hudSettingsF/hudDebugGateF 全不钉（indev 无 F3 文本面）。
+- **GEN_SEED**：1459/1231 生成器无 a(String,III)→World 形制=钩不钉；0104=e/0110=i/Band C=i（rand 字母），noiseSeedLeg=true 全四件+九件成立。
+
+**③入表与台架**：registry +13 件（全 status=fingerprint=活体窗后移，戒律 2.2-7；ops 计数 20/26/31/32/64×5/65×4；hooks 3/2/3/3/5×9；mobs 0/0/0/0/2×8+6）；GuardTest/B5LoaderTest 计数门 strict/lenient/runtime 147→160、json 148→161+id 清单同步；新台架 `A2TableIndev031Test`（989 checks：带系断代槽矩阵+ops 键谱计数+hooks 六元组 access 逐版+全件负腿+Band A/B 缺位负腿）入 run.ps1 a2outinf 组。**收口三修**（台架首红暴露的生成器形制缺陷，前向修复）：a) hooks 类名段须 slash 形（`net/minecraft/client/d|f|…` 严格六元组，pipe 分段=loader 整件作废）；b) 缺 `"schema":"mca-runtime-v1"` 标记=loader 静默跳过（13 件全漏装载 147≠160 才暴露）；c) GuardTest runtime-marked 计数门 147→160 补钉。run.ps1 **67/67 全绿**。
+
+**④余账**：批4b=0.31 期活体窗（Band A/B 无存盘形制=0113/0114 无存盘窗先例警戒，必测 LOAD_WORLD 捕获+RUN_TICK 耐受）；高仿 30 件（nasko 重建带）另批；0106-2158/0129-2332 落名裁决（索引三点组，§112④ 别名先例同形）；0202 具名 mob spawn 语义窗（c()String 全「Mob」=spawnmob 后实体名不可辨注记）；§112 /world new Indev 参数面挂账不变。
