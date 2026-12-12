@@ -91,6 +91,7 @@
   "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
   "gate": "client/d 双闸门形（handshake ?n= + urlprefix）",
   "name": "本地落名=索引名",
-  "diff": "重建件新增类 5 个：a/b/e,game/level/path/Path,game/level/path/PathEntity,game/level/path/PathPoint,game/level/path/Pathfinder"
+  "diff": "重建件新增类 5 个：a/b/e,game/level/path/Path,game/level/path/PathEntity,game/level/path/PathPoint,game/level/path/Pathfinder",
+  "win": "hc30活体窗双bad=0：五钩+存盘全腿（mclevel级）+标记块id=16持久回读+LocalPlayer/Mob恢复重载；HUD_HOOK_DISABLED优雅降级=母本形制；具名四mob spawn全OK+自然spawn Pig/Sheep平表观察；闸门过闸"
  }
 }

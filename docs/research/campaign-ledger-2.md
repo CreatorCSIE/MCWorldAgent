@@ -505,3 +505,26 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑦台架**：GuardTest/B5LoaderTest 计数门 strict/lenient/runtime **160→190**、json **161→191**、id 清单 30 件入列（TreeSet 字典序实测：`in-20091223-0040`<`in-20091223-1459`、`in-20100104-2154`<`in-20100104-2258`、`in-20100129-1447`<`in-20100129-1452`<`in-20100129-2332`、`in-20100206-1437`<`in-20100206-2034`）；build.ps1 重建（191 json→jar）；**run.ps1 67/67 全绿**。
 
 **余账**：a) 30 件活体窗未开（status=fingerprint，转正另批；Band A/B 无存盘件窗形制=§114⑤ 判决直接适用）；b) 0113c 创造变体=CreativeRedo 案卷 §1 双 jar 同批件，若其开工需 creative 维锚表再议入表（本项目侧维持不入）；c) 0205/0206 群 GUI 信息腿（F3 链）差类未做 -c 复验=absent 保守面，活体窗时复核；d) 0122-2251 若活体窗开，TE 面 UNSUPPORTED 四因=「不存在（重建件掏空）」非「指纹未确认」。
+
+## §120 hc30 活体窗批——Indev 0.31 高仿 30 件活测收口（2026-12-12，用户令「准备活测」；§119余账a 兑现）
+
+**①窗基建与窗序**：套件=`java\agent\tmp\hc30\`（deploy_hc30/launch_hc/verify_hc/load_hc/run_hc/run_bandI+seq_bandA/B/C/I）。投件 30/30 全中（manifest 落名映射+registry SHA1 对榫门，七件别名改名件到位）。27 件（Band A3+B13+C11）走批4b 套件（verify_hc=verify4b+**0122 hasChest 负腿新分支**），Band I 形 3 件走批3 套件（fixture 容错载+spawn 重锚+HUD 腿）。**勘误笔（前向修正 §119⑥）**：Band B 实=13 件（0104-2154~0114 全段）非 11 件，3+13+11+3=30 严丝。窗序=A3→B13→C11（0122 首窗验负腿）→I3。
+
+**②窗判决录**（29 件双 bad=0+1 件崩溃面，全件窗账入 provenance.win）：
+- **Band A×3**（0040/2033/2147）：无存盘负门全对（load/save/playsound/explode UNSUPPORTED）；tp 同刻镜像写+跨 tick 回弹=母本 1459/1231 Classic 遗风 transient 形制 clone 侧实锤；entitylist 平表全「d」；0040 三钩含 HUD、2033/2147 双钩无 HUD=表形制一致。
+- **Band B×13**：GEN_SEED 钩活验；give/drop UNSUPPORTED（itemClassG 缺位）=母本判决；inv=工具 256+方块堆+main[64]；tp 跨 tick 持久；**0112/0113/0114 三件双闸门形全过闸**（BC 代理通路，§117① 依赖维持）；0104-2154 paulscode OpenAL 三类缺位**不拦窗**（声库优雅降级，窗账双绿）。
+- **Band C×11**：存盘全腿（mclevel 249~285KB）+标记块 id=16 持久回读+LocalPlayer/Mob 恢复重载；**isDmg 0131 分界 clone 侧活验闭环**（0124~0129 群 e05 UNSUPPORTED / 0131+ 群 OK）；0204×2 具名四 mob spawn OK；HUD_HOOK_DISABLED 优雅降级=母本形制（client.a.i 无文本腿，§115 同构）。
+- **Band I 形×3**（0205×2/0206-1437）：母本 2103 形制全脸活验（setmeta/settime/getinfo seed、八 mob spawn、armor 36=1x1、furnace 双面 UNSUPPORTED=teBurnF 缺位母本同构）；存盘全腿+fixture 容错载+**spawn 重锚批2 同构**；**HUD_PAINT #1 agents=3 三窗全中**=§119余账c F3 链复核兑现（absent 保守面不推翻，钩活）。
+- 高仿窗语义本批再证：29 窗行为与母本形制**同构**（含差面件），但按 §113③ 用户先例判决**全批不转正**（status 维持 fingerprint，高仿族窗账=行为复核非转正凭据）。
+
+**③机制门修复（本批唯一 agent 代码刀，活窗独有盲区）**：`ReimplContainers.active()` 原判据=iinventoryClassG 单槽非空——过宽：Indev Band C 全带（含 0122 高仿=teGetM 缺+iinventoryClassG 在表形）都钉该槽，getchest 误入 era 重实现路踩 `idChest=null` NPE（hcc-0122a 实锤，原始带从未出现此表形=静态盲区，戒律 2.2-7 价值反例）。收紧为 **iinventoryClassG && idChest 合取**（idChest 仅 era 八件 inf-0227~0325 钉=era 路行为零变更，EraInject 0227/0313 台架实锤）。台架 67/67 全绿后 0122 c 轮双 bad=0 正窗。
+
+**④真差面判决两件**：a) **0122-2251 箱块 54 未注册**（place=REJECTED unregistered-block）——§119④「TE/箱面缺位」扩展到**方块注册面**（TE 掏空连带 Block 注册腿），非仅 TileEntity 类缺位。b) **in-20100204-2027=可复现崩溃面**：两轮启动后静默退码 -1（a 轮 phase0 世界生成段/b 轮 G 批，均无 Java 栈无 hs_err，OpenAL initialized 后死）=重建件运行时缺陷；表槽未经窗推翻（母本 0202 形制静态判决维持），provenance.win 记崩溃面标注。
+
+**⑤环境偶发注记×3**（均未复现，0104c 先例同形）：2033a 轮 Phase B 外部关窗（code=0 干净退，b 轮双绿）；0122b 轮 448ms 早死（c 轮双绿）；1437a 轮 G 批退-1（b 轮双绿）。
+
+**⑥声音面普查随批（用户问，纯取证零表改，tmp\hc30\soundscan*.py）**：playsound 缺面图=**Band A 不存在级**（1459/2255 实扫 sound 类 0、javax.sound 引用 0、声音资源 0——0.30 引擎=javax.sound 腿 l.class+c/i.class，未进 0.31 代码基）；**Band B 公开声面缺位**（paulscode 29 类入库+唯一接线 client/d/c，World 无方法面可钉）；**Band C 起面全**（playSoundM 钉）。判决：EarlyIndev 不背声音恢复账——Band A/B 的 UNSUPPORTED 按「不存在/无槽」落终账，0.30 JavaSound 回填=向无声代码基注入外部行为面，属 CreativeRedo 型回填课题非接管模块。
+
+**⑦收官**：30 件 provenance.win 回写（win 串全 ≤256、文件全 ≤4096，max 3183）；jar 重打（191 件数不变=零增件，GuardTest/B5LoaderTest 计数门无需动）；run.ps1 **67/67 全绿**。
+
+**余账**：a) 2027 崩溃面深查（退码 -1 无 hs_err=native 层线索）如需另批；b) 高仿 30 件终态=fingerprint+窗账（转正仅凭用户改判）；c) §119余账 b/c/d 三项全清（0113c 维持不入、F3 链已复核、0122 四因=不存在实证）；d) 批5 NPE 修复腿/EarlyIndev 主腿挂账不变（§117/§118）。

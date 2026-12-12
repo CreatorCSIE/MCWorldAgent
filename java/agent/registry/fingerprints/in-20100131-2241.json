@@ -87,6 +87,7 @@
   "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
   "gate": "client/d 双闸门形（handshake ?n= + urlprefix）",
   "name": "本地落名=索引名",
-  "diff": "无表槽级差面（差类内槽位全部复验在位）"
+  "diff": "无表槽级差面（差类内槽位全部复验在位）",
+  "win": "hc30活体窗双bad=0：五钩+存盘全腿（mclevel级）+标记块id=16持久回读+LocalPlayer/Mob恢复重载；HUD_HOOK_DISABLED优雅降级=母本形制；isDmg分界clone侧活验（e05 OK=0131起三参构造）；闸门过闸"
  }
 }

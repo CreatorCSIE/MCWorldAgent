@@ -91,6 +91,7 @@
   "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
   "gate": "client/d 双闸门形（handshake ?n= + urlprefix）",
   "name": "本地落名=索引名",
-  "diff": "重建件新增类 6 个：a/b/e,client/a/a/h,game/level/path/Path,game/level/path/PathEntity,game/level/path/PathPoint,game/level/path/Pathfinder"
+  "diff": "重建件新增类 6 个：a/b/e,client/a/a/h,game/level/path/Path,game/level/path/PathEntity,game/level/path/PathPoint,game/level/path/Pathfinder",
+  "win": "hc30活体窗未竟：两轮启动后静默退码-1复现（a轮phase0/b轮G批，无Java栈无hs_err）=重建件崩溃面；表槽未经窗推翻（母本0202形制静态判决维持），差面标注随窗记"
  }
 }

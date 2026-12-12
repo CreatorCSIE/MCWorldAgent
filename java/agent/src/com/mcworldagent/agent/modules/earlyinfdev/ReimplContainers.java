@@ -51,7 +51,11 @@ public final class ReimplContainers {
     private static final VersionTable T = VersionRegistry.current();
 
     public static boolean active() {
-        return T.iinventoryClassG != null;
+        // [hc30 活窗 0122 实锤] iinventoryClassG 单独作判据过宽：Indev Band C 全带
+        // （含高仿 0122=teGetM 缺位表形）都钉它，会把原生 TE 表误拉进 era 重实现路
+        // （opGet 踩 idChest=null NPE）。era 登记表面=双槽齐（idChest 仅 0227~0325
+        // 八件钉），收紧为合取。
+        return T.iinventoryClassG != null && T.idChest != null;
     }
 
     // world → ("x,y,z" → handle)；chest handle=Object[]{Proxy, Object[27]}，

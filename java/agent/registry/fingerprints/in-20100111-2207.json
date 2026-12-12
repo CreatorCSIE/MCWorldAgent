@@ -49,6 +49,7 @@
   "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
   "gate": "仅 urlprefix 无握手（client 门形类 client/h,client/l）",
   "name": "本地落名=索引名",
-  "diff": "重建件新增类 1 个：client/b/r"
+  "diff": "重建件新增类 1 个：client/b/r",
+  "win": "hc30活体窗双bad=0：GEN_SEED钩活验；give/drop UNSUPPORTED（itemClassG缺位）=母本判决；inv=工具256+方块堆main[64]；tp跨tick持久；无存盘负门全对；90s tick耐受"
  }
 }
