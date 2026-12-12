@@ -473,3 +473,17 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **④设计定稿（待开工）**：a) 新钩键 `WORLD_GATE_BYPASS` 入 hooks 六元组白名单（目标=`client/d` setLevel，desc=`(LWorld;)V` 逐件 javap 复核；Band C mcSetLevelM="a" 在册）；b) 新发射模式 `PREFIX_INSTALL`：方法入口直发 `ALOAD_0;ALOAD_1;PUTFIELD <theWorld>`=无条件装世界，原码保留（内部赋值变冗余、catch 不动）——非 REPLACE（后半建玩家/盖房腿必须保留），无静态回调=major=49 戒律零接触；c) VersionTable 新槽 `mcWorldF`（theWorld 混淆字母，戒律 2.2-5 逐件独立 javap 钉，禁借字母）；d) 钉表范围=原始件 Indev 17（0125 裁决后增减）+Infdev 5（0227/0313/0316/0320/0321；0325+ 无闸不钉）；高仿 0112~0122 五件随高仿批另钉；e) 模块落位 `agent/modules/earlyindev/`（新包，跨包 `WorldOps.` 显式限定纪律仿 earlyinfdev）——本批=GateFix 判决/日志/运行期自检腿，GUI hijack Save/Load+外挂 NBT 留同模块后续腿（§115 前判决不变）；f) 台架=A2Table 新槽断言+`InjectGateTest`（真 jar PUTFIELD 发射对榫，仿 InjectCtor0413Test 范式）+GuardTest/B5LoaderTest 计数门同步；g) 活体窗=**裸环境三锚**（0130 弹窗型/0131 broke 型/0213 反弹型；不挂 legacyfix、不带 BC 代理），对照腿收四形态负门（0207 系黑屏销毁若加锚=四锚）。
 
 **⑤观察项与余账**：**0125 反常**（原始件零握手，与「0112 起连续在册」冲突）=javap 0125 `client/d` setLevel 体终审（无闸特例 or 异形态），同时裁决案卷「0025 唯一无闸（0124→0209 范围）」句存废；**TCP 超时观察**=裸环境若 documentBase 仍指 minecraft.net，`URL.openStream()` 超时或让生成卡数秒——实测有可感延迟才上第二刀（REPLACE 剥握手腿），否则维持最小变换（戒律 2.2-12）；高仿 0112~0122 五件+0211-2327/0212-1210 闸门差面入高仿批三态标注；0213+ 段验收只看「反弹消失+进世界存读全腿」；案卷移除锚收窄句（(0321,0325]）待姊妹仓案卷修订随批。
+
+## §118 CreativeRedo 项目接口判决——创造模式语义回填案卷对本项目的四条直接接口（2026-12-12，用户通报新项目，纯判决零代码）
+
+**背景**：新开项目 **CreativeRedo**（主旨=Beta 1.8 创造模式语义回填老版本的大实现），其底稿案卷=姊妹仓 `minecraft-creative-mode-0.30-to-alpha-decay-analysis.md`（Classic 0.30 双 jar 模式→Indev/Infdev 逐构建退化→Alpha「类在而不可达」全链取证+§9 javaagent 可行性前瞻）。本批=读卷判决对本项目的受益面与分工边界，随批更新：用户令高仿 30 件**纯静态取证批**与本案卷判决同批启动（高仿批收官另节 §119）。
+
+**①EarlyIndev GUI hijack 机制风险清零（§9.1 采纳）**：我们的 Save/Load hijack 需向混淆件注入**新 Gui 屏类**——案卷裁定「外侧造类不受 retransform 不能增删类方法的限制」（该限制只锁已有类形状；方法体任意改），三条正路=appendToSystemClassLoaderSearch（system loader 挂载双亲委派可见）／defineClass 进游戏 loader（拿 package-private）／运行期 ASM/Javassist 生成；时机=优先 premain 加载期 transformer 首载即改，回避 retransform 空窗。**影子状态**手法（agent 静态 Map 代实例字段）同款解我们「不能给已有类加字段」约束（§92 Retained/DIRTY_CHUNKS 即此法先例，案卷给了一般化裁定）。环境边界 Java 8 全开（我们活测窗钉 JDK 1.8.0_202 ✓）。
+
+**②工具链路线互证（§9.5 采纳）**：「ASM 做识别、Javassist 做插入」「指纹数据化（映射即数据，路线 A）+形状匹配兜底（路线 B）」——本项目 F1-anchor-compiler=路线 B 手写版已实证（§93/§94 高仿直编命中），案卷等于给 F1 演化预审判两坑：COMPUTE_FRAMES 的 getCommonSuperClass 需游戏 loader 喂 ClassWriter（或只 COMPUTE_MAXS 保帧）；形状判据表（JDK 类型/LWJGL 调用面/ldc 字符串/内联 keycode/指令形状五层）与我们 F1 facet 探针同构，可直接作 F1 新 facet 的判据清单。
+
+**③锚表对榫分工（防重复建表）**：案卷 §2~§5 逐构建审计=creative 维锚表底稿（controller 类字母/`isInTestMode` 位/`playerController` 字段/`damageItem(I)V` 单点抑制位 0131 混淆名已钉/`new→invokespecial→putfield` 构造判定链）——与本项目 registry 同 jar 同字母系（G2 带），未来 creative 维 ops（setgamemode/insta-break/pick-block）槽**挂 CreativeRedo 锚表不另建**；反向本项目 fingerprints 161 件=其现成金标准对照库。
+
+**④分工边界与交点（判决）**：CreativeRedo=控制器/供给语义（其 §9.2 三层上限：特权+落格式供给全时线可行；容器式供给 **0131 起**可行；0.31+ 复活官方控制器=伪创造，供给屏必须新写；两谱系 picker/GuiContainer 无承接接口）；MCWorldAgent=世界读写/存盘接管/ops 命令面。**交点=playerController 字段注入归属时序**（谁先 putfield 谁定 gamemode）——若两 agent 同挂，注册序与注入序需协议（先例纪律=第三方 agent 注册序在 legacyfix 之后，戒律 2.2-12 同款问题）；本项目 CommandChannel 与 CreativeRedo 若共进程，交点收编另批判决。
+
+**⑤随批联动项**：a) 高仿 30 件静态批（用户令，纯静态：取件→对榫→F1→javap 终审→入表 status=fingerprint→计数门→三态标注；§117② 闸门普查法+0112~0122 五件形态+0211-2327/0212-1210 差面随批入 provenance；0106-2158/0129-2332 落名裁决并入）——收官落 §119；b) 批5 NPE 修复腿维持挂起（§117 设计定稿在账）；c) EarlyIndev 主腿（GUI hijack+外挂 NBT）机制面已被①解锁，开工令待发；d) 案卷 §0 第 12 条「1414 无原始副本，本地被指认为它的那枚高仿件与 1433 原件只差一枚生成类」——与 §93① 我们的 1414 别名史同件，高仿批对榫时互标。
