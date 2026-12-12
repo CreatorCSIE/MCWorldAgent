@@ -1,0 +1,47 @@
+{
+ "schema": "mca-runtime-v1",
+ "versionId": "in-20091231-2033",
+ "jarSha1": "32c8c21f2ca03f8139aee2b32924f1fa9fb26720",
+ "family": "G2",
+ "status": "fingerprint",
+ "hooks": {
+  "LOAD_WORLD": "net/minecraft/client/e|a|(Lnet/minecraft/a/a/a;)V|2|1|ENTRY",
+  "RUN_TICK": "net/minecraft/client/e|d|()V|2|1|ENTRY"
+ },
+ "ops": {
+  "entityClassG": "net.minecraft.a.b.c",
+  "entityMapEntitiesF": "g",
+  "getBlockM": "b",
+  "invCurF": "b",
+  "invF": "a",
+  "invMainF": "a",
+  "isCountF": "a",
+  "isIdF": "c",
+  "itemStackClassG": "net.minecraft.a.b.b.c",
+  "light6M": "c",
+  "motXF": "t",
+  "motYF": "u",
+  "motZF": "v",
+  "pitchF": "x",
+  "playerF": "n",
+  "posXF": "q",
+  "posYF": "r",
+  "posZF": "s",
+  "setBlockM": "b",
+  "setEntityDeadM": "b",
+  "spawnEntityM": "a",
+  "spawnXF": "d",
+  "spawnYF": "e",
+  "spawnZF": "f",
+  "worldEntityMapF": "i",
+  "yawF": "w"
+ },
+ "mobs": {},
+ "provenance": {
+  "parent": "高仿重建件（索引备注=有对应jar但基于其他版本mod过=维护者总结），母本=in-20091231-2255（同=107 改=11 只T=0 只P=0 类）",
+  "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
+  "gate": "仅 urlprefix 无握手（client 门形类 client/i,client/k）",
+  "name": "本地落名=索引名",
+  "diff": "无表槽级差面（差类内槽位全部复验在位）"
+ }
+}

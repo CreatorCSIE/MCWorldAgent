@@ -1,0 +1,53 @@
+{
+ "schema": "mca-runtime-v1",
+ "versionId": "in-20100107-1851",
+ "jarSha1": "4e85a326243299d63c1da472ede2a8b361ee7bd4",
+ "family": "G2",
+ "status": "fingerprint",
+ "hooks": {
+  "GEN_SEED": "net/minecraft/a/b/b/a|a|(Ljava/lang/String;III)Lnet/minecraft/a/b/e;|17|1|ENTRY_AND_RESULT",
+  "LOAD_WORLD": "net/minecraft/client/d|a|(Lnet/minecraft/a/b/e;)V|2|1|ENTRY",
+  "RUN_TICK": "net/minecraft/client/d|d|()V|2|1|ENTRY"
+ },
+ "ops": {
+  "addStackM": "a",
+  "eiItemF": "K",
+  "entityClassG": "net.minecraft.a.a.c",
+  "entityMapEntitiesF": "e",
+  "getBlockM": "c",
+  "invCurF": "b",
+  "invF": "I",
+  "invMainF": "a",
+  "isCountF": "a",
+  "isIdF": "c",
+  "itemEntityG": "net.minecraft.a.a.a.b",
+  "itemStackClassG": "net.minecraft.a.d.d",
+  "levelGenRandF": "i",
+  "light6M": "c",
+  "motXF": "i",
+  "motYF": "j",
+  "motZF": "k",
+  "playerF": "q",
+  "posXF": "f",
+  "posYF": "g",
+  "posZF": "h",
+  "setBlockM": "b",
+  "setEntityDeadM": "b",
+  "setPosRotDesc": "(FFFFF)V",
+  "setPosRotM": "a",
+  "spawnEntityM": "a",
+  "spawnXF": "d",
+  "spawnYF": "e",
+  "spawnZF": "f",
+  "worldEntityMapF": "j",
+  "yawF": "l"
+ },
+ "mobs": {},
+ "provenance": {
+  "parent": "高仿重建件（索引备注=有对应jar但基于其他版本mod过=维护者总结），母本=in-20100110（同=178 改=24 只T=0 只P=0 类）",
+  "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
+  "gate": "仅 urlprefix 无握手（client 门形类 client/h,client/l）",
+  "name": "本地落名=索引名",
+  "diff": "flag 未复验不携带=noiseSeedLeg"
+ }
+}
