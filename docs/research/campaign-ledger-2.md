@@ -350,3 +350,15 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑤转正与台架**：2103/0213/0219 三件 **status=fingerprint→live**+provenance 窗账（余九件含 1101/1703/1210/1622/0214/0016+高仿 1647/2327/0011 保持 fingerprint 挂账=批2 先例仅活测抽样件转正）；`A2TableIndevBandTest` status 双态门（LIVE3 集）同步；WorldOps 两修复入 Java 侧；jar 重建 148 JSON 入资源；**run.ps1 66/66 全绿**。
 
 **⑥余账**：九件未活测保持 fingerprint（下批抽样或用户裁量）；2034 LocalPlayer[h=-1] health 面差面未判（该高仿族再活测时复核）；clear/kill Indev 平表通道裁量仍挂；setseed 劫持腿仍挂；spawn 重寻语义三窗同形定谳（游戏载入重算覆盖 Spawn tag，非缺陷）；批4=§106 路线不变。
+
+## §112 挂账——/world new 的 Indev 生成参数面设计（2026-12-12，用户判决「/world new 挂账对于 indev 有更多设置」「A nice world 从不消费，它只存进 mclevel」）
+
+**①设计判决**：setseed 劫持腿扩形为新世界全参数命令 `/world new <种子> [name] [type] [shape] [size] [theme]`——type/shape/size/theme 不设=Indev 原生缺省值（走游戏默认路径，不硬造值）；**name 槽自由可用**：游戏侧世界名被硬编码 "A Nice World" 替代且该串从不被游戏逻辑消费、只存进 mclevel（用户判决 2026-12-12）=名称面零副作用，可作我方标签/备注位。
+
+**②本窗字节码佐证**（`tmp\indevB3\seedscan.py`/`nicescan.py`/`lgdump.ps1`，转储=`%TEMP%\mcaut\lgdump\`）：
+- "A Nice World"（大写 N/W，与用户口语 "A nice world" 大小写差一笔留档）硬编码于 **LevelGenerator 类本体**非 GUI 层——Indev 全带命中：1 月带=`a.a.b.a`、2 月带起=`a.a.c.a`（=本表 levelGenClass 槽同字母，74 件本地 in-* 全扫无一漏网+无一例外）。
+- 0219 `javap -c` 消费点：generate 内 `World.f = ldc "A Nice World"`（**无条件硬编码**，非空串兜底）+ `World.g = aload_1`（传入 name 另置一双字段）——存盘 Name tag 究竟取 f/g 哪字段=实现批对榫项，与「只存进 mclevel」判决相容待钉。
+- generate 签名=`public final World a(String, int, int, int)`=name+三 int（type/shape/size 三通道入参）；**theme 不走 generate 签名**——类持 public boolean a/b/c + int d 配置字段+构造器 `a(a.b)` 面板件，theme 腿=预置字段/面板路，消费点实现批 javap -c 对榫。
+- 种子腿与 §110③ 同形制：`private Random i`+generate ENTRY 零消费（原始 64-bit 种子判决全带适用）——/world new 的种子=generate 前 `Random.setSeed` 劫持形制不变，扩的是参数面不是机制面。
+
+**③对表影响与实现纪律**：指纹表不动（本节=op 实现设计挂账，无新槽无改判）；实现批（并入批4 §106 路线或独立批）须**逐版 javap -c 钉 type/shape/size/theme 缺省值与消费点**（戒律 2.2-5 禁借表——1 月带 GUI 是否存在四参数面未扫，Band 间 shape/theme 语义漂移先例=0122 isometric 判决），op 入口落地前本设计不占台架门。
