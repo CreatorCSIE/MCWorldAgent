@@ -85,3 +85,14 @@ registry 13 件（status=fingerprint，批4a 窗未跑；provenance 含逐件判
 - 高仿 30 件（nasko 重建带）另批。
 - 0106-2158/0129-2332 落名裁决（索引三点组）。
 - 0202 具名 mob 的 spawn 语义窗（c()String 全「Mob」——spawnmob 后实体名不可辨，注记）。
+
+## 6. 批4b 活体窗勘误（2026-12-12，账本 §115；前向修正本卷 §0/§1 静态判决）
+
+- **HUD_RENDER 织入模式 ENTRY→EXIT（10 件改钉）**：1459 窗实锤运行时 `IllegalStateException: unknown entry hook hud-render`——Transformers ENTRY switch 无 HUD_RENDER 案（EXIT 分支 default=onHud，批3 先例全 EXIT）。a(F)V 尾注入等价，模式改钉不改取证事实。
+- **GEN_SEED expectedHits 3→1（11 件改钉）**：静态计数取自全 jar `(String,III)` 描述符命中（=3 类），运行时按钩类逐类计数——LevelGenerator 本体仅 1 腿（另二=a.b.b.a/client.b.i×2 他类）。0104 窗 `hits=1 expected=3` 实锤。
+- **Band B worldEntityMapF 改钉**：0104=World.**i**、0110=World.**j**（本卷 §0「World.o」判错——0104/0110 World.o=Boolean 他职；entitylist 窗 `NoSuchFieldException: e on java.lang.Boolean` 实锤）。EntityMap 平表 e 维持（0104c 窗复核）。
+- **「Band A/B 无实体子类」判决推翻（§0 表 mobs 行）**：1459 entitylist 平表 N=158 全 SimpleName「d」（net.minecraft.a.b.d 具体类+大量自然生成）；1231 平表见 a/c/d 三类。mobs 白名单维持不钉（类语义未终审=留档不强钉，戒律 2.2-10），但「无实体子类」定性作废。
+- **Band A tp/setlook=同刻镜像、跨 tick 回弹**（1459/1231 窗 n01→n03 实锤；Band B setPosRot a(FFFFF)V 腿 tp 持久）——Classic 遗风 Minecraft 侧 double 权威形制，op 语义注记 transient，表槽不改。
+- **Band C RUN_TICK access 改钉 2（九件全 private）**：本卷 §0「0124-0129 protected→0130+ public」判错——本地 javap 九件 client.d.f()V 全 private（0x2），registry 原钉 4/1 系该误读入表；0124 窗运行时 `access mismatch flags != 0x4` 实锤。台架 rtAccess 九处同步。
+- **fill changed=真实差值**（0110 窗 changed=18：区域底层天然石免写）非缺陷，窗账注记。
+- **0124+ 沙砾重力活体实锤**：0124 窗 replace 1→12 的 27 砂块在存盘前 ~82 tick 内整体下落（存盘 NBT 扫描=27 格 12 团聚于 y-2 层，填充盒清空）=0.31 0124 起 gravity block 物理维；持久化标记腿改用 id=16（木板，无物理）。

@@ -1,35 +1,35 @@
 {
-  "schema": "mca-runtime-v1",
-  "versionId": "in-20091223-1459",
-  "family": "G2",
-  "jarSha1": "94ee2e7aa7d093fa8dfc684baa8bd8afe002580f",
-  "status": "fingerprint",
-  "ops": {
-    "getBlockM": "b",
-    "entityClassG": "net.minecraft.a.b.c",
-    "entityMapEntitiesF": "g",
-    "light6M": "c",
-    "motXF": "t",
-    "motYF": "u",
-    "motZF": "v",
-    "pitchF": "x",
-    "playerF": "n",
-    "posXF": "q",
-    "posYF": "r",
-    "posZF": "s",
-    "yawF": "w",
-    "setBlockM": "b",
-    "setEntityDeadM": "b",
-    "spawnEntityM": "a",
-    "spawnXF": "d",
-    "spawnYF": "e",
-    "spawnZF": "f",
-    "worldEntityMapF": "i"
-  },
-  "hooks": {
-    "RUN_TICK": "net/minecraft/client/e|d|()V|2|1|ENTRY",
-    "LOAD_WORLD": "net/minecraft/client/e|a|(Lnet/minecraft/a/a/a;)V|2|1|ENTRY",
-    "HUD_RENDER": "net/minecraft/client/d/d|a|(F)V|17|1|ENTRY"
-  },
-  "provenance": "批4a（账本 §114）原始件（本地实算 SHA1=索引行全值钉）。Band A 形制：World=a.a.a getBlock b(III)I/setBlock b(IIII)Z/light6 c(IIII)V/spawnEntity a(LEntity;)V+setEntityDead b(LEntity;)V（EntityMapSlot 直插/摘腿 -c 实测）/player n/spawnXYZ d/e/f（setSpawnPos a(IIIF)V 写腿）/EntityMap i=a.a.d 平表 g（World 计数/迭代腿）。Entity=a.b.c pos q/r/s mot t/u/v yaw w pitch x（全 jar putfield 扫描：w=随机 360 出生朝向+鼠标腿、x=俯仰三写钳位实测）。Minecraft=client.e runTick d()V private（run() 循环 invokespecial d:()V 实测）；setLevel a(LWorld;)V private=LOAD_WORLD 钩 access 2，mcSetLevelM 不钉（字段语义=公开重绑路）。GuiIngame=client.d.d a(F)V public final=HUD_RENDER 钩。无 mclevel/MinecraftLevel/CreatedOn/TileEntities/PrimedTnt 串=无存盘/无 TE/无掉落物实体（§106① 相容）；InventoryPlayer=client.a.a int[]×3 形态（非 ItemStack）→ 物品面整体不钉（1459 无 ItemStack 类）；mobs=∅（无 EntityItem/TNT/具名 mob，spawn UNSUPPORTED=无实体面）。无 LevelLoader→loaderSave/loaderLoad/SAVE_WORLD 钩不钉；LevelGenerator a.a.c.a 无 a(String,III)→World 形制→GEN_SEED 钩/levelGenRandF 不钉；randSeedF/worldTimeF/difficultyF/setMetaSilentM/getMetaM/entityTypeM/explodeM/playSoundM/teGet/entityListM/getLightM 不钉（不存在级，旗标串+方法面双空）。status=fingerprint（批4a 活体窗未跑=戒律 2.2-7 后移）。tiny=20091223-2 对榫 113/113 类全中。"
+    "family": "G2",
+    "hooks": {
+        "HUD_RENDER": "net/minecraft/client/d/d|a|(F)V|17|1|EXIT",
+        "LOAD_WORLD": "net/minecraft/client/e|a|(Lnet/minecraft/a/a/a;)V|2|1|ENTRY",
+        "RUN_TICK": "net/minecraft/client/e|d|()V|2|1|ENTRY"
+    },
+    "jarSha1": "94ee2e7aa7d093fa8dfc684baa8bd8afe002580f",
+    "ops": {
+        "entityClassG": "net.minecraft.a.b.c",
+        "entityMapEntitiesF": "g",
+        "getBlockM": "b",
+        "light6M": "c",
+        "motXF": "t",
+        "motYF": "u",
+        "motZF": "v",
+        "pitchF": "x",
+        "playerF": "n",
+        "posXF": "q",
+        "posYF": "r",
+        "posZF": "s",
+        "setBlockM": "b",
+        "setEntityDeadM": "b",
+        "spawnEntityM": "a",
+        "spawnXF": "d",
+        "spawnYF": "e",
+        "spawnZF": "f",
+        "worldEntityMapF": "i",
+        "yawF": "w"
+    },
+    "provenance": "批4a（账本 §114）原始件（本地实算 SHA1=索引行全值钉）。Band A 形制：World=a.a.a getBlock b(III)I/setBlock b(IIII)Z/light6 c(IIII)V/spawnEntity a(LEntity;)V+setEntityDead b(LEntity;)V（EntityMapSlot 直插/摘腿 -c 实测）/player n/spawnXYZ d/e/f（setSpawnPos a(IIIF)V 写腿）/EntityMap i=a.a.d 平表 g（World 计数/迭代腿）。Entity=a.b.c pos q/r/s mot t/u/v yaw w pitch x（全 jar putfield 扫描：w=随机 360 出生朝向+鼠标腿、x=俯仰三写钳位实测）。Minecraft=client.e runTick d()V private（run() 循环 invokespecial d:()V 实测）；setLevel a(LWorld;)V private=LOAD_WORLD 钩 access 2，mcSetLevelM 不钉（字段语义=公开重绑路）。GuiIngame=client.d.d a(F)V public final=HUD_RENDER 钩。无 mclevel/MinecraftLevel/CreatedOn/TileEntities/PrimedTnt 串=无存盘/无 TE/无掉落物实体（§106① 相容）；InventoryPlayer=client.a.a int[]×3 形态（非 ItemStack）→ 物品面整体不钉（1459 无 ItemStack 类）；mobs=∅（无 EntityItem/TNT/具名 mob，spawn UNSUPPORTED=无实体面）。无 LevelLoader→loaderSave/loaderLoad/SAVE_WORLD 钩不钉；LevelGenerator a.a.c.a 无 a(String,III)→World 形制→GEN_SEED 钩/levelGenRandF 不钉；randSeedF/worldTimeF/difficultyF/setMetaSilentM/getMetaM/entityTypeM/explodeM/playSoundM/teGet/entityListM/getLightM 不钉（不存在级，旗标串+方法面双空）。status=fingerprint（批4a 活体窗未跑=戒律 2.2-7 后移）。tiny=20091223-2 对榫 113/113 类全中。批4b 活体窗 b4-1459b（2026-12-12，账本 §115）双 bad=0 转正 live：Phase0 三钩（HUD_RENDER 改判 EXIT=原钉 ENTRY 触发运行时 IAE unknown entry hook hud-render，批3 先例同形）+hits=1+WORLD_CREATED a.a.a+TICK；Phase A bad=0+load bad=0。活判决：写侧全带顶层 save:false（无存盘面）；h1/h2 load/save=loaderLoadM/saveWorldM 负门+90s tick 耐受（360→2160）通过；getinfo/getplayer/sethealth/invulnerable=getinfo difficultyF/healthF/iframesF 闸 UNSUPPORTED；give/drop/setarmor/clearinv UNSUPPORTED（物品面缺位整体成立）✓表形制；spawn=mobClasses 空表响亮✓；负面门 f01-f08 全对；place/dig/fill/getblocks/replace/setspawn OK。HUD 观察：钩已织入但 onHud 链=HUD_HOOK_DISABLED（gui ctor shape 1=1459 GuiIngame 构造非单参形，优雅降级不炸账）。活发现①：tp/setlook=同刻镜像写有效（c01/c02 同 tick 回读 79.5 ✓）、跨 tick 回弹（n01 写 64.5→n03 回显 95 原区）=Classic 遗风 Minecraft 侧 double 权威镜像形制，Entity q/r/s 直写不持久=Band A tp 语义注记 transient，表槽不改。活发现②：entitylist 平表 N=158→141 全 SimpleName「d」（net.minecraft.a.b.d）=批4a「Band A 无实体子类」判决推翻——a.b.d 具体类存在且大量自然生成；spawn 白名单维持不钉（类语义未终审=留档不强钉）。",
+    "schema": "mca-runtime-v1",
+    "status": "live",
+    "versionId": "in-20091223-1459"
 }

@@ -403,31 +403,53 @@ public final class WorldOps {
                     entityClass = Class.forName(G_ENTITY_CLASS, false, wc.getClassLoader());
                 }
             }
-            if (M_SET_POS_ROT != null && entityClass != null) {
+            if (entityClass != null) {
                 Class<?> ec = entityClass;
-                // 档位二：0327 (DDDFF)V 五参 / 0618 (DDD)V 三参。
-                // a3-0618-3 活体翻案：0618 a(DDD)V 是 **protected final**——getMethod 只认
-                // public 报 NoSuchMethod 并连坐整块 resolve（listops 全堵）。改 getDeclaredMethod：
-                // 两版方法均声明于 Entity 基类（=pl.getType()，非实例子类），命中即等价；
-                // setAccessible 对 0327 public 版零影响。
-                setPosRot = "(FFFFF)V".equals(T.setPosRotDesc)
-                        // [Indev 批1] 0223 Entity.b(FFFFF)V 全 float 档；且声明类=Entity
-                        // 而 playerF=y 声明类型=EntityLiving（a.c.e）——爬父链解析。
-                        ? declaredMethod(ec, M_SET_POS_ROT, float.class, float.class,
-                                float.class, float.class, float.class)
-                        : "(DDD)V".equals(T.setPosRotDesc)
-                        ? ec.getDeclaredMethod(M_SET_POS_ROT, double.class, double.class, double.class)
-                        : ec.getDeclaredMethod(M_SET_POS_ROT, double.class, double.class, double.class,
-                                float.class, float.class);
-                setPosRot.setAccessible(true);
-                ePosX = ec.getField(E_POS_X);
-                ePosY = ec.getField(E_POS_Y);
-                ePosZ = ec.getField(E_POS_Z);
-                eMotX = ec.getField(E_MOT_X);
-                eMotY = ec.getField(E_MOT_Y);
-                eMotZ = ec.getField(E_MOT_Z);
-                eYaw = ec.getField(E_YAW);
-                ePitch = ec.getField(E_PITCH);
+                // [批4b 机制门，账本 §115] 0.31 Band A（1459/1231）setPosRotM 未钉
+                // （a(FFF)V 仅位置=三分支不适配，判决不钉）、Band B（0104/0110）pitchF
+                // 未钉（第 5 参弃写=无俯仰语义）——旧码整块 gate 在 M_SET_POS_ROT 且
+                // getField(null) NPE 连坐全 op。改逐槽 null 守卫：已钉代解析序与结果零变化。
+                if (M_SET_POS_ROT != null) {
+                    // 档位二：0327 (DDDFF)V 五参 / 0618 (DDD)V 三参。
+                    // a3-0618-3 活体翻案：0618 a(DDD)V 是 **protected final**——getMethod 只认
+                    // public 报 NoSuchMethod 并连坐整块 resolve（listops 全堵）。改 getDeclaredMethod：
+                    // 两版方法均声明于 Entity 基类（=pl.getType()，非实例子类），命中即等价；
+                    // setAccessible 对 0327 public 版零影响。
+                    setPosRot = "(FFFFF)V".equals(T.setPosRotDesc)
+                            // [Indev 批1] 0223 Entity.b(FFFFF)V 全 float 档；且声明类=Entity
+                            // 而 playerF=y 声明类型=EntityLiving（a.c.e）——爬父链解析。
+                            ? declaredMethod(ec, M_SET_POS_ROT, float.class, float.class,
+                                    float.class, float.class, float.class)
+                            : "(DDD)V".equals(T.setPosRotDesc)
+                            ? ec.getDeclaredMethod(M_SET_POS_ROT, double.class, double.class, double.class)
+                            : ec.getDeclaredMethod(M_SET_POS_ROT, double.class, double.class, double.class,
+                                    float.class, float.class);
+                    setPosRot.setAccessible(true);
+                }
+                if (E_POS_X != null) {
+                    ePosX = ec.getField(E_POS_X);
+                }
+                if (E_POS_Y != null) {
+                    ePosY = ec.getField(E_POS_Y);
+                }
+                if (E_POS_Z != null) {
+                    ePosZ = ec.getField(E_POS_Z);
+                }
+                if (E_MOT_X != null) {
+                    eMotX = ec.getField(E_MOT_X);
+                }
+                if (E_MOT_Y != null) {
+                    eMotY = ec.getField(E_MOT_Y);
+                }
+                if (E_MOT_Z != null) {
+                    eMotZ = ec.getField(E_MOT_Z);
+                }
+                if (E_YAW != null) {
+                    eYaw = ec.getField(E_YAW);
+                }
+                if (E_PITCH != null) {
+                    ePitch = ec.getField(E_PITCH);
+                }
             }
             // meta/genscatter/difficulty 面
             if (M_GET_META != null) {
@@ -544,6 +566,11 @@ public final class WorldOps {
      *  直写面不含旋转——调用方已先直写字段，yaw/pitch 未动=等价（spec §3）。 */
     public static void invokeSetPosRot(Object target, double x, double y, double z,
                                         float yaw, float pitch) throws Exception {
+        if (setPosRot == null) {
+            // [批4b 机制门] Band A（1459/1231）setPosRotM 未钉=直写字段后无通知腿
+            // （tick 自愈 bbox，活体窗判决点）；已钉代零行为变化。
+            return;
+        }
         if (setPosRot.getParameterTypes()[0] == Float.TYPE) {
             // [Indev 批1] 0223 (FFFFF)V：invoke 装箱按形参类型，Double 进 float 参=IAE。
             setPosRot.invoke(target, Float.valueOf((float) x), Float.valueOf((float) y),
@@ -755,6 +782,7 @@ public final class WorldOps {
 
     /** 设置 worldTime（op=settime）。渲染每帧经 b(F) 实时读，无通知面；返回旧值供回滚。 */
     public static long setTime(Object world, long time) throws Exception {
+        require("worldTimeF", worldTime); // [批4b 机制门] 0.31 期无时间面=响亮 UNSUPPORTED
         Object wi = timeHolder(world);
         long old = getLongV(worldTime, wi);
         setLongV(worldTime, wi, time);
@@ -796,11 +824,12 @@ public final class WorldOps {
         if (p == null) {
             throw new Rejected("no-player");
         }
-        double ox = ePosX.getDouble(p);
-        double oy = ePosY.getDouble(p);
-        double oz = ePosZ.getDouble(p);
-        float yaw = eYaw.getFloat(p);
-        float pitch = ePitch.getFloat(p);
+        double ox = getDoubleV(ePosX, p);
+        double oy = getDoubleV(ePosY, p);
+        double oz = getDoubleV(ePosZ, p);
+        // [批4b 机制门] yaw/pitch 槽未钉代（0104/0110 pitchF）=0 占位透传
+        float yaw = eYaw == null ? 0f : eYaw.getFloat(p);
+        float pitch = ePitch == null ? 0f : ePitch.getFloat(p);
         double nx = x + 0.5;
         double ny = y;
         double nz = z + 0.5;
@@ -944,11 +973,21 @@ public final class WorldOps {
         if (pitchDeg < -90 || pitchDeg > 90) {
             throw new Rejected("pitch-out-of-range [-90,90]: " + pitchDeg);
         }
-        float oy = eYaw.getFloat(p);
-        float op = ePitch.getFloat(p);
-        eYaw.setFloat(p, (float) yawDeg);
-        ePitch.setFloat(p, (float) pitchDeg);
-        return "look yaw " + oy + " -> " + yawDeg + " pitch " + op + " -> " + pitchDeg;
+        // [批4b 机制门] 0104/0110 pitchF 未钉（无俯仰语义）=只写 yaw 响亮注记；
+        // 双槽全未钉=UNSUPPORTED（旧码 getField(null) NPE 报 ERROR）。
+        if (eYaw == null && ePitch == null) {
+            throw new UnsupportedOp("yawF/pitchF not pinned for " + T.versionId);
+        }
+        float oy = eYaw == null ? 0f : eYaw.getFloat(p);
+        float op = ePitch == null ? 0f : ePitch.getFloat(p);
+        if (eYaw != null) {
+            eYaw.setFloat(p, (float) yawDeg);
+        }
+        if (ePitch != null) {
+            ePitch.setFloat(p, (float) pitchDeg);
+        }
+        return "look yaw " + oy + " -> " + yawDeg + " pitch " + op + " -> " + pitchDeg
+                + (ePitch == null ? " (pitch skipped: slot not pinned)" : "");
     }
 
     /**
@@ -1083,6 +1122,13 @@ public final class WorldOps {
         if (invMain != null) {
             return;
         }
+        // [批4b 机制门] 1459 物品面整体不钉（InventoryPlayer=int[]×3 前形态）——
+        // 旧码 getField(null) NPE 报 ERROR，改逐槽 require 响亮 UNSUPPORTED。
+        require("invF", F_INV);
+        require("invMainF", INV_MAIN);
+        require("invCurF", INV_CUR);
+        require("isIdF", IS_ID);
+        require("isCountF", IS_COUNT);
         try {
             Field inv = p.getClass().getField(F_INV);
             Class<?> invType = inv.getType();
@@ -1099,15 +1145,19 @@ public final class WorldOps {
             Field cur = invType.getField(INV_CUR);
             Field cnt = stackType.getField(IS_COUNT);
             Field id = stackType.getField(IS_ID);
-            Field dmg;
-            try {
-                dmg = stackType.getField(IS_DMG);
-            } catch (NoSuchFieldException e1) {
-                // b1.2_02 断代（详表 §5）：ItemStack(gm).itemDamage=d 为 **private**——
-                // getDeclaredField+setAccessible（teBurnF private 先例同配方）；
-                // isDmg 读写（inv 快照/drop 对账）全经此 Field 对象。
-                dmg = stackType.getDeclaredField(IS_DMG);
-                dmg.setAccessible(true);
+            // [批4b 机制门] IS_DMG 未钉（0104~0130 ItemStack 无 Damage 面）=null 容忍，
+            // describeStack 回退 0；已钉代零行为变化。
+            Field dmg = null;
+            if (IS_DMG != null) {
+                try {
+                    dmg = stackType.getField(IS_DMG);
+                } catch (NoSuchFieldException e1) {
+                    // b1.2_02 断代（详表 §5）：ItemStack(gm).itemDamage=d 为 **private**——
+                    // getDeclaredField+setAccessible（teBurnF private 先例同配方）；
+                    // isDmg 读写（inv 快照/drop 对账）全经此 Field 对象。
+                    dmg = stackType.getDeclaredField(IS_DMG);
+                    dmg.setAccessible(true);
+                }
             }
             Constructor<?> c2;
             try {
@@ -1117,7 +1167,13 @@ public final class WorldOps {
                 // 构造走 newStack 配方（(III)V dmg=0 等价，字节码实钉）。
                 c2 = null;
             }
-            Constructor<?> c3 = stackType.getConstructor(int.class, int.class, int.class);
+            // [批4b 机制门] 同 resolveTe：0124~0130 无 (III)V=容忍 null
+            Constructor<?> c3;
+            try {
+                c3 = stackType.getConstructor(int.class, int.class, int.class);
+            } catch (NoSuchMethodException e3) {
+                c3 = null;
+            }
             invField = inv;
             invMain = main;
             invArmor = armor;
@@ -1144,6 +1200,11 @@ public final class WorldOps {
     private static Object newStack(int itemId, int count, int damage) throws Exception {
         if (damage == 0 && isCtor2 != null) {
             return isCtor2.newInstance(Integer.valueOf(itemId), Integer.valueOf(count));
+        }
+        // [批4b 机制门] c3 未解析（0124~0130 无 (III)V）且需要三参=响亮 UNSUPPORTED
+        if (isCtor3 == null) {
+            throw new UnsupportedOp("ItemStack (III)V absent for " + T.versionId
+                    + (damage > 0 ? " (damage face)" : ""));
         }
         return isCtor3.newInstance(Integer.valueOf(itemId), Integer.valueOf(count),
                 Integer.valueOf(damage));
@@ -1226,7 +1287,7 @@ public final class WorldOps {
 
     private static String describeStack(Object s) throws Exception {
         String r = isCount.getInt(s) + "x" + isId.getInt(s);
-        int dmg = isDmg.getInt(s);
+        int dmg = isDmg == null ? 0 : isDmg.getInt(s); // [批4b] isDmgF 未钉代=恒 0
         if (dmg != 0) {
             r += " d" + dmg;
         }
@@ -1787,6 +1848,7 @@ public final class WorldOps {
      * 协议面不露 ERROR）；其余 ITE 原样上抛（真内部错误仍响亮失败）。
      */
     private static Object teHandle(Object world, int x, int y, int z) throws Exception {
+        require("teGetM", M_TE_GET); // [批4b 机制门] Band A/B 无 TE 面=响亮 UNSUPPORTED
         Method get = teGet;
         if (get == null) {
             try {
@@ -1849,17 +1911,27 @@ public final class WorldOps {
                 // isDmg，半初始化缓存令后续调用跳过解析、isDmg 恒 null）。
                 Field fCnt = stackType.getDeclaredField(IS_COUNT);
                 Field fId = stackType.getDeclaredField(IS_ID);
-                Field fDmg = stackType.getDeclaredField(IS_DMG);
+                // [批4b 机制门] IS_DMG 未钉（0124~0130）=null 容忍（resolveInvFace 同配方）
+                Field fDmg = IS_DMG == null ? null : stackType.getDeclaredField(IS_DMG);
                 Constructor<?> c2;
                 try {
                     c2 = stackType.getConstructor(int.class, int.class);
                 } catch (NoSuchMethodException e2) {
                     c2 = null;
                 }
-                Constructor<?> c3 = stackType.getConstructor(int.class, int.class, int.class);
+                // [批4b 机制门] 0124~0130 ItemStack 无 (III)V（Damage 面 0131 起，
+                // indev-031-batch-a §1）——c3 同 c2 配方容忍 null，newStack 响亮守卫。
+                Constructor<?> c3;
+                try {
+                    c3 = stackType.getConstructor(int.class, int.class, int.class);
+                } catch (NoSuchMethodException e3) {
+                    c3 = null;
+                }
                 fCnt.setAccessible(true);
                 fId.setAccessible(true);
-                fDmg.setAccessible(true);
+                if (fDmg != null) {
+                    fDmg.setAccessible(true);
+                }
                 isCount = fCnt;
                 isId = fId;
                 isDmg = fDmg;

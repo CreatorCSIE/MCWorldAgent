@@ -48,7 +48,12 @@ public class A2TableIndev031Test {
         eq(id + " family", "G2", t.family);
         ok(VersionRegistry.byJarSha1(sha) == t, id + " BY_SHA1 same-object");
         Map j = rawJson(id);
-        eq(id + " status", "fingerprint", str(j.get("status")));
+        // 批4b 活体窗全 13 件转正（§115）：双态门=live 必带窗账 provenance，防裸改
+        String st = str(j.get("status"));
+        ok("fingerprint".equals(st) || "live".equals(st), id + " status in {fingerprint,live} got=" + st);
+        if ("live".equals(st)) {
+            ok(str(j.get("provenance")).contains("批4b 活体窗"), id + " live provenance missing 窗账");
+        }
         eq(id + " ops keys", Integer.valueOf(opsN), Integer.valueOf(A2TableTest.obj(j.get("ops")).size()));
         eq(id + " hooks size", Integer.valueOf(hooksN), Integer.valueOf(t.hookSpecs.size()));
         // 13 件全负腿：无持久种子/时间/难度 NBT（§106② 维持）+无公开 nibble 写面
@@ -96,7 +101,7 @@ public class A2TableIndev031Test {
         eq(id + " LOAD_WORLD", "net/minecraft/client/d|a|(Lnet/minecraft/a/b/e;)V|2|1|ENTRY",
                 t.hookSpecs.get("LOAD_WORLD"));
         eq(id + " GEN_SEED", "net/minecraft/a/b/b/a|a|(Ljava/lang/String;III)"
-                + "Lnet/minecraft/a/b/e;|17|3|ENTRY_AND_RESULT", t.hookSpecs.get("GEN_SEED"));
+                + "Lnet/minecraft/a/b/e;|17|1|ENTRY_AND_RESULT", t.hookSpecs.get("GEN_SEED"));
     }
 
     static void bandCCommon(String id, VersionTable t, int opsN) {
@@ -160,7 +165,7 @@ public class A2TableIndev031Test {
         eq(id + " hooks SAVE_WORLD", "net/minecraft/a/a/a|a|(Lnet/minecraft/a/a/f;"
                 + "Ljava/io/OutputStream;)V|17|1|ENTRY", t.hookSpecs.get("SAVE_WORLD"));
         eq(id + " hooks GEN_SEED", "net/minecraft/a/a/b/a|a|(Ljava/lang/String;III)"
-                + "Lnet/minecraft/a/a/f;|17|3|ENTRY_AND_RESULT", t.hookSpecs.get("GEN_SEED"));
+                + "Lnet/minecraft/a/a/f;|17|1|ENTRY_AND_RESULT", t.hookSpecs.get("GEN_SEED"));
         eq(id + " mob", "net.minecraft.a.b.d", t.mobClasses.get("mob"));
     }
 
@@ -180,7 +185,7 @@ public class A2TableIndev031Test {
         eq(id + " isDmgF", isDmg, t.isDmgF);
         eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|" + rtAccess + "|1|ENTRY",
                 t.hookSpecs.get("RUN_TICK"));
-        eq(id + " HUD_RENDER", "net/minecraft/" + gui + "|a|(F)V|17|1|ENTRY",
+        eq(id + " HUD_RENDER", "net/minecraft/" + gui + "|a|(F)V|17|1|EXIT",
                 t.hookSpecs.get("HUD_RENDER"));
         eq(id + " itemEntityG", namedMobs ? "net.minecraft.a.b.b.b" : "net.minecraft.a.b.a.b",
                 t.itemEntityG);
@@ -218,7 +223,7 @@ public class A2TableIndev031Test {
         eq("1459 RUN_TICK", "net/minecraft/client/e|d|()V|2|1|ENTRY", t1459.hookSpecs.get("RUN_TICK"));
         eq("1459 LOAD_WORLD", "net/minecraft/client/e|a|(Lnet/minecraft/a/a/a;)V|2|1|ENTRY",
                 t1459.hookSpecs.get("LOAD_WORLD"));
-        eq("1459 HUD_RENDER", "net/minecraft/client/d/d|a|(F)V|17|1|ENTRY",
+        eq("1459 HUD_RENDER", "net/minecraft/client/d/d|a|(F)V|17|1|EXIT",
                 t1459.hookSpecs.get("HUD_RENDER"));
         ok(!t1459.hookSpecs.containsKey("SAVE_WORLD"), "1459 SAVE_WORLD hook absent");
         ok(!t1459.hookSpecs.containsKey("GEN_SEED"), "1459 GEN_SEED hook absent");
@@ -252,7 +257,7 @@ public class A2TableIndev031Test {
         bandABCommon("0104", t0104);
         eq("0104 getBlockM", "b", t0104.getBlockM);
         eq("0104 playerF", "n", t0104.playerF);
-        eq("0104 worldEntityMapF", "o", t0104.worldEntityMapF);
+        eq("0104 worldEntityMapF", "i", t0104.worldEntityMapF);
         eq("0104 entityMapEntitiesF", "e", t0104.entityMapEntitiesF);
         eq("0104 entityClassG", "net.minecraft.a.a.c", t0104.entityClassG);
         eq("0104 posXF", "f", t0104.posXF);
@@ -270,7 +275,7 @@ public class A2TableIndev031Test {
         bandABCommon("0110", t0110);
         eq("0110 getBlockM", "c", t0110.getBlockM);
         eq("0110 playerF", "q", t0110.playerF);
-        eq("0110 worldEntityMapF", "o", t0110.worldEntityMapF);
+        eq("0110 worldEntityMapF", "j", t0110.worldEntityMapF);
         eq("0110 entityClassG", "net.minecraft.a.a.c", t0110.entityClassG);
         eq("0110 posXF", "f", t0110.posXF);
         eq("0110 yawF", "l", t0110.yawF);
@@ -284,23 +289,23 @@ public class A2TableIndev031Test {
         // ---- Band C（0124+ 九件）----
         // itemCls/itemStackCls/blockCls 省 net.minecraft. 前缀；gui 省 net/minecraft/ 前缀
         bandC("in-20100124-2310", "2cd03bcfc26c95bcf31b5d5e1d4dda7dc071ca6a", 64,
-                "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 4, "client/b/m", false);
+                "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false);
         bandC("in-20100125", "baf0c7b1e231f0984e1c35e27f38eea2743f8ee2", 64,
-                "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 4, "client/b/m", false);
+                "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false);
         bandC("in-20100128-2304", "3f2418f906d438b26ae6c9dbbadf3942f5845504", 64,
-                "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 4, "client/b/q", false);
+                "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false);
         bandC("in-20100129-1452", "03b858d31c090b629f406aa1d548ac7b25341f02", 64,
-                "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 4, "client/b/q", false);
+                "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false);
         bandC("in-20100130", "c871e820d5356b88b3ad854789162f8b9227c80c", 64,
-                "a.c.h", "a.c.i", "a.a.a.r", "d", "h", "U", null, 1, "client/b/n", false);
+                "a.c.h", "a.c.i", "a.a.a.r", "d", "h", "U", null, 2, "client/b/n", false);
         bandC("in-20100131-2244", "3522a5de5641e90199b835e02f05aa0fb3d0ef5d", 65,
-                "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 1, "client/b/l", false);
+                "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false);
         bandC("in-20100201-0025", "1f2ca31fc761207bcabc07f0cf4b725a9a3286e4", 65,
-                "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 1, "client/b/l", false);
+                "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false);
         bandC("in-20100201-2227", "38d4df5132077ac60f0bdf67564f5fff4ee309e2", 65,
-                "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 1, "client/b/l", false);
+                "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/b/l", false);
         bandC("in-20100202", "b2abb22e001abf01ca7555ced5d6024350955d70", 65,
-                "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 1, "client/c/l", true);
+                "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/c/l", true);
 
         System.out.println("A2TableIndev031Test PASS checks=" + checks);
     }
