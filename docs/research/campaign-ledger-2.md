@@ -431,3 +431,23 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - **窗基建教训**（tmp 不入库，脚本已修）：run4b 残留 java 骗 BootWait=先杀后等+transform 日志哨兵；子进程退出码经 -Command 重定向不可信=改判控制台 `bad=0` 串；并发双驱动共享 live 目录互杀=严格串行。
 
 **④转正与余账**：13 件 status→live+provenance 窗账（writeback4b.py，provlen 1573~2909 全≤4096）；jar 重打包含改钉表；run.ps1 **67/67 全绿**。余账不变：高仿 30 件另批；0106-2158/0129-2332 落名裁决；§112 /world new Indev 参数面挂账。新挂：Band A tp transient 语义若要可用=需 Minecraft 侧 double 权威腿（mcPosXF 类槽）另议；0124+ 沙砾重力维可作后续能力面取证线索。
+
+## §116 Indev 0.31 渲染/实体维取证补记——MD3 时代时间线+spawn 面断代精化+EarlyIndev 设计输入（2026-12-12，用户观察发起，纯取证零表改）
+
+**缘起**（用户三连观察）：①Indev 0202 前只能生成一种 Entity→Mob；②0131 前是 MD3 模型时期（0130=顶峰：mob 用 3 个 MD3 皮肤型，0129 两个，0128 及前一个）；③0124 无玩家模型只有第一人称手、mob 顶猪头。本批双轨取证=13 件原始 jar 常量池/资源扫描（`tmp\indevB4\md3scan.py`/`timeline.py`/`mobcls.py`，tmp 不入库）×姊妹仓源码树（src-minecraft-0.31-20100104…20100202 九件全有树；**0121/0122/0123 无件无树**）。渲染维不在指纹槽谱内=本批零表改零代码，纯判决落账。
+
+**①MD3/模型时间线定谳（jar 字节码为主证，源码对照）**：
+- **MD3 栈存续=1459→0130**：loader 类（`client/e/a/a`，常量池 "Not a valid MD3 file (bad magic number)" 双错串）+ 渲染器类逐件在册；**0131-2244 起 MD3 九类全删**（0131/0201×2/0202 常量池零 md3 命中）。资源腿：test.md3/test2.md3/test3.MD3/test4.MD3（1223/1231 四件全在）→test2.md3（0104~0128）→0129 起删光；mcexport01.MD3+mcexport*.png 资源 0129 出现、0131/0201 仍残留（**死资源**——loader 已删）、0202 清干净。
+- **模型内容三段**（源码 RenderMD3.java 逐件读）：**≤0128**=`/test2.md3` 单网格+`/cube-nes.png` 单纹理+**静态帧**（renderModelVertices(0,0,0.0F)）=猪头期；**0129**=`/mcexport01.MD3`+**2 皮肤**（`EntityLiving.af=rand.nextInt(2)`→mcexport/mcexport2.png）+帧插值动画已上；**0130=顶峰**=同网格+**3 皮肤**（`unused2=rand.nextInt(3)`→mcexport/2/3.png）+**onDeath 按型掉落**（0=丝/1=火药/2=羽毛）——**型=单类字段非类**，0129 型只管皮、0130 型管皮+战利品。
+- **0131 起旧模型回归**：`RenderLiving`+ModelBiped+`entityLiving.texture`（Mob 类绑 `/char.png`，jar 常量池实锤）。**精修用户时间线一笔**：「0130 恢复旧模型」代码判决=**0131**——0130 仍走 RenderMD3，只是 mcexport01.MD3 本身盒形导出、观感似旧模型。
+- **0202 类分裂**：六叶各配模型（源码 RenderManager：ModelSpider/Pig/Sheep/Creeper/Skeleton/Zombie+ModelBiped 兜底）；jar 侧 `/mob/*.png` 六绑定类+registry mobs 表逐字吻合（前窗在册）。
+
+**②test monster 判决（0124「加入 test monster」条）**：0124~0128 **无独立类**——`AILiving` 带攻击腿（targetToAttack 索敌+motionY=0.42F 跳击），**0129 该腿消失**（源码对照）=「0124 加入/0129 去掉」与字节码一致，机制=EntityLiving+攻击 AI 行为，非实体类。附带 registry 复核：0124 `tnt=net.minecraft.a.b.a.a` 常量池含 `PrimedTnt`+`random.explode`=确系 TNT 非 test monster 误钉，**表不动**。
+
+**③spawn/渲染面四层断代（活测窗账+本批源码合判决）**：a) **生成腿**：Band C 九件 `spawn kind=mob/tnt` 全 OK（§115③ 在册，d12 entitylist `Mob@` 实锤）——「0131 前 mob 未能生成」不成立；b) **类维**：具名 mob（pig/spider/skeleton/creeper/zombie）**0202 前全 bad-kind**（mobs 白名单无键=类不存在）；c) **型维**：MD3 带（0129/0130）的型=未钉字段 `af/unused2`（构造期随机），ops 面不可读不可写——**0131~0201 连型维都没有**（无字段），通用 Mob 即全部；d) **渲染维**：「生成 mob 不带渲染」假设**销案**——0129/0130 窗 `launcher-full.log` 有 **`Animation frames: 23`**（MD3Loader 解码成功实锤），0124/0125/0128 窗零 MD3 异常行；分派链完整（EntityLiving 直查命中）、包围盒=Entity 字段默认 0.6×1.8 非零（§92 era 重建件零包围盒坑在原始件不存在）。
+
+**④玩家模型维精修（对用户时间线两笔）**：a) 「0124 没有玩家模型」✓ 但机制=世界渲染循环剔除 `entity15 != playerEntity`（0104→0202 **全期恒在**，非 0124 特有）；且 **GuiInventory 背包玩家腿 0124 就在**（renderEntityWithPosYaw(thePlayer) 在册至 0202）——MD3 段开背包看到的「玩家」=MD3 模型（猪头/mcexport），0131 起才 char.png 人形。b) 「0201 去掉玩家模型」：背包玩家腿+RenderLiving 栈 0201 两件均在，代码面零删腿证据——**维持观察项**，下次活体窗若见异象专门收账。
+
+**⑤EarlyIndev 模块设计输入（判决转设计，不启动实现）**：本时间线=模块实体/能力面分段的渲染维坐标（与存盘面分段正交）：a) 接入范围 Band C 九件（loaderSaveM 全钉，§115 存盘全腿活验）；b) spawn 面**禁假设类分裂**——0124~0201 单类，mob kind→类名映射按 registry mobs 带表驱动，0202 起走六叶（EarlyInfdev 复活路线下游）；c) **型通道唯一性**：MD3 带若要 mob 型控制（换肤+换掉落），路线=钉 `af`(0129)/`unused2`(0130) 字段槽后加 setmobtype/getmobtype 类 op——类分裂前无第二通道；钉表与否**待模块批定夺**（本批不钉=渲染维槽暂不入 ops 面）；d) 模块版本带断代锚=0131（MD3→旧模型+isDmg 同波）/0202（类分裂）两点。
+
+**⑥余账**：0121/0122/0123 无件无树=「0121 加 mob/0122 sheep+MD3」段本地不可证，挂（索引行在、件缺=§3 源清单取件腿备查）；`af/unused2` 钉表随 EarlyIndev 模块批；0201 玩家模型观察项随下次活体窗；MD3 解码器行为面（23 帧动画语义）如需 ops 可观测另议。
