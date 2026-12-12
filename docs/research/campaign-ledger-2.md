@@ -451,3 +451,25 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑤EarlyIndev 模块设计输入（判决转设计，不启动实现）**：本时间线=模块实体/能力面分段的渲染维坐标（与存盘面分段正交）：a) 接入范围 Band C 九件（loaderSaveM 全钉，§115 存盘全腿活验）；b) spawn 面**禁假设类分裂**——0124~0201 单类，mob kind→类名映射按 registry mobs 带表驱动，0202 起走六叶（EarlyInfdev 复活路线下游）；c) **型通道唯一性**：MD3 带若要 mob 型控制（换肤+换掉落），路线=钉 `af`(0129)/`unused2`(0130) 字段槽后加 setmobtype/getmobtype 类 op——类分裂前无第二通道；钉表与否**待模块批定夺**（本批不钉=渲染维槽暂不入 ops 面）；d) 模块版本带断代锚=0131（MD3→旧模型+isDmg 同波）/0202（类分裂）两点。
 
 **⑥余账**：0121/0122/0123 无件无树=「0121 加 mob/0122 sheep+MD3」段本地不可证，挂（索引行在、件缺=§3 源清单取件腿备查）；`af/unused2` 钉表随 EarlyIndev 模块批；0201 玩家模型观察项随下次活体窗；MD3 解码器行为面（23 帧动画语义）如需 ops 可观测另议。
+
+## §117 批5 设计挂账——EarlyIndev 正版校验修复模块+EarlyInfdev 闸门屏蔽（2026-12-12，用户判决；纯设计+普查取证，零代码）
+
+**①缘起与独立价值判决**（用户令）：EarlyIndev 模块做**修复腿先行**——治「正版校验失败→`theWorld`=null」链（案卷=姊妹仓 `minecraft-anti-piracy-analysis.md`）；EarlyInfdev 顺带**屏蔽正版校验**。核心判决：**MCWorldAgent 单 agent 即可保游戏体验**——不挂 legacyfix javaagent 劫持、不带 `-Dhttp.proxyHost=betacraft.uk` JVM 参数（现活测窗过闸实靠 BC 代理兜底，info.ts L12；代理断/离线即崩，本模块=自救腿）。原闸门代码保留无害化：无 stub 时 `getDocumentBase()` NPE→原 `catch(Throwable)` 吞；有 stub 无代理=连接失败被吞；皮肤/resources 死链打栈不影响游戏（launcher process.ts 同现象）。
+
+**②闸门普查**（`tmp\indevB4\gatecheck.py`，全 in-/inf- registry 件 jar 常量池 `?n=` 握手串+URL 前缀串实扫；`?n=`=双闸门指纹，仅 urlprefix 者=皮肤/资源类非闸门）：
+- **Indev 原始件闸门在册 17 件**（`client/d`=Minecraft）：0124-2310/0128/0129/0130/0131/0201-2227/0202/0206×2/0207×3(原始 1101/1703)/0212-1622/0213/0214/0218-0016/0219/0223。**无闸原始件**：0104/0110（Band B，零握手=「0112 重引入」线左侧证）、0125（**反常，待终审**）、0201-0025（案卷 §5 复现 ✓）。
+- **Infdev 段**：0227（含 1414）/0313/0316/0320 双全；**0321 仅剩握手**（URL 前缀腿消失=形态过渡）；**0325 起全删**（1545/0325/0327/0330/0413~0630 全零）→ 闸门移除锚从案卷「0327 changeWorld2」**前收窄至 (0321, 0325]**。
+- **高仿差面新数据**（三态标注，线索非事实源）：0211-2327/0212-1210 无握手；**0112/0113/0113c/0114/0122 五件本地件实测全带 `client/d{handshake+urlprefix}` 双闸门形**（与 0124-2310 同构）——用户时间线「0112 起验证链在册」高仿侧坐实。
+
+**③失败形态四段表**（同根=`theWorld` 不装；修复语义分型）：
+| 段 | 形态 | 机制 |
+|---|---|---|
+| 0112~0122（全高仿带） | 黑屏（0.30 型静默） | 闸门在、引信无（房子未生） |
+| 0124~0130 | 启动期 `Failed to start Minecraft` 弹窗退 | 房子 NPE 落第一层 catch（生成在启动段） |
+| 0131~0202 | 帧内 `The game broke!` 粘性屏 | 同 NPE 落第二层 catch（生成移主菜单后） |
+| 0207~0212 | 直接黑屏销毁 | 帧内 catch+`return`→Display.destroy，错误屏等不到一帧 |
+| 0213~0223+Infdev 0227~0321 | **纯反弹回标题（自愈闸）** | `displayGuiScreen(null)` 处 `theWorld==null→GuiMainMenu`；NPE 源已拆（房入 `LevelGenerator.generateHouse` 局部引用）——**无崩溃可修，修复=让自愈闸永不触发** |
+
+**④设计定稿（待开工）**：a) 新钩键 `WORLD_GATE_BYPASS` 入 hooks 六元组白名单（目标=`client/d` setLevel，desc=`(LWorld;)V` 逐件 javap 复核；Band C mcSetLevelM="a" 在册）；b) 新发射模式 `PREFIX_INSTALL`：方法入口直发 `ALOAD_0;ALOAD_1;PUTFIELD <theWorld>`=无条件装世界，原码保留（内部赋值变冗余、catch 不动）——非 REPLACE（后半建玩家/盖房腿必须保留），无静态回调=major=49 戒律零接触；c) VersionTable 新槽 `mcWorldF`（theWorld 混淆字母，戒律 2.2-5 逐件独立 javap 钉，禁借字母）；d) 钉表范围=原始件 Indev 17（0125 裁决后增减）+Infdev 5（0227/0313/0316/0320/0321；0325+ 无闸不钉）；高仿 0112~0122 五件随高仿批另钉；e) 模块落位 `agent/modules/earlyindev/`（新包，跨包 `WorldOps.` 显式限定纪律仿 earlyinfdev）——本批=GateFix 判决/日志/运行期自检腿，GUI hijack Save/Load+外挂 NBT 留同模块后续腿（§115 前判决不变）；f) 台架=A2Table 新槽断言+`InjectGateTest`（真 jar PUTFIELD 发射对榫，仿 InjectCtor0413Test 范式）+GuardTest/B5LoaderTest 计数门同步；g) 活体窗=**裸环境三锚**（0130 弹窗型/0131 broke 型/0213 反弹型；不挂 legacyfix、不带 BC 代理），对照腿收四形态负门（0207 系黑屏销毁若加锚=四锚）。
+
+**⑤观察项与余账**：**0125 反常**（原始件零握手，与「0112 起连续在册」冲突）=javap 0125 `client/d` setLevel 体终审（无闸特例 or 异形态），同时裁决案卷「0025 唯一无闸（0124→0209 范围）」句存废；**TCP 超时观察**=裸环境若 documentBase 仍指 minecraft.net，`URL.openStream()` 超时或让生成卡数秒——实测有可感延迟才上第二刀（REPLACE 剥握手腿），否则维持最小变换（戒律 2.2-12）；高仿 0112~0122 五件+0211-2327/0212-1210 闸门差面入高仿批三态标注；0213+ 段验收只看「反弹消失+进世界存读全腿」；案卷移除锚收窄句（(0321,0325]）待姊妹仓案卷修订随批。
