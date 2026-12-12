@@ -351,9 +351,11 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 
 **⑥余账**：九件未活测保持 fingerprint（下批抽样或用户裁量）；2034 LocalPlayer[h=-1] health 面差面未判（该高仿族再活测时复核）；clear/kill Indev 平表通道裁量仍挂；setseed 劫持腿仍挂；spawn 重寻语义三窗同形定谳（游戏载入重算覆盖 Spawn tag，非缺陷）；批4=§106 路线不变。
 
-## §112 挂账——/world new 的 Indev 生成参数面设计（2026-12-12，用户判决「/world new 挂账对于 indev 有更多设置」「A nice world 从不消费，它只存进 mclevel」）
+## §112 挂账——§87 /world 命令族的 Indev 段扩展：生成参数面设计（2026-12-12，用户判决「/world new 挂账对于 indev 有更多设置」「A nice world 从不消费，它只存进 mclevel」「难道不应该和之前的 /world op 设计相关联吗」）
 
-**①设计判决**：setseed 劫持腿扩形为新世界全参数命令 `/world new <种子> [name] [type] [shape] [size] [theme]`——type/shape/size/theme 不设=Indev 原生缺省值（走游戏默认路径，不硬造值）；**name 槽自由可用**：游戏侧世界名被硬编码 "A Nice World" 替代且该串从不被游戏逻辑消费、只存进 mclevel（用户判决 2026-12-12）=名称面零副作用，可作我方标签/备注位。
+**⓪母本关联**：本节=卷一 [§87 /world 命令族提案](campaign-ledger.md) 的 **Indev 段扩展**，非独立设计——§87 原案覆盖 0327+（`/world new <名称> [种子]`，0327~b1.2_02 名称限 World1~World5）与 0227~0325 era 段（单纯 `/world new` 无参），**Indev 段当时未入案**（其种子腿以「setseed 劫持腿」形态挂账于 §107⑤/§109⑤/§111⑥）；本节把该挂账正式归入 §87 命令族谱系并扩 Indev 参数面。落地前置随 §87=T Chat 命令通道（未落地，全族批待令）。**参数序冲突留裁**：§87 通用形=名称在前种子可选，本窗 Indev 判决形=种子在前名称可选——统一语法（全族一套序）还是 Indev 段独立形制=用户后续判决，实现批不得自造。name 槽跨代语义对照：0327+/b1.3+ name=功能槽（载档/列表寻址）；Indev 段 name=纯标签槽（下述硬编码判决），同槽位两代语义异，入 help 文档须分带标注。
+
+**①设计判决**：Indev 段 `/world new <种子> [name] [type] [shape] [size] [theme]`——type/shape/size/theme 不设=Indev 原生缺省值（走游戏默认路径，不硬造值）；**name 槽自由可用**：游戏侧世界名被硬编码 "A Nice World" 替代且该串从不被游戏逻辑消费、只存进 mclevel（用户判决 2026-12-12）=名称面零副作用，可作我方标签/备注位。建世界机制面=§87「走一次原版创建世界流程」在 Indev 的对应物=LevelGenerator.generate 劫持路（非 WorldLoader 五槽路）。
 
 **②本窗字节码佐证**（`tmp\indevB3\seedscan.py`/`nicescan.py`/`lgdump.ps1`，转储=`%TEMP%\mcaut\lgdump\`）：
 - "A Nice World"（大写 N/W，与用户口语 "A nice world" 大小写差一笔留档）硬编码于 **LevelGenerator 类本体**非 GUI 层——Indev 全带命中：1 月带=`a.a.b.a`、2 月带起=`a.a.c.a`（=本表 levelGenClass 槽同字母，74 件本地 in-* 全扫无一漏网+无一例外）。
