@@ -759,3 +759,23 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **③判决口径修正**：历窗判据「8192×5120 完整=PASS」显式化为「**期望尺寸=公式(level 尺寸)**」之 Normal 实例——§126/§131/§132 各窗均为 Normal 世界实测，判决**维持不变**；后续活窗（含 Small/其他尺寸世界）按公式核期望尺寸。**余账 c isoshot ops 批判决门按公式算期望尺寸，禁硬编码 8192×5120**（本节=设计输入）。
 
 **④补丁面影响**：IsoAsm/IsoFix 双腿均不触尺寸逻辑（RG 新法+宿主 5B 原位替换）=零返工。IsomApplet（§126 收案）=无限世界语义另案，与本公式无涉（用户钉）。
+
+## §134 F7 尺寸 9 组合钉批（2026-12-13，§133 精化：用户钉「实际取决于 Shape×Size，串硬编码可查位，9 种组合」→javap 全钉）
+
+**①选项面定位**（0219/0223 同形，0213 及以前无此屏=固定 256×256×64）：GUI 类=`net/minecraft/client/c/n`（"Generate new level"，四下拉标签数组钉序）——**Type** i=[Inland,Island,Floating,Flat]、**Shape** j=[Square,Long,Deep]、**Size** k=[Small,Normal,Huge]、**Theme** l=[Hell,Paradise,Woods]。行回调 `a(r)`：i→m/j→n/k→o/l→p；Create 腿=`client/d.a(o,n,m,p)`。
+
+**②维度映射**（0219 `client/d.a(int,int,int,int)` 字节码逐条钉，→`LevelArgs.a(name,w,h,d)`）：
+- `base = 128 << sizeIdx`（Small=128/Normal=256/Huge=512）；depth 默认 64。
+- Shape 分支：Square(0)=w=h=base；**Long(1)**=w=base/2、h=base×2、depth=64；**Deep(2)**=w=h=base/2、**depth=256**。
+- Type（Inland/Island/Floating/Flat）=LevelArgs 三 bool 标志（a/b/c:Z），**不改尺寸**；Theme 同（d:I）。
+- 尺寸维=Size×Shape **3×3=9 组合**（用户观察实锤）。
+
+**③F7 期望尺寸全表**（代入 §133 公式 imgW=(w+h)×16、imgH=depth×16+imgW/2；level 尺寸 w×h×d→F7 图）：
+
+| Size＼Shape | Square | Long | Deep |
+|---|---|---|---|
+| Small (128²×64 系) | 4096×3072 | 5120×3584 (64×256×64) | 2048×5120 (64²×256) |
+| Normal (256²×64 系) | **8192×5120** | 10240×6144 (128×512×64) | 4096×6144 (128²×256) |
+| Huge (512²×64 系) | 16384×9216 | 20480×11264 (256×1024×64) | 8192×8192 (256²×256) |
+
+历窗（§126/§131/§132）收图全 8192×5120=Normal×Square 实例，判决维持。**④余账 c isoshot 批设计输入更新**：期望尺寸门=本 9 组合表（按当前 level 实际 w/h/d 字段值代入公式，禁硬编码单值）；0219+ 窗需先读 level 尺寸三元组再定 PASS 线。转储=%TEMP%\mcaut\f7shape\。
