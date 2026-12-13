@@ -631,3 +631,9 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - README 警戒注记：512×512 级地图 dummyBuf50k(50000) 收集缓冲可能溢出（补丁件未扩至 131072）——本窗图幅未触发；超限图幅活测留余账。
 
 **余账**：①ops `isoshot` 接管候选（反射调原生 grabLargeScreenshot+收 png 回传，§125⑤ 续）；②IsomApplet 运行时接管批（0616-2210~0624 件）；③0223 段其余件（0213）与 0122~0202 段 F7 宿主是否同缺陷=候选普查未做（fix 仓库仅覆盖 0130/0223）；④512×512 大地图 dummyBuf 溢出边界活测。
+
+**§126 补记（2026-12-13，用户活报「legacyfix 把截图重定向了，但游戏探测的位置+编码仍然在用户根文件夹」→fork 源码+字节码双取证定谳）**：
+- **原生路径构造（四路同形，peek_shot_path.ps1 javap 实锤）**：原始 0130 `client/a/d`、0223 `client/a/e` + IsoFix 补丁两件全同——`new File(System.getProperty("user.home","."))` 为基 + `mc_map_` + 四位计数（`0000` 格式串，**非时间戳**）+ `.png`，`exists()` 撞名循环在 **user.home** 面探测，写腿=`new FileOutputStream(file)`+`ImageIO.write(...,"png",fos)`。旧案「写 user.dir+时间戳」=误记，正式勘正。
+- **legacyfix-attic 重定向腿（GameDirPatch，javassist 织 java.io 类）**：`FileOutputStream(File)` ctor 前缀=名以 `mc_map_` 开头且绝对路径等于 `user.home/<名>` → 换 `GameArgs.getScreenshotsDir()/<名>`（默认 `gameDir/screenshots`，可 `lf.screenshotsDir` 覆盖）；`File.exists()` 后缀=false 且 `.png` 结尾→查重定向目标 exists。**两腿拼合实证活窗现象**：起始号 0038=user.home 实存 38 件历史 mc_map_0000~0037（2021/2026-08 旧档）探测所得；同窗连按递增 0038→0043=exists 兜腿看见重定向后文件。
+- **与我方栈共存关系**：重定向在 JDK `java.io.File/FileOutputStream` 面（boot 类织入），IsoFix 整类替换只动游戏类——替换件调用的 File IO 天然走重定向，活窗 png 落 screenshots 即共存实证（无互斥）。
+- **isoshot ops 设计约束（余账① 前置判决）**：收图不得假设单一目录——实际落点=legacyfix 在位时 `gameDir/screenshots`、摘除时 `user.home`；文件名由 user.home 探测+exists 兜腿共同决定。稳健腿=调原生 `b()V` 前后对两候选目录做文件集 diff 取新件，禁按名猜测。
