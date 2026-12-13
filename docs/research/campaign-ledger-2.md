@@ -694,3 +694,17 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑨活窗终判（b0w114g 收口）**：ops 往返 bad=0（b0w114b：place→save 243KB→抹块→load→id=1 复活；getinfo UNSUPPORTED difficultyF=合法表差 §128④ 先例同款）；GUI 双钮+drain+进度屏+置顶全绿（b0w114g：GEN_SEED 259471567707876→SEED_INDEX_WRITE ok=true→复写件载入 SEED_INDEX_HIT 同值对榫→GUI_SAVE_OK/GUI_LOAD_OK 零 DISABLED）；跨会话腿用户判决=同会话已够（索引件本身文件持久，§128④ 同判例）。
 
 **余账**：a) F7 普查批（§126③ 0213+0122~0202 同缺陷）；b) getinfo op 面 difficultyF 负腿解耦（§128 余账 b 并轨，Band 0 同拦）；c) Band 0 逐版颜色组钉（env 装饰位现=0114 控制组常量兜底，禁借表逐件另钉）；d) mob 条目留账（mobs={} 缺位+type 串方法未钉=响亮不造）；e) 高仿 15 件维持 status=fingerprint 不转正（§113③ 判决不变）。
+
+## §130 F7 普查批（2026-12-13，§126 余账③兑现；0122~0219 段 36 件；run.ps1 95→96 全绿）
+
+**①名单+探针**：段内 registry 全 36 件（含 0130 控制锚；0223=第二锚段外）。探针三路（tmp\f7survey\scan_f7.py，CP 级非 ASCII 串面——首版串探针全假阴翻案重钉）：`mc_map_` 定 F7 宿主类；float 2500.0/int 6250000 CP 字节=缺陷A（updateRenderers 距离限流）；`ueryObject/cclusion/eginQuery` 串=缺陷B（遮挡查询）。双锚校准全中：0130=A有B无、0223=A+B 全中，且命中类=补丁目标 `client.a.b`（RenderGlobal）/宿主 `a.d|a.e`（EntityRenderer）=探针与 §126 补丁面逐类对榫。
+
+**②普查判决**（VERDICT-f7.md+SIGDIFF.md 双层）：
+- **宿主全 36 件在位**（saving_as+ImageIO 全 True）——F7 原生面 0122~0219 全代存在；宿主字母 `a.d`（0122~0206-1437）→**`a.e` 漂移点=0206-2034**（非旧猜 0211）。
+- **缺陷A 窗=0125~0219 全 33 件**（a.b 含 float2500）；**0122-2251/0124-2119/0124-2310 三件无**（a.b 无 2500 浮点、宿主无 2500=限流素材缺位，F7 可能原生完整=活测抽检留账）。
+- **缺陷B 窗=0206-2034~0219 共 14 件**（occ 三串全中于 a.b）——**0223 型跨 tile 遮挡缺陷非 0223 独有**，起点=0206-2034（与宿主 d→e 漂移同窗=遮挡引入伴生）。
+- **复用终审（MD5 字节级+签名级双对榫）**：**0129-2332=EXACT-130**（host+RG 类级 MD5 与 0130 原件全等）→唯一可直接复用件；余 34 件签名级全 DIFF/半同（0128×4+0129×2=host 同 RG 异；0131×5+0201×2=RG 同 host 异；0125 混簇；0202/0204×2、0205×2+0206-1437、0206×2、0207×3、0211、0212×4、0214、0218×2、0219 各簇）——签名同≠可别名（戒律 2.2-5），逐簇造补丁另批。
+
+**③实现（0129-2332 转正复用）**：[IsoFix.java](java/agent/src/com/mcworldagent/agent/modules/earlyindev/IsoFix.java) 新 `PATCH_ALIAS`（0129-2332→0130，whitelisted/replacement 走 anchor 腿）；资源面零新增件（复用 0130 两补丁 class，SHA1 钉档不动）。台架：IsoFixTest classesOf/anchorOf 加形制，run.ps1 IsoFix 项 ×3 件（0129-2332 29 断言全绿=真替换发生+补丁≠原件+不串染负腿照过）；**run.ps1 96/96**。registry 注记 isofix 段（尺寸断言 3033/171 双门 ✓）。活体门：0130 窗 §126④ 同字节映射对共享活验（戒律 2.2-7 抽样制），0129-2332 不单开。
+
+**余账**：a) DIFF 簇逐簇补丁实造（0130/0223 补丁源码移植，≈12 簇；优先 0206-2034~0219 缺陷B 窗——F7 大片空白实测面最大）；b) 0122/0124 三件 F7 原生完整性活测抽检（无 A 素材=可能免补丁）；c) isoshot ops 接管批（§126 余账①+补记收图双目录约束）；d) dummyBuf 50k 边界活测（§126 余账④维持）。

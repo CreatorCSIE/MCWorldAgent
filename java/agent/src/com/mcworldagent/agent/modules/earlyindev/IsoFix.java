@@ -39,6 +39,19 @@ public final class IsoFix {
                 "net/minecraft/client/a/b", "net/minecraft/client/a/e"});
     }
 
+    /** [F7 普查批 §130] 补丁别名：0129-2332 host(a.d)+RenderGlobal(a.b) 类级 MD5
+     *  与 0130 原件**字节全等**（tmp\f7survey MD5+签名双对榫终审）→复用 0130 补丁件。
+     *  其余 DIFF 件禁入此表（逐版另造留账，戒律 2.2-5）。 */
+    private static final Map<String, String> PATCH_ALIAS = new HashMap<String, String>();
+    static {
+        PATCH_ALIAS.put("in-20100129-2332", "in-20100130");
+    }
+
+    private static String anchor(String versionId) {
+        String a = PATCH_ALIAS.get(versionId);
+        return a != null ? a : versionId;
+    }
+
     /** 本批补丁件 SHA1 钉档（源=tmp\hudfix\iiso clone，对榫门见 IsoFixTest）。 */
     public static final Map<String, String> PATCH_SHA1 = new HashMap<String, String>();
     static {
@@ -58,7 +71,7 @@ public final class IsoFix {
     /** className 是否在当前激活件的替换白名单内。 */
     public static boolean whitelisted(String className) {
         VersionTable t = VersionRegistry.current();
-        return t != null && match(t.versionId, className) != null;
+        return t != null && match(anchor(t.versionId), className) != null;
     }
 
     /**
@@ -70,7 +83,7 @@ public final class IsoFix {
         if (t == null) {
             return null;
         }
-        if (match(t.versionId, className) == null) {
+        if (match(anchor(t.versionId), className) == null) {
             return null;
         }
         String key = t.versionId + "|" + className;
@@ -78,7 +91,7 @@ public final class IsoFix {
         if (b != null) {
             return b.length == 0 ? null : b;
         }
-        b = load("/isofix/" + t.versionId + "/" + className + ".class");
+        b = load("/isofix/" + anchor(t.versionId) + "/" + className + ".class");
         cache.put(key, b);
         if (b.length == 0) {
             com.mcworldagent.agent.MCAHooks.log("ISOFIX-RESOURCE-MISS " + key);

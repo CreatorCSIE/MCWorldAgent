@@ -417,7 +417,7 @@ Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mc
 & "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
   "$T\src\com\mcworldagent\agent\IsoFixTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'IsoFixTest javac failed' }
-foreach ($iv in @('in-20100130','in-20100223')) {
+foreach ($iv in @('in-20100130','in-20100223','in-20100129-2332')) {
   $ij = Join-Path $env:APPDATA ('.betacraft\versions\' + $iv + '.jar')
   if (-not (Test-Path $ij)) { $ij = Join-Path $env:APPDATA ('.attic\versions\' + $iv + '.jar') }
   if (Test-Path $ij) {

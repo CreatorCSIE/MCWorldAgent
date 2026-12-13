@@ -91,6 +91,7 @@
   "gate": "client/d 双闸门形（handshake ?n= + urlprefix）",
   "name": "本地落名 in-20100129-2333.jar",
   "diff": "无表槽级差面（差类内槽位全部复验在位）",
-  "win": "hc30活体窗双bad=0：五钩+存盘全腿（mclevel级）+标记块id=16持久回读+LocalPlayer/Mob恢复重载；HUD_HOOK_DISABLED优雅降级=母本形制；isDmg分界clone侧活验（e05 UNSUPPORTED=0131前形制）；闸门过闸"
+  "win": "hc30活体窗双bad=0：五钩+存盘全腿（mclevel级）+标记块id=16持久回读+LocalPlayer/Mob恢复重载；HUD_HOOK_DISABLED优雅降级=母本形制；isDmg分界clone侧活验（e05 UNSUPPORTED=0131前形制）；闸门过闸",
+  "isofix": "isofix（§130 F7 普查批）：host a.d+RG a.b 类级 MD5 与 in-20100130 原件字节全等（tmp\\f7survey 双对榫）=IsoFix 补丁别名复用 0130 件（PATCH_ALIAS），台架 IsoFixTest 29 断言绿；0130 活窗 §126④ 同映射对共享活验（戒律 2.2-7）。"
  }
 }

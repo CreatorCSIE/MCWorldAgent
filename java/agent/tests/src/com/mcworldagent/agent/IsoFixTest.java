@@ -113,13 +113,18 @@ public final class IsoFixTest {
 
     /** 白名单清单（与 IsoFix 表同源断言：件×类二维全枚举）。 */
     private static String[] classesOf(String ver) {
-        if ("in-20100130".equals(ver)) {
+        if ("in-20100130".equals(ver) || "in-20100129-2332".equals(ver)) {
             return new String[]{"net/minecraft/client/a/b", "net/minecraft/client/a/d"};
         }
         if ("in-20100223".equals(ver)) {
             return new String[]{"net/minecraft/client/a/b", "net/minecraft/client/a/e"};
         }
         return new String[0];
+    }
+
+    /** [F7 普查批] 补丁别名（与 IsoFix.PATCH_ALIAS 同源）：0129-2332→0130 资源面。 */
+    private static String anchorOf(String ver) {
+        return "in-20100129-2332".equals(ver) ? "in-20100130" : ver;
     }
 
     public static void main(String[] args) throws Exception {
@@ -163,7 +168,7 @@ public final class IsoFixTest {
                 if (orig == null) {
                     continue;
                 }
-                byte[] res = readResource("/isofix/" + ver + "/" + cls + ".class");
+                byte[] res = readResource("/isofix/" + anchorOf(ver) + "/" + cls + ".class");
                 // 替换腿产出=补丁字节逐等
                 byte[] out = new Transformers().transform(null, cls, null, null, orig);
                 ok(eq(out, res), ver + " ISOFIX replace equals patch " + cls);
@@ -199,7 +204,7 @@ public final class IsoFixTest {
                 continue;
             }
             HookTargets.activate(other);
-            byte[] patch = readResource("/isofix/" + ver + "/net/minecraft/client/a/b.class");
+            byte[] patch = readResource("/isofix/" + anchorOf(ver) + "/net/minecraft/client/a/b.class");
             StringWriter l2 = new StringWriter();
             MCWorldAgent.transformLog = new PrintWriter(l2);
             try {
