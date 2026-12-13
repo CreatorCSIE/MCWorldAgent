@@ -1,5 +1,6 @@
 package com.mcworldagent.agent;
 
+import com.mcworldagent.agent.modules.earlyindev.IsoAsm;
 import com.mcworldagent.agent.modules.earlyindev.IsoFix;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
@@ -36,6 +37,7 @@ public final class Transformers implements ClassFileTransformer {
             return null;
         }
         MCWorldAgent.logLoad(className, loader);
+        boolean isoAsmApplied = false;
         // [IsoFix 批（账本 §126）] 整类字节替换腿（先于钩组分派）：0130/0223 白名单
         // 件 RenderGlobal/EntityRenderer → 补丁资源字节直返（不走 ASM，禁改 jar 纪律
         // 的等价注入面）；disable=ISOFIX 整面关闭=纯原版。两版钩组与替换类零交集。
@@ -46,10 +48,21 @@ public final class Transformers implements ClassFileTransformer {
                         + " @" + com.mcworldagent.agent.VersionRegistry.currentVersionId());
                 return iso;
             }
+            // [F7 DIFF 簇实造批（账本 §131）] ASM 外科手术腿：31 件白名单（非替换腿
+            // 版本）RG 加 forceUpdateAllRenderers + 宿主 grab 法原位等长改写；产出字节
+            // 链入后续钩组织入（同类可共存）。形状失败=null 原字节。
+            byte[] asm = IsoAsm.transform(className, classFileBuffer);
+            if (asm != null) {
+                MCWorldAgent.logTransform("ISOFIX-ASM-"
+                        + (IsoAsm.RG_CLASS.equals(className) ? "RG" : "HOST") + " " + className
+                        + " @" + com.mcworldagent.agent.VersionRegistry.currentVersionId());
+                classFileBuffer = asm;
+                isoAsmApplied = true;
+            }
         }
         HookTargets.Target[] all = HookTargets.forClass(className);
         if (all.length == 0) {
-            return null;
+            return isoAsmApplied ? classFileBuffer : null;
         }
         java.util.List<HookTargets.Target> enabled =
                 new java.util.ArrayList<HookTargets.Target>();
@@ -61,7 +74,7 @@ public final class Transformers implements ClassFileTransformer {
         }
         if (enabled.isEmpty()) {
             MCWorldAgent.logTransform("SKIP-DISABLED " + className);
-            return null;
+            return isoAsmApplied ? classFileBuffer : null;
         }
         HookTargets.Target[] targets = enabled.toArray(new HookTargets.Target[0]);
         try {

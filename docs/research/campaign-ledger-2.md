@@ -708,3 +708,22 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **③实现（0129-2332 转正复用）**：[IsoFix.java](java/agent/src/com/mcworldagent/agent/modules/earlyindev/IsoFix.java) 新 `PATCH_ALIAS`（0129-2332→0130，whitelisted/replacement 走 anchor 腿）；资源面零新增件（复用 0130 两补丁 class，SHA1 钉档不动）。台架：IsoFixTest classesOf/anchorOf 加形制，run.ps1 IsoFix 项 ×3 件（0129-2332 29 断言全绿=真替换发生+补丁≠原件+不串染负腿照过）；**run.ps1 96/96**。registry 注记 isofix 段（尺寸断言 3033/171 双门 ✓）。活体门：0130 窗 §126④ 同字节映射对共享活验（戒律 2.2-7 抽样制），0129-2332 不单开。
 
 **余账**：a) DIFF 簇逐簇补丁实造（0130/0223 补丁源码移植，≈12 簇；优先 0206-2034~0219 缺陷B 窗——F7 大片空白实测面最大）；b) 0122/0124 三件 F7 原生完整性活测抽检（无 A 素材=可能免补丁）；c) isoshot ops 接管批（§126 余账①+补记收图双目录约束）；d) dummyBuf 50k 边界活测（§126 余账④维持）。
+
+## §131 F7 DIFF 簇补丁实造批（2026-12-13，§130 余账 a 兑现；一套 ASM 代码盖 31 件 DIFF；run.ps1 96→127 全绿）
+
+**①取证终审（tmp\f7survey 续）**：§130 钉形制基础上做实现规则镜像终审（rulecheck.py，javap 文本级与 Java 发现腿同规则独立复算）31/31 全 OK。两处关键排歧：
+- **宿主链歧义排定**：0130 grab 法内两条同形链（`a(Lclient/a/k;)V` 相机链+`a(La/b/c/a;)V` updateRenderers 链）——判别=参类 ∈ `net/minecraft/` 但 ∉ `net/minecraft/client/`（chunk 类恒在 client 包外）；grab 法内 36 件全唯一（uniq2.py 实证；正常渲染法 a/e(float) 的同名调用点在 grab 法外不触；旧 uniq.py seg 选错方法的「chainshape=0」=脚本伪证已翻案）。
+- **holder 短形漂移**：0211-2327/0218-0011 宿主链首=`aload_0` 短形（0x2A），余件=`aload <n>`（0x19）——发现腿 holder 位双形制兼容，arg 位恒 0x19 双字节。
+- 31 件共性钉表（逐版独立 javap 实证，非借表）：RG=client/a/b（全件稳定）、rebuild=a()V、dirty=c:Z、upd=a(Lchunk;)V、grab=b()V、mcField 类型=client/d、B 型三标志 fb=b/fd=d/fe=e；差异维=R 字母 h/g、池数组字母 i/h、宿主字母 d/e（hostD 23 件/hostE 8 件）、型 A17/B14——逐版见 IsoAsmTest.PIN。
+
+**②实现**：新件 [IsoAsm.java](java/agent/src/com/mcworldagent/agent/modules/earlyindev/IsoAsm.java)（ASM 外科手术，禁整类替换重编）——
+- RG 腿：ClassReader→ClassWriter(COMPUTE_MAXS) 原方法全 passthrough+新法 `public forceUpdateAllRenderers()V`（体逐指令镜像 §126 补丁件）；字母全运行时形状发现（gate 法=单引用参 void 法含 float 2500.0f 常量唯一→renderer=checkcast 目标→脏形制=相邻四真指令 INVOKEVIRTUAL/ALOAD/ICONST_0/PUTFIELD 唯一→frustum 法池数组→B 型=glBeginQueryARB+glEndQueryARB 判型+Fe≤8 窗唯一/Fb-Fd ifne 段互异过滤）；major≥50 新法显式 F_FULL 帧×3。
+- 宿主腿：原始节字节手术（非 ASM 重编）——cp 尾追加 Utf8×≤2+NameAndType+Methodref，区域 [ALOAD arg(2B), INVOKEVIRTUAL upd(3B)]=5B 原位替换为 INVOKEVIRTUAL forceUpdate(3B)+NOP×2；**偏移全不动**=major 50+ StackMapTable 天然有效，区域外字节逐位不动；分支目标/异常表边界落开区间=响亮放弃。
+- 门=versionId ∈ 31 白名单（IsoAsm.WHITELIST，宿主类名逐版钉）；任何发现失败=ISOFIX-ASM-NO-SHAPE 响亮日志回退原字节；disable=ISOFIX 与替换腿同门。
+- [Transformers.java](java/agent/src/com/mcworldagent/agent/Transformers.java)：ISOFIX 替换腿后加 IsoAsm 链入腿（日志 ISOFIX-ASM-RG/HOST）；产出字节链入既有钩组 instrument（同类共存，无钩时直返 asm 件）；`all.length==0`/SKIP-DISABLED 返回值改按 isoAsmApplied 判定。
+
+**③台架**：IsoAsmTest 新件×31 件（run.ps1 IsoFix 块后）：真 jar SHA1 对榫+形状对榫 PIN 钉表+RG 新法体符号标签逐指令断言（期望由钉表独立构造，与发现腿互证）+passthrough 方法数 +1+major52 帧数≥3+宿主产出结构断言（cp 体等/区域=B6+NOP2/区域外逐位等/新 methodref 经 NameAndType 解析对榫/ClassReader 可解析）+**双锚语义对榫**（0130/0223 原件跑本模块 rgRewrite，新法体与补丁资源件逐指令归一全等——A/B 两型镜像实证）+负腿（非目标类/非白名单版门/disable=ISOFIX 回退）。IsoFixTest 串染负腿判据收紧=ISOFIX-REPLACED（0202/0213 已入 ASM 白名单，ISOFIX-ASM-* 日志属预期）。**run.ps1 127/127 全绿**（96→127=+31）。
+
+**④活窗×2（双型镜像实测）**：B 型锚 in-20100213（ISOFIX-ASM-RG a/b+HOST a/e 双腿在位零 NO-SHAPE；F7 收图 mc_map_0003.png **8192×5120** 10.3MB IEND 完整=**PASS**）+A 型抽 in-20100131-2156（HOST a/d+RG a/b；mc_map_0004.png 8192×5120 11.7MB=**PASS**）。收图目录=`.attic\default instance\screenshots`（双目录约束注记维持，本批落 gameDir 侧）。余 29 件=同形状族共享启动验证（戒律 2.2-7 抽样制；台架已逐件真 jar 形状+产出断言）。
+
+**余账**：b) 0122/0124 三件 F7 原生完整性活测抽检（§130 维持）；c) isoshot ops 接管批（§126 余账①+双目录收图约束）；d) dummyBuf 50k 边界活测（§126 余账④维持）。

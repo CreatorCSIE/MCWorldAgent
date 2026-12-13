@@ -427,6 +427,33 @@ foreach ($iv in @('in-20100130','in-20100223','in-20100129-2332')) {
   }
 }
 
+# [F7 DIFF 簇实造批 2026-12-13 账本 §131] IsoAsm 台架×31 件：真 jar 形状对榫
+# rulecheck.py 镜像终审钉表（R/arr/rebuild/dirty/type/flags/host）+ RG 新法体
+# 逐指令断言 + 宿主原位等长结构断言（区域=B6+NOP2、区域外逐位等、新 methodref
+# 解析对榫）+ 双锚（0130/0223 补丁资源 forceUpdateAllRenderers 体归一全等）+
+# 负腿（非目标类/非白名单版门/disable=ISOFIX 回退）。
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
+  "$T\src\com\mcworldagent\agent\IsoAsmTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'IsoAsmTest javac failed' }
+$isoAsm = @(
+  'in-20100125','in-20100128-2200','in-20100128-2304','in-20100129-1447','in-20100129-1452',
+  'in-20100131-2156','in-20100131-2229','in-20100131-2236','in-20100131-2241','in-20100131-2244',
+  'in-20100201-0025','in-20100201-2227','in-20100202','in-20100204-1541','in-20100204-2027',
+  'in-20100205-1558','in-20100205-2241','in-20100206-1437',
+  'in-20100206-2034','in-20100206-2103','in-20100207-1101','in-20100207-1647','in-20100207-1703',
+  'in-20100211-2327','in-20100212-1210','in-20100212-1622','in-20100213','in-20100214',
+  'in-20100218-0011','in-20100218-0016','in-20100219'
+)
+foreach ($iv in $isoAsm) {
+  $ij = Join-Path $env:APPDATA ('.betacraft\versions\' + $iv + '.jar')
+  if (-not (Test-Path $ij)) { $ij = Join-Path $env:APPDATA ('.attic\versions\' + $iv + '.jar') }
+  if (Test-Path $ij) {
+    Invoke-Test ('IsoAsmTest(' + $iv + ')') "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.IsoAsmTest' @($iv, $ij)
+  } else {
+    $results += [pscustomobject]@{ Name = ('IsoAsmTest(' + $iv + ')'); Status = 'SKIP'; Summary = 'jar absent' }
+  }
+}
+
 # storage module regression (conditional)
 # [L-48f] 先重编 storage 源入 out\classes——旧批编译件不刷新=新 assemble 行为
 # 假红（Version 键腿实锤），与 agent 源同纪律。

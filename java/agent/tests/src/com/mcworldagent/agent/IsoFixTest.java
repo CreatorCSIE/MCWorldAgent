@@ -211,7 +211,9 @@ public final class IsoFixTest {
                 byte[] out = new Transformers().transform(null,
                         "net/minecraft/client/a/b", null, null, patch);
                 ok(!eq(out, patch), other + " no cross-version contamination");
-                ok(!l2.toString().contains("ISOFIX"), other + " no ISOFIX log");
+                // [§131] 0202/0213 后=ISOFIX-ASM 白名单版，ISOFIX-ASM-* 日志属预期；
+                // 串染判据收紧=不得走替换腿（ISOFIX-REPLACED）
+                ok(!l2.toString().contains("ISOFIX-REPLACED"), other + " no ISOFIX replace log");
             } finally {
                 MCWorldAgent.transformLog = saved;
             }
