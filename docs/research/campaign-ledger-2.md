@@ -809,3 +809,11 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **②Type 重载形态判决**（用户活报「Floating 与 Flat/Inland/Island 语义不同，重载世界形态变」）：0110 level 类（a/b/e）字段面**无 Type bool**（int 尺寸/byte 数组/Random 全扫）+Minecraft 类无 Type 持久字段=Type 为纯生成期参数**不落盘**——原版自身重载亦重塑=**时代行为**，McLevelCodec 忠实复刻非外挂 bug。能力面注记：Band 0 重载保形维=Type 不可恢复（isoshot/codec 批如需保形须 agent 侧自建 Type 索引，挂余账）。
 
 **③转正回写**：Band 0 早期带 15 件 GUI/seed 能力面按锚组判决转正（锚=0104-2258/0110 原始全绿；0106×2 高仿=能力面绿但生成缺陷注记）；同拓扑件（0106~0114 带 hooks 同形）随锚共享活验（戒律 2.2-7 家族锚先例）。inf 带 8 件+seed 带 3 锚窗=本批未跑，挂余账。**HUD 调试信息缺口**（用户报 0104 未转正）挂账=Band 0 HUD 面独立维，不入本批锚组判决。
+
+## §138 0223 存档态 Type 查证批（2026-12-13，用户令「查 0223 存档态，不然世界边界会乱」→姊妹仓可读树终裁）
+
+**①Type 不落盘=全 Indev 带时代行为（延伸确认）**：0223 树（`src-minecraft-indev-20100223`）`LevelLoader` 全键面=About(Author/Name/CreatedOn)+Map(Width/Length/Height/Spawn/Blocks/Data)+Environment(CloudColor/SkyColor/FogColor/SkyBrightness/CloudHeight/SurroundingGroundHeight/SurroundingWaterHeight/SurroundingGroundType/SurroundingWaterType/TimeOfDay)+Entities+TileEntities——**无任何 Type 键**；`islandGen/floatingGen/flatGen/levelType` 四标志仅存 `LevelGenerator`（生成期对象，World 类无）。§137② 判决由早期带推广至 0223=**Type 全带不持久，重载重塑为时代行为**。
+
+**②边界持久真相=Environment 三键**：`SurroundingGroundHeight/WaterHeight`（**signed short**，Floating 类世界 groundLevel 可为负）+`SurroundingWaterType`→回读灌 `world.groundLevel/waterLevel/defaultFluid`；World 运行时边界腿（L104-114 水/地分层、L275 `groundLevel<0` bedrock 边界特判、L299 水边界 spawn 过滤）全消费这三值=**边界不乱的前提=三键真实值回灌**。
+
+**③agent 缺口钉（新账）**：`McLevelCodec` L118-122 Environment 组=**写死 0/0/0**（非游戏实际值）+L49 自读只消费 Map 组（「回灌语义留账」注记兑现具体化）——agent 自回环路径活测未炸（0104/0106/0110 三窗重载 PASS=游戏侧重生成兜底），但 **mclevel 件被原生路径消费（level.dat 替换/isoshot 外部化）时边界=0 → 乱**。修复挂账=codec Environment 真值回灌腿（读 World.groundLevel/waterLevel/defaultFluid 实值+回读灌回），优先级=isoshot 批前置。
