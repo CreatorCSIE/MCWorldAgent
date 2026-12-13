@@ -481,6 +481,10 @@ public final class VersionTable {
     public String envWaterF;            // World.waterLevel（0110 带="k"；0104×2="j"）
     public String envFluidF;            // World.defaultFluid（0110 带="h"，public int=
                                         // Block id；0104×2=null 缺位）
+    public String envCloudF;            // [§140] World.cloudHeight（13 件="m"，public int；
+                                        // 生成腿三写点 i4+2/-16/i4+2 对榫 0110 树 L441/445/460；
+                                        // 0106×2 写面少 -16 支=母本代云层未分化注记；
+                                        // 0104×2=null 缺位——同代 World 无字段）
 
     /** spawn 白名单：kind→实体类全名（含 tnt/giant/mob 特例）。 */
     public final Map<String, String> mobClasses = new HashMap<String, String>();

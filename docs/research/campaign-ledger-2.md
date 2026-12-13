@@ -835,3 +835,18 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑦活窗 band0g（in-20100110 原始锚 Xmx2048）**：Floating×Huge×Deep 世界通道 `savemclevel`→OK 落件 mca-op.mclevel 全键解析对榫：**ground=-128/water=-127/fluid=8**+Map 128×128×256+Spawn[76,230,54]+CreatedOn=1797175428880 种子回环 `SEED_INDEX_WRITE seed=229052261433184 ok=true`；另建 Normal 世界后 `loadmclevel`→CHANNEL_DONE OK（WORLD_SWITCHED 代次 3→4 零异常），**用户目检判决=回到 Floating 形态，PASS**。
 
 **余账**：①CloudHeight 回灌腿（envCloudF=m **已钉 13 件**=生成腿三写点 i4+2/-16/i4+2 对榫树 L441/445/460；0106×2 写面少 -16 支=母本代云层未分化注记；0104×2 缺位负腿；save 写死 128→实值+load 回灌=待用户判决开小批）；②颜色三键逐版钉（§129 旧账不变）；③/world new Band 0 分支（=client/d.a(IIII)V 直调+游戏线程 drain，等大前提 T Chat 通道，savemclevel 即其 save 段组件）；④mob 回灌（§129 旧账不变）。
+
+## §140 CloudHeight 回灌小批（2026-12-13，用户令「执行 CloudHeight 小批」；§139 余账①兑现）
+
+**①钉表腿**：VersionTable 新增 `envCloudF` 公开槽；registry **13 件=m**（证据=§139 余账①生成腿三写点 `i4+2`/`-16`/`i4+2` 对榫 0110 树 LevelGenerator L441/445/460，逐件 javap 独立转储 `%TEMP%\mcaut\envfix\<id>\gen.txt`；0106×2 写面无 -16 支=母本代 Floating 云层未分化注记；**0104×2 缺位负腿**=同代 World 无 cloudHeight 字段，树+javap 双证，registry 不含键已脚本核验）。
+
+**②codec 腿**：McLevelCodec save 腿 `CloudHeight` 写死 128→**实值**（envCloudF 槽 null=0104 代回退 128 旧语义；short 截断保负号=-16 支关键）；load 腿 Environment 组补 `setEnv(world, T.envCloudF, "CloudHeight")` 回灌（进界腿之前，同 §139 三键序）。
+
+**③台架**：Band0McLevelTest 假件加 `m=-16`（NBT `CloudHeight` Short=-16 保真断言+直驱/gui 双回灌腿）；McLevelEnvPinTest 13 件正腿+envCloudF=m+int 型核验、0104 三槽 null 负腿；A2TableIndev031Test 0110 ops 计数门 40→41+eq 断言。run.ps1 **142/142 全绿**。
+
+**④活窗 band0h（in-20100110 Xmx2048）双件核值全命中**：
+- Island×Huge×Square 世界 `savemclevel`→mca-cloud.mclevel：`CloudHeight=66`（=h64+2 常规支，**旧行为=写死 128**）+ground=23/water=32/fluid=8——§139⑤预期表（h−41/h−32）dead-on 命中；
+- Floating×Huge×Square 世界→mca-float2.mclevel：`CloudHeight=-16`（Floating 支）+ground=-128/water=-127/fluid=8；
+- 切界后 `loadmclevel` mca-float2→CHANNEL_DONE OK（代次 3→4 零异常），**用户目检判决=云层归位岛底+Floating 形态正常，PASS**。
+
+**余账**（§139 余账①销账，其余不变）：①颜色三键逐版钉（§129 旧账）；②/world new Band 0 分支（等 T Chat 大前提，savemclevel/loadmclevel 即其组件）；③mob 回灌（§129 旧账）。

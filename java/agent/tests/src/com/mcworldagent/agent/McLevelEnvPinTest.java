@@ -62,7 +62,7 @@ public final class McLevelEnvPinTest {
         String[][] pinned = band0104
                 ? new String[][] { { "envWaterF", "j" } }
                 : new String[][] { { "envGroundF", "l" }, { "envWaterF", "k" },
-                        { "envFluidF", "h" } };
+                        { "envFluidF", "h" }, { "envCloudF", "m" } };
         URLClassLoader cl = new URLClassLoader(
                 new URL[] { new File(jarPath).toURI().toURL() },
                 McLevelEnvPinTest.class.getClassLoader());
@@ -86,6 +86,7 @@ public final class McLevelEnvPinTest {
             // 0104 代断代负腿：ground/fluid 槽必 null（同代 World 无宿主字段，树+javap 双证）
             ok(T.envGroundF == null, ver + " envGroundF null (0104 缺位)");
             ok(T.envFluidF == null, ver + " envFluidF null (0104 缺位)");
+            ok(T.envCloudF == null, ver + " envCloudF null (0104 缺位, §140)");
         }
         System.out.println("McLevelEnvPinTest(" + ver + ") checks=" + checks + " fails=" + fails);
         if (fails > 0) {

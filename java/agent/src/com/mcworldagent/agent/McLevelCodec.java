@@ -40,7 +40,8 @@ import com.mcworldagent.storage.NbtWriter;
  *   [§139 翻案] 边界三键原「水位/地型无对应字段→常量 0」判决作废——Floating 活窗
  *   实证 groundLevel 为负值、写 0 重载必乱边界：SurroundingGroundHeight/WaterHeight/
  *   WaterType 改实值读写（envGroundF/envWaterF/envFluidF 逐件 javap 钉，0104 代仅
- *   envWaterF=j，ground/fluid 缺位=回退常量 0 旧语义）；spawn d/e/f=**int**（0124 件 f.i/j/k 同 int
+ *   envWaterF=j，ground/fluid 缺位=回退常量 0 旧语义）；[§140] CloudHeight 同理改实值
+ *   （envCloudF=m 13 件钉，0104 缺位回退 128）；spawn d/e/f=**int**（0124 件 f.i/j/k 同 int
  *   入 SHORT 同腿）；玩家 q=net.minecraft.a.a.c，pos f/g/h=float（Entity 字段面实锤）。
  *
  * 载入回灌配方（0114 控制组判决）：new World(public 无参 ctor，字段全自初) → 钉
@@ -120,7 +121,10 @@ public final class McLevelCodec {
         env.put("SkyColor", Integer.valueOf(10079487));
         env.put("FogColor", Integer.valueOf(16777215));
         env.put("SkyBrightness", Byte.valueOf((byte) 100)); // s:F=1.0 无昼夜面=恒写
-        env.put("CloudHeight", Short.valueOf((short) 128));
+        // [§140] CloudHeight=实值（envCloudF 逐件钉 m；Floating 代=-16 云层在岛下，
+        // 写死 128 重载云层错位）。槽 null（0104 代缺位）=回退 128 旧常量语义。
+        env.put("CloudHeight", Short.valueOf((short) (T.envCloudF == null
+                ? 128 : intField(world, T.envCloudF))));
         // [§139] 边界三键=实值（short 截断保符号，Floating groundLevel<0 关键；槽
         // null=未钉代回退 0=旧语义）。SurroundingGroundType 无 World 宿主（0223 件
         // =Block.grass.blockID 常量）留账。
@@ -234,6 +238,7 @@ public final class McLevelCodec {
             setEnv(world, T.envGroundF, eg.get("SurroundingGroundHeight"));
             setEnv(world, T.envWaterF, eg.get("SurroundingWaterHeight"));
             setEnv(world, T.envFluidF, eg.get("SurroundingWaterType"));
+            setEnv(world, T.envCloudF, eg.get("CloudHeight")); // [§140]
         }
         // [§129] 种子回绑腿：件内 CreatedOn → SeedIndex 查表（同构 §128 盘载读侧，
         // 键宿主=外挂 NBT 值非 World 字段——Band 0 无字段在案）。

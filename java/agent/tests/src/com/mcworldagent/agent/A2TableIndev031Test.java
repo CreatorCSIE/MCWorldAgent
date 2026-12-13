@@ -313,7 +313,7 @@ public class A2TableIndev031Test {
         ok(t0104.envGroundF == null, "0104 envGroundF NOT pinned (同代无字段)");
         ok(t0104.envFluidF == null, "0104 envFluidF NOT pinned (同代无字段)");
 
-        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 40, 5);
+        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 41, 5);
         bandABCommon("0110", t0110);
         eq("0110 getBlockM", "c", t0110.getBlockM);
         eq("0110 playerF", "q", t0110.playerF);
@@ -331,6 +331,7 @@ public class A2TableIndev031Test {
         eq("0110 envGroundF", "l", t0110.envGroundF);
         eq("0110 envWaterF", "k", t0110.envWaterF);
         eq("0110 envFluidF", "h", t0110.envFluidF);
+        eq("0110 envCloudF", "m", t0110.envCloudF); // [§140]
 
         // ---- Band C（0124+ 九件）----
         // itemCls/itemStackCls/blockCls 省 net.minecraft. 前缀；gui 省 net/minecraft/ 前缀
