@@ -58,6 +58,15 @@ public final class HookTargets {
      * 无分支无异常表=old verifier 合法；指纹五项全中纪律同 ENTRY 不变。
      */
     public static final int REPLACE = 5;
+    /**
+     * 方法体前缀无条件装载（GateFix 批，账本 §117④，仅 WORLD_GATE_BYPASS）：
+     * 注入体=ALOAD_0/ALOAD_1/PUTFIELD(gateField) 零回调零分支——setLevel 闸失败路
+     * 原生不装 theWorld（javap 实锤 putfield 仅闸成功支），本腿先无条件装
+     * theWorld=实参，原方法体其余腿（通知/保存触发等）保留照跑。
+     * 直线指令无异常表=old verifier 合法；与同法 LOAD_WORLD 共存由
+     * Transformers.visitMethod 链式包裹承接。
+     */
+    public static final int PREFIX_INSTALL = 6;
 
     /** 钩 id（注入 dispatch 用）。 */
     public static final String WORLD_CTOR = "world-ctor";
@@ -132,6 +141,11 @@ public final class HookTargets {
     // rand=new Random() 系统种子——ENTRY 读 Random 内 AtomicLong 捕原始种子，
     // ARETURN 绑 (seed,world) 对供 seedInfo/getinfo（批2 活体门保留）。
     public static final String GEN_SEED = "gen-seed";
+    // [GateFix 批（账本 §117④⑤）] Minecraft.setLevel theWorld 闸旁路腿：Indev/Infdev
+    // 24 件 setLevel 闸=minecraft.net 握手校验（javap 实锤 putfield d 仅闸成功支）
+    // →离线进界 theWorld 不装，存盘/换界/载盘全死。本钩 PREFIX_INSTALL 无条件先装
+    // theWorld=实参（闸的其余腿保留）。表范围 24 件+0125/0321 剔除判决=VERDICT.md。
+    public static final String WORLD_GATE_BYPASS = "world-gate-bypass";
 
     public static final class Target {
         public final String className;  // internal name
@@ -146,6 +160,9 @@ public final class HookTargets {
         // [L-66 实现批，账本 §92] 仅 NEW_CTOR：super 后常量初始化段（4 元组
         // owner|name|desc|const 逐条，0415 原生叶构造器逐指令转写 oracle）；null=super-only。
         public final String[][] ctorFields;
+        // [GateFix 批] 仅 PREFIX_INSTALL：Minecraft theWorld 字段名（=VersionTable.mcWorldF，
+        // PUTFIELD 目标）；其余模式=null。
+        public final String gateField;
 
         Target(String className, String methodName, String desc, int access,
                int expectedHits, int injectMode, String hookId, String label) {
@@ -161,6 +178,13 @@ public final class HookTargets {
         Target(String className, String methodName, String desc, int access,
                int expectedHits, int injectMode, String hookId, String label,
                String superOwner, String[][] ctorFields) {
+            this(className, methodName, desc, access, expectedHits, injectMode, hookId, label,
+                    superOwner, ctorFields, null);
+        }
+
+        Target(String className, String methodName, String desc, int access,
+               int expectedHits, int injectMode, String hookId, String label,
+               String superOwner, String[][] ctorFields, String gateField) {
             this.className = className;
             this.methodName = methodName;
             this.desc = desc;
@@ -171,6 +195,7 @@ public final class HookTargets {
             this.label = label;
             this.superOwner = superOwner;
             this.ctorFields = ctorFields;
+            this.gateField = gateField;
         }
     }
 
@@ -315,6 +340,20 @@ public final class HookTargets {
                         || (mode == REPLACE && !isReplaceKey(key))) {
                     throw new IllegalArgumentException("mode '" + p[5] + "' unsupported from JSON");
                 }
+                // [GateFix 批] PREFIX_INSTALL 双向专键门：mode 只许 WORLD_GATE_BYPASS 用，
+                // 该键也只许此 mode；mcWorldF 槽必钉+desc 单引用参 void（ALOAD_1=World 实参、
+                // PUTFIELD 型=desc 内 Lxxx 的形制前提）。违例=响亮跳过整组（L-65 起纪律）。
+                if (mode == PREFIX_INSTALL || WORLD_GATE_BYPASS.equals(hookId)) {
+                    if (mode != PREFIX_INSTALL || !"WORLD_GATE_BYPASS".equals(key)) {
+                        throw new IllegalArgumentException("PREFIX_INSTALL<->WORLD_GATE_BYPASS pairing");
+                    }
+                    if (t.mcWorldF == null || t.mcWorldF.length() == 0) {
+                        throw new IllegalArgumentException("mcWorldF slot not pinned");
+                    }
+                    if (!isSingleRefVoid(p[2])) {
+                        throw new IllegalArgumentException("gate desc not (Lcls;)V: " + p[2]);
+                    }
+                }
                 if (p.length >= 7) {
                     superOwner = p[6];
                 }
@@ -329,9 +368,16 @@ public final class HookTargets {
                 return null;
             }
             out.add(new Target(p[0], p[1], p[2], access, hits, mode, hookId,
-                    "json:" + t.versionId + ":" + key, superOwner, ctorFields));
+                    "json:" + t.versionId + ":" + key, superOwner, ctorFields,
+                    mode == PREFIX_INSTALL ? t.mcWorldF : null));
         }
         return out.toArray(new Target[0]);
+    }
+
+    /** 单引用参 void 描述符判定 `(Lxxx;)V`（WORLD_GATE_BYPASS 形制校验腿）。 */
+    static boolean isSingleRefVoid(String desc) {
+        return desc.length() > 4 && desc.startsWith("(L") && desc.endsWith(";)V")
+                && desc.indexOf(';') == desc.length() - 3;
     }
 
     /** NEW_CTOR 尾段配方解析（七元组后每 4 段=owner|name|desc|const，账本 §92）：
@@ -416,6 +462,7 @@ public final class HookTargets {
         if ("ERA_ARROW_ADD".equals(key)) return ERA_ARROW_ADD;
         if ("ERA_CREEPER_BOOM".equals(key)) return ERA_CREEPER_BOOM;
         if ("GEN_SEED".equals(key)) return GEN_SEED;
+        if ("WORLD_GATE_BYPASS".equals(key)) return WORLD_GATE_BYPASS;
         return null;
     }
 
@@ -430,6 +477,7 @@ public final class HookTargets {
         if ("NEW_CTOR".equals(mode)) return NEW_CTOR;
         if ("EXIT".equals(mode)) return EXIT;
         if ("REPLACE".equals(mode)) return REPLACE;
+        if ("PREFIX_INSTALL".equals(mode)) return PREFIX_INSTALL;
         return -1;
     }
 

@@ -139,8 +139,11 @@ public class A2TableIndev223Test {
         eq(id + " giant", "net.minecraft.a.c.a.a", t.mobClasses.get("giant"));
         eq(id + " tnt", "net.minecraft.a.c.c.a", t.mobClasses.get("tnt"));
 
-        // ---- hooks 五键六元组全等 ----
-        eq(id + " hooks size", Integer.valueOf(5), Integer.valueOf(t.hookSpecs.size()));
+        // ---- hooks 六键六元组全等（GateFix 批 +WORLD_GATE_BYPASS，账本 §117④⑤）----
+        eq(id + " hooks size", Integer.valueOf(6), Integer.valueOf(t.hookSpecs.size()));
+        eq(id + " WORLD_GATE_BYPASS", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;)V|17|1|PREFIX_INSTALL",
+                t.hookSpecs.get("WORLD_GATE_BYPASS"));
+        eq(id + " mcWorldF", "d", t.mcWorldF);
         eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|2|1|ENTRY",
                 t.hookSpecs.get("RUN_TICK"));
         eq(id + " SAVE_WORLD", "net/minecraft/a/a/a|a|(Lnet/minecraft/a/a/g;"
@@ -167,7 +170,17 @@ public class A2TableIndev223Test {
                 loadWorld++;
             }
         }
-        ok(runTick == 1 && loadWorld == 1, "0223 client.d RUN_TICK+LOAD_WORLD 双钩");
+        int gate = 0;
+        for (int i = 0; i < mc.length; i++) {
+            if (HookTargets.WORLD_GATE_BYPASS.equals(mc[i].hookId)) {
+                gate++;
+                ok(mc[i].injectMode == HookTargets.PREFIX_INSTALL
+                        && "d".equals(mc[i].gateField)
+                        && "(Lnet/minecraft/a/a/g;)V".equals(mc[i].desc),
+                        "0223 GATE target PREFIX_INSTALL+gateField=d");
+            }
+        }
+        ok(runTick == 1 && loadWorld == 1 && gate == 1, "0223 client.d RUN_TICK+LOAD_WORLD+GATE 三钩");
         HookTargets.Target[] sv = HookTargets.forClass("net/minecraft/a/a/a");
         ok(sv.length == 1 && HookTargets.SAVE_WORLD.equals(sv[0].hookId)
                 && sv[0].injectMode == HookTargets.ENTRY

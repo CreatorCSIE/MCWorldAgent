@@ -449,6 +449,9 @@ public final class VersionTable {
                                         // 树证 ctor 不消费 rand=原始种子，批2 活体门保留）
     public String mcSetLevelM;          // Minecraft.setLevel 方法名（0223="a" (La/a/g;)V public final
                                         // access=17；load op 重绑路：PlayerLoader.load→mc.setLevel）
+    public String mcWorldF;             // Minecraft.theWorld 字段名（GateFix 批，账本 §117④：
+                                        // 24 件全 "d"，client/d 字段面 World 类型唯一实扫；
+                                        // WORLD_GATE_BYPASS PREFIX_INSTALL 的 PUTFIELD 目标）
 
     /** spawn 白名单：kind→实体类全名（含 tnt/giant/mob 特例）。 */
     public final Map<String, String> mobClasses = new HashMap<String, String>();

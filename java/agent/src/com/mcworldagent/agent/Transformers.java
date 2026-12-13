@@ -106,14 +106,31 @@ public final class Transformers implements ClassFileTransformer {
             public MethodVisitor visitMethod(int access, String name, String desc,
                                              String signature, String[] exceptions) {
                 MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
+                // [GateFix 批] 同方法多目标链式包裹（LOAD_WORLD+GATE 同法共存——
+                // 旧形取首匹配会吞第二钩）：InjectMV 逐层外包，visitCode 内层先发射
+                // =前缀序=链序；REPLACE 全弃原体不与它钩共存，命中即单独返回（L-48c 形制不变）。
+                HookTargets.Target replace = null;
+                java.util.List<HookTargets.Target> chain = null;
                 for (HookTargets.Target t : targets) {
                     if (t.methodName.equals(name) && t.desc.equals(desc)) {
                         if (t.injectMode == HookTargets.REPLACE) {
-                            // [L-48c] 方法体整体替换（§24 v3：GuiNameLevel 死腿随原体弃）——
-                            // 原指令不转发=全弃；无分支无异常表=old verifier 合法。
-                            return new ReplaceMV(mv, t);
+                            replace = t;
+                            break;
                         }
-                        return new InjectMV(mv, t);
+                        if (chain == null) {
+                            chain = new java.util.ArrayList<HookTargets.Target>();
+                        }
+                        chain.add(t);
+                    }
+                }
+                if (replace != null) {
+                    // [L-48c] 方法体整体替换（§24 v3：GuiNameLevel 死腿随原体弃）——
+                    // 原指令不转发=全弃；无分支无异常表=old verifier 合法。
+                    return new ReplaceMV(mv, replace);
+                }
+                if (chain != null) {
+                    for (HookTargets.Target t : chain) {
+                        mv = new InjectMV(mv, t);
                     }
                 }
                 return mv;
@@ -124,7 +141,8 @@ public final class Transformers implements ClassFileTransformer {
             if (t.injectMode == HookTargets.NEW_CTOR) {
                 continue; // 下面单独建方法，日志 CTOR-INJECTED
             }
-            MCWorldAgent.logTransform((t.injectMode == HookTargets.REPLACE ? "REPLACED " : "HOOKED ")
+            MCWorldAgent.logTransform((t.injectMode == HookTargets.REPLACE ? "REPLACED "
+                    : t.injectMode == HookTargets.PREFIX_INSTALL ? "PREFIXED " : "HOOKED ")
                     + t.label + " @ " + className
                     + " [" + t.methodName + t.desc + "]");
         }
@@ -299,6 +317,16 @@ public final class Transformers implements ClassFileTransformer {
         @Override
         public void visitCode() {
             super.visitCode();
+            if (target.injectMode == HookTargets.PREFIX_INSTALL) {
+                // [GateFix 批] setLevel theWorld 闸旁路：ALOAD_0(this=mc)/ALOAD_1(World
+                // 实参)/PUTFIELD(className, gateField, desc 参型) 零回调零分支——
+                // 形制前提=fromTable 门 isSingleRefVoid（desc=(Lxxx;)V 单引用参）。
+                String worldType = target.desc.substring(1, target.desc.length() - 2);
+                mv.visitVarInsn(Opcodes.ALOAD, 0);
+                mv.visitVarInsn(Opcodes.ALOAD, 1);
+                mv.visitFieldInsn(Opcodes.PUTFIELD, target.className, target.gateField, worldType);
+                return;
+            }
             if (target.injectMode == HookTargets.ENTRY
                     || target.injectMode == HookTargets.ENTRY_AND_RESULT) {
                 switch (target.hookId) {

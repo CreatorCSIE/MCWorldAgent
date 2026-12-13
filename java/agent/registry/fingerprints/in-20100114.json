@@ -7,6 +7,7 @@
  "hooks": {
   "GEN_SEED": "net/minecraft/a/b/b/a|a|(Ljava/lang/String;III)Lnet/minecraft/a/b/e;|17|1|ENTRY_AND_RESULT",
   "LOAD_WORLD": "net/minecraft/client/d|a|(Lnet/minecraft/a/b/e;)V|2|1|ENTRY",
+  "WORLD_GATE_BYPASS": "net/minecraft/client/d|a|(Lnet/minecraft/a/b/e;)V|2|1|PREFIX_INSTALL",
   "RUN_TICK": "net/minecraft/client/d|d|()V|2|1|ENTRY"
  },
  "ops": {
@@ -24,6 +25,7 @@
   "itemStackClassG": "net.minecraft.a.d.d",
   "levelGenRandF": "i",
   "light6M": "c",
+  "mcWorldF": "d",
   "motXF": "i",
   "motYF": "j",
   "motZF": "k",
@@ -48,6 +50,7 @@
   "parent": "高仿重建件（索引备注=有对应jar但基于其他版本mod过=维护者总结），母本=in-20100110（同=190 改=12 只T=3 只P=0 类）",
   "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
   "gate": "client/d 双闸门形（handshake ?n= + urlprefix）",
+  "gatefix": "GateFix 批 §117④⑤（2026-12-13）：WORLD_GATE_BYPASS=PREFIX_INSTALL+mcWorldF=d 回写；setLevel 闸 javap 终判 putfield 仅闸成功支（离线 theWorld 不装）；mcWorldF=字段面 World 类型唯一实扫。",
   "name": "本地落名=索引名",
   "diff": "重建件新增类 3 个：a/b/a/x,a/b/a/y,client/b/r",
   "win": "hc30活体窗双bad=0：GEN_SEED钩活验；give/drop UNSUPPORTED（itemClassG缺位）=母本判决；inv=工具256+方块堆main[64]；tp跨tick持久；无存盘负门全对；90s tick耐受；client/d双闸门形过闸（BC代理通路）"

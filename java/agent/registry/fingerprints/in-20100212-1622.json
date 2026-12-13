@@ -4,6 +4,7 @@
         "GEN_SEED": "net/minecraft/a/a/c/a|a|(Ljava/lang/String;III)Lnet/minecraft/a/a/g;|17|1|ENTRY_AND_RESULT",
         "HUD_RENDER": "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
         "LOAD_WORLD": "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;)V|17|1|ENTRY",
+        "WORLD_GATE_BYPASS": "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;)V|17|1|PREFIX_INSTALL",
         "RUN_TICK": "net/minecraft/client/d|f|()V|2|1|ENTRY",
         "SAVE_WORLD": "net/minecraft/a/a/a|a|(Lnet/minecraft/a/a/g;Ljava/io/OutputStream;)V|17|1|ENTRY"
     },
@@ -64,6 +65,7 @@
         "loaderSaveDesc": "(Lnet/minecraft/a/a/g;Ljava/io/OutputStream;)V",
         "loaderSaveM": "a",
         "mcSetLevelM": "a",
+        "mcWorldF": "d",
         "motXF": "j",
         "motYF": "k",
         "motZF": "l",
@@ -92,7 +94,7 @@
         "worldTimeF": "D",
         "yawF": "m"
     },
-    "provenance": "Indev 战役批3（账本 §110，2026-12-09）静态入表：本件 SHA1 对榫报告值+本地实算；全部槽位本 jar javap -p/-s 独立终判（禁借表）。Band II 形制：World=a.a.g getBlock a(III)I/getMeta e(III)B（d(III)B=光值非读 id 形不钉）/teGet j/teRemove i/player y/worldTime D:I（24000 回绕窗待活验）/difficulty E/Entity a.c.a pos g/h/i/EntityLiving a.c.c health V/texture U/EntityPlayer a.c.e.a inv=N/InventoryPlayer a.c.e.b 单 40 槽 main a cur b（armor 独立数组=不存在；盔甲位=主数组尾槽 36-39 存盘腿 §A2 终审，inv op 读写甲走 main[36..39]）/ItemStack a.b.k/EntityMap a.a.i 主表 e 平表（§A2 翻案终审：insert/remove/updateEntities 消费腿实锤，h=scratch）/Chest a.a.b.a.b stacks a/Block a.a.b.v/Item a.b.i/EntityItem a.c.c.b/TNT a.c.c.a PrimedTnt 实锤/mobs 八键 loadEntity -c。armor 物品面在位（ItemArmor a.b.j+RecipesArmor+渲染层，0213/0214 渲染串回归缺位留档）。furnace=不存在。hooks 五键=本件 javap 核（desc 全名 La/a/g;）。LevelLoader a.a.a/PlayerLoader client.f/GEN_SEED a.a.c.a rand i 同带恒定面。h:J=createTime NBT 键=CreatedOn。randSeedF 不钉。status=fingerprint：活体窗未跑=戒律 2.2-7。 1622 vs 1210：op 面逐签名全等，唯一差=Minecraft 插 M:MinecraftApplet 致尾段私有字段顺移（d/f/n/w/t 表槽不动，本窗 diff 实锤）；两表同形但禁并钉=各绑各 SHA1。批3b 活体窗 b3b-1622（2026-12-12，账本 §113）全绿转正 live：Phase0 四钩+GEN_SEED bound seed=210632670469060；Phase A bad=0+load bad=0。活判决：d14 36=1x1/d15 cleared 40=Band II 单 40 槽；f07 REJECTED no-tileentity；g03 save 226KB；HUD_PAINT #1 agents=3。",
+    "provenance": "Indev 战役批3（账本 §110，2026-12-09）静态入表：本件 SHA1 对榫报告值+本地实算；全部槽位本 jar javap -p/-s 独立终判（禁借表）。Band II 形制：World=a.a.g getBlock a(III)I/getMeta e(III)B（d(III)B=光值非读 id 形不钉）/teGet j/teRemove i/player y/worldTime D:I（24000 回绕窗待活验）/difficulty E/Entity a.c.a pos g/h/i/EntityLiving a.c.c health V/texture U/EntityPlayer a.c.e.a inv=N/InventoryPlayer a.c.e.b 单 40 槽 main a cur b（armor 独立数组=不存在；盔甲位=主数组尾槽 36-39 存盘腿 §A2 终审，inv op 读写甲走 main[36..39]）/ItemStack a.b.k/EntityMap a.a.i 主表 e 平表（§A2 翻案终审：insert/remove/updateEntities 消费腿实锤，h=scratch）/Chest a.a.b.a.b stacks a/Block a.a.b.v/Item a.b.i/EntityItem a.c.c.b/TNT a.c.c.a PrimedTnt 实锤/mobs 八键 loadEntity -c。armor 物品面在位（ItemArmor a.b.j+RecipesArmor+渲染层，0213/0214 渲染串回归缺位留档）。furnace=不存在。hooks 五键=本件 javap 核（desc 全名 La/a/g;）。LevelLoader a.a.a/PlayerLoader client.f/GEN_SEED a.a.c.a rand i 同带恒定面。h:J=createTime NBT 键=CreatedOn。randSeedF 不钉。status=fingerprint：活体窗未跑=戒律 2.2-7。 1622 vs 1210：op 面逐签名全等，唯一差=Minecraft 插 M:MinecraftApplet 致尾段私有字段顺移（d/f/n/w/t 表槽不动，本窗 diff 实锤）；两表同形但禁并钉=各绑各 SHA1。批3b 活体窗 b3b-1622（2026-12-12，账本 §113）全绿转正 live：Phase0 四钩+GEN_SEED bound seed=210632670469060；Phase A bad=0+load bad=0。活判决：d14 36=1x1/d15 cleared 40=Band II 单 40 槽；f07 REJECTED no-tileentity；g03 save 226KB；HUD_PAINT #1 agents=3。 GateFix 批（§117④⑤，2026-12-13）：WORLD_GATE_BYPASS=PREFIX_INSTALL 回写腿——setLevel 闸 javap 终判 putfield 仅闸成功支（离线 theWorld 不装）；mcWorldF=d 字段面 World 类型唯一实扫。",
     "schema": "mca-runtime-v1",
     "status": "live",
     "versionId": "in-20100212-1622"

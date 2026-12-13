@@ -173,9 +173,16 @@ public class A2TableIndev031Test {
     // health、isDmg、RUN_TICK access、HUD gui、itemEntity、mobs
     static void bandC(String id, String sha, int opsN, String itemCls, String itemStackCls,
             String blockCls, String blocksListF, String setDead, String health, String isDmg,
-            int rtAccess, String gui, boolean namedMobs) {
-        VersionTable t = load(id, sha, opsN, 5);
+            int rtAccess, String gui, boolean namedMobs, boolean gate) {
+        // [GateFix 批（账本 §117④⑤）] gate=件在 24 件名单：ops+1（mcWorldF）+hooks 6
+        // （WORLD_GATE_BYPASS）；0125/0025 无闸特例=负断言腿。
+        VersionTable t = load(id, sha, gate ? opsN + 1 : opsN, gate ? 6 : 5);
         bandCCommon(id, t, opsN);
+        // [GateFix 批] WORLD_GATE_BYPASS=LOAD_WORLD 同件换 mode+mcWorldF=d；负件双负
+        eq(id + " WORLD_GATE_BYPASS", gate
+                ? "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|PREFIX_INSTALL" : null,
+                t.hookSpecs.get("WORLD_GATE_BYPASS"));
+        eq(id + " mcWorldF", gate ? "d" : null, t.mcWorldF);
         eq(id + " itemClassG", "net.minecraft." + itemCls, t.itemClassG);
         eq(id + " itemStackClassG", "net.minecraft." + itemStackCls, t.itemStackClassG);
         eq(id + " blockClassG", "net.minecraft." + blockCls, t.blockClassG);
@@ -289,23 +296,26 @@ public class A2TableIndev031Test {
         // ---- Band C（0124+ 九件）----
         // itemCls/itemStackCls/blockCls 省 net.minecraft. 前缀；gui 省 net/minecraft/ 前缀
         bandC("in-20100124-2310", "2cd03bcfc26c95bcf31b5d5e1d4dda7dc071ca6a", 64,
-                "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false);
+                "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false, true);
+        // 0125=GateFix 批终审真无闸特例（setLevel 体 offset 0 原生无条件 putfield d，
+        // 案卷「0025 唯一无闸」句推翻）：gate=false 负断言。
         bandC("in-20100125", "baf0c7b1e231f0984e1c35e27f38eea2743f8ee2", 64,
-                "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false);
+                "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false, false);
         bandC("in-20100128-2304", "3f2418f906d438b26ae6c9dbbadf3942f5845504", 64,
-                "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false);
+                "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false, true);
         bandC("in-20100129-1452", "03b858d31c090b629f406aa1d548ac7b25341f02", 64,
-                "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false);
+                "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false, true);
         bandC("in-20100130", "c871e820d5356b88b3ad854789162f8b9227c80c", 64,
-                "a.c.h", "a.c.i", "a.a.a.r", "d", "h", "U", null, 2, "client/b/n", false);
+                "a.c.h", "a.c.i", "a.a.a.r", "d", "h", "U", null, 2, "client/b/n", false, true);
         bandC("in-20100131-2244", "3522a5de5641e90199b835e02f05aa0fb3d0ef5d", 65,
-                "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false);
+                "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false, true);
+        // 0025=案卷原判无闸件（不在 GateFix 24 件表范围）：gate=false 负断言。
         bandC("in-20100201-0025", "1f2ca31fc761207bcabc07f0cf4b725a9a3286e4", 65,
-                "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false);
+                "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false, false);
         bandC("in-20100201-2227", "38d4df5132077ac60f0bdf67564f5fff4ee309e2", 65,
-                "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/b/l", false);
+                "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/b/l", false, true);
         bandC("in-20100202", "b2abb22e001abf01ca7555ced5d6024350955d70", 65,
-                "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/c/l", true);
+                "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/c/l", true, true);
 
         System.out.println("A2TableIndev031Test PASS checks=" + checks);
     }

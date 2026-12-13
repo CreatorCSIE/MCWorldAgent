@@ -362,6 +362,25 @@ if (Test-Path $ctorJ14) {
 } else {
   $results += [pscustomobject]@{ Name = 'InjectCtor0413Test(0414)'; Status = 'SKIP'; Summary = '0414 jar absent' }
 }
+# [GateFix batch ledger 117-4/5] WORLD_GATE_BYPASS real-jar weave bench: same-method
+# dual-hook chain (LOAD_WORLD ENTRY + GATE PREFIX_INSTALL), prefix PUTFIELD shape,
+# original-body instruction-sequence equality, class link check. Anchors: 0213
+# (access 17, World a.a.g) + high-repro 0114 (access 2, World a.b.e).
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
+  "$T\src\com\mcworldagent\agent\InjectGateTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'InjectGateTest javac failed' }
+$gateJ13 = Join-Path $env:APPDATA '.betacraft\versions\in-20100213.jar'
+$gateJ14 = Join-Path $env:APPDATA '.betacraft\versions\in-20100114.jar'
+if (Test-Path $gateJ13) {
+  Invoke-Test 'InjectGateTest(in-20100213)' "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.InjectGateTest' @('in-20100213', $gateJ13)
+} else {
+  $results += [pscustomobject]@{ Name = 'InjectGateTest(in-20100213)'; Status = 'SKIP'; Summary = '0213 jar absent' }
+}
+if (Test-Path $gateJ14) {
+  Invoke-Test 'InjectGateTest(in-20100114)' "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.InjectGateTest' @('in-20100114', $gateJ14)
+} else {
+  $results += [pscustomobject]@{ Name = 'InjectGateTest(in-20100114)'; Status = 'SKIP'; Summary = '0114 jar absent' }
+}
 # D8 gate: weather must UNSUPPORTED loudly on L0 lines (own JVMs, static T bind)
 Invoke-Test 'D8GateTest(0624)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('inf-20100624')
 Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('a1.0.3')

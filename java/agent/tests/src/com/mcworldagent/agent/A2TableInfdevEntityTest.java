@@ -156,8 +156,16 @@ public class A2TableInfdevEntityTest {
             // public final 17，desc World 字母随件（cw 复用）；0325 Block 迁包 a.a.c.x、
             // ibBlockIDF/onPlaced/stepSound 三字母漂移（au/g/ay），余三版 0313 形。
             hooks += 1;
+            // [GateFix 批（账本 §117④⑤）] 0316/0320=24 件名单（+WORLD_GATE_BYPASS
+            // +mcWorldF=d）；0321 剔除=setLevel 体零闸串（闸=会话心跳 L-38 域非
+            // theWorld 域），0325 不在表范围=双负断言。
+            boolean gate = id.equals("inf-20100316") || id.equals("inf-20100320");
+            hooks += gate ? 1 : 0;
             eq(id + " ITEM_PLACE", "net/minecraft/a/b/d|a|(Lnet/minecraft/a/b/k;Lnet/minecraft/"
                     + cw + ";IIII)Z|17|1|REPLACE", t.hookSpecs.get("ITEM_PLACE"));
+            eq(id + " WORLD_GATE_BYPASS", gate ? "net/minecraft/client/d|a|" + wc
+                    + "|17|1|PREFIX_INSTALL" : null, t.hookSpecs.get("WORLD_GATE_BYPASS"));
+            eq(id + " mcWorldF", gate ? "d" : null, t.mcWorldF);
             boolean d25 = id.equals("inf-20100325");
             eq(id + " blockClassG", d25 ? "net.minecraft.a.a.c.x" : "net.minecraft.a.a.b.x",
                     t.blockClassG);

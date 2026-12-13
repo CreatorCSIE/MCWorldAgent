@@ -23,6 +23,7 @@
                 "hudFontF":  "n",
                 "hudPlayerF":  "f",
                 "hudSettingsF":  "w",
+                "mcWorldF": "d",
                 "motXF":  "j",
                 "motYF":  "k",
                 "motZF":  "l",
@@ -141,6 +142,7 @@
     "hooks":  {
                   "RUN_TICK":  "net/minecraft/client/d|f|()V|2|1|ENTRY",
                   "LOAD_WORLD":  "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|ENTRY",
+                  "WORLD_GATE_BYPASS": "net/minecraft/client/d|a|(Lnet/minecraft/a/a/e;)V|17|1|PREFIX_INSTALL",
                   "HUD_RENDER":  "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
                   "GUI_SCREEN":  "net/minecraft/client/c/e|e_|()V|17|1|ENTRY",
                   "GUI_ACTION":  "net/minecraft/client/c/e|a|(Lnet/minecraft/client/c/r;)V|20|1|REPLACE",
@@ -161,5 +163,5 @@
                   "ERA_ARROW_ADD":  "net/minecraft/a/c/d/a|<init>|(Lnet/minecraft/a/a/e;Lnet/minecraft/a/c/e;)V|1|1|EXIT",
                   "PLAYER_DROP":  "net/minecraft/a/c/e/a|a|(Lnet/minecraft/a/b/k;Z)V|17|1|REPLACE"
               },
-    "provenance":  "L-35 img: World=a.a.e pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1397; triple-dead zero=§25; leaf bow/fuse/sheep/pig; L-40 @6eea; L-44 HUD f/n/w/d c.l; L-46 saveexp k/h a/b c fgh; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50; E1E2 em=a.a.h grid d chest54 furnace61/62 §52; E52fix lastTick=A/B/C public double §52; E52fix3 renderEntities=dead-stub REPLACE rg.b/y/z RM client.a.a.i.a §52; E52fix3b q=bottom-aligned syncBox(a(DDD)V dead-code centered-box trap) §52; E52fix4 rootcause=0313 renderEntity abs-coords vs rotation-only view-matrix(0316 subtracts renderPosX/Y/Z)→glTranslatef(-cam) wrap, cam=Vec3D arg a/b/c; player leg=world.playerEntity direct(迭代源缺位非闸门,0316 gate same)+rgMc=m opt=w tp=v; frustum leg Frustrum.a(AABB)Z §52; E52fix5 0227 live-test: EntityRenderer L369 view-matrix ALREADY glTranslatef(-cam) before renderEntities@402(tree实锤)→renderCamWrap NOT pinned(0313=true), double-subtract=never-visible root"
+    "provenance":  "L-35 img: World=a.a.e pos g/h/i mot j/k/l yaw m/n healthF=W etM=o RT f@1397; triple-dead zero=§25; leaf bow/fuse/sheep/pig; L-40 @6eea; L-44 HUD f/n/w/d c.l; L-46 saveexp k/h a/b c fgh; L-48c gui e_/a(r)R; L-48k 7ctor wh=v/w §50; E1E2 em=a.a.h grid d chest54 furnace61/62 §52; E52fix lastTick=A/B/C public double §52; E52fix3 renderEntities=dead-stub REPLACE rg.b/y/z RM client.a.a.i.a §52; E52fix3b q=bottom-aligned syncBox(a(DDD)V dead-code centered-box trap) §52; E52fix4 rootcause=0313 renderEntity abs-coords vs rotation-only view-matrix(0316 subtracts renderPosX/Y/Z)→glTranslatef(-cam) wrap, cam=Vec3D arg a/b/c; player leg=world.playerEntity direct(迭代源缺位非闸门,0316 gate same)+rgMc=m opt=w tp=v; frustum leg Frustrum.a(AABB)Z §52; E52fix5 0227 live-test: EntityRenderer L369 view-matrix ALREADY glTranslatef(-cam) before renderEntities@402(tree实锤)→renderCamWrap NOT pinned(0313=true), double-subtract=never-visible root GateFix 批（§117④⑤，2026-12-13）：WORLD_GATE_BYPASS=PREFIX_INSTALL 回写腿——setLevel 闸 javap 终判 putfield 仅闸成功支（离线 theWorld 不装）；mcWorldF=d 字段面 World 类型唯一实扫。"
 }

@@ -528,3 +528,20 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑦收官**：30 件 provenance.win 回写（win 串全 ≤256、文件全 ≤4096，max 3183）；jar 重打（191 件数不变=零增件，GuardTest/B5LoaderTest 计数门无需动）；run.ps1 **67/67 全绿**。
 
 **余账**：a) 2027 崩溃面深查（退码 -1 无 hs_err=native 层线索）如需另批；b) 高仿 30 件终态=fingerprint+窗账（转正仅凭用户改判）；c) §119余账 b/c/d 三项全清（0113c 维持不入、F3 链已复核、0122 四因=不存在实证）；d) 批5 NPE 修复腿/EarlyIndev 主腿挂账不变（§117/§118）。
+
+
+## §121 GateFix 批——EarlyIndev 24 件世界闸旁路活体兑现（2026-12-13，§117④⑤ 设计定稿兑现）
+
+**①取证判决（tmp\gatefix\VERDICT.md，26 件全 SHA1 对榫+javap -p -c 全量转储独立复核禁借表）**：表范围定谳 **24 件**=Indev 原始 16（0124-2310/0128-2304/0129-1452/0130/0131-2244/0201-2227/0202/0206-2103/0207-1101/0207-1703/0212-1622/0213/0214/0218-0016/0219/0223）+Infdev 原始 4（0227/0313/0316/0320）+高仿 4（0112/0113/0114/0122）。**0125 剔除**（终审：setLevel 体 hand=0 url=0，offset 0-2 原生无条件 PUTFIELD d=真无闸特例非异形态）；**0321 剔除**（setLevel 体零闸串，offset 85 原生无条件装填；其闸=会话心跳腿 L-38 域非 theWorld 域）——**§117「0025 唯一无闸（0124→0209）」句推翻**（0125 亦无闸，无闸带=0124~0125 连续两段之始）。逐件钉值：mcWorldF=**"d"** 全 24 件（client/d 内 World 类型字段唯一，逐件实扫）；setLevel 名="a" 全件；access=**17**（public final×21）/**2**（private×高仿 0112/0113/0114）；World 类随件 a.a.f（0124~0202 带+0122+0313/0320）/a.a.g（0212~0223 带）/a.a.e（0227/0316）/高仿 a.b.e。机制实证（0223 体）：putfield d 仅闸成功支（`?n=` 握手 readLine== 且 documentBase startsWith minecraft.net），失败路径 catch pop 弃装=「theWorld 不装」正身。
+
+**②代码腿**：HookTargets 新键 `WORLD_GATE_BYPASS`+新 mode `PREFIX_INSTALL=6`（fromTable 校验=键白名单+mcWorldF 非空+desc 单 ref 参形 `(Lxxx;)V`+access 17/2 双态；Target 新槽 gateField）；Transformers.visitMethod **同方法多目标链式织入**（LOAD_WORLD+GATE 同法共存——旧腿取首匹配吞第二钩，本批改链，顺序无关）；InjectMV PREFIX_INSTALL 发射支=ALOAD_0/ALOAD_1/PUTFIELD 零回调直写（无新控制流不重算 StackMapTable=old verifier 合法，命令面零注入纪律不破）；VersionTable 新槽 `mcWorldF`（ops 键合法化随戒律 2.2-11）；新模块 `modules/earlyindev/GateFix`（active=hasHookId(WORLD_GATE_BYPASS)，激活判决日志+运行期自检腿 theWorld@d 读回）。
+
+**③registry 回写 24 件**：hooks 加 WORLD_GATE_BYPASS 六元组（与 LOAD_WORLD 同件换 mode）+ops.mcWorldF="d"+provenance 闸注记；MiniJson 硬门全件复测（文件 ≤4096/单串 ≤256，0124-2310 等长件注记裁短；provenance.win 不动）；零增件→GuardTest/B5LoaderTest 计数门 190/191 不变。
+
+**④台架**：A2Table 五件断言扩（24 件 mcWorldF=d+GATE 钩在册+access 双态+**0125/0321 负断言**）+新 **InjectGateTest**（真 jar 对榫同法双钩链+前缀 PUTFIELD 形制+原体指令序列等价+类链接校验，锚=0213 access17/高仿 0114 access2）；run.ps1 **69/69 全绿**（67+2）。
+
+**⑤活体三锚窗（裸环境=零 BC 代理+零 legacyfix 纯单 agent，WMI 脱离树启动）**：**0130（弹窗型）/0131-2244（broke 型）/0213（反弹型）三窗全过**——每窗 PREFIXED 织入实证+`GATEFIX-SELFCHECK theWorld@d=net.minecraft...` 装填实证+进界存活可操作+ops 全腿（getplayer/place id=1 回读/save 247~274KB 落盘）；0130 窗 `GATE-VERIFY-PASS bad=0`。**TCP 观察项裁决（§117⑤）**：三锚全程日志零 >3s 断流=`?n=` 握手快速失败无可感延迟→**第二刀（握手短路）不议**。体首 `theWorld.k()` 形变（前缀装填后新界未挂 provider 的通知腿）活体观察无害=§117④ 预警的旧界免通知可接受形变兑现。
+
+**⑥环境教训×3（tmp 脚本已修）**：a) 裸窗 agent 参数必须显式 `cmd=` 通道目录——默认通道等 capturedSaveDir，Indev 裸窗 WORLD_CREATED dir=? 永不解析（gate0213b 窗 ops 静默根因）；b) place 对固定 y=63 可能是空列（setBlockWithNotify 合法 false）——place/getblock 对须随 getplayer 真实脚坐标（+2 格）；c) 游戏进程随 shell 命令收尾被清（gate0213c 实锤无 EXIT 行外部击杀）——改 WMI Win32_Process 脱离进程树启动，三窗稳定。
+
+**余账**：a) 24 件闸维转正（status 注记 gate-bypass live）随用户判决另批；b) 非锚 21 件活体抽验随转正批（三锚=家族锚+断代维度覆盖已足，戒律 2.2-7）；c) 0125/0321 剔除+0025 句推翻已落本账，对应 verscan 详表同步随下批；d) 0124-2310/0128/0129/0201/0202/0206/0207/0212/0214/0218/0219/0223+Infdev 4+高仿 3 的窗账未开（裸环境单窗成本≈锚批，转正批一并收）。

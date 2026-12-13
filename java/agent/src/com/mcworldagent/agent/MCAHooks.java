@@ -1,5 +1,6 @@
 package com.mcworldagent.agent;
 
+import com.mcworldagent.agent.modules.earlyindev.GateFix;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplContainers;
 import com.mcworldagent.agent.modules.earlyinfdev.ReimplCore;
 import java.io.File;
@@ -77,6 +78,10 @@ public final class MCAHooks {
     public static void onTick(Object mc) {
         if (mc != null) {
             capturedMinecraft = mc;
+            // [GateFix 批] theWorld 装填自检腿（一次性判决日志，落定即止）。
+            if (GateFix.active()) {
+                GateFix.selfCheck(mc);
+            }
         }
         onTick();
     }

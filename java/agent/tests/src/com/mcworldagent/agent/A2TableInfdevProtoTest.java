@@ -175,7 +175,11 @@ public class A2TableInfdevProtoTest {
             // [§52 修复批三·掉落腿] +BLOCK_DROP（dropBlockAsItem 孤儿件 REPLACE 入双轨）
             // [§52 修复批三·拾取腿] +ERA_ITEM_PICKUP（EntityItem.a_ EXIT 盒碰撞入包）
             // [§52 修复批三·Q 丢弃腿] +PLAYER_DROP（dropPlayerItemWithRandomChoice 孤儿件 REPLACE）
-            eq(id + " hookSpecs size", Integer.valueOf(21), Integer.valueOf(t.hookSpecs.size()));
+            // [GateFix 批（账本 §117④⑤）] +WORLD_GATE_BYPASS=22 钩+mcWorldF=d
+            eq(id + " hookSpecs size", Integer.valueOf(22), Integer.valueOf(t.hookSpecs.size()));
+            eq(id + " WORLD_GATE_BYPASS", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/"
+                    + r[3] + ";)V|17|1|PREFIX_INSTALL", t.hookSpecs.get("WORLD_GATE_BYPASS"));
+            eq(id + " mcWorldF", "d", t.mcWorldF);
             String ctorTail = "|<init>|(Lnet/minecraft/a/a/" + r[3]
                     + ";)V|1|0|NEW_CTOR|";
             eq(id + " GIANT_CTOR", "net/minecraft/a/c/a/a" + ctorTail + "net/minecraft/a/c/a/e",

@@ -4,6 +4,7 @@
         "GEN_SEED": "net/minecraft/a/a/c/a|a|(Ljava/lang/String;III)Lnet/minecraft/a/a/f;|17|1|ENTRY_AND_RESULT",
         "HUD_RENDER": "net/minecraft/client/c/l|a|(F)V|17|1|EXIT",
         "LOAD_WORLD": "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|ENTRY",
+        "WORLD_GATE_BYPASS": "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|PREFIX_INSTALL",
         "RUN_TICK": "net/minecraft/client/d|f|()V|2|1|ENTRY",
         "SAVE_WORLD": "net/minecraft/a/a/a|a|(Lnet/minecraft/a/a/f;Ljava/io/OutputStream;)V|17|1|ENTRY"
     },
@@ -64,6 +65,7 @@
         "loaderSaveDesc": "(Lnet/minecraft/a/a/f;Ljava/io/OutputStream;)V",
         "loaderSaveM": "a",
         "mcSetLevelM": "a",
+        "mcWorldF": "d",
         "motXF": "j",
         "motYF": "k",
         "motZF": "l",
@@ -92,7 +94,7 @@
         "worldTimeF": "J",
         "yawF": "m"
     },
-    "provenance": "Indev 战役批3（账本 §110，2026-12-09）静态入表：本件 SHA1 对榫 indev-batch-a.md 报告值+本地实算；全部槽位本 jar javap -p/-s 独立终判（禁借表，跨带恒定面=九件独立实证同形）。Band I 形制：World=a.a.f getBlock c(III)I/teGet k/teRemove j/player w/worldTime J:I 无 24000 回绕（settime 语义窗注记）/difficulty A/Entity a.b.a pos g/h/i mot j/k/l yaw m/n/EntityLiving a.b.c health U/hurtTime 面 texture T/EntityPlayer a.b.e.a inv=M（异于 0223 b）/InventoryPlayer 单 40 槽 main a cur b 无独立 armor 数组（armor 库存腿=不存在）/ItemStack a.c.j/EntityMap a.a.g 主表 e 平表（ctor 预建+insert/remove/updateEntities 消费腿，h=scratch d=grid 仅查询辅助）/Chest a.a.b.a.b stacks a（TE 基类无坐标腿）/Block a.a.b.s/Item a.c.i b 注册数组/EntityItem a.b.c.b a 槽/TNT a.b.c.a ldc PrimedTnt 实锤/mobs 八键 loadEntity -c ldc 终判（无 Painting=入带在 0212+ 窗）/spawn 白名单 8 种。hooks 五键=本件 javap 核（SAVE/LOAD/GEN desc 全名 La/a/f; 面，批2 desc 简写教训沿用）。LevelLoader a.a.a save/load 实例法 World=slot1；PlayerLoader=client.f；GEN_SEED 单流 LevelGenerator a.a.c.a rand i（§10.4 捕获协议全带适用）。h:J=createTime 但 NBT 实键=CreatedOn（B5 转写勿写 createTime）。randSeedF 不钉=无持久种子键（§109⑥ 挂账同款）。survival x:Z 构造默认 true 留档。status=fingerprint：批3 活体窗未跑（用户判决=活测后移），行为不保证=戒律 2.2-7。 1703 无树件：DIFF 面（World/Minecraft/Block/client.a.e）本件 javap -c 全实证重钉，余迁移=同件字节证据（vs 1101 270/287 同形）；本窗目标类清单 diff=零差异复核通过。批3b 活体窗 b3b-1703（2026-12-12，账本 §113）全绿转正 live：Phase0 四钩+GEN_SEED bound seed=180171914185616；Phase A bad=0+load bad=0。活判决：d14 36=1x1/d15 cleared 40=Band I 单 40 槽盔甲语义；f07 REJECTED no-tileentity；furnace 双面 UNSUPPORTED 与表一致；HUD_PAINT #1 agents=3；LocalPlayer[h=-1]=healthF=U 未钉哨兵值同形。",
+    "provenance": "Indev 战役批3（账本 §110，2026-12-09）静态入表：本件 SHA1 对榫 indev-batch-a.md 报告值+本地实算；全部槽位本 jar javap -p/-s 独立终判（禁借表，跨带恒定面=九件独立实证同形）。Band I 形制：World=a.a.f getBlock c(III)I/teGet k/teRemove j/player w/worldTime J:I 无 24000 回绕（settime 语义窗注记）/difficulty A/Entity a.b.a pos g/h/i mot j/k/l yaw m/n/EntityLiving a.b.c health U/hurtTime 面 texture T/EntityPlayer a.b.e.a inv=M（异于 0223 b）/InventoryPlayer 单 40 槽 main a cur b 无独立 armor 数组（armor 库存腿=不存在）/ItemStack a.c.j/EntityMap a.a.g 主表 e 平表（ctor 预建+insert/remove/updateEntities 消费腿，h=scratch d=grid 仅查询辅助）/Chest a.a.b.a.b stacks a（TE 基类无坐标腿）/Block a.a.b.s/Item a.c.i b 注册数组/EntityItem a.b.c.b a 槽/TNT a.b.c.a ldc PrimedTnt 实锤/mobs 八键 loadEntity -c ldc 终判（无 Painting=入带在 0212+ 窗）/spawn 白名单 8 种。hooks 五键=本件 javap 核（SAVE/LOAD/GEN desc 全名 La/a/f; 面，批2 desc 简写教训沿用）。LevelLoader a.a.a save/load 实例法 World=slot1；PlayerLoader=client.f；GEN_SEED 单流 LevelGenerator a.a.c.a rand i（§10.4 捕获协议全带适用）。h:J=createTime 但 NBT 实键=CreatedOn（B5 转写勿写 createTime）。randSeedF 不钉=无持久种子键（§109⑥ 挂账同款）。survival x:Z 构造默认 true 留档。status=fingerprint：批3 活体窗未跑（用户判决=活测后移），行为不保证=戒律 2.2-7。 1703 无树件：DIFF 面（World/Minecraft/Block/client.a.e）本件 javap -c 全实证重钉，余迁移=同件字节证据（vs 1101 270/287 同形）；本窗目标类清单 diff=零差异复核通过。批3b 活体窗 b3b-1703（2026-12-12，账本 §113）全绿转正 live：Phase0 四钩+GEN_SEED bound seed=180171914185616；Phase A bad=0+load bad=0。活判决：d14 36=1x1/d15 cleared 40=Band I 单 40 槽盔甲语义；f07 REJECTED no-tileentity；furnace 双面 UNSUPPORTED 与表一致；HUD_PAINT #1 agents=3；LocalPlayer[h=-1]=healthF=U 未钉哨兵值同形。 GateFix 批（§117④⑤，2026-12-13）：WORLD_GATE_BYPASS=PREFIX_INSTALL 回写腿——setLevel 闸 javap 终判 putfield 仅闸成功支（离线 theWorld 不装）；mcWorldF=d 字段面 World 类型唯一实扫。",
     "schema": "mca-runtime-v1",
     "status": "live",
     "versionId": "in-20100207-1703"

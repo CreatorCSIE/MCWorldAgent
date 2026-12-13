@@ -19,6 +19,12 @@ public class A2TableIndevBandTest {
             "in-20100206-2103", "in-20100213", "in-20100219",
             "in-20100207-1101", "in-20100207-1703", "in-20100212-1210",
             "in-20100212-1622", "in-20100214", "in-20100218-0016"));
+    // [GateFix 批（账本 §117④⑤）] 本件集内 24 件名单成员=WORLD_GATE_BYPASS+mcWorldF
+    // 在册（hooks 6/ops +1）；1210/2034/1647/2327/0011 不在 24 件=负断言。
+    static final java.util.Set<String> GATED = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "in-20100206-2103", "in-20100213", "in-20100219",
+            "in-20100207-1101", "in-20100207-1703",
+            "in-20100212-1622", "in-20100214", "in-20100218-0016"));
     static int checks = 0;
 
     static void ok(boolean c, String n) {
@@ -55,7 +61,9 @@ public class A2TableIndevBandTest {
         ok(VersionRegistry.byJarSha1(sha) == t, id + " BY_SHA1 same-object");
         Map j = rawJson(id);
         eq(id + " status", LIVE9.contains(id) ? "live" : "fingerprint", str(j.get("status")));
-        eq(id + " ops keys", Integer.valueOf(opsN), Integer.valueOf(A2TableTest.obj(j.get("ops")).size()));
+        boolean gate = GATED.contains(id);
+        eq(id + " ops keys", Integer.valueOf(opsN + (gate ? 1 : 0)),
+                Integer.valueOf(A2TableTest.obj(j.get("ops")).size()));
         eq(id + " mobs size", Integer.valueOf(8), Integer.valueOf(t.mobClasses.size()));
         if (repro) {
             String prov = str(j.get("provenance"));
@@ -64,12 +72,18 @@ public class A2TableIndevBandTest {
         }
         // 全带负腿：无持久种子键（§109⑥ 同款判决）
         ok(t.randSeedF == null, id + " randSeedF NOT pinned (h=createTime)");
-        eq(id + " hooks size", Integer.valueOf(5), Integer.valueOf(t.hookSpecs.size()));
+        eq(id + " hooks size", Integer.valueOf(gate ? 6 : 5), Integer.valueOf(t.hookSpecs.size()));
         eq(id + " RUN_TICK", "net/minecraft/client/d|f|()V|2|1|ENTRY", t.hookSpecs.get("RUN_TICK"));
-        eq(id + " LOAD_WORLD", t.hookSpecs.get("SAVE_WORLD").indexOf("/f;") >= 0
+        String lw = t.hookSpecs.get("SAVE_WORLD").indexOf("/f;") >= 0
                 ? "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|ENTRY"
-                : "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;)V|17|1|ENTRY",
-                t.hookSpecs.get("LOAD_WORLD"));
+                : "net/minecraft/client/d|a|(Lnet/minecraft/a/a/g;)V|17|1|ENTRY";
+        eq(id + " LOAD_WORLD", lw, t.hookSpecs.get("LOAD_WORLD"));
+        // [GateFix 批] 门控件=WORLD_GATE_BYPASS 与 LOAD_WORLD 同件换 mode+mcWorldF=d；
+        // 非门控件（1210/高仿四件）=双负断言。
+        eq(id + " WORLD_GATE_BYPASS", gate
+                ? lw.substring(0, lw.length() - 5) + "PREFIX_INSTALL" : null,
+                t.hookSpecs.get("WORLD_GATE_BYPASS"));
+        eq(id + " mcWorldF", gate ? "d" : null, t.mcWorldF);
         eq(id + " entityMapEntitiesF", "e", t.entityMapEntitiesF);
         eq(id + " entitySetSizeM", "a", t.entitySetSizeM);
         eq(id + " entityTypeM", "a", t.entityTypeM);
@@ -204,6 +218,21 @@ public class A2TableIndevBandTest {
         band1("in-20100207-1647", "c3bbbf1997d750ffb54a02b8d9a63ba69e13f32e", true);
         band2("in-20100211-2327", "9d11660fede0aee43c53241a2633cb89c7d6c806", true);
         band3("in-20100218-0011", "9e4dc0b50b2499f1ae8bcb2da9dae45279fc25e0", true);
+        // ---- [GateFix 批（账本 §117④⑤）] 高仿四件门腿：WORLD_GATE_BYPASS 在册+mcWorldF=d
+        // （0112/0113/0114 setLevel=private access 2；0122=17，World 字母随件）----
+        String[][] gate4 = {
+            {"in-20100112-0826", "net/minecraft/client/d|a|(Lnet/minecraft/a/b/e;)V|2|1|PREFIX_INSTALL"},
+            {"in-20100113-2015", "net/minecraft/client/d|a|(Lnet/minecraft/a/b/e;)V|2|1|PREFIX_INSTALL"},
+            {"in-20100114", "net/minecraft/client/d|a|(Lnet/minecraft/a/b/e;)V|2|1|PREFIX_INSTALL"},
+            {"in-20100122-2251", "net/minecraft/client/d|a|(Lnet/minecraft/a/a/f;)V|17|1|PREFIX_INSTALL"},
+        };
+        for (int g = 0; g < gate4.length; g++) {
+            VersionTable t = VersionRegistry.byVersionId(gate4[g][0]);
+            ok(t != null, gate4[g][0] + " BY_ID (gate)");
+            eq(gate4[g][0] + " WORLD_GATE_BYPASS", gate4[g][1],
+                    t.hookSpecs.get("WORLD_GATE_BYPASS"));
+            eq(gate4[g][0] + " mcWorldF", "d", t.mcWorldF);
+        }
         System.out.println("A2TableIndevBandTest PASS (" + checks + " checks)");
     }
 }
