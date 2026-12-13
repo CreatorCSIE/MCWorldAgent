@@ -637,5 +637,10 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - **legacyfix-attic 重定向腿（GameDirPatch，javassist 织 java.io 类）**：`FileOutputStream(File)` ctor 前缀=名以 `mc_map_` 开头且绝对路径等于 `user.home/<名>` → 换 `GameArgs.getScreenshotsDir()/<名>`（默认 `gameDir/screenshots`，可 `lf.screenshotsDir` 覆盖）；`File.exists()` 后缀=false 且 `.png` 结尾→查重定向目标 exists。**两腿拼合实证活窗现象**：起始号 0038=user.home 实存 38 件历史 mc_map_0000~0037（2021/2026-08 旧档）探测所得；同窗连按递增 0038→0043=exists 兜腿看见重定向后文件。
 - **与我方栈共存关系**：重定向在 JDK `java.io.File/FileOutputStream` 面（boot 类织入），IsoFix 整类替换只动游戏类——替换件调用的 File IO 天然走重定向，活窗 png 落 screenshots 即共存实证（无互斥）。
 - **isoshot ops 设计约束（余账① 前置判决）**：收图不得假设单一目录——实际落点=legacyfix 在位时 `gameDir/screenshots`、摘除时 `user.home`；文件名由 user.home 探测+exists 兜腿共同决定。稳健腿=调原生 `b()V` 前后对两候选目录做文件集 diff 取新件，禁按名猜测。
-- **isoshot 命令形制定谳（用户拍板 2026-12-13）**：`/isoshot <名称> [绝对路径]`——**输出面不依赖 legacyfix 重定向**：输入腿照旧双候选目录 diff 取新件（免疫命名/编号断代+重定向在位与否），取件后 move/copy 到 `<绝对路径（缺省 gameDir）>/<名称>` 经命令通道回传。与 legacyfix-attic 重定向修复（工单另交）**解耦**：那边治游戏内 F7 体验（编号/显示路径/恒定名段覆盖），本命令自管落点，互不前置。
+- **isoshot 命令形制定谳（用户拍板 2026-12-13；初版 gap301→修订 gap302）**：三态——
+  - `/isoshot`（无参）：**原版语义**——直调原生 `b()V` 原样落件（user.home 探测+exists 兜腿+legacyfix 重定向三态全照旧），等价远端按 F7，零接管。
+  - `/isoshot <名称> [绝对路径]`：名称必带。给路径=件 move/copy 到 `<绝对路径>/<名称>`；**不给路径=走 legacyfix 重定向落点**（在位时 gameDir/screenshots，裸环境 user.home）落 `<名称>`。
+  - `/isoshot [绝对路径]`：名称缺省=**按目标文件夹自身上一编号探测续号**（`mc_map_%04d` 式，扫目标目录现件取 max+1——非原生 user.home 探测语义，历史档编号污染自解）；路径槽语义同上两态。单参消歧：形如绝对路径（盘符/分隔符）=路径槽，否则=名称槽。
+  - 接管两态输入腿：原生 `b()V` 前后对候选目录 diff 取新件（免疫命名/编号断代+重定向三态），再按落点/命名规则 move/rename 回传。
+  - 与 legacyfix-attic 重定向修复（工单另交）**解耦**维持：那边治游戏内 F7 体验（编号/显示路径/恒定名段覆盖），本命令自管落点与编号，互不前置。
 - **命名断代补记（scan_shot_name.py 全带串扫，用户补点 1231 恒定名成立）**：`minecraft_map`（恒定名，无计数/无 exists 循环）=1231~0101（宿主 `client/e`）+0104-2154/0104-2258（`client/a/e`）；`mc_map_`+四位计数=**0106-2159 起全带**（0106-dev 已新制）——断代=0104→0106 之间。1223 两件无 F7 串维持 §125⑤。**联动判决**：legacyfix-attic 现两腿仅匹配 `mc_map_` 前缀，1231~0104 段 `minecraft_map.png` 不在重定向覆盖（直落 user.home）；若做 File(File,String) 基目录修复腿，匹配式须双模式（`mc_map_` 前缀 ∨ `minecraft_map.png` 全等）。isoshot diff 腿对恒定名段按 mtime/内容变化取件，两段通吃。
