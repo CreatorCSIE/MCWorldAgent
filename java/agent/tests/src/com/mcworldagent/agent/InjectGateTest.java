@@ -190,6 +190,10 @@ public final class InjectGateTest {
         HookTargets.activate(ver);
         VersionTable t = VersionRegistry.current();
         ok(ver.equals(t.versionId), ver + " activate");
+        // 戒律 2.1-2：件用作取证前先对榫 registry jarSha1（扩全 24 件后逐件门）
+        String sha = sha1(jarPath);
+        ok(t.jarSha1 != null && t.jarSha1.equalsIgnoreCase(sha),
+                ver + " jar SHA1 tie-out got=" + sha + " want=" + t.jarSha1);
         String gate = t.hookSpecs.get("WORLD_GATE_BYPASS");
         ok(gate != null, ver + " gate hook in table");
         if (gate == null) {
@@ -294,6 +298,16 @@ public final class InjectGateTest {
         System.out.println((fails == 0 ? "PASS" : "FAIL") + " InjectGateTest(" + ver
                 + ") checks=" + checks + " fails=" + fails);
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    private static String sha1(String path) throws Exception {
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+        byte[] b = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path));
+        StringBuilder sb = new StringBuilder();
+        for (byte x : md.digest(b)) {
+            sb.append(String.format("%02x", x));
+        }
+        return sb.toString();
     }
 
     private static byte[] read(ClassLoader cl, String name) throws Exception {

@@ -562,3 +562,14 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - 时代保真注：era 线 `Data.MCA` 段维持既有设计不动（§39⑪，agent 恒为写者无静默丢失面）；本判决范围=Indev 系。
 
 **余账**：a) 17 件 CreatedOn 字段字母逐件批钉（scan 窗口逻辑改输出 putfield 字段名即得，一腿）；b) 实现批=索引读写腿+seedInfo 盘载回读+台架断言；c) 裸原版 load+save 丢 Tag 活体锤（era 对照实验，非本判决前置——方案 C 下 mclevel 零改动，风险面已绕开）。
+
+
+## §123 GateFix 余账 abc 兑现批（2026-12-13，§121 余账 a/b/c 三腿清零；run.ps1 69→91 全绿）
+
+**①a 闸维转正（registry 24 件注记回写）**：provenance 追加闸维判决——三锚件（0130/0131-2244/0213）=**闸维转正**注记（裸环境活窗 PASS：PREFIXED+SELFCHECK theWorld@d+进界+ops 全腿+save 落盘+TCP 零>3s 断流）；常规 17 件=静态终审+台架扩扫+三锚家族外推（戒律 2.2-7 抽样制）；高仿 4 件=provenance.gatefix 注记（status=fingerprint 维持 §113③ 不转正）。尺寸复测全合规（max prov=3848≤4096、max file=9259≤65536）。**装载限额正账**：FingerprintLoader §52 起真实限额=总长≤65536/单串≤4096（命令通道 4096/256 限不适用指纹资源，AGENTS.md 2.2-11 旧数已同步修正——本批 20 件 4~9KB 在库件正常装载即活证）。格式三制式并存在案：批4a 件=4 空格缩进、高仿件=1 空格+结构化 provenance dict（parent/evidence/gate/gatefix 键）、0223+Infdev 四件=PS ConvertTo-Json 列对齐形制（python 回环不可复现→raw 串插腿追加，注记文本零引号/反斜杠断言前置）。
+
+**②b 织入面全 24 件台架（非锚件覆盖兑现）**：run.ps1 InjectGateTest 二锚→**全 24 件循环**（jar 解析=.betacraft 原件→.attic 投件回退，24/24 全命中零 SKIP）；件件新增 **SHA1 对榫门**（戒律 2.1-2 台架化：registry jarSha1 vs 件实算，不符即 FAIL）；每件 19 checks（activate+SHA1+钩在册+GATE target+同法共存+原体在位+transform+零 UNSUPPORTED+PREFIXED/LOAD_WORLD 双日志+异常表不变+前缀四段形制+原体指令序全保留+类链接校验）。**run.ps1 91/91 全绿**（69+22）。
+
+**③c verscan 同步**：`indev-031-batch-a.md` 新 §7=「0025 唯一无闸」句推翻定稿（无闸带修正=0124/0125/0025 三件，0128 起双闸复现）+GateFix 24 件闸判摘要+活体三锚窗判决；`in-20100223.md` 新 §12=本件双闸形制机制实锤（putfield 仅闸成功支）+旁路落地+活体归属（非锚=外推注记）。
+
+**余账**：a) 高仿 4 件裸环境活窗未开（access 2 形制台架已验，进界面仅 §120 代理通路窗在账）；b) 0227/0316 两件 World=a.a.e 字母族活锚缺（台架织入已过，活体随下批抽窗）；c) 种子持久化实现批（§122 余账 a/b 两腿：17 件 CreatedOn 字段字母批钉+索引读写腿）。

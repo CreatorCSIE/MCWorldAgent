@@ -96,3 +96,9 @@ registry 13 件（status=fingerprint，批4a 窗未跑；provenance 含逐件判
 - **Band C RUN_TICK access 改钉 2（九件全 private）**：本卷 §0「0124-0129 protected→0130+ public」判错——本地 javap 九件 client.d.f()V 全 private（0x2），registry 原钉 4/1 系该误读入表；0124 窗运行时 `access mismatch flags != 0x4` 实锤。台架 rtAccess 九处同步。
 - **fill changed=真实差值**（0110 窗 changed=18：区域底层天然石免写）非缺陷，窗账注记。
 - **0124+ 沙砾重力活体实锤**：0124 窗 replace 1→12 的 27 砂块在存盘前 ~82 tick 内整体下落（存盘 NBT 扫描=27 格 12 团聚于 y-2 层，填充盒清空）=0.31 0124 起 gravity block 物理维；持久化标记腿改用 id=16（木板，无物理）。
+
+## 7. GateFix 批勘误与补账（2026-12-13，账本 §121；前向修正 §117 案卷句+本卷闸门面补全）
+
+- **「in-20100201-0025 唯一无闸（0124→0209 带内）」句推翻**：0125 终审=**亦无闸**（setLevel 体 hand=0 url=0，offset 0-2 原生无条件 `ALOAD_0;ALOAD_1;PUTFIELD d`——真无闸特例非异形态）。无闸带修正=**0124→0125 连续两件+0201-0025**，即 0124/0125/0025 三件（0128 起双闸复现）。本卷 §4 SHA1 表两件（0125=baf0c7b1/0025=1f2ca31f）不受影响。
+- **GateFix 批 24 件闸判**（本卷在册 7 件=0124-2310/0128-2304/0129-1452/0130/0131-2244/0201-2227/0202；余件账在各所属卷）：逐件 javap 独立终审（tmp\gatefix\，禁借表）——`mcWorldF="d"` 全带（client/d 内 World 类型字段唯一实扫）；`setLevel="a(LWorld;)V"` access 17；World 类随件 a.a.f（0124~0202 带）/a.a.g（0212~0223 带）。registry 已回写 `WORLD_GATE_BYPASS=PREFIX_INSTALL` 钩+ops.mcWorldF（账本 §121③）。
+- **活体三锚窗**（裸环境=零 BC 代理+零 legacyfix）：0130（弹窗型）/0131-2244（broke 型）/0213（反弹型）三窗全 PASS——`GATEFIX-SELFCHECK theWorld@d` 装填实证+进界+ops 全腿+save 落盘；TCP 零 >3s 断流=握手快速失败无可感延迟（第二刀不议）。0125/0025 无闸件不在表范围（无需旁路）。
