@@ -742,3 +742,20 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **④判决**：三件 F7 **原生完整定案**（无 2500 限流素材=缺陷A 素材缺位推断被活体证实；缺陷B 窗起点=0206-2034 不适用）→ **免补丁**，不入任何白名单。0122~0219 段 36 件 F7 覆盖就此全闭环：31 件 ASM 白名单（§131）+1 件别名替换（0129-2332，§130）+2 件补丁锚（0130/0223，§126）+3 件原生免补（本节）。
 
 **余账**：c) isoshot ops 接管批（§126 余账①+双目录收图约束）；d) dummyBuf 50k 边界活测（§126 余账④维持）。
+
+## §133 F7 截图尺寸公式钉批（2026-12-13，用户活报「等轴截图分辨率取决于当前 world 类型」→字节码实锤+判据修正）
+
+**①公式钉**（0213 宿主 a/e grab 法 b()V 尺寸段，javap 全转储 %TEMP%\mcaut\f7size\）：
+```
+118: level.a:I  iconst_4 ishl      // width<<4
+130: level.b:I  iconst_4 ishl      // height<<4  → iadd → istore_1 = imgW
+144: level.c:I  iconst_4 ishl      // depth<<4   → iload_1 iconst_2 idiv iadd → istore_2 = imgH
+161: BufferedImage.<init>(imgW, imgH, 1)
+```
+即 **imgW=(width+height)×16、imgH=depth×16+imgW/2**（width/height/depth=level 类前三 int 字段 a/b/c）；tile 循环=⌈imgW/屏宽⌉×⌈imgH/屏高⌉ 屏尺寸 tile glReadPixels 拼接（d.b/d.c）。数值对榫：Normal 256×256×64→**8192×5120** ✓；Small 128×128×64→4096×3072。
+
+**②跨版同形抽验 4 件**（hostD/hostE 带+level 字母漂移双维）：0125/0130（level=`net/minecraft/a/a/f`）与 0213/0219（`net/minecraft/a/a/g`）尺寸段指令序列**逐字节同形**——公式为 Indev F7 全段语义，非单版特例。
+
+**③判决口径修正**：历窗判据「8192×5120 完整=PASS」显式化为「**期望尺寸=公式(level 尺寸)**」之 Normal 实例——§126/§131/§132 各窗均为 Normal 世界实测，判决**维持不变**；后续活窗（含 Small/其他尺寸世界）按公式核期望尺寸。**余账 c isoshot ops 批判决门按公式算期望尺寸，禁硬编码 8192×5120**（本节=设计输入）。
+
+**④补丁面影响**：IsoAsm/IsoFix 双腿均不触尺寸逻辑（RG 新法+宿主 5B 原位替换）=零返工。IsomApplet（§126 收案）=无限世界语义另案，与本公式无涉（用户钉）。
