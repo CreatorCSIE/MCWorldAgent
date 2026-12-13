@@ -233,9 +233,15 @@ public final class MCAHooks {
     private static volatile long pendingGenSeed;
     private static volatile Object seedWorld;
     private static volatile long seedValue;
+    // [种子持久化批 §128] generate 形参捕获（slot1=name，slot2/3/4=尺寸三 int）——
+    // 索引值 name/size 零指纹成本来源（非混淆字段）。
+    private static volatile String pendingGenName;
+    private static volatile String pendingGenSize;
 
     /** generate ENTRY：读 this.rand（java.util.Random）内 AtomicLong 还原原始种子。 */
-    public static void onGenerateEnter(Object gen) {
+    public static void onGenerateEnter(Object gen, String name, int sx, int sy, int sz) {
+        pendingGenName = name;
+        pendingGenSize = sx + "x" + sy + "x" + sz;
         try {
             String fname = VersionRegistry.current().levelGenRandF;
             if (gen == null || fname == null) {
@@ -265,6 +271,25 @@ public final class MCAHooks {
         seedValue = pendingGenSeed;
         log("GEN_SEED bound id=" + Integer.toHexString(System.identityHashCode(world))
                 + " seed=" + pendingGenSeed);
+        // [种子持久化批 §128] 写侧=捕获成功即写（§122④，不等存盘）：createdOnF 已钉
+        // 且字段值>0（generate 体 currentTimeMillis 写点实锤，pin_writers.py 双锚）才落键。
+        String cof = VersionRegistry.current().createdOnF;
+        if (cof == null) {
+            return;
+        }
+        try {
+            long c = readCreatedOn(world, cof);
+            if (c <= 0) {
+                log("SEED_INDEX_SKIP createdOn<=0");
+                return;
+            }
+            boolean ok = SeedIndex.record(SeedIndex.indexFile(), Long.toString(c),
+                    VersionRegistry.current().versionId, pendingGenSeed,
+                    pendingGenName, pendingGenSize);
+            log("SEED_INDEX_WRITE key=" + c + " seed=" + pendingGenSeed + " ok=" + ok);
+        } catch (Throwable t) {
+            log("SEED_INDEX_WRITE_ERROR " + t);
+        }
     }
 
     /** Indev 种子查询腿：实例相等才返；null=未捕获（§10.4 判决禁陈旧缓存冒充）。 */
@@ -273,6 +298,53 @@ public final class MCAHooks {
             return Long.valueOf(seedValue);
         }
         return null;
+    }
+
+    // [种子持久化批 §128] 盘载回读缓存（每世界实例一次查表，防逐 tick 重读盘；
+    // 未命中也记账——缺记录=永久 unknown 响亮，除非同进程再生成同 CreatedOn 罕见态
+    // 由 seedFor 主腿覆盖）。
+    private static volatile Object indexedWorld;
+    private static volatile Long indexedSeed;
+
+    /** 盘载世界种子索引回读：createdOnF 钉件才查；命中=种子，缺记录/null=响亮 unknown 腿。 */
+    public static Long indexedSeedFor(Object world) {
+        if (world == null || world == indexedWorld) {
+            return indexedSeed;
+        }
+        String cof = VersionRegistry.current().createdOnF;
+        if (cof == null) {
+            return null;
+        }
+        indexedWorld = world;
+        indexedSeed = null;
+        try {
+            long c = readCreatedOn(world, cof);
+            if (c > 0) {
+                Long s = SeedIndex.lookup(SeedIndex.indexFile(), Long.toString(c));
+                indexedSeed = s;
+                log("SEED_INDEX_LOOKUP key=" + c + " hit=" + (s != null));
+            } else {
+                log("SEED_INDEX_LOOKUP createdOn<=0");
+            }
+        } catch (Throwable t) {
+            log("SEED_INDEX_LOOKUP_ERROR " + t);
+        }
+        return indexedSeed;
+    }
+
+    /** World.createdOnF 反射读（long 字段，声明类爬父链兜底）。 */
+    private static long readCreatedOn(Object world, String fname) throws Exception {
+        Class<?> k = world.getClass();
+        while (k != null) {
+            try {
+                java.lang.reflect.Field f = k.getDeclaredField(fname);
+                f.setAccessible(true);
+                return f.getLong(world);
+            } catch (NoSuchFieldException nf) {
+                k = k.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException(fname + " on " + world.getClass().getName());
     }
 
     /** G2：Chunk.generateHeightMap()（light/height 回退重算）。 */

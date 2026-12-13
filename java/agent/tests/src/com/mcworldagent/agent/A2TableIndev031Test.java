@@ -13,6 +13,15 @@ import java.util.Map;
 
 public class A2TableIndev031Test {
     static final String FP = "E:/4k/github-projects/MCWorldAgent/java/agent/registry/fingerprints/";
+    // [种子持久化批 §128] 17 件 createdOnF=h 在册（§122③ 适用集=Indev 原始 16+高仿 0122-2251；
+    // 本件集含 7 件，0125/0025 不在适用名单=负腿）。
+    static final java.util.Set<String> SEEDPIN = new java.util.HashSet<String>(
+            java.util.Arrays.asList(new String[] {
+            "in-20100124-2310", "in-20100128-2304", "in-20100129-1452", "in-20100130",
+            "in-20100131-2244", "in-20100201-2227", "in-20100202", "in-20100206-2103",
+            "in-20100207-1101", "in-20100207-1703", "in-20100212-1622", "in-20100213",
+            "in-20100214", "in-20100218-0016", "in-20100219", "in-20100223",
+            "in-20100122-2251" }));
     static int checks = 0;
 
     static void ok(boolean c, String n) {
@@ -54,7 +63,14 @@ public class A2TableIndev031Test {
         if ("live".equals(st)) {
             ok(str(j.get("provenance")).contains("批4b 活体窗"), id + " live provenance missing 窗账");
         }
-        eq(id + " ops keys", Integer.valueOf(opsN), Integer.valueOf(A2TableTest.obj(j.get("ops")).size()));
+        eq(id + " ops keys", Integer.valueOf(opsN + (SEEDPIN.contains(id) ? 1 : 0)),
+                Integer.valueOf(A2TableTest.obj(j.get("ops")).size()));
+        // [种子持久化批 §128] createdOnF 双态：适用件=h 在册，非适用件=不钉负腿
+        if (SEEDPIN.contains(id)) {
+            eq(id + " createdOnF", "h", t.createdOnF);
+        } else {
+            ok(t.createdOnF == null, id + " createdOnF NOT pinned (非 §122 适用集)");
+        }
         eq(id + " hooks size", Integer.valueOf(hooksN), Integer.valueOf(t.hookSpecs.size()));
         // 13 件全负腿：无持久种子/时间/难度 NBT（§106② 维持）+无公开 nibble 写面
         ok(t.randSeedF == null, id + " randSeedF NOT pinned (h=CreatedOn)");

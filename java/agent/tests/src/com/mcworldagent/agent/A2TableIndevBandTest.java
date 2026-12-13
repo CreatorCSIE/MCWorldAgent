@@ -25,6 +25,12 @@ public class A2TableIndevBandTest {
             "in-20100206-2103", "in-20100213", "in-20100219",
             "in-20100207-1101", "in-20100207-1703",
             "in-20100212-1622", "in-20100214", "in-20100218-0016"));
+    // [种子持久化批 §128] 本件集内 §122③ 适用件（createdOnF=h+ops+1）；
+    // 1210/高仿 2034/1647/2327/0011 不在名单=负腿。
+    static final java.util.Set<String> SEEDPIN = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "in-20100206-2103", "in-20100207-1101", "in-20100207-1703",
+            "in-20100212-1622", "in-20100213", "in-20100214",
+            "in-20100218-0016", "in-20100219"));
     static int checks = 0;
 
     static void ok(boolean c, String n) {
@@ -62,8 +68,14 @@ public class A2TableIndevBandTest {
         Map j = rawJson(id);
         eq(id + " status", LIVE9.contains(id) ? "live" : "fingerprint", str(j.get("status")));
         boolean gate = GATED.contains(id);
-        eq(id + " ops keys", Integer.valueOf(opsN + (gate ? 1 : 0)),
+        eq(id + " ops keys", Integer.valueOf(opsN + (gate ? 1 : 0) + (SEEDPIN.contains(id) ? 1 : 0)),
                 Integer.valueOf(A2TableTest.obj(j.get("ops")).size()));
+        // [种子持久化批 §128] createdOnF 双态
+        if (SEEDPIN.contains(id)) {
+            eq(id + " createdOnF", "h", t.createdOnF);
+        } else {
+            ok(t.createdOnF == null, id + " createdOnF NOT pinned (非 §122 适用集)");
+        }
         eq(id + " mobs size", Integer.valueOf(8), Integer.valueOf(t.mobClasses.size()));
         if (repro) {
             String prov = str(j.get("provenance"));
@@ -232,6 +244,9 @@ public class A2TableIndevBandTest {
             eq(gate4[g][0] + " WORLD_GATE_BYPASS", gate4[g][1],
                     t.hookSpecs.get("WORLD_GATE_BYPASS"));
             eq(gate4[g][0] + " mcWorldF", "d", t.mcWorldF);
+            // [种子持久化批 §122③] 高仿四件仅 0122-2251 在适用集（Band B 三件无存盘时代）
+            eq(gate4[g][0] + " createdOnF",
+                    "in-20100122-2251".equals(gate4[g][0]) ? "h" : null, t.createdOnF);
         }
         // ---- [§125 HUD 批] 全表完整性门：凡 Indev 件带 HUD_RENDER 钩 ⇒ HUD 反射链
         // 三槽必在册（0202 前带曾缺=运行期 HUD_HOOK_DISABLED 事故根因，禁再回退）。----

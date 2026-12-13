@@ -447,6 +447,11 @@ public final class VersionTable {
     public String levelGenRandF;        // LevelGenerator.rand 字段（0223="i" java.util.Random，
                                         // private；GEN_SEED 钩 ENTRY 读 AtomicLong 真种子——
                                         // 树证 ctor 不消费 rand=原始种子，批2 活体门保留）
+    public String createdOnF;           // [种子持久化批，账本 §122/§128] World 类 CreatedOn
+                                        // 字段名（17 件全 "h"，逐件 javap 钉：load 腿 ldc
+                                        // CreatedOn→putfield World.h:J / save 腿 getfield 配对 /
+                                        // generate 写点=System.currentTimeMillis）——
+                                        // mca-seeds.json 索引键（SeedIndex 读写两侧消费）。
     public String mcSetLevelM;          // Minecraft.setLevel 方法名（0223="a" (La/a/g;)V public final
                                         // access=17；load op 重绑路：PlayerLoader.load→mc.setLevel）
     public String mcWorldF;             // Minecraft.theWorld 字段名（GateFix 批，账本 §117④：

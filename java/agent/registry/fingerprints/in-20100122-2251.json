@@ -16,6 +16,7 @@
   "addStackM": "a",
   "blockBlocksListF": "d",
   "blockClassG": "net.minecraft.a.a.a.p",
+  "createdOnF": "h",
   "displayGuiChestM": "a",
   "eiItemF": "a",
   "entityClassG": "net.minecraft.a.b.c",
@@ -90,6 +91,7 @@
   "gatefix": "GateFix 批 §117④⑤（2026-12-13）：WORLD_GATE_BYPASS=PREFIX_INSTALL+mcWorldF=d 回写；setLevel 闸 javap 终判 putfield 仅闸成功支（离线 theWorld 不装）；mcWorldF=字段面 World 类型唯一实扫。 闸维（§121⑤+台架）：静态终审+实 jar 织入台架（access 2 双态锚 0114 件验）；高仿不转正维持 §113③。 闸维活验补账（§124，2026-12-13）：裸环境+旁路活窗 PASS——0114 窗（access 2 私法首活+进界+SELFCHECK a.b.e+TICK）0112/0113 同构建族共享；0122 窗（进界+ops getplayer/place/getblock/save 256KB+saved=true 内联存盘+GEN_SEED 捕获）。零代理零 legacyfix 依赖实证。",
   "name": "本地落名 in-20100122.jar",
   "diff": "TE 包掏空（a.a.a.a/a、a.a.a.a.a、a.a.a.a.b 零成员）=teGetM/teAddM/chestStacksF/chestClassG 不钉=TE/箱面缺位差面；存档层=母本 NBT 形制非史载 mclevel 格式=差面",
-  "win": "hc30活体窗双bad=0（c轮）：TE负腿活验e02~e05=teGetM缺位UNSUPPORTED；真差面=箱块54未注册（place REJECTED unregistered-block，TE掏空连带）；a轮getchest NPE=era active()判据过宽已收紧（台架67/67）；存盘257KB+load rebind+标记回读全腿"
+  "win": "hc30活体窗双bad=0（c轮）：TE负腿活验e02~e05=teGetM缺位UNSUPPORTED；真差面=箱块54未注册（place REJECTED unregistered-block，TE掏空连带）；a轮getchest NPE=era active()判据过宽已收紧（台架67/67）；存盘257KB+load rebind+标记回读全腿",
+  "seedpersist": "种子持久化批（§128，2026-12-13）：createdOnF=h 逐件 javap 钉——load 腿 ldc CreatedOn→putfield World.h:J / save 腿 getfield 配对 / generate 写点=System.currentTimeMillis（pin_createdon.py 17 件 SHA1 对榫批扫全清）。"
  }
 }

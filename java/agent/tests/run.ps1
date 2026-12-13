@@ -139,6 +139,7 @@ New-Item -ItemType Directory -Force "$O\a2outinf" | Out-Null
   "$T\src\com\mcworldagent\agent\A2TableTest.java" `
   "$T\src\com\mcworldagent\agent\A2TableIndevBandTest.java" `
   "$T\src\com\mcworldagent\agent\A2TableIndev031Test.java" `
+  "$T\src\com\mcworldagent\agent\SeedIndexTest.java" `
   "$T\src\com\mcworldagent\agent\A2TableInfdevProtoTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'suite inf javac failed' }
 
@@ -274,6 +275,10 @@ Invoke-Test 'com.mcworldagent.agent.A2TableIndevBandTest' `
 # randSeedF/setMetaSilentM null；Band A/B 存盘/TE/mobs null；1459 物品面 null）
 Invoke-Test 'com.mcworldagent.agent.A2TableIndev031Test' `
   "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.A2TableIndev031Test' @()
+# [种子持久化批 2026-12-13 账本 §128] SeedIndex 索引层协议台架：合成向量回环+
+# 转义+坏件拒写不覆盖+oversize 拒写+键全序+indexFile 锚。
+Invoke-Test 'com.mcworldagent.agent.SeedIndexTest' `
+  "$O\a2outinf;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.SeedIndexTest' @()
 # L-35 画像批（0227/0313 两件部分画像 JSON vs entity 面钉值+三重死负腿+
 # 双钩六元组+mobs 10 键+跨组隔离+基线不回退）
 Invoke-Test 'com.mcworldagent.agent.A2TableInfdevProtoTest' `

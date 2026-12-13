@@ -655,3 +655,20 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 3. **`/world change <名称>`**：名称必选（原账未写签名，记号化补齐）——只切已存在世界不隐式创建；0327~b1.2_02 同样 World1~World5；b1.3+ 不存在名称=REJECTED+提示需 `/world new <名称>`。
 
 **关联段**：§112 Indev 段扩展（type/shape/size/theme 生成参数面+种子劫持腿）语义不变，实现批时同风格重钉；落地前置（T Chat 通道+submit() tick 边界+原版路径）维持 §87 原账。卷一 §87 原文零改动（前向修复纪律）。
+
+
+## §128 Indev 种子持久化实现批（2026-12-13，§122 余账 a/b 两腿兑现；run.ps1 93→94 全绿）
+
+**①腿a 名单+钉表**：§122③ 适用 17 件（Indev 原始 16+高仿 0122-2251）逐件 SHA1 对榫 registry 后 javap -p -c 批扫（tmp\seedpersist\pin_createdon.py）：**全 17 件 createdOnF=h 一字母清一色**——holder 类唯一=LevelLoader（a.a.a），ldc CreatedOn 窗口 load 腿 putfield World.h:J（Band C=f.h/Band II·I=g.h）+save 腿 getfield 配对+零 currentTimeMillis 重刷，与 §122③ 稳定性批扫互证且逐件独立终审（禁借表）。写侧加验（pin_writers.py 双锚 0130/0223 全 jar putfield 扫描）：World 本体 ctor 零写点；**全 jar 仅两写者**=LevelLoader.load（NBT→putfield）+LevelGenerator.generate（offset 4532/3626 处 `h=System.currentTimeMillis()`）——GEN_SEED ARETURN 捕获时字段已落定，§122④「捕获成功即写」时序成立。registry 17 件 ops 回写+provenance 注记（格式三制式分流：16 件 python 回环+0223 raw 插腿；prov 尺寸全 ≤4096 复测）。
+
+**②腿b 实现**：
+- **VersionTable.createdOnF** 新公开槽（FingerprintLoader 反射白名单自动纳账=戒律 2.2-11 合规）。
+- **SeedIndex.java**（新件）：gameDir 单件 `mca-seeds.json`（gameDir≈user.dir=§121⑥a 教训对策，save op 缺省同锚先例）；键=CreatedOn 十进制串，值={versionId, seed, name, size, recordedAt}；MiniJson 只读不写=本件自带序列化腿（TreeMap 全序=确定性字节+最小转义集）；容错纪律=读侧坏件/oversize→null 响亮（SEED_INDEX_ERR），写侧坏件**拒写不覆盖**（防数据灭失），tmp+rename 落盘 rename 失败直写兜底。
+- **写侧**：GEN_SEED ENTRY 注入扩形 `(Object,String,int,int,int)V`——slot1..4=generate 形参（名称+尺寸三 int）随捕，索引 name/size 两值**零指纹成本**（非混淆字段）；ARETURN 绑对后 createdOnF 钉件且 c>0 才落键（SEED_INDEX_WRITE ok= 判决行）。
+- **读侧**：MCAHooks.indexedSeedFor（每世界实例一次查表防逐 tick 重读盘）；WorldOps.seedInfo 盘载腿=seedFor miss→索引回读；getInfo=命中 `seed=<S>(indexed)`、缺记录 `unknown(no-record)`、未钉件 `unknown(not-generated)`（§10.4 响亮降级维持）。
+
+**③台架**：SeedIndexTest 新件 29 断言（回环/覆盖/转义 `\u000a` 向量/键全序/坏件拒写不覆盖/oversize 拒写/indexFile 锚）；031Test+BandTest SEEDPIN 集 ops 计数门 +1 双态（非适用件 createdOnF null 负腿，0125/0025/1210/高仿三件在网）；gate4 环高仿四件 createdOnF 双态（0122=h 余 null）；223Test 正腿。**run.ps1 94/94 全绿**（93+1；首红两笔=测试自身断言对象错+String.format %x 拒 Character，均已修）。
+
+**④活窗（seedpin130b，0130 同会话盘载判决）**：gen#1 bound seed=80624888450180→SEED_INDEX_WRITE key=1797146855128 ok=true→Esc 存盘 SAVE_WORLD #1（saves\1344.mclevel 247KB）→再 gen#2（bound 36477148050740 第二对榫件）→**Load level 载 1344 盘载实例 @43cd2a72：SEED_INDEX_LOOKUP key=1797146855128 hit=true + SEED_CACHE 80624888450180=gen#1 原种子回读**。索引文件三键全量对账无串位。getinfo op 面 UNSUPPORTED=difficultyF 负腿先例（Band C 无 Difficulty 键 §106②，与本批无关——种子显示面=seedInfo/HUD 腿已在账）。跨会话重启腿未单开（同会话盘载已证 NBT→字段→索引全链，索引件本身=文件持久）。
+
+**余账**：a) 0223+Band I/II 各抽一窗复测（同机制家族外推，戒律 2.2-7 抽样制——17 件字母台架已全钉，活窗锚=0130）；b) getinfo 种子腿与 difficultyF 负腿的解耦（Band C 件 getinfo 应可只回种子段——op 面缺陷另批）；c) era 线（0227+）种子持久化=Data.MCA 段既有设计不动（§122④ 时代保真注维持）。

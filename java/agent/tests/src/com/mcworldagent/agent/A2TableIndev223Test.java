@@ -127,6 +127,7 @@ public class A2TableIndev223Test {
                 t.loaderLoadDesc);
         eq(id + " mcSetLevelM", "a", t.mcSetLevelM);
         eq(id + " noiseSeedLeg", Boolean.TRUE, t.noiseSeedLeg);
+        eq(id + " createdOnF", "h", t.createdOnF); // [种子持久化批 §128]
 
         // ---- mobs 八键（loadEntity -c ldc 终判件，禁借表独立核）----
         eq(id + " mobs size", Integer.valueOf(8), Integer.valueOf(t.mobClasses.size()));

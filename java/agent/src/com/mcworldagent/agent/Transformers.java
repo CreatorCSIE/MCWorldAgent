@@ -383,10 +383,16 @@ public final class Transformers implements ClassFileTransformer {
                                 "(Ljava/lang/Object;)V", false);
                         break;
                     case HookTargets.GEN_SEED: // [Indev 批1] LevelGenerator.generate(String,III)
-                        // ENTRY：slot0=this(LevelGenerator)，onGenerateEnter 读 rand 字段捕原始种子。
+                        // ENTRY：slot0=this(LevelGenerator)，slot1..4=形参（name+尺寸三 int——
+                        // [种子持久化批 §128] 随捕入索引值，零指纹成本）；
+                        // onGenerateEnter 读 rand 字段捕原始种子。
                         mv.visitVarInsn(Opcodes.ALOAD, 0);
+                        mv.visitVarInsn(Opcodes.ALOAD, 1);
+                        mv.visitVarInsn(Opcodes.ILOAD, 2);
+                        mv.visitVarInsn(Opcodes.ILOAD, 3);
+                        mv.visitVarInsn(Opcodes.ILOAD, 4);
                         mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "onGenerateEnter",
-                                "(Ljava/lang/Object;)V", false);
+                                "(Ljava/lang/Object;Ljava/lang/String;III)V", false);
                         break;
                     case HookTargets.ERA_WORLD_TICK: // [§52 修复批] World.d()V ENTRY：
                         // slot0=this World 直传（暂停门=原版调用点自带，零反射）。

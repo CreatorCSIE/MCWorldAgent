@@ -679,9 +679,16 @@ public final class WorldOps {
             // [Indev 批1，账本 §108] 0223 World 本体无 randSeed 字段（h=createTime 非种子）——
             // 真源=GEN_SEED 钩捕获 (seed,world) 对；盘载世界无对=unknown
             // （§10.4 判决禁陈旧缓存冒充）。分支序=本腿先于 noiseSeedLeg 旧路。
+            // [种子持久化批 §128] 盘载回读：createdOnF 钉件查 mca-seeds.json 命中=
+            // (indexed) 注记；缺记录=unknown(no-record) 响亮。
             Long s = MCAHooks.seedFor(world);
-            return head + " seed=" + (s == null ? "unknown(not-generated)" : s.toString())
-                    + " difficulty=" + diff;
+            if (s != null) {
+                return head + " seed=" + s + " difficulty=" + diff;
+            }
+            Long ix = MCAHooks.indexedSeedFor(world);
+            return head + " seed=" + (ix == null
+                    ? (T.createdOnF == null ? "unknown(not-generated)" : "unknown(no-record)")
+                    : ix + "(indexed)") + " difficulty=" + diff;
         }
         if (Boolean.TRUE.equals(T.noiseSeedLeg)) {
             return head + " seed=" + noiseSeedInfo(world) + " difficulty=" + diff;
@@ -704,8 +711,13 @@ public final class WorldOps {
     public static String seedInfo(Object world) {
         if (T.levelGenRandF != null) {
             // [Indev 批1] 0223 GEN_SEED 捕获对腿（getInfo 同序先于噪声腿）；
-            // 未捕获=null → HUD "seed Fetching..." 占位重试语义沿用。
+            // 未捕获=盘载 → [种子持久化批 §128] CreatedOn 索引回读；
+            // 双缺=null → HUD "seed Fetching..." 占位重试语义沿用
+            // （indexedSeedFor 每实例只查表一次，重试不重读盘；缺记录=永久响亮 unknown）。
             Long s = MCAHooks.seedFor(world);
+            if (s == null) {
+                s = MCAHooks.indexedSeedFor(world);
+            }
             return s == null ? null : Long.toString(s.longValue());
         }
         if (Boolean.TRUE.equals(T.noiseSeedLeg)) {
