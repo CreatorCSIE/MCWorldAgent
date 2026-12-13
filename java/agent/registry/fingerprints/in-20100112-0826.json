@@ -50,7 +50,7 @@
   "parent": "高仿重建件（索引备注=有对应jar但基于其他版本mod过=维护者总结），母本=in-20100110（同=198 改=4 只T=1 只P=0 类）",
   "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
   "gate": "client/d 双闸门形（handshake ?n= + urlprefix）",
-  "gatefix": "GateFix 批 §117④⑤（2026-12-13）：WORLD_GATE_BYPASS=PREFIX_INSTALL+mcWorldF=d 回写；setLevel 闸 javap 终判 putfield 仅闸成功支（离线 theWorld 不装）；mcWorldF=字段面 World 类型唯一实扫。 闸维（§121⑤+台架）：静态终审+实 jar 织入台架（access 2 双态锚 0114 件验）；高仿不转正维持 §113③。",
+  "gatefix": "GateFix 批 §117④⑤（2026-12-13）：WORLD_GATE_BYPASS=PREFIX_INSTALL+mcWorldF=d 回写；setLevel 闸 javap 终判 putfield 仅闸成功支（离线 theWorld 不装）；mcWorldF=字段面 World 类型唯一实扫。 闸维（§121⑤+台架）：静态终审+实 jar 织入台架（access 2 双态锚 0114 件验）；高仿不转正维持 §113③。 闸维活验补账（§124，2026-12-13）：裸环境+旁路活窗 PASS——0114 窗（access 2 私法首活+进界+SELFCHECK a.b.e+TICK）0112/0113 同构建族共享；0122 窗（进界+ops getplayer/place/getblock/save 256KB+saved=true 内联存盘+GEN_SEED 捕获）。零代理零 legacyfix 依赖实证。",
   "name": "本地落名 in-20100112.jar",
   "diff": "重建件新增类 1 个：client/b/r",
   "win": "hc30活体窗双bad=0：GEN_SEED钩活验；give/drop UNSUPPORTED（itemClassG缺位）=母本判决；inv=工具256+方块堆main[64]；tp跨tick持久；无存盘负门全对；90s tick耐受；client/d双闸门形过闸（BC代理通路）"

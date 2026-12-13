@@ -573,3 +573,17 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **③c verscan 同步**：`indev-031-batch-a.md` 新 §7=「0025 唯一无闸」句推翻定稿（无闸带修正=0124/0125/0025 三件，0128 起双闸复现）+GateFix 24 件闸判摘要+活体三锚窗判决；`in-20100223.md` 新 §12=本件双闸形制机制实锤（putfield 仅闸成功支）+旁路落地+活体归属（非锚=外推注记）。
 
 **余账**：a) 高仿 4 件裸环境活窗未开（access 2 形制台架已验，进界面仅 §120 代理通路窗在账）；b) 0227/0316 两件 World=a.a.e 字母族活锚缺（台架织入已过，活体随下批抽窗）；c) 种子持久化实现批（§122 余账 a/b 两腿：17 件 CreatedOn 字段字母批钉+索引读写腿）。
+
+
+## §124 GateFix 活体补窗批（2026-12-13，§123 余账 a/b 两腿兑现+③静态终裁；run.ps1 91/91 复测绿）
+
+**①③Infdev a.a.e 族「活锚」余账撤销（javap 流图终裁，无需开窗）**：用户质询成立——era 窗（§36-39）早已活验 0227/0316 进界+ops（代理通路），台架又过实 jar 织入+SHA1+链接，唯一未裁语义=「闸成功支除 putfield 外是否还有别的写（旁路=半装态）」。流图判决（tmp\seedpersist\flow.py，0227 件 offsets 95-180 全列）：**闸只控 `123-125 putfield d`（ifeq 128 跳），初始化段（renderer `new g.a(this,实参)`/World 静态/声音/GUI 腿/System.gc）门=`132 aload_1;ifnull 265` 即「实参非空」无条件跑**——旁路终态与原生成功支逐指令等价。0313/0316 同形制（branch2 全列比对）；高仿 0112/0113/0114/0122 四件同判（flow_clone.py，0112/0113/0114 三件体逐 offset 全同=同构建族）。§123 余账 b 撤销。
+
+**②高仿裸环境活窗×2（§123 余账 a 兑现）**：
+- **gate114 窗（in-20100114，Band B 无存盘）**：裸环境零代理零 legacyfix——`PREFIXED WORLD_GATE_BYPASS`（**access 2 私法旁路首活**）+`GATEFIX-SELFCHECK theWorld@d=net.minecraft.a.b.e`+WORLD_CREATED+TICK 流+零 >3s 断流。ops 面=getinfo/getplayer 均 UNSUPPORTED（difficultyF/healthF 未钉=Band B 合法表差，§120 先例同形，烟测白名单补 OK-DIFF 分支）。**高仿件对 BC 代理无隐性启动依赖实证**。0112/0113 同构建族共享本窗活验（戒律 2.2-7）。
+- **gate122 窗（in-20100122-2251，Band C 带存盘）**：`PREFIXED+GEN_SEED+LOAD_WORLD+RUN_TICK` 四钩全中；进界+SELFCHECK（theWorld@d=net.minecraft.a.a.f）+**ops 全腿**：getplayer（health=20 真回）→place id=1 回读✓→save 256834B 落盘✓（place 内联 saved=true 实证）→getinfo=UNSUPPORTED difficultyF（表差非闸案，补发单命令收口）。GEN_SEED bound seed=270075201990644+SEED_CACHE 在榜（§122 种子线的活体旁证）。
+- registry 高仿 4 件 provenance.gatefix 追加活验注记（420 字符/件，尺寸合规）；build+run.ps1 **91/91 复测全绿**。
+
+**③环境教训（第三次串台事故，已根治）**：多游戏窗共享同一文件命令通道（`%APPDATA%\.attic\mca`）=**先轮询者抢令**——gate122 的 g01 被在途 0114 窗抢答（应答正文自证 `for in-20100114`，DONE 行落错窗日志→脚本侧「无应答」假象）。修法=通道目录按窗隔离（launch_gate/verify_gate 均改 `mca_<Tag>`），已落脚本。
+
+**余账**：①高仿 4 件维持 status=fingerprint 不转正（§113③ 判决不变，本批仅闸维活验入注）；②种子持久化实现批（§122 两腿：17 件 CreatedOn 字段字母批钉+索引读写腿）待开工。
