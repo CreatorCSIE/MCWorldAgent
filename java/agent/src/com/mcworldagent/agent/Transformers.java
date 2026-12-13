@@ -1,5 +1,6 @@
 package com.mcworldagent.agent;
 
+import com.mcworldagent.agent.modules.earlyindev.IsoFix;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
@@ -35,6 +36,17 @@ public final class Transformers implements ClassFileTransformer {
             return null;
         }
         MCWorldAgent.logLoad(className, loader);
+        // [IsoFix 批（账本 §126）] 整类字节替换腿（先于钩组分派）：0130/0223 白名单
+        // 件 RenderGlobal/EntityRenderer → 补丁资源字节直返（不走 ASM，禁改 jar 纪律
+        // 的等价注入面）；disable=ISOFIX 整面关闭=纯原版。两版钩组与替换类零交集。
+        if (!MCWorldAgent.disabled.contains("ISOFIX")) {
+            byte[] iso = IsoFix.replacement(className);
+            if (iso != null) {
+                MCWorldAgent.logTransform("ISOFIX-REPLACED " + className
+                        + " @" + com.mcworldagent.agent.VersionRegistry.currentVersionId());
+                return iso;
+            }
+        }
         HookTargets.Target[] all = HookTargets.forClass(className);
         if (all.length == 0) {
             return null;

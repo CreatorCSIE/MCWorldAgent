@@ -613,3 +613,21 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **环境教训复申**：PS5 内联命令 `$_` 被外层吞（§4 复申，一律走脚本文件）。
 
 **余账**：①F7 截图 ops 接管候选（本批仅入案）；②种子持久化实现批（§122 方案 C 两腿）；③11 克隆件 provenance 对象形制注记缺位=本账兜账。
+
+## §126 等轴截图批——IsomApplet 取证入案 + Indev-Isometric-Fix 整合 IsoFix 模块（2026-12-13，用户令；run.ps1 91→93 全绿）
+
+**①IsomApplet 取证（用户补点：无限世界好消息=Notch 0616 自制等轴预览器）**：串扫 `net/minecraft/isom/IsomPreviewApplet`+助手 a~g（tmp\hudfix\scan_isom.py）：0615 **无**、0616-1808 **无**、0616-2210 **首现**、0617-1531/0617-2/0618/0624 **全在**（0617 任一为证成立）、0629 **只剩主类**（助手面剥落）。=Notch 在 Infdev 无限世界时代已自证等轴离屏渲染通路（与 Indev F7 的 FOV 局限对照）；本批仅取证入案，运行时接管另批。
+
+**②fix 仓库整合判决（用户令：CreatorCSIE/Indev-Isometric-Fix 作 EarlyIndev 模块，避免渲染问题）**：clone 研读（tmp\hudfix\iiso，README 全文在案）——补丁=编译好的混淆 class 四件：0130 `client/a/b`(RenderGlobal)+`a/d`(EntityRenderer)、0223 `client/a/b`+`a/e`(EntityRenderer)。成因判决（README）：0130=updateRenderers 距离限流（2500²）只画 FOV 附近+缺 terrain.png 绑定纹理泄漏；0223=遮挡查询跨 tile 覆盖 isVisible（仅首块完整）+同限流。整合形态=**transform 期整类字节替换**（禁改 jar：保 SHA1 对榫+三态纪律；摘 agent=纯原版）：
+- 新模块 [IsoFix.java](java/agent/src/com/mcworldagent/agent/modules/earlyindev/IsoFix.java)：versionId 精确白名单（0130/0223 两件）+补丁件 SHA1 钉档四值+资源缓存+MISS 响亮回退；`disable=ISOFIX` 整面关闭。
+- [Transformers.java](java/agent/src/com/mcworldagent/agent/Transformers.java) 替换腿置于钩组分派前——两版钩组（client/d、a/a/a、LevelGenerator、GuiIngame）与替换类**零交集**核验在案，既有织入不受影响。
+- 资源布局 `resources/isofix/<versionId>/<类内部名>.class`（四件入仓，SHA1=2c7d4c1d/0618fa1b/3b5cca16/cba6ce82），[build.ps1](java/agent/build.ps1) 拷贝腿+计数门 4。
+
+**③台架**：新增 [IsoFixTest.java](java/agent/tests/src/com/mcworldagent/agent/IsoFixTest.java)（真 jar SHA1 对榫→补丁资源在位+SHA1 钉档等值→this_class 对榫→替换产出=补丁字节逐等+ISOFIX-REPLACED 日志→补丁≠原件真替换→白名单外类名不受染→异版（0202/0213）不串染→disable 回退；跑在 agent jar classpath 上=jar 资源腿实证）×2 件各 29 断言；run.ps1 **93/93 全绿**。
+
+**④活窗×2（launcher 常规通路，isofix130/isofix223 通道）**：
+- 0130：`ISOFIX-REPLACED client/a/d + client/a/b` 日志实锤；用户进界 F7 收图 mc_map_0038~0042 五张 **8192×5120**（~11MB）——缩略核验全图完整渲染（陆地+海面连续到边，无 FOV 空洞）、纹理正常（无 items.png/GUI 泄漏）=README 两缺陷同窗双验。判决 **PASS**。
+- 0223：`ISOFIX-REPLACED client/a/e + client/a/b` 实锤；mc_map_0043 **8192×5120**（9.5MB）全图完整（无「仅首块 tile 完整」遮挡残留）。判决 **PASS**。
+- README 警戒注记：512×512 级地图 dummyBuf50k(50000) 收集缓冲可能溢出（补丁件未扩至 131072）——本窗图幅未触发；超限图幅活测留余账。
+
+**余账**：①ops `isoshot` 接管候选（反射调原生 grabLargeScreenshot+收 png 回传，§125⑤ 续）；②IsomApplet 运行时接管批（0616-2210~0624 件）；③0223 段其余件（0213）与 0122~0202 段 F7 宿主是否同缺陷=候选普查未做（fix 仓库仅覆盖 0130/0223）；④512×512 大地图 dummyBuf 溢出边界活测。

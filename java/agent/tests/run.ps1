@@ -391,6 +391,24 @@ foreach ($gv in $gateVers) {
 Invoke-Test 'D8GateTest(0624)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('inf-20100624')
 Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('a1.0.3')
 
+# [IsoFix batch ledger 126] isometric-screenshot patch class-replacement bench:
+# real-jar SHA1 tie-out + patch resource SHA1 pins + this_class tie-out +
+# transform output == patch bytes + ISOFIX-REPLACED log + non-whitelist /
+# cross-version / disable=ISOFIX negative legs. Runs on $jar (classpath) so the
+# jar-resource leg is proven too.
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
+  "$T\src\com\mcworldagent\agent\IsoFixTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'IsoFixTest javac failed' }
+foreach ($iv in @('in-20100130','in-20100223')) {
+  $ij = Join-Path $env:APPDATA ('.betacraft\versions\' + $iv + '.jar')
+  if (-not (Test-Path $ij)) { $ij = Join-Path $env:APPDATA ('.attic\versions\' + $iv + '.jar') }
+  if (Test-Path $ij) {
+    Invoke-Test ('IsoFixTest(' + $iv + ')') "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.IsoFixTest' @($iv, $ij)
+  } else {
+    $results += [pscustomobject]@{ Name = ('IsoFixTest(' + $iv + ')'); Status = 'SKIP'; Summary = 'jar absent' }
+  }
+}
+
 # storage module regression (conditional)
 # [L-48f] 先重编 storage 源入 out\classes——旧批编译件不刷新=新 assemble 行为
 # 假红（Version 键腿实锤），与 agent 源同纪律。

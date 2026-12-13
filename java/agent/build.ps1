@@ -40,6 +40,16 @@ New-Item -ItemType Directory -Force $fpDst | Out-Null
 Copy-Item (Join-Path $fpSrc '*.json') $fpDst -Force
 Write-Host "fingerprint resources: $((Get-ChildItem $fpDst -Filter *.json).Count) json -> jar"
 
+# --- IsoFix patch classes (resources\isofix -> jar resources, ledger 126) ---
+$isoSrc = Join-Path $root 'resources\isofix'
+$isoDst = Join-Path $classes 'isofix'
+if (-not (Test-Path $isoSrc)) { throw "IsoFix resources missing: $isoSrc" }
+Remove-Item $isoDst -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item -Recurse $isoSrc $isoDst
+$isoN = @(Get-ChildItem -Recurse -Filter *.class $isoDst).Count
+if ($isoN -ne 4) { throw "IsoFix resources count=$isoN want=4" }
+Write-Host "isofix resources: $isoN class -> jar"
+
 # --- jar with Premain-Class manifest ---
 $manifest = Join-Path $out 'MANIFEST.MF'
 @(
