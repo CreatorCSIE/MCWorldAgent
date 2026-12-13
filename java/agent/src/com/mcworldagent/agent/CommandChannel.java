@@ -115,7 +115,7 @@ public final class CommandChannel {
           + "saveexport([dirty bool])r[era six-piece external save: provider enum+isAtLocation verify, RLE JSON detail+Perlin noise streams(L-48b), storage SaveAssemble writes disk];"
           + "saveimport(dir)r[0313+ era self-read-self-write: read 0327-format world dir (level.dat+c.*.dat), inject Chunks via public ctor+NibbleArray reflection, swap provider to Proxy(ICPI) cache (cures regen amnesia), backfill time/spawn+MCA noise-seed replay(L-48b); 0227=CPG.h map-direct-inject (Chunk(CPG,byte[])/ChunkPosition(CPG,II) public ctor, no Proxy)(L-52); both read Entities+TileEntities 0415 keys into era registry(L-52)];"
           + "getbiome(x,z)r[a1.2.0+;beta 前版本 UNSUPPORTED];"
-          + "load(path)w[Indev-20100223-only: PlayerLoader.load(FileInputStream)+Minecraft.setLevel rebind; other gens UNSUPPORTED via loaderLoadM gate]";
+          + "load(path)w[Indev-20100223+: PlayerLoader.load+Minecraft.setLevel rebind; Band 0 pre-0122: agent McLevelCodec external re-inject (§129); other gens UNSUPPORTED via loaderLoadM/mclevel gate]";
 
     private static String cmdDirArg;
     private static File baseDir; // 解析后的 mca/ 根
@@ -337,10 +337,18 @@ public final class CommandChannel {
         if ("save".equals(c.op)) {
             // [Indev 批1，账本 §108] 0223 落盘腿=LevelLoader 实例法（门 loaderSaveM）——
             // op 可带 path（缺省 user.dir/mca-save.mclevel）；其余代走原 saveWorld 面。
+            // [§129 Band 0] loaderSaveM 缺位+mclevel 五槽在=agent codec 外挂落盘腿。
             if (VersionRegistry.current().loaderSaveM != null) {
                 Object pv = a == null ? null : a.get("path");
                 return "saved " + WorldOps.saveViaLoader(world,
                         pv instanceof String ? (String) pv : null);
+            }
+            if (McLevelCodec.active()) {
+                Object pv = a == null ? null : a.get("path");
+                java.io.File mf = (pv instanceof String && !((String) pv).trim().isEmpty())
+                        ? new java.io.File(((String) pv).trim())
+                        : new java.io.File(System.getProperty("user.dir"), "mca-save.mclevel");
+                return "saved " + McLevelCodec.save(world, mf);
             }
             WorldOps.saveWorld(world);
             return "saveWorld(false) called";

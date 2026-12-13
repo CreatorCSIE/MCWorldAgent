@@ -672,3 +672,25 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **④活窗（seedpin130b，0130 同会话盘载判决）**：gen#1 bound seed=80624888450180→SEED_INDEX_WRITE key=1797146855128 ok=true→Esc 存盘 SAVE_WORLD #1（saves\1344.mclevel 247KB）→再 gen#2（bound 36477148050740 第二对榫件）→**Load level 载 1344 盘载实例 @43cd2a72：SEED_INDEX_LOOKUP key=1797146855128 hit=true + SEED_CACHE 80624888450180=gen#1 原种子回读**。索引文件三键全量对账无串位。getinfo op 面 UNSUPPORTED=difficultyF 负腿先例（Band C 无 Difficulty 键 §106②，与本批无关——种子显示面=seedInfo/HUD 腿已在账）。跨会话重启腿未单开（同会话盘载已证 NBT→字段→索引全链，索引件本身=文件持久）。
 
 **余账**：a) 0223+Band I/II 各抽一窗复测（同机制家族外推，戒律 2.2-7 抽样制——17 件字母台架已全钉，活窗锚=0130）；b) getinfo 种子腿与 difficultyF 负腿的解耦（Band C 件 getinfo 应可只回种子段——op 面缺陷另批）；c) era 线（0227+）种子持久化=Data.MCA 段既有设计不动（§122④ 时代保真注维持）。
+
+## §129 Band 0 外挂 mclevel+GUI 双钮复活批（2026-12-13，高仿 15 件；run.ps1 94→95 全绿）
+
+**①名单**：Band 0=Indev 0122 前 registry 高仿 15 件（in-20100104-2154/2258、0106-2158/2220、0107-1851/1947/2010、0109-1939/2003、0110、0111-2207/2210、0112-0826、0113-2015、0114）。目标=外挂 mclevel 存载+GUI hijack 复活原生死钮「Save file.../Load file...」双钮（用户判决 0130/Indev 原生段免做、era 段非目标）。
+
+**②取证**：0114 控制组人工 javap 全判决（GUI 面 b.g 基类/b.p 钮/b.e GuiLoadLevel/b.n GuiSaveLevel/b.b Game menu；World codec=v blocks/w data+a,c,b 三度序+进界腿 client.d.a(World)V 回灌配方；b.n 不覆写 a(b.p)V=一钩盖两屏）。批扫 scan_band0.py 15 件机器初扫+3 可疑件人工终审：**0104×2=blocksF s/dataF t**（getBlockM=b 越界返 0，索引式 (y*b+z)*a+x 同构实锤）、**0113=v/w 定谳**（floodFill 计数缓冲≠level data，扫描器 byteArrays==2 门过严=候选非终表判例）。
+
+**③钉表**：15 件 registry 回写 GUI_SCREEN=`b.g|d|()V|1|1|ENTRY`（updateScreen 每帧腿，体内零 lwjgl 实锤）+GUI_ACTION=`b.e|a|(Lb.p;)V|20|1|REPLACE`+mclevel 五 ops 槽（逐件独立，禁借表：0104×2 字母全异族）+provenance §129 注记；MiniJson 整件尺寸断言台架过（0114 件 3052B）。织入面零新增（HookTargets/Transformers GUI 槽 era 批已在）。
+
+**④实现**：VersionTable mclevel 五公开槽；McLevelCodec 新件（0124 schema 逐键类型=真件 javap -c 实锤：Width/Length/Height=SHORT、Spawn=List[3×SHORT]、SkyBrightness=BYTE×100、TileEntities=顶层件恒空表=0122 判决同源；Entities 仅 LocalPlayer=id+Pos 三 float，mob 条目缺位响亮不造）；GuiHijack Band 0 分支（REPLACE 自持路由：id0-4 吞/Cancel 回父屏 i/id5=对话框腿；喂钮每帧压制=era feed 同理；装载器隔离判据=VersionTable mclevel 槽非 null）；CommandChannel/WorldOps save 文本腿勘正（旧账 Indev-20100223-only→Band 0 mclevel 形制分流）。
+
+**⑤活窗翻案三修（b0w114b/e 实锤）**：a) **游戏线程直调 showXDialog=死锁**——b0w114b load 整窗冻死对话框永不绘制（0114=Display.setParent(Canvas) 形制，游戏循环与 AWT 派发纠缠），原「阻塞可接受」判决作废→改**独立线程弹窗+游戏线程 drain**（pendingFile 交接，世界读写不出游戏帧）；b) **幽灵按钮**（b0w114e）——0114 b.p 绘制腿 `if(!d)return` 认 visible、命中测 a(II)Z 只看 enabled，era 三约束判别（槽0假∧Cancel真∧[5]假）在 Band 0 失效（活体日志 slot0=true/true=旧账「槽 d=0」误读，假件已勘正）→新增**判别三形制**：两 boolean 中「btn5≠Cancel」唯一异值者=visible（era 形制下同解零回归）；c) **对话框压后**——watchdog 弹窗后 10s 每 400ms 在显 Dialog 抢前+setAlwaysOnTop。
+
+**⑥进度屏（用户判决=复用原生件+era 串对语义一致）**：取证翻案「Band 0 无进度屏」不成立——0114 `client.a` implements a.b{a(String)上排行 h/2-16、b(String)下排行 h/2-8+触发全量渲染（dirt 底+50px 百分比条+20ms 节流）、a(int)}，F7 存盘腿原生消费在案；视觉布局与 era 同构（题上/状下）→era 发现腿（恰两 void(String)）照抄零改。串对：save=`Saving level`/`Writing..`、load=`Loading level`/`Reading..`（era「Reading chunks」去 chunks 尾注=单件流语义，注记在案）；成功后 showScreen(null) 关屏回游戏。**0122+ 无条宿主维持 §124 账**（用户记忆对：era 段纯文字 Writing）。
+
+**⑦种子持久化 Band 0 延伸（用户判决=CreatedOn 语义不动外挂时间戳、seed 走 SeedIndex 同构 Indev 全系通吃）**：取证=0114 World 零 long 字段（§128 键宿主 createdOnF Band 0 缺位）→键改取件内 NBT About.CreatedOn；写侧 codec.save 落盘后登记（seedFor 捕获在案才落键，缺=SEED_INDEX_SKIP 响亮）；读侧 loadAndEnter 查表→MCAHooks.bindLoadedSeed 回绑新世界实例（HIT/MISS 响亮，§10.4 禁陈旧冒充维持）。同 mca-seeds.json 一件两代通吃（0122+ 字段键/Band 0 件内键）。
+
+**⑧台架**：Band0McLevelTest 新件 57 断言（codec 回环/五槽钉/死钮复活/REPLACE 路由/drain 交接/进度屏串对/判别三形制/假件活体形制勘正/种子登记-回绑-毒绑定）+rootb0 假件组（b.e 形制按活体日志勘正=槽 true/true 在显）；era 回归 A2TableIndev031 1040 绿；**run.ps1 95/95 全绿**。
+
+**⑨活窗终判（b0w114g 收口）**：ops 往返 bad=0（b0w114b：place→save 243KB→抹块→load→id=1 复活；getinfo UNSUPPORTED difficultyF=合法表差 §128④ 先例同款）；GUI 双钮+drain+进度屏+置顶全绿（b0w114g：GEN_SEED 259471567707876→SEED_INDEX_WRITE ok=true→复写件载入 SEED_INDEX_HIT 同值对榫→GUI_SAVE_OK/GUI_LOAD_OK 零 DISABLED）；跨会话腿用户判决=同会话已够（索引件本身文件持久，§128④ 同判例）。
+
+**余账**：a) F7 普查批（§126③ 0213+0122~0202 同缺陷）；b) getinfo op 面 difficultyF 负腿解耦（§128 余账 b 并轨，Band 0 同拦）；c) Band 0 逐版颜色组钉（env 装饰位现=0114 控制组常量兜底，禁借表逐件另钉）；d) mob 条目留账（mobs={} 缺位+type 串方法未钉=响亮不造）；e) 高仿 15 件维持 status=fingerprint 不转正（§113③ 判决不变）。

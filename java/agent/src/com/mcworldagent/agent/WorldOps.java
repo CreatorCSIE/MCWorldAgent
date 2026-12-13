@@ -3545,19 +3545,32 @@ public final class WorldOps {
     /** [Indev 批1] load op 腿（loaderLoadM 非 null 门=0223 专用）：
      *  PlayerLoader(mc,null).load(FileInputStream)→Minecraft.setLevel(world)（mcSetLevelM
      *  public final a(g)V access=17）重绑活体世界——LOAD_WORLD 钩 ENTRY（slot1=World）
-     *  顺路捕获新世界（onWorldLoaded）。 */
+     *  顺路捕获新世界（onWorldLoaded）。
+     *  [§129 Band 0] loaderLoadM 缺位但 mclevel 五槽在=外挂 codec 回灌腿
+     *  （new World+钉槽→进界法，同 GUI 腿）。 */
     public static String loadWorld(String path) throws Exception {
-        require("loaderLoadM", T.loaderLoadM);
-        Object mc = MCAHooks.capturedMinecraft;
-        if (mc == null) {
-            throw new UnsupportedOp("load: Minecraft not captured for " + T.versionId);
-        }
         if (path == null || path.trim().isEmpty()) {
             throw new Rejected("load needs path");
         }
         File f = new File(path.trim());
         if (!f.isFile()) {
             throw new Rejected("no-such-file: " + f.getAbsolutePath());
+        }
+        if (T.loaderLoadM == null && McLevelCodec.active()) {
+            Object mc0 = MCAHooks.capturedMinecraft;
+            if (mc0 == null) {
+                throw new UnsupportedOp("load: Minecraft not captured for " + T.versionId);
+            }
+            Method enter = McLevelCodec.findEnterLeg(mc0.getClass(), T.mclevelBlocksF);
+            if (enter == null) {
+                throw new UnsupportedOp("load: band0 enter leg missing for " + T.versionId);
+            }
+            return McLevelCodec.loadAndEnter(mc0, enter, f);
+        }
+        require("loaderLoadM", T.loaderLoadM);
+        Object mc = MCAHooks.capturedMinecraft;
+        if (mc == null) {
+            throw new UnsupportedOp("load: Minecraft not captured for " + T.versionId);
         }
         ClassLoader cl = mc.getClass().getClassLoader();
         Class<?> loaderC = Class.forName(T.playerLoaderClassG, false, cl);

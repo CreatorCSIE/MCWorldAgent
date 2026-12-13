@@ -169,6 +169,17 @@ if ($LASTEXITCODE -ne 0) { throw 'rootgui fake javac failed' }
   "$T\src\com\mcworldagent\agent\EraInjectTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'GuiHijack tests javac failed' }
 
+# [§129 Band 0 mclevel] fake 0114 GUI/World classes (rootb0) + codec/hijack bench.
+# Separate out dir + classpath: 0114 letters collide with era rootgui fakes
+# (net.minecraft.client.d etc.) by design—never co-load.
+New-Item -ItemType Directory -Force "$O\gui0_cls" | Out-Null
+$b0Src = Get-ChildItem "$T\src\rootb0" -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+& "$J\javac.exe" -encoding UTF-8 -d "$O\gui0_cls" $b0Src
+if ($LASTEXITCODE -ne 0) { throw 'rootb0 fake javac failed' }
+& "$J\javac.exe" -encoding UTF-8 -cp "out\classes;$O\gui0_cls;libs\asm-9.7.jar" -d "$O\b5out" `
+  "$T\src\com\mcworldagent\agent\Band0McLevelTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'Band0McLevelTest javac failed' }
+
 # ---- agent jar (jar-branch + resource assertions) ----
 & powershell -File (Join-Path $agent 'build.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'jar build failed' }
@@ -337,6 +348,8 @@ Invoke-Test 'NoiseSeedTest' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworld
 # L-48c GUI hijack: feed/action direct-drive on fake 0313 screens + transform smoke
 Invoke-Test 'GuiHijackFeedTest' "$O\b5out;out\classes;$O\gui_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.GuiHijackFeedTest' @()
 Invoke-Test 'GuiHijackInjectTest' "$O\b5out;out\classes;$O\gui_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.GuiHijackInjectTest' @()
+# [§129] Band 0 codec+hijack bench (rootb0 fakes only on cp—era fakes excluded)
+Invoke-Test 'Band0McLevelTest' "$O\b5out;out\classes;$O\gui0_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.Band0McLevelTest' @()
 # [E1] era REPLACE 织入冒烟（账本 §52）：真实 0227/0313 jar 的 BlockChest/BlockFurnace
 # .blockActivated 泛化注入器产出合法（指纹中/REPLACED/非 null/注入体形制）。
 $eraJ27 = Join-Path $env:APPDATA '.betacraft\versions\inf-20100227.jar'

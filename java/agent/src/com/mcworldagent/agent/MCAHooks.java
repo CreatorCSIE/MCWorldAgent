@@ -300,6 +300,18 @@ public final class MCAHooks {
         return null;
     }
 
+    /** [§129] mclevel 载入回绑（Band 0 无 createdOnF 宿主=键取自件内 NBT，查中才调）：
+     *  与 onGenerateResult 同字段面，seedFor 主腿即刻可查。 */
+    public static void bindLoadedSeed(Object world, long seed) {
+        if (world == null) {
+            return;
+        }
+        seedWorld = world;
+        seedValue = seed;
+        log("SEED_INDEX_HIT id=" + Integer.toHexString(System.identityHashCode(world))
+                + " seed=" + seed);
+    }
+
     // [种子持久化批 §128] 盘载回读缓存（每世界实例一次查表，防逐 tick 重读盘；
     // 未命中也记账——缺记录=永久 unknown 响亮，除非同进程再生成同 CreatedOn 罕见态
     // 由 seedFor 主腿覆盖）。

@@ -45,6 +45,17 @@ import com.mcworldagent.storage.SaveAssemble;
  * controlList=唯一 List 字段、title=名序首个 String 字段（"Save level" 判屏别）、
  * 按钮 id=名序首 int、visible=button[5] 假/Cancel 真的布尔判别（initGui 后天然形制）。
  * 形状不符一律响亮停用（GUI_HIJACK_DISABLED，屏回原死 UI=与改前无差）。
+ *
+ * [Band 0 分支，账本 §129] mclevel 五槽钉件（McLevelCodec.active() 门）走独立腿：
+ * GUI_SCREEN 钩目标=GuiScreen 基类 updateScreen（0114=b.g.d()V）=全屏回调，
+ * 先按 GUI_ACTION hookSpec 类名过滤（b.e 及其子类 b.n 才处理）；喂钮=每帧找
+ * id==5 死钮置 visible/enabled=true（原生文本 "Save file.../Load file..." 不动
+ * =复活原生死钮非造字，§106③注记纪律仍适用：FileDialog 选径=agent 扩展形态）；
+ * 点击 id5=JFileChooser（**独立线程弹窗+游戏线程 drain**——b0w114b 活窗翻案：
+ * 游戏线程直调 showXDialog=对话框永不绘制+整窗冻死，原「阻塞可接受」判决作废；
+ * 世界读写仍留游戏帧）→ McLevelCodec save/loadAndEnter；id6=Cancel 回父屏
+ * （原腿语义复刻）；id0-4=原网络 listmaps 腿随 REPLACE 弃体死亡=吞。
+ * 五槽未钉代（era/0223+）恒走旧腿=零行为变化。
  */
 public final class GuiHijack {
 
@@ -83,6 +94,7 @@ public final class GuiHijack {
         Method createWorld;     // [L-48i] Minecraft.a(IIII)V 空界 stub=载体进界腿
         Method loadWorld;       // [L-5x] Minecraft.a(World)V=0325 载体退路进界腿（LOAD_WORLD 钩目标法）
         Class<?> worldClass;    // [L-5x] World 类（public 无参构造=new 瞬态空界）
+        Field canvasF;          // [§129 Band 0] Minecraft 的 java.awt.Canvas 字段=JFileChooser 父窗
     }
 
     private static final String SAVE_TITLE = "Save level";    private static final String EMPTY_TEXT = "- empty -";
@@ -157,6 +169,10 @@ public final class GuiHijack {
 
     /** 每帧腿：新屏=立即 probe+apply；同屏=1s 节流重 probe，否则仅重 apply。 */
     private static void tick(Object screen) throws Exception {
+        if (McLevelCodec.active()) {
+            tickBand0(screen);
+            return;
+        }
         Shape s = shapes.get(screen.getClass());
         if (s == null || screen != lastFed) {
             feed(screen);
@@ -316,6 +332,10 @@ public final class GuiHijack {
     // ---------------- 点击腿 ----------------
 
     private static void act(Object screen, Object button) throws Exception {
+        if (McLevelCodec.active()) {
+            actBand0(screen, button);
+            return;
+        }
         Shape s = shapes.get(screen.getClass());
         if (s == null) {
             return; // 未喂过=未劫持，静默（REPLACE 已弃原腿，宁可不响应）
@@ -610,6 +630,315 @@ public final class GuiHijack {
             MCAHooks.log("GUI_SEED_MISS " + t);
         }
         return 0L;
+    }
+
+    // ---------------- Band 0 分支（账本 §129，mclevel 五槽钉件） ----------------
+
+    /** GUI_ACTION hookSpec 目标类名缓存（**按名沿类链比对**——Class.forName 缺省
+     *  走 agent 装载器看不见游戏类=装载器隔离陷阱，WorldOps forName(…,false,cl)
+     *  惯例的同源规避）。 */
+    private static volatile String band0ScreenName;
+
+    /** 全屏回调过滤：GUI_SCREEN 钩在 GuiScreen 基类=Game menu/Options 等皆入，
+     *  仅 GuiLoadLevel 系处理，其余静默回原 UI。 */
+    private static boolean isBand0Screen(Object screen) {
+        String want = band0ScreenName;
+        if (want == null) {
+            String spec = VersionRegistry.current().hookSpecs.get("GUI_ACTION");
+            if (spec == null) {
+                return false;
+            }
+            want = spec.split("\\|")[0].replace('/', '.');
+            band0ScreenName = want;
+        }
+        for (Class<?> k = screen.getClass(); k != null && k != Object.class;
+                k = k.getSuperclass()) {
+            if (want.equals(k.getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 对话框线程→游戏线程交接（drain 形制，见 actBand0 id5 注）。 */
+    static volatile java.io.File pendingFile;
+    static volatile boolean pendingSave;
+    private static volatile boolean dialogBusy;
+
+    /** Band 0 喂钮：每帧找 id==5 死钮置 visible/enabled=true（initGui 钉 d=0 压隐
+     *  +run() 网络腿随时 setLevels 覆写=每帧压制时序免疫，era feed 同理）。文本不动。 */
+    private static void tickBand0(Object screen) throws Exception {
+        if (!isBand0Screen(screen)) {
+            return;
+        }
+        Shape s = shapes.get(screen.getClass());
+        if (s == null) {
+            s = discoverBand0(screen);
+            shapes.put(screen.getClass(), s);
+            shape = s;
+        }
+        List<?> btns = (List<?>) s.ctrlF.get(screen);
+        if (s.btnIdF == null) {
+            resolveButtonFields(s, btns);
+        }
+        for (int i = 0; i < btns.size(); i++) {
+            Object b = btns.get(i);
+            if (s.btnIdF.getInt(b) == SLOTS) {
+                if (s.btnVisibleF != null) {
+                    s.btnVisibleF.setBoolean(b, true);
+                }
+                if (s.btnEnabledF != null) {
+                    s.btnEnabledF.setBoolean(b, true);
+                }
+            }
+        }
+        drainBand0(screen, s);
+    }
+
+    /** Band 0 点击路由（REPLACE 全权）：id5=JFileChooser 存/载；id6=Cancel 回父屏；
+     *  id0-4=原 listmaps.jsp 网络腿随弃体死亡=吞。 */
+    private static void actBand0(Object screen, Object button) throws Exception {
+        Shape s = shapes.get(screen.getClass());
+        if (s == null) {
+            if (!isBand0Screen(screen)) {
+                return;
+            }
+            s = discoverBand0(screen);
+            shapes.put(screen.getClass(), s);
+            shape = s;
+        }
+        int id = s.btnIdF.getInt(button);
+        Object mc = s.mcF.get(screen);
+        if (id == SLOTS + 1) {
+            Object parent = s.parentF == null ? null : s.parentF.get(screen);
+            s.showScreen.invoke(mc, new Object[] { parent });
+            return;
+        }
+        if (id != SLOTS) {
+            return;
+        }
+        if (dialogBusy || pendingFile != null) {
+            return; // 对话框在途/待 drain=吞重复点击
+        }
+        final boolean isSave = isSaveScreen(s, screen);
+        java.awt.Component owner = null;
+        if (s.canvasF != null) {
+            Object cv = s.canvasF.get(mc);
+            if (cv instanceof java.awt.Component) {
+                owner = (java.awt.Component) cv;
+            }
+        }
+        final java.awt.Component finOwner = owner;
+        dialogBusy = true;
+        // [§129 b0w114e] Display.setParent(Canvas) 形制（0114 client.d ctor 实锤）
+        // =游戏渲染在 Applet 母窗 Canvas 内，owner=Canvas 的对话框被母窗压后侧。
+        // watchdog=弹窗后 10s 内每 400ms 把在显 Dialog 抢前+置顶（游戏窗是 Frame
+        // 不误伤；对话框关闭后自然停手）。
+        final Thread front = new Thread(new Runnable() {
+            public void run() {
+                try {
+                    Thread.sleep(400L);
+                    for (int i = 0; i < 25 && dialogBusy; i++) {
+                        java.awt.Window[] ws = java.awt.Window.getWindows();
+                        for (int j = 0; j < ws.length; j++) {
+                            final java.awt.Window w = ws[j];
+                            if (w instanceof java.awt.Dialog && w.isShowing()) {
+                                javax.swing.SwingUtilities.invokeLater(new Runnable() {
+                                    public void run() {
+                                        try {
+                                            w.setAlwaysOnTop(true);
+                                            w.toFront();
+                                            w.requestFocus();
+                                        } catch (Throwable t) {
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                        Thread.sleep(400L);
+                    }
+                } catch (Throwable t) {
+                }
+            }
+        }, "mca-dialog-front");
+        front.setDaemon(true);
+        front.start();
+        // [活窗翻案 b0w114b] 游戏线程直调 showXDialog=死锁窗实锤：0114 游戏循环线程
+        // 与 AWT 事件派发纠缠（对话框永不绘制+整窗无响应）。改**独立线程弹窗**——
+        // 游戏循环不冻；选径落 pending*，由 tickBand0（游戏线程 GUI_SCREEN 每帧腿）
+        // drain 执行落盘/回灌（世界读写必须留游戏线程）。
+        Thread dlg = new Thread(new Runnable() {
+            public void run() {
+                try {
+                    javax.swing.JFileChooser ch = new javax.swing.JFileChooser();
+                    ch.setDialogTitle(isSave ? "Save file..." : "Load file...");
+                    ch.setAcceptAllFileFilterUsed(false);
+                    ch.addChoosableFileFilter(new javax.swing.filechooser.FileFilter() {
+                        public boolean accept(java.io.File f) {
+                            return f.isDirectory() || f.getName().toLowerCase().endsWith(".mclevel");
+                        }
+                        public String getDescription() {
+                            return "Minecraft level (*.mclevel)";
+                        }
+                    });
+                    if (isSave) {
+                        ch.setSelectedFile(new java.io.File(System.getProperty("user.dir"),
+                                "mca-save.mclevel"));
+                    }
+                    int r = isSave ? ch.showSaveDialog(finOwner) : ch.showOpenDialog(finOwner);
+                    if (r != javax.swing.JFileChooser.APPROVE_OPTION) {
+                        MCAHooks.log("GUI_BAND0_FILE_CANCEL save=" + isSave);
+                        return;
+                    }
+                    java.io.File f = ch.getSelectedFile();
+                    if (f != null && !f.getName().contains(".")) {
+                        f = new java.io.File(f.getParentFile(), f.getName() + ".mclevel");
+                    }
+                    if (f != null) {
+                        pendingSave = isSave;
+                        pendingFile = f;
+                    }
+                } catch (Throwable t) {
+                    MCAHooks.log("GUI_BAND0_DIALOG_ERROR " + t);
+                } finally {
+                    dialogBusy = false;
+                }
+            }
+        }, "mca-mclevel-dialog");
+        dlg.setDaemon(true);
+        dlg.start();
+    }
+
+    /** 游戏线程 drain 腿：对话框线程选径后下一帧执行存/载（pendingFile 交接）。 */
+    private static void drainBand0(Object screen, Shape s) throws Exception {
+        java.io.File f = pendingFile;
+        if (f == null) {
+            return;
+        }
+        pendingFile = null;
+        boolean isSave = pendingSave;
+        Object mc = s.mcF.get(screen);
+        applyBand0File(screen, s, mc, isSave, f);
+    }
+
+    /** 选径后落盘/回灌腿（测试缝：无头直驱绕对话框）。进度屏=0114 原生 client.a
+     *  （用户判决 §129），串对**语义对齐 era**（用户改判：弃 "Saving as" 混形制）=
+     *  save "Saving level"/"Writing.."、load "Loading level"/"Reading.."
+     *  （era 原腿 "Reading chunks"=目录流语义，Band 0 单件流去 chunks 尾注）。
+     *  成功后关屏回游戏（showScreen(null)=ESC 同腿，载入世界即刻可见）。 */
+    static void applyBand0File(Object screen, Shape s, Object mc, boolean isSave,
+            java.io.File f) throws Exception {
+        progress(s, mc, isSave ? "Saving level" : "Loading level",
+                isSave ? "Writing.." : "Reading..");
+        if (isSave) {
+            String path = McLevelCodec.save(MCAHooks.capturedWorld, f);
+            MCAHooks.log("GUI_SAVE_OK mclevel=" + path);
+        } else {
+            if (s.loadWorld == null) {
+                MCAHooks.log("GUI_LOAD_ERROR band0 enter leg missing");
+                return;
+            }
+            String path = McLevelCodec.loadAndEnter(mc, s.loadWorld, f);
+            MCAHooks.log("GUI_LOAD_OK mclevel=" + path);
+        }
+        try {
+            s.showScreen.invoke(mc, new Object[] { null });
+        } catch (Throwable t) {
+            MCAHooks.log("GUI_BAND0_CLOSE_SKIPPED " + t);
+        }
+    }
+
+    /** Band 0 形状发现：era discover 的 setLevels/mcDataDirF/loadingScreenF/createWorld
+     *  硬门不适用（0114 件面缺位=响亮 Rejected 会打死分支）——独立轻腿：mc 字段/
+     *  controlList/title/父屏/Canvas 窗/进界腿（findEnterLeg 五槽判别）。 */
+    private static Shape discoverBand0(Object screen) throws WorldOps.Rejected {
+        Shape s = new Shape();
+        Class<?> sc = screen.getClass();
+        for (Class<?> k = sc; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Field f : sortedFields(k)) {
+                if (f.getType().isPrimitive() || f.getType().getName().startsWith("java.")
+                        || s.mcF != null) {
+                    continue;
+                }
+                Method m = showScreenShape(f.getType(), sc);
+                if (m != null) {
+                    s.mcF = f;
+                    s.showScreen = m;
+                }
+            }
+        }
+        if (s.mcF == null) {
+            throw new WorldOps.Rejected("GuiHijack band0: mc field not found on " + sc.getName());
+        }
+        s.ctrlF = firstTyped(sc, List.class);
+        if (s.ctrlF == null) {
+            throw new WorldOps.Rejected("GuiHijack band0: controlList field not found");
+        }
+        s.titleF = firstStringByName(sc);
+        if (s.titleF == null) {
+            throw new WorldOps.Rejected("GuiHijack band0: title field not found");
+        }
+        for (Class<?> k = sc; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Field f : k.getDeclaredFields()) {
+                if (!Modifier.isStatic(f.getModifiers()) && !f.getType().isPrimitive()
+                        && f.getType().isAssignableFrom(sc) && !f.getType().equals(sc)) {
+                    f.setAccessible(true);
+                    s.parentF = f;
+                }
+            }
+        }
+        for (Class<?> k = s.mcF.getType(); k != null && k != Object.class && s.canvasF == null;
+                k = k.getSuperclass()) {
+            for (Field f : k.getDeclaredFields()) {
+                if (!Modifier.isStatic(f.getModifiers()) && f.getType() == java.awt.Canvas.class) {
+                    f.setAccessible(true);
+                    s.canvasF = f;
+                }
+            }
+        }
+        s.loadWorld = McLevelCodec.findEnterLeg(s.mcF.getType(),
+                VersionRegistry.current().mclevelBlocksF);
+        if (s.loadWorld == null) {
+            throw new WorldOps.Rejected("GuiHijack band0: enter leg void a(W)V with "
+                    + VersionRegistry.current().mclevelBlocksF + " not found on "
+                    + s.mcF.getType().getName());
+        }
+        s.worldClass = s.loadWorld.getParameterTypes()[0];
+        // 进度屏（用户判决 §129=复用原生件+era 串对）：0114 client.a 形制实锤
+        // =implements a.b{a(String)上排行, b(String)下排行+全量渲(dirt 底+50px 条),
+        // a(int)}——两行视觉序与 era 同（题上/状下），字母映射 a→lsrTitle/b→lsrLine
+        // 照抄 era 发现腿零改；F7 存盘腿原生消费（b 触发渲染）。缺位=软缺（progress
+        // 静默跳），不硬门。
+        for (Class<?> k = s.mcF.getType(); k != null && k != Object.class && s.loadingScreenF == null;
+                k = k.getSuperclass()) {
+            for (Field f : k.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) {
+                    continue;
+                }
+                List<Method> vs = new ArrayList<Method>();
+                for (Method m : f.getType().getDeclaredMethods()) {
+                    if (!Modifier.isStatic(m.getModifiers()) && m.getReturnType() == void.class
+                            && m.getParameterTypes().length == 1
+                            && m.getParameterTypes()[0] == String.class) {
+                        vs.add(m);
+                    }
+                }
+                if (vs.size() == 2) {
+                    vs.sort(new Comparator<Method>() {
+                        public int compare(Method a, Method b) {
+                            return a.getName().compareTo(b.getName());
+                        }
+                    });
+                    vs.get(0).setAccessible(true);
+                    vs.get(1).setAccessible(true);
+                    f.setAccessible(true);
+                    s.loadingScreenF = f;
+                    s.lsrTitle = vs.get(0);
+                    s.lsrLine = vs.get(1);
+                }
+            }
+        }
+        return s;
     }
 
     // ---------------- 结构发现 ----------------
@@ -933,6 +1262,27 @@ public final class GuiHijack {
                 break;
             }
         }
+        // [§129 b0w114e 幽灵按钮翻案] Band 0 三约束失效=槽0 天然 true/true（era
+        // 假设"槽0 假"来自 setLevels "-" 喂腿，Band 0 无此腿）。字节码实锤：0114
+        // b.p 绘制腿 if(!d)return 认 d、命中测 a(II)Z 只看 c——漏钉 visible 即
+        // 不可见仍可点=幽灵。判别三形制：**btn5 与 Cancel 值异且 slot0 与该场
+        // 景无涉**——两 boolean 中「btn5≠cancel」者=visible（era 形制下 d 恒满足
+        // 且 c 因 [5].enabled 构造恒真=cancel 同值，不误钉；Band 0 形制 c 同值
+        // d 异值，恰一异或）。两异/两同=退回三约束原腿再 fallback。
+        if (s.btnVisibleF == null) {
+            Field diff = null;
+            int n = 0;
+            for (Field f : bools) {
+                if (f.getBoolean(btn5) != f.getBoolean(cancel)) {
+                    diff = f;
+                    n++;
+                }
+            }
+            if (n == 1) {
+                s.btnVisibleF = diff;
+                s.btnEnabledF = bools.get(0) == diff ? bools.get(1) : bools.get(0);
+            }
+        }
         if (s.btnVisibleF == null) {
             MCAHooks.log("GUI_VISIBLE_UNDISCRIMINABLE fallback=text-mark"
                     + " slot0=" + bools.get(0).getBoolean(slot0) + "," + bools.get(1).getBoolean(slot0)
@@ -973,6 +1323,10 @@ public final class GuiHijack {
         lastFed = null;
         lastProbeMs = 0L;
         shape = null;
+        band0ScreenName = null;
+        pendingFile = null;
+        pendingSave = false;
+        dialogBusy = false;
         shapes.clear();
         slotState.clear();
         savesDir.clear();

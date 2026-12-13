@@ -458,6 +458,18 @@ public final class VersionTable {
                                         // 24 件全 "d"，client/d 字段面 World 类型唯一实扫；
                                         // WORLD_GATE_BYPASS PREFIX_INSTALL 的 PUTFIELD 目标）
 
+    // [Band 0 外挂 mclevel 批，账本 §129] 0122 前无存盘段（§106①：0113/0114 连 NBT 库
+    // 都没有=关窗即失）——agent 侧 McLevelCodec 按 0124 schema（§106②键集）直读写
+    // World 字节数组字段组 + GUI 死钮复活（b.e/b.n "Save file.../Load file..."）。
+    // 五槽全非 null=Band 0 分支门（GuiHijack/CommandChannel 判据）；null=零行为变化。
+    // 逐件 javap 钉（戒律 2.2-5 禁借表：0114 控制组 v/w/a/b/c 实锤=getBlockId c(III)I
+    // 索引 v[(y*b+z)*a+x]&0xFF 夹取腿 a(宽)/c(高)/b(长) 序）。
+    public String mclevelBlocksF;       // World.blocks 字段名（0114="v"，private byte[]）
+    public String mclevelDataF;         // World.data 字段名（0114="w"，private byte[]）
+    public String mclevelWidthF;        // World 宽字段（0114="a"，public int）
+    public String mclevelLengthF;       // World 长字段（0114="b"，public int）
+    public String mclevelHeightF;       // World 高字段（0114="c"，public int）
+
     /** spawn 白名单：kind→实体类全名（含 tnt/giant/mob 特例）。 */
     public final Map<String, String> mobClasses = new HashMap<String, String>();
 
