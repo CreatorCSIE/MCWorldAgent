@@ -233,6 +233,24 @@ public class A2TableIndevBandTest {
                     t.hookSpecs.get("WORLD_GATE_BYPASS"));
             eq(gate4[g][0] + " mcWorldF", "d", t.mcWorldF);
         }
-        System.out.println("A2TableIndevBandTest PASS (" + checks + " checks)");
+        // ---- [§125 HUD 批] 全表完整性门：凡 Indev 件带 HUD_RENDER 钩 ⇒ HUD 反射链
+        // 三槽必在册（0202 前带曾缺=运行期 HUD_HOOK_DISABLED 事故根因，禁再回退）。----
+        java.io.File[] fps = new java.io.File(FP).listFiles();
+        int hudHooked = 0;
+        for (int f = 0; f < fps.length; f++) {
+            String fn = fps[f].getName();
+            if (!fn.endsWith(".json") || !fn.startsWith("in-")) {
+                continue;
+            }
+            VersionTable tt = VersionRegistry.byVersionId(fn.substring(0, fn.length() - 5));
+            if (tt == null || !tt.hookSpecs.containsKey("HUD_RENDER")) {
+                continue;
+            }
+            hudHooked++;
+            ok(tt.hudFontF != null && tt.hudSettingsF != null && tt.hudDebugGateF != null,
+                    fn + " HUD 三槽完整性");
+        }
+        ok(hudHooked >= 39, "Indev HUD 钩件数下界 got=" + hudHooked);
+        System.out.println("A2TableIndevBandTest PASS (" + checks + " checks, hudHooked=" + hudHooked + ")");
     }
 }

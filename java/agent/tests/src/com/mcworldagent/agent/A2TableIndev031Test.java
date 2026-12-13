@@ -64,9 +64,9 @@ public class A2TableIndev031Test {
         ok(t.getLightM == null, id + " getLightM NOT pinned");
         ok(t.entityListLookupM == null, id + " entityListLookupM NOT pinned");
         ok(t.livingTextureF == null, id + " livingTextureF NOT pinned");
-        ok(t.hudFontF == null, id + " hudFontF NOT pinned (indev 无 F3 文本面)");
-        ok(t.hudSettingsF == null, id + " hudSettingsF NOT pinned");
-        ok(t.hudDebugGateF == null, id + " hudDebugGateF NOT pinned");
+        // [§125 HUD 批] 旧「indev 无 F3 文本面」三负腿推翻（逐件 javap 实锤 font/settings/gate
+        // 链在位）：Band C=正腿 n/w/d（bandCCommon），1459=正腿 m/p/b（早代形制），
+        // 无 HUD_RENDER 钩件=负腿（bandABCommon）。
         return t;
     }
 
@@ -94,6 +94,9 @@ public class A2TableIndev031Test {
         ok(t.healthF == null, id + " healthF NOT pinned (无 NBT 腿=未确认)");
         ok(t.iframesF == null, id + " iframesF NOT pinned");
         ok(t.hudPlayerF == null, id + " hudPlayerF NOT pinned");
+        ok(t.hudFontF == null, id + " hudFontF NOT pinned (无 HUD 钩带)");
+        ok(t.hudSettingsF == null, id + " hudSettingsF NOT pinned");
+        ok(t.hudDebugGateF == null, id + " hudDebugGateF NOT pinned");
         ok(t.mobClasses.isEmpty(), id + " mobs EMPTY (无实体子类)");
         ok(!t.hookSpecs.containsKey("SAVE_WORLD"), id + " SAVE_WORLD hook absent");
         ok(!t.hookSpecs.containsKey("HUD_RENDER"), id + " HUD_RENDER hook absent");
@@ -155,6 +158,10 @@ public class A2TableIndev031Test {
         eq(id + " noiseSeedLeg", Boolean.TRUE, t.noiseSeedLeg);
         eq(id + " mcSetLevelM", "a", t.mcSetLevelM);
         eq(id + " hudPlayerF", "f", t.hudPlayerF);
+        // [§125 HUD 批] 三槽逐件 javap 定谳（0202 前带与 0206+ 同字母）
+        eq(id + " hudFontF", "n", t.hudFontF);
+        eq(id + " hudSettingsF", "w", t.hudSettingsF);
+        eq(id + " hudDebugGateF", "d", t.hudDebugGateF);
         eq(id + " loaderSaveM", "a", t.loaderSaveM);
         eq(id + " loaderSaveDesc", "(Lnet/minecraft/a/a/f;Ljava/io/OutputStream;)V", t.loaderSaveDesc);
         eq(id + " loaderLoadM", "a", t.loaderLoadM);
@@ -194,6 +201,9 @@ public class A2TableIndev031Test {
                 t.hookSpecs.get("RUN_TICK"));
         eq(id + " HUD_RENDER", "net/minecraft/" + gui + "|a|(F)V|17|1|EXIT",
                 t.hookSpecs.get("HUD_RENDER"));
+        // [§125 HUD 批] 列底断代：client/b 带原版调试列底=y12→y0=32；client/c 带列底=y22/32→默认 42
+        eq(id + " hudPaintY0", gui.startsWith("client/b") ? Integer.valueOf(32) : null,
+                t.hudPaintY0);
         eq(id + " itemEntityG", namedMobs ? "net.minecraft.a.b.b.b" : "net.minecraft.a.b.a.b",
                 t.itemEntityG);
         eq(id + " tnt", namedMobs ? "net.minecraft.a.b.b.a" : "net.minecraft.a.b.a.a",
@@ -210,7 +220,7 @@ public class A2TableIndev031Test {
 
     public static void main(String[] args) {
         // ---- Band A（1223×2）----
-        VersionTable t1459 = load("in-20091223-1459", "94ee2e7aa7d093fa8dfc684baa8bd8afe002580f", 20, 3);
+        VersionTable t1459 = load("in-20091223-1459", "94ee2e7aa7d093fa8dfc684baa8bd8afe002580f", 24, 3);
         eq("1459 getBlockM", "b", t1459.getBlockM);
         eq("1459 playerF", "n", t1459.playerF);
         eq("1459 worldEntityMapF", "i", t1459.worldEntityMapF);
@@ -232,6 +242,11 @@ public class A2TableIndev031Test {
                 t1459.hookSpecs.get("LOAD_WORLD"));
         eq("1459 HUD_RENDER", "net/minecraft/client/d/d|a|(F)V|17|1|EXIT",
                 t1459.hookSpecs.get("HUD_RENDER"));
+        // [§125 HUD 批] 早代形制三槽（client/e 宿主，逐件 javap 定谳）
+        eq("1459 hudFontF", "m", t1459.hudFontF);
+        eq("1459 hudSettingsF", "p", t1459.hudSettingsF);
+        eq("1459 hudDebugGateF", "b", t1459.hudDebugGateF);
+        eq("1459 hudPaintY0", Integer.valueOf(32), t1459.hudPaintY0);
         ok(!t1459.hookSpecs.containsKey("SAVE_WORLD"), "1459 SAVE_WORLD hook absent");
         ok(!t1459.hookSpecs.containsKey("GEN_SEED"), "1459 GEN_SEED hook absent");
         ok(t1459.mobClasses.isEmpty(), "1459 mobs EMPTY");
@@ -295,26 +310,26 @@ public class A2TableIndev031Test {
 
         // ---- Band C（0124+ 九件）----
         // itemCls/itemStackCls/blockCls 省 net.minecraft. 前缀；gui 省 net/minecraft/ 前缀
-        bandC("in-20100124-2310", "2cd03bcfc26c95bcf31b5d5e1d4dda7dc071ca6a", 64,
+        bandC("in-20100124-2310", "2cd03bcfc26c95bcf31b5d5e1d4dda7dc071ca6a", 68,
                 "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false, true);
         // 0125=GateFix 批终审真无闸特例（setLevel 体 offset 0 原生无条件 putfield d，
         // 案卷「0025 唯一无闸」句推翻）：gate=false 负断言。
-        bandC("in-20100125", "baf0c7b1e231f0984e1c35e27f38eea2743f8ee2", 64,
+        bandC("in-20100125", "baf0c7b1e231f0984e1c35e27f38eea2743f8ee2", 68,
                 "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false, false);
-        bandC("in-20100128-2304", "3f2418f906d438b26ae6c9dbbadf3942f5845504", 64,
+        bandC("in-20100128-2304", "3f2418f906d438b26ae6c9dbbadf3942f5845504", 68,
                 "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false, true);
-        bandC("in-20100129-1452", "03b858d31c090b629f406aa1d548ac7b25341f02", 64,
+        bandC("in-20100129-1452", "03b858d31c090b629f406aa1d548ac7b25341f02", 68,
                 "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false, true);
-        bandC("in-20100130", "c871e820d5356b88b3ad854789162f8b9227c80c", 64,
+        bandC("in-20100130", "c871e820d5356b88b3ad854789162f8b9227c80c", 68,
                 "a.c.h", "a.c.i", "a.a.a.r", "d", "h", "U", null, 2, "client/b/n", false, true);
-        bandC("in-20100131-2244", "3522a5de5641e90199b835e02f05aa0fb3d0ef5d", 65,
+        bandC("in-20100131-2244", "3522a5de5641e90199b835e02f05aa0fb3d0ef5d", 69,
                 "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false, true);
         // 0025=案卷原判无闸件（不在 GateFix 24 件表范围）：gate=false 负断言。
-        bandC("in-20100201-0025", "1f2ca31fc761207bcabc07f0cf4b725a9a3286e4", 65,
+        bandC("in-20100201-0025", "1f2ca31fc761207bcabc07f0cf4b725a9a3286e4", 69,
                 "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false, false);
-        bandC("in-20100201-2227", "38d4df5132077ac60f0bdf67564f5fff4ee309e2", 65,
+        bandC("in-20100201-2227", "38d4df5132077ac60f0bdf67564f5fff4ee309e2", 69,
                 "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/b/l", false, true);
-        bandC("in-20100202", "b2abb22e001abf01ca7555ced5d6024350955d70", 65,
+        bandC("in-20100202", "b2abb22e001abf01ca7555ced5d6024350955d70", 68,
                 "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/c/l", true, true);
 
         System.out.println("A2TableIndev031Test PASS checks=" + checks);

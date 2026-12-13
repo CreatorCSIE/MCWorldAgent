@@ -589,3 +589,27 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **余账**：①高仿 4 件维持 status=fingerprint 不转正（§113③ 判决不变，本批仅闸维活验入注）；②种子持久化实现批（§122 两腿：17 件 CreatedOn 字段字母批钉+索引读写腿）待开工。
 
 **§124 补记（用户判决 2026-12-13）**：本批「纯裸跑」启动形制（launch_gate.ps1=BareBoot 主类+零 legacyfix+零 BC 代理）**仅为闸案验证专用**——证明旁路通路不依赖代理链；**后续活测批不需要再这样做**，回常规 launcher 通路即可（WORLD_GATE_BYPASS 已由 registry 件表承接，在册 24 件进界不再需要 BC 代理腿；裸跑形制若再用=仅限闸维专项复验场景）。
+
+## §125 Indev HUD 反射链补钉批（2026-12-13，用户活报「0202 前 HUD 未织入」→根因=反射槽缺位；零代码改动，纯表+台架+活窗）
+
+**①根因定谳**：MCAHooks HUD 反射链（font 字段→drawString 法→settings/gate 布尔）依赖 ops 三槽 `hudFontF/hudSettingsF/hudDebugGateF`，§88/§89 HUD 批当年只给 0206 起件钉槽；批3/批4 入表的 Indev 件（0124-2310→0202+高仿 0122+早代 0040/1459+克隆 12 件=22 件）三槽**未在册**→运行期回退 era 形制字母（font=`m`）→解错类 `net.minecraft.client.a.i`→`NoSuchMethodException: a.i.a(String,III)`→`HUD_HOOK_DISABLED` 整带禁用。事故窗原始日志在案（hud0130/hud0202/hud0131 三窗同栈）。**旧「indev 无 F3 文本面」判决（批4a=031 测试三负腿）正式推翻**——钩五元组织入一直成功，断的是运行期反射链。
+
+**②逐件 javap 终审（禁借表，tmp\hudfix\pin_*.py）**：
+- 0124→0202 带 20 件：font=`n`（Minecraft 类字段型上 `(String,III)*` 法实扫+HUD 体自证调用）、settings=`w`（gate 布尔 owner 反查 Minecraft 字段）、gate=`d`——与 0206 带同字母系同代映射实况，逐件独立钉。
+- 早代 0040/1459：宿主=`client/e`（非 d！）、font=`m`（类 `d.p`）、settings=`p`、gate=`b`——早代异相。
+- registry 22 件回写（ops+3；provenance 注记 11 克隆件对象形制跳过=本账兜账）；全表复核：39 件 HUD 钩件四槽齐（MISSING=0）。
+
+**③活窗（launcher 常规通路，§124 补记判决执行+per-tag 通道）**：
+- hudw0130：**HUD 复活实证**——用户截图 `XYZ: 88.5/27.0/100.0`+`javaagents: mcworldagent` 在屏（门开态）。
+- hudw1459：1223 无调试列=用户预期（Classic 偏向段）。
+- 排版缺口（用户活报）：0130 fps→XYZ 两空行=我方块起点 y0=42 相对该带列底偏低一档。
+
+**④列底断代（逐件 javap，scan_bottom.py）**：原版调试列末行常量 y 三组——底=12 ×19 件（0040/1459+0124→0201-2227）→钉 `hudPaintY0=32`（留一空行，与 0202 带观感一致）；底=22 ×6 件（0202→0206-1437）→默认 42 已合规；底=32 ×14 件（0206-2034+）→默认 42 贴合列尾（era 形制）。19 件回写+复验窗 hudw0130b 用户确认收口。
+
+**⑤F7 原生大截图入案（用户补点）**：串扫 `Grabbing large screenshot`（scan_f7.py）：1223 两件**无**，1231 起全件**有**——宿主断代 `client/e`(1231)→`client/a/e`(0104/0110)→`client/a/d`(0122~0202)→`client/a/e`(0213/0223)。=Indev 原生截图面（F7 键），ops 接管候选。
+
+**⑥台架**：031 测试（三负腿→双态正腿+ops 计数+4/+1+bandC y0 断代腿+1459 m/p/b/32 正腿）+BandTest 全表完整性门（HUD 钩件三槽非空+件数下界 39）；build+run.ps1 **91/91 全绿**。
+
+**环境教训复申**：PS5 内联命令 `$_` 被外层吞（§4 复申，一律走脚本文件）。
+
+**余账**：①F7 截图 ops 接管候选（本批仅入案）；②种子持久化实现批（§122 方案 C 两腿）；③11 克隆件 provenance 对象形制注记缺位=本账兜账。
