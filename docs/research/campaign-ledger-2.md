@@ -545,3 +545,20 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑥环境教训×3（tmp 脚本已修）**：a) 裸窗 agent 参数必须显式 `cmd=` 通道目录——默认通道等 capturedSaveDir，Indev 裸窗 WORLD_CREATED dir=? 永不解析（gate0213b 窗 ops 静默根因）；b) place 对固定 y=63 可能是空列（setBlockWithNotify 合法 false）——place/getblock 对须随 getplayer 真实脚坐标（+2 格）；c) 游戏进程随 shell 命令收尾被清（gate0213c 实锤无 EXIT 行外部击杀）——改 WMI Win32_Process 脱离进程树启动，三窗稳定。
 
 **余账**：a) 24 件闸维转正（status 注记 gate-bypass live）随用户判决另批；b) 非锚 21 件活体抽验随转正批（三锚=家族锚+断代维度覆盖已足，戒律 2.2-7）；c) 0125/0321 剔除+0025 句推翻已落本账，对应 verscan 详表同步随下批；d) 0124-2310/0128/0129/0201/0202/0206/0207/0212/0214/0218/0219/0223+Infdev 4+高仿 3 的窗账未开（裸环境单窗成本≈锚批，转正批一并收）。
+
+
+## §122 Indev 种子持久化设计判决（2026-12-13，用户-GPT 论争再评价+真盘取证定稿；纯账+tmp 取证脚本，零表零代码改动）
+
+**①问题域收敛**：GEN_SEED 捕获的种子现仅存活内存（盘载世界 seedInfo=`unknown(not-generated)`，WorldOps L680 腿），跨会话持久化选址=本批议题。用户引入 GPT sidecar 论证（NBT 扩展 Tag 在「原版打开→原版保存」链静默丢失，比打不开更危险）；本批逐点复核后**采纳 sidecar 方向但改形**，并纠正两处范畴错置：a) 0327/era MCA 段线不类比——era 线 agent 是唯一写者（§39⑪ SaveAssemble 整体接管落盘），Indev 线写者席位全在游戏原生 `Level.save`；b) Indev 系种子对**世界恢复零必需**（定尺寸全量序列化，无懒生成残块），丢失后果=生成出处/可复现性+响亮 unknown，非存档损坏——§10.4 禁冒充纪律本就是显性降级语义。
+
+**②真盘取证（tmp\seedpersist\peek.py，两件实盘）**：Indev mclevel 根键集=`MinecraftLevel{Environment{TimeOfDay/CloudHeight/...}, Map{Blocks/Data/Width/Height/Length/Spawn}, TileEntities, About{Author/CreatedOn/Name}, Entities}`——**全文件零种子键**（格式无位再锤）。身份锚实锤=`About.CreatedOn`（创建 epoch 毫秒，两件 1796741918425/1797132170015 各异近唯一）；`About.Name` **不可作身份**（两件同名 "A Nice World"=Indev 名字池循环实锤）。
+
+**③CreatedOn 跨存盘稳定性批扫（tmp\seedpersist\scan_createdon.py/scan_clone.py，24 件全 SHA1 对榫后测，禁借表逐件 javap）**：**适用 17 件全稳**——Indev 原始 16 件+高仿 0122-2251 全部 `load→putfield / save←getfield / 零 currentTimeMillis 重刷`（0130 件逐指令钉死：`ldc CreatedOn;c.d(Ljava/lang/String;)J;putfield net/minecraft/a/a/f.h:J` 反程 `getfield f.h:J;c.a(Ljava/lang/String;J)V`）。**出局 7 件**=Infdev 0227/0313/0316/0320+高仿 0112/0113/0114（零 MinecraftLevel/About/.mclevel 串=无存档时代/Band B 无存盘，种子持久化问题天然不适用）。附带收获=**CreatedOn 在内存世界对象直接可读**（f.h 类字段，字母逐版钉），索引匹配零文件解析。
+
+**④设计判决（方案 C=中心索引，用户「json 改名」顾虑一并消解）**：
+- 落位=gameDir 单件 `mca-seeds.json`，**键=CreatedOn**，值={versionId, seed, name, size, recordedAt}。文件名不参与任何真相判定→mclevel 改名/复制零影响；json 本身改名=索引失联→响亮 unknown 显性降级（用户无动机动唯一固定名件）。per-world sidecar 方案否决：需约定命中+内容交叉验证+扫目录兜底+同键仲裁全套防御（每层=一个失败模式），中心索引下全数消失。
+- 写侧时机=GEN_SEED 捕获成功即写（不等存盘）；读侧=LOAD_WORLD 捕获世界后反射读 CreatedOn 字段查索引。缺记录=unknown 响亮（§10.4 维持）。
+- 单文件分发场景（拷裸 .mclevel 给人）判决=接受掉队：显性降级正是目标性质，非缺陷；不为单文件执念往时代格式件塞私货（三态标注纪律同源）。
+- 时代保真注：era 线 `Data.MCA` 段维持既有设计不动（§39⑪，agent 恒为写者无静默丢失面）；本判决范围=Indev 系。
+
+**余账**：a) 17 件 CreatedOn 字段字母逐件批钉（scan 窗口逻辑改输出 putfield 字段名即得，一腿）；b) 实现批=索引读写腿+seedInfo 盘载回读+台架断言；c) 裸原版 load+save 丢 Tag 活体锤（era 对照实验，非本判决前置——方案 C 下 mclevel 零改动，风险面已绕开）。
