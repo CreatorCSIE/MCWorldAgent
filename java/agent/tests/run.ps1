@@ -350,6 +350,25 @@ Invoke-Test 'GuiHijackFeedTest' "$O\b5out;out\classes;$O\gui_cls;libs\asm-9.7.ja
 Invoke-Test 'GuiHijackInjectTest' "$O\b5out;out\classes;$O\gui_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.GuiHijackInjectTest' @()
 # [§129] Band 0 codec+hijack bench (rootb0 fakes only on cp—era fakes excluded)
 Invoke-Test 'Band0McLevelTest' "$O\b5out;out\classes;$O\gui0_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.Band0McLevelTest' @()
+# [§139 Environment boundary batch] real-jar env slot tie-out, 15 Band 0 codec ids
+# (registry letters vs jar World fields, int type + 0104 absent-slot negatives).
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
+  "$T\src\com\mcworldagent\agent\McLevelEnvPinTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'McLevelEnvPinTest javac failed' }
+$envVers = @(
+  'in-20100104-2154','in-20100104-2258','in-20100106-2158','in-20100106-2220',
+  'in-20100107-1851','in-20100107-1947','in-20100107-2010','in-20100109-1939',
+  'in-20100109-2003','in-20100110','in-20100111-2207','in-20100111-2210',
+  'in-20100112-0826','in-20100113-2015','in-20100114')
+foreach ($ev in $envVers) {
+  $ej = Join-Path $env:APPDATA ('.betacraft\versions\' + $ev + '.jar')
+  if (-not (Test-Path $ej)) { $ej = Join-Path $env:APPDATA ('.attic\versions\' + $ev + '.jar') }
+  if (Test-Path $ej) {
+    Invoke-Test ('McLevelEnvPinTest(' + $ev + ')') "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.McLevelEnvPinTest' @($ev, $ej)
+  } else {
+    $results += [pscustomobject]@{ Name = ('McLevelEnvPinTest(' + $ev + ')'); Status = 'SKIP'; Summary = 'jar absent' }
+  }
+}
 # [E1] era REPLACE 织入冒烟（账本 §52）：真实 0227/0313 jar 的 BlockChest/BlockFurnace
 # .blockActivated 泛化注入器产出合法（指纹中/REPLACED/非 null/注入体形制）。
 $eraJ27 = Join-Path $env:APPDATA '.betacraft\versions\inf-20100227.jar'

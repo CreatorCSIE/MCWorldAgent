@@ -72,7 +72,10 @@ public final class CommandChannel {
                     // L-47 saveimport（§22⑤ LOAD 腿，0313+ 五件；0227 响亮负腿）
                     "saveimport",
                     // [Indev 批1，账本 §108] 0223 LevelLoader 落盘/载入重绑（loaderLoadM 门）
-                    "load"));
+                    "load",
+                    // [§139 用户判决] Band 0 外挂 mclevel 独立存/载 op 对（save/load 归
+                    // 无限世界/loader 代专用=saveexport 独立先例并列；/world 族挂 T Chat 后复用）
+                    "savemclevel", "loadmclevel"));
 
     /** op 自表面（op=listops，agent 侧零游戏调用）：与 runOp 分支同步维护。包内可见=守卫批一致性直测面。 */
     static final String LISTOPS =
@@ -115,7 +118,9 @@ public final class CommandChannel {
           + "saveexport([dirty bool])r[era six-piece external save: provider enum+isAtLocation verify, RLE JSON detail+Perlin noise streams(L-48b), storage SaveAssemble writes disk];"
           + "saveimport(dir)r[0313+ era self-read-self-write: read 0327-format world dir (level.dat+c.*.dat), inject Chunks via public ctor+NibbleArray reflection, swap provider to Proxy(ICPI) cache (cures regen amnesia), backfill time/spawn+MCA noise-seed replay(L-48b); 0227=CPG.h map-direct-inject (Chunk(CPG,byte[])/ChunkPosition(CPG,II) public ctor, no Proxy)(L-52); both read Entities+TileEntities 0415 keys into era registry(L-52)];"
           + "getbiome(x,z)r[a1.2.0+;beta 前版本 UNSUPPORTED];"
-          + "load(path)w[Indev-20100223+: PlayerLoader.load+Minecraft.setLevel rebind; Band 0 pre-0122: agent McLevelCodec external re-inject (§129); other gens UNSUPPORTED via loaderLoadM/mclevel gate]";
+          + "load(path)w[Indev-20100223+: PlayerLoader.load+Minecraft.setLevel rebind; other gens UNSUPPORTED via loaderLoadM gate];"
+          + "loadmclevel(path)w[Band 0 pre-0122 only: agent McLevelCodec external re-inject+enter leg (§139, symmetric to savemclevel); other gens UNSUPPORTED via mclevel five-slot gate];"
+          + "savemclevel([path])w[Band 0 pre-0122 only: agent McLevelCodec external mclevel save (§139, default user.dir/mca-save.mclevel); other gens UNSUPPORTED via mclevel five-slot gate]";
 
     private static String cmdDirArg;
     private static File baseDir; // 解析后的 mca/ 根
@@ -337,25 +342,37 @@ public final class CommandChannel {
         if ("save".equals(c.op)) {
             // [Indev 批1，账本 §108] 0223 落盘腿=LevelLoader 实例法（门 loaderSaveM）——
             // op 可带 path（缺省 user.dir/mca-save.mclevel）；其余代走原 saveWorld 面。
-            // [§129 Band 0] loaderSaveM 缺位+mclevel 五槽在=agent codec 外挂落盘腿。
+            // [§139 用户判决] Band 0 外挂 mclevel 腿已迁出=独立 op savemclevel（下方）。
             if (VersionRegistry.current().loaderSaveM != null) {
                 Object pv = a == null ? null : a.get("path");
                 return "saved " + WorldOps.saveViaLoader(world,
                         pv instanceof String ? (String) pv : null);
             }
-            if (McLevelCodec.active()) {
-                Object pv = a == null ? null : a.get("path");
-                java.io.File mf = (pv instanceof String && !((String) pv).trim().isEmpty())
-                        ? new java.io.File(((String) pv).trim())
-                        : new java.io.File(System.getProperty("user.dir"), "mca-save.mclevel");
-                return "saved " + McLevelCodec.save(world, mf);
-            }
             WorldOps.saveWorld(world);
             return "saveWorld(false) called";
+        }
+        // [§139 用户判决] savemclevel=Band 0 外挂 mclevel 独立存盘 op（save 归无限世界/
+        // loader 代；本腿未来 /world new 挂 T Chat 后即其 save 段）。门=五槽 active()，
+        // 非 Band 0 件响亮 UNSUPPORTED。
+        if ("savemclevel".equals(c.op)) {
+            if (!McLevelCodec.active()) {
+                throw new IllegalArgumentException(
+                        "UNSUPPORTED: savemclevel needs Band 0 mclevel five slots");
+            }
+            Object pv = a == null ? null : a.get("path");
+            java.io.File mf = (pv instanceof String && !((String) pv).trim().isEmpty())
+                    ? new java.io.File(((String) pv).trim())
+                    : new java.io.File(System.getProperty("user.dir"), "mca-save.mclevel");
+            return "saved " + McLevelCodec.save(world, mf);
         }
         if ("load".equals(c.op)) {
             // [Indev 批1] 0223 载入重绑（loadWorld 内 require loaderLoadM=其余代响亮 UNSUPPORTED）
             return "loaded " + WorldOps.loadWorld(stringArg(a, "path"));
+        }
+        // [§139 用户判决] loadmclevel=Band 0 外挂 mclevel 独立载入 op（与 savemclevel 对称；
+        // 门在 WorldOps.loadMcLevel 内=非 Band 0 件响亮 UNSUPPORTED）。
+        if ("loadmclevel".equals(c.op)) {
+            return "loaded " + WorldOps.loadMcLevel(stringArg(a, "path"));
         }
         // [L-46] 外挂 save 导出（era 六件；槽未钉代=resolve 期 require 响亮 UNSUPPORTED）。
         // 读侧语义忽略 save；detail=大 JSON（outbox 无尺寸闸，单 chunk 全数组 RLE）。

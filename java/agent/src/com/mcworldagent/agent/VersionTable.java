@@ -469,6 +469,18 @@ public final class VersionTable {
     public String mclevelWidthF;        // World 宽字段（0114="a"，public int）
     public String mclevelLengthF;       // World 长字段（0114="b"，public int）
     public String mclevelHeightF;       // World 高字段（0114="c"，public int）
+    // [§139 Environment 边界批] 外挂 mclevel 边界三键的 World 宿主字段（0223 树
+    // LevelLoader L82-84 语义基线：SurroundingGroundHeight/WaterHeight=signed short
+    // →groundLevel/waterLevel，SurroundingWaterType=byte→defaultFluid）。Floating/
+    // Island 带 groundLevel 为负=写 0 必乱边界（用户活窗判决）。逐件 javap 三证钉：
+    // generate(III[B)V 消费腿（ground 带 -1 比较链+fluid 对 Block.waterMoving 判等
+    // 与 istore 支）+ <init> defaultFluid=waterMoving.blockID + 0110 树 tiny 对照。
+    // 0104 代=断代缺位（同代仅 waterLevel，无 ground/fluid 字段，树+javap 双证）。
+    public String envGroundF;           // World.groundLevel（0110 带="l"，public int；
+                                        // 0104×2=null 缺位）
+    public String envWaterF;            // World.waterLevel（0110 带="k"；0104×2="j"）
+    public String envFluidF;            // World.defaultFluid（0110 带="h"，public int=
+                                        // Block id；0104×2=null 缺位）
 
     /** spawn 白名单：kind→实体类全名（含 tnt/giant/mob 特例）。 */
     public final Map<String, String> mobClasses = new HashMap<String, String>();

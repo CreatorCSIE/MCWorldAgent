@@ -3546,8 +3546,8 @@ public final class WorldOps {
      *  PlayerLoader(mc,null).load(FileInputStream)→Minecraft.setLevel(world)（mcSetLevelM
      *  public final a(g)V access=17）重绑活体世界——LOAD_WORLD 钩 ENTRY（slot1=World）
      *  顺路捕获新世界（onWorldLoaded）。
-     *  [§129 Band 0] loaderLoadM 缺位但 mclevel 五槽在=外挂 codec 回灌腿
-     *  （new World+钉槽→进界法，同 GUI 腿）。 */
+     *  [§139 用户判决] Band 0 外挂 codec 回灌腿已迁出=独立 op loadmclevel
+     *  （{@link #loadMcLevel}），本腿归 loader 代专用。 */
     public static String loadWorld(String path) throws Exception {
         if (path == null || path.trim().isEmpty()) {
             throw new Rejected("load needs path");
@@ -3555,17 +3555,6 @@ public final class WorldOps {
         File f = new File(path.trim());
         if (!f.isFile()) {
             throw new Rejected("no-such-file: " + f.getAbsolutePath());
-        }
-        if (T.loaderLoadM == null && McLevelCodec.active()) {
-            Object mc0 = MCAHooks.capturedMinecraft;
-            if (mc0 == null) {
-                throw new UnsupportedOp("load: Minecraft not captured for " + T.versionId);
-            }
-            Method enter = McLevelCodec.findEnterLeg(mc0.getClass(), T.mclevelBlocksF);
-            if (enter == null) {
-                throw new UnsupportedOp("load: band0 enter leg missing for " + T.versionId);
-            }
-            return McLevelCodec.loadAndEnter(mc0, enter, f);
         }
         require("loaderLoadM", T.loaderLoadM);
         Object mc = MCAHooks.capturedMinecraft;
@@ -3591,6 +3580,32 @@ public final class WorldOps {
         Method setLevel = mc.getClass().getMethod(T.mcSetLevelM, newWorld.getClass());
         setLevel.invoke(mc, newWorld);
         return f.getAbsolutePath();
+    }
+
+    /** [§139 用户判决] loadmclevel op 腿（Band 0 pre-0122 专用，与 savemclevel 对称）：
+     *  外挂 McLevelCodec 回灌进界（new World+钉槽→Environment 回灌→进界法，同 GUI 腿）。
+     *  门=mclevel 五槽 active()；非 Band 0 件=响亮 UNSUPPORTED。 */
+    public static String loadMcLevel(String path) throws Exception {
+        if (path == null || path.trim().isEmpty()) {
+            throw new Rejected("loadmclevel needs path");
+        }
+        File f = new File(path.trim());
+        if (!f.isFile()) {
+            throw new Rejected("no-such-file: " + f.getAbsolutePath());
+        }
+        if (!McLevelCodec.active()) {
+            throw new UnsupportedOp("loadmclevel needs Band 0 mclevel five slots: "
+                    + T.versionId);
+        }
+        Object mc = MCAHooks.capturedMinecraft;
+        if (mc == null) {
+            throw new UnsupportedOp("loadmclevel: Minecraft not captured for " + T.versionId);
+        }
+        Method enter = McLevelCodec.findEnterLeg(mc.getClass(), T.mclevelBlocksF);
+        if (enter == null) {
+            throw new UnsupportedOp("loadmclevel: band0 enter leg missing for " + T.versionId);
+        }
+        return McLevelCodec.loadAndEnter(mc, enter, f);
     }
 
     /** [Indev 批1] PlayerLoader 双参构造器扫描（首参 isInstance(mc)，次参 IProgressUpdate

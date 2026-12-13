@@ -291,7 +291,7 @@ public class A2TableIndev031Test {
         ok(t1231.mobClasses.isEmpty(), "1231 mobs EMPTY");
 
         // ---- Band B（0104/0110）----
-        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 36, 5);
+        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 37, 5);
         bandABCommon("0104", t0104);
         eq("0104 getBlockM", "b", t0104.getBlockM);
         eq("0104 playerF", "n", t0104.playerF);
@@ -308,8 +308,12 @@ public class A2TableIndev031Test {
         eq("0104 levelGenRandF", "e", t0104.levelGenRandF);
         eq("0104 noiseSeedLeg", Boolean.TRUE, t0104.noiseSeedLeg);
         ok(t0104.addStackM == null, "0104 addStackM NOT pinned");
+        // [§139] 0104 代边界断代：仅 waterLevel=j，ground/fluid 字段缺位（树+javap 双证）
+        eq("0104 envWaterF", "j", t0104.envWaterF);
+        ok(t0104.envGroundF == null, "0104 envGroundF NOT pinned (同代无字段)");
+        ok(t0104.envFluidF == null, "0104 envFluidF NOT pinned (同代无字段)");
 
-        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 37, 5);
+        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 40, 5);
         bandABCommon("0110", t0110);
         eq("0110 getBlockM", "c", t0110.getBlockM);
         eq("0110 playerF", "q", t0110.playerF);
@@ -323,6 +327,10 @@ public class A2TableIndev031Test {
         eq("0110 itemEntityG", "net.minecraft.a.a.a.b", t0110.itemEntityG);
         eq("0110 levelGenRandF", "i", t0110.levelGenRandF);
         eq("0110 addStackM", "a", t0110.addStackM);
+        // [§139] 边界三键宿主（逐件 javap 三证，本件=原始锚+0110 树 tiny 对照）
+        eq("0110 envGroundF", "l", t0110.envGroundF);
+        eq("0110 envWaterF", "k", t0110.envWaterF);
+        eq("0110 envFluidF", "h", t0110.envFluidF);
 
         // ---- Band C（0124+ 九件）----
         // itemCls/itemStackCls/blockCls 省 net.minecraft. 前缀；gui 省 net/minecraft/ 前缀

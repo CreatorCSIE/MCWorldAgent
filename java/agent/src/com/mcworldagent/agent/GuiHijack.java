@@ -784,6 +784,10 @@ public final class GuiHijack {
                     if (isSave) {
                         ch.setSelectedFile(new java.io.File(System.getProperty("user.dir"),
                                 "mca-save.mclevel"));
+                    } else {
+                        // [§139 活窗判决] load 腿缺初始目录=JFileChooser 默认落
+                        // documents——与 save 锚点（user.dir=launcher 实例根）对齐。
+                        ch.setCurrentDirectory(new java.io.File(System.getProperty("user.dir")));
                     }
                     int r = isSave ? ch.showSaveDialog(finOwner) : ch.showOpenDialog(finOwner);
                     if (r != javax.swing.JFileChooser.APPROVE_OPTION) {

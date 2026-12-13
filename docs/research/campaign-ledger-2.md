@@ -817,3 +817,21 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **②边界持久真相=Environment 三键**：`SurroundingGroundHeight/WaterHeight`（**signed short**，Floating 类世界 groundLevel 可为负）+`SurroundingWaterType`→回读灌 `world.groundLevel/waterLevel/defaultFluid`；World 运行时边界腿（L104-114 水/地分层、L275 `groundLevel<0` bedrock 边界特判、L299 水边界 spawn 过滤）全消费这三值=**边界不乱的前提=三键真实值回灌**。
 
 **③agent 缺口钉（新账）**：`McLevelCodec` L118-122 Environment 组=**写死 0/0/0**（非游戏实际值）+L49 自读只消费 Map 组（「回灌语义留账」注记兑现具体化）——agent 自回环路径活测未炸（0104/0106/0110 三窗重载 PASS=游戏侧重生成兜底），但 **mclevel 件被原生路径消费（level.dat 替换/isoshot 外部化）时边界=0 → 乱**。修复挂账=codec Environment 真值回灌腿（读 World.groundLevel/waterLevel/defaultFluid 实值+回读灌回），优先级=isoshot 批前置。
+
+## §139 McLevelCodec Environment 边界缺陷修复批 + savemclevel/loadmclevel op 对（2026-12-13，用户判决「Floating 暴露外挂 mclevel 缺陷必须重处理」+「savemclevel 独立先做，/world 族等大前提 T Chat」）
+
+**①钉表腿（15 件逐件 javap 独立，禁借表）**：VersionTable 新增三公开槽 `envGroundF/envWaterF/envFluidF`——**13 件（0106-2158~0114）=l/k/h**（三证：LevelGenerator `net/minecraft/a/b/b/a` 生成腿 `putfield e.l/e.k` ×2 初值+终写对榫 0110 树 L465-466；`<init>` `defaultFluid=Block.waterMoving.blockID` 消费腿；0110 树 tiny 对照）；**0104×2 断代负腿=仅 envWaterF=j**（四消费腿实锤，groundLevel/defaultFluid 无宿主=时代形态，§137②同源断代）。registry 15 件回写（40 位 SHA1 绑定不变）。
+
+**②codec 腿（McLevelCodec）**：save 腿 Environment 三键=**实值**（intField 读→short 截断保符号=Floating 负 groundLevel 在案；fluid=byte 截断）；load 腿新增 Environment 组读三键→**进界腿 invoke 之前** setInt 回灌（缺槽/缺键耐受=跳过注记）；SurroundingGroundType 无 World 字段宿主=常量 0 留账不变。
+
+**③op 对（用户判决：独立命令，不并入 save/load）**：`savemclevel([path])w`+`loadmclevel(path)w`（缺省 user.dir/mca-save.mclevel；门=Band 0 五槽 active()，非 Band 0 响亮 UNSUPPORTED）——save 的 Band 0 分支摘除（save 归 loader/saveWorld 无限世界面）、WorldOps.loadWorld 的 Band 0 分支迁出=新方法 `loadMcLevel`（同 saveexport 独立先例并列；/world 族挂 T Chat 通道后复用此对腿）。KNOWN_OPS/LISTOPS 同步，GuardTest F 段自动对账通过。
+
+**④对话框目录修（用户活报）**：GuiHijack Band 0 load 钮 JFileChooser 缺初始目录=默认落 documents——补 `setCurrentDirectory(user.dir)` 与 save 锚点对齐。
+
+**⑤Shape:Deep 预期表勘误（用户点破「Deep 也影响 Env」）**：0110 树 Minecraft.generateNewLevel 体证——shape 0=Square/1=Long **h=64 恒**、2=**Deep h=256** 且 w=d=(128<<size)/2；type flag 混淆字母定谳 `a:Z`=island/`b:Z`=floating/`c:Z`=flat/`d:I`=theme（client/d.a(IIII)V 体 putfield 序对榫树）。各型边界预期=h−31/h−47（Normal/Flat）、h−41/h−32（Island）、-128/-127（Floating 与 shape 无关）——**codec 读实值自动跟 shape=零改码**，本表为核值基线。
+
+**⑥台架**：127→**142 项全绿**——新 `McLevelEnvPinTest`×15（真 jar SHA1 门+registry 金标准字母+World 字段 int 型核验+0104 缺位负腿）；Band0McLevelTest 扩回环断言（l=-40/k=-24/h=9→NBT Short/Short/Byte 负号保真→回灌等值，直驱+gui 双腿）；A2TableIndev031Test 计数门同步（0104-2258 ops 36→37、0110 37→40）。
+
+**⑦活窗 band0g（in-20100110 原始锚 Xmx2048）**：Floating×Huge×Deep 世界通道 `savemclevel`→OK 落件 mca-op.mclevel 全键解析对榫：**ground=-128/water=-127/fluid=8**+Map 128×128×256+Spawn[76,230,54]+CreatedOn=1797175428880 种子回环 `SEED_INDEX_WRITE seed=229052261433184 ok=true`；另建 Normal 世界后 `loadmclevel`→CHANNEL_DONE OK（WORLD_SWITCHED 代次 3→4 零异常），**用户目检判决=回到 Floating 形态，PASS**。
+
+**余账**：①CloudHeight 回灌腿（envCloudF=m **已钉 13 件**=生成腿三写点 i4+2/-16/i4+2 对榫树 L441/445/460；0106×2 写面少 -16 支=母本代云层未分化注记；0104×2 缺位负腿；save 写死 128→实值+load 回灌=待用户判决开小批）；②颜色三键逐版钉（§129 旧账不变）；③/world new Band 0 分支（=client/d.a(IIII)V 直调+游戏线程 drain，等大前提 T Chat 通道，savemclevel 即其 save 段组件）；④mob 回灌（§129 旧账不变）。

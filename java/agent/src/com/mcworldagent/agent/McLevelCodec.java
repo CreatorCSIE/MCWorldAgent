@@ -37,7 +37,10 @@ import com.mcworldagent.storage.NbtWriter;
  *   SkyColor=n(ctor 10079487=0x99CCFF) / CloudColor=o / FogColor=p（16777215 双白）——
  *   渲染消费腿 client.a.b(a.b 世界渲染读 n/p) + client.a.e(云/天渲染读 n/o) 实锤；
  *   s:F=1.0f 无消费腿证据（Band 0 无昼夜面）→ SkyBrightness 恒写 100；
- *   水位/地型无对应字段 → 常量 0 记账；spawn d/e/f=**int**（0124 件 f.i/j/k 同 int
+ *   [§139 翻案] 边界三键原「水位/地型无对应字段→常量 0」判决作废——Floating 活窗
+ *   实证 groundLevel 为负值、写 0 重载必乱边界：SurroundingGroundHeight/WaterHeight/
+ *   WaterType 改实值读写（envGroundF/envWaterF/envFluidF 逐件 javap 钉，0104 代仅
+ *   envWaterF=j，ground/fluid 缺位=回退常量 0 旧语义）；spawn d/e/f=**int**（0124 件 f.i/j/k 同 int
  *   入 SHORT 同腿）；玩家 q=net.minecraft.a.a.c，pos f/g/h=float（Entity 字段面实锤）。
  *
  * 载入回灌配方（0114 控制组判决）：new World(public 无参 ctor，字段全自初) → 钉
@@ -46,7 +49,9 @@ import com.mcworldagent.storage.NbtWriter;
  * （ENTRY 钩顺路更 capturedWorld；WORLD_GATE_BYPASS 同法=进界闸直穿）。
  *
  * 读侧缺 tag 耐受=§110⑤a 定谳（0223 原生 load 读 0124 schema 件全绿先例）；本件
- * 自读只消费 Map 组，Environment/About/Entities 回灌语义留账（spawn 游戏重寻先例
+ * 自读消费 Map 组+Environment 边界三键（§139：ground/water/fluid 回灌在
+ * enterLeg.invoke 之前——进界腿 a()V 不覆写三字段，0110 树 load() 实证；0104 代
+ * a()V 仅在 waterLevel==0 时重算，实值回灌天然绕开），About/Entities 回灌语义留账（spawn 游戏重寻先例
  * §110⑤a=Spawn tag 值被载入重算覆盖，Band 0 回灌钉 d/e/f 后 a()V 不覆写 spawn=
  * 活窗对榫门）。
  */
@@ -116,10 +121,13 @@ public final class McLevelCodec {
         env.put("FogColor", Integer.valueOf(16777215));
         env.put("SkyBrightness", Byte.valueOf((byte) 100)); // s:F=1.0 无昼夜面=恒写
         env.put("CloudHeight", Short.valueOf((short) 128));
-        env.put("SurroundingGroundHeight", Short.valueOf((short) 0));
-        env.put("SurroundingWaterHeight", Short.valueOf((short) 0));
+        // [§139] 边界三键=实值（short 截断保符号，Floating groundLevel<0 关键；槽
+        // null=未钉代回退 0=旧语义）。SurroundingGroundType 无 World 宿主（0223 件
+        // =Block.grass.blockID 常量）留账。
+        env.put("SurroundingGroundHeight", Short.valueOf((short) envInt(world, T.envGroundF)));
+        env.put("SurroundingWaterHeight", Short.valueOf((short) envInt(world, T.envWaterF)));
         env.put("SurroundingGroundType", Byte.valueOf((byte) 0));
-        env.put("SurroundingWaterType", Byte.valueOf((byte) 0));
+        env.put("SurroundingWaterType", Byte.valueOf((byte) envInt(world, T.envFluidF)));
         ArrayList<Object> entities = new ArrayList<Object>();
         Object player = T.playerF == null ? null : objField(world, T.playerF);
         if (player != null) {
@@ -218,6 +226,15 @@ public final class McLevelCodec {
         setInt(world, T.spawnXF, sx);
         setInt(world, T.spawnYF, sy);
         setInt(world, T.spawnZF, sz);
+        // [§139] Environment 边界三键回灌（enterLeg.invoke 之前；缺键/缺槽=跳过
+        // =新 World ctor 默认，0104 代 ground/fluid 缺位天然落此腿）。
+        Object envO = ((Map<?, ?>) lvl).get("Environment");
+        if (envO instanceof Map) {
+            Map<?, ?> eg = (Map<?, ?>) envO;
+            setEnv(world, T.envGroundF, eg.get("SurroundingGroundHeight"));
+            setEnv(world, T.envWaterF, eg.get("SurroundingWaterHeight"));
+            setEnv(world, T.envFluidF, eg.get("SurroundingWaterType"));
+        }
         // [§129] 种子回绑腿：件内 CreatedOn → SeedIndex 查表（同构 §128 盘载读侧，
         // 键宿主=外挂 NBT 值非 World 字段——Band 0 无字段在案）。
         Object aboutO = ((Map<?, ?>) lvl).get("About");
@@ -290,6 +307,18 @@ public final class McLevelCodec {
     private static int intField(Object o, String name) throws Exception {
         Field f = lookup(o.getClass(), name);
         return f.getInt(o);
+    }
+
+    /** [§139] 边界槽读：null=未钉代 → 0（=旧常量语义，0104 ground/fluid 落此）。 */
+    private static int envInt(Object o, String name) throws Exception {
+        return name == null ? 0 : intField(o, name);
+    }
+
+    /** [§139] 边界槽回灌：槽 null 或 tag 缺位/非数值=跳过（ctor 默认耐受）。 */
+    private static void setEnv(Object o, String name, Object v) throws Exception {
+        if (name != null && v instanceof Number) {
+            setInt(o, name, ((Number) v).intValue());
+        }
     }
 
     private static float floatField(Object o, String name) throws Exception {
