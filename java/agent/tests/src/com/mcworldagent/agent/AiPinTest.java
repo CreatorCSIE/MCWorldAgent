@@ -9,12 +9,13 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.security.MessageDigest;
 
-// [§141/gap318] Indev spawn AI 挂接面真 jar 对榫台架（18 件）：registry setAIM/
+// [§141/gap318] Indev spawn AI 挂接面真 jar 对榫台架（20 件=18 件+0204×2 勘误批）：registry setAIM/
 // aiLivingClassG 钉值 → 本件 jar 反射核验三证：①EL(net.minecraft.a.b.d) 持
 // public final void <setAIM>(net.minecraft.a.b.a) 单参法；②AILiving=net.minecraft.a.b.b
 // 为 public 类、extends a.b.a、无参 public 构造器（原版 MobSpawner 配方 new AILiving()
 // 实证）；③mob 白名单 mob=a.b.d+spawnEntityM 在位（挂接腿可达性门）。
-// 负腿件（无 jar 需求）：0205/0213/0223/0204×2+pre-0122 全件双槽必 null。
+// 负腿件（无 jar 需求）：0205×2/0213/0223+pre-0122/Band A 共 24 件双槽必 null
+// （0204×2=§141 勘误批转正腿，形制与 18 件带同构受损）。
 // 落名别名先例：jar 按 SHA1 扫描对榫（戒律 2.1-2），不信文件名。
 public final class AiPinTest {
 

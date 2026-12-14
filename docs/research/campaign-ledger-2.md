@@ -871,3 +871,9 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑥活窗（挂账余账②）**：launch_hud.ps1 -Version in-20100124-2310 -Tag aifix1——验收=spawn mob 走动+落地目检+agent-hooks.log 零异常。静态链+台架已全绿，活体复核按戒律 2.2-7 待窗。
 
 **余账**：①0204×2 过渡形制补查（mob 面定性）；②活窗 aifix1 目检；③pre-0122 setter 形 15 件 mobs={mob}+双槽补钉候选批（需逐件类语义终审，§114 L94 翻案下游）；④Band A 字段写槽（aiFieldF 形态）待第二用例立项。
+
+**§141 勘误批（gap319，2026-12-15 同窗续，用户令「先查 0204 过渡形制」）**：②段「0204×2=过渡形制（无 a.b.d）」判决**翻案**——该结论系 §141③教训②（javap 头 `Compiled from` 首行）同源假阴第三次发作。本窗按修正纪律直证两件（tmp\aifix\probe0204/fin0204.py，转储 %TEMP%\mcaut\aifix\in-20100204-*）：
+- 拓扑=18 件带同构：Entity=`a.b.c`（抽象）/EL=`a.b.d`（extends a.b.c）/AI 基=`a.b.a`（抽象）/AILiving=`a.b.b`（extends a.b.a，0.08/0.42 在体+public 无参 ctor）/mob 叶=`a.b.a.a-d`/tnt=`a.b.b.a`；EL 物理零自持（0.08/0.42 不在 a.b.d）。
+- 挂接面：setAI=`a(Lnet/minecraft/a/b/a;)V`（public final void，字母与 18 件带全同）；委托法 `e()`（getfield `ad`:La/b/a;→`a(World,EL)` 派发，504B）；onEntityUpdate=`a()` 裸格式调 e() ✓；spawner 双宿主=`a.a.b`（MobSpawner 同位）+`a.a.a`。
+- **且两件 mobs 白名单在册**（mob=a.b.d+具名四 mob+tnt，高仿批已钉）→ spawn 可进=agent 受损面可观测 → 受损面 **18→20 件**。
+处置：registry 两件补钉 setAIM='a'+aiLivingClassG='net.minecraft.a.b.b'（tmp\aifix\pin_0204.py，尺寸硬门过）；AiPinTest 正腿 18→20、neg26→neg24（0204×2 移出负腿）；run.ps1 163/163 全绿。0205×2/0213/0223 免修判决不受波及（该判决=「0.08 在 EL 体」阳性检测，阳性不受假阴源影响；spawner 不挂 AI=跨类腿取证可靠）。⑥活窗与余账①相应改写：余账①销账（0204 形制已定谳=受损已修），余账②活窗验收件可加 0204 抽样。
