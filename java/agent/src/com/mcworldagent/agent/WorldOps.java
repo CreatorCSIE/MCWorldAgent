@@ -1530,6 +1530,7 @@ public final class WorldOps {
             ReimplCore.register(world, ent);               // 入双轨
             return "spawned " + kind + " at " + x + "," + y + "," + z + " (era-grid)";
         }
+        attachAI(ent, tnt); // [§141] Indev AI 挂接腿（见注）
         spawnEntity.invoke(world, ent);
         return "spawned " + kind + " at " + x + "," + y + "," + z;
     }
@@ -1568,6 +1569,34 @@ public final class WorldOps {
             } catch (Exception ignore) {
                 // health 面不可达=保持链默认
             }
+        }
+    }
+
+    // [§141] Indev spawn AI 挂接腿（账本 §141/gap318）：0122~0202 带 mob 物理全在
+    // AILiving.onLivingUpdate（EntityLiving.onLivingUpdate 仅 entityAI!=null 委托），
+    // 原版 MobSpawner 配方=new AILiving()→setAI→spawnEntityInWorld（0125 树 L66-72/
+    // 0202 树 L98-104），叶构造器零自挂=无覆写风险——本腿同位复刻。门控=双槽已钉
+    // （0205+ 三件重力自持未钉=零变化；tnt 非 EntityLiving 不走）。静默 best-effort
+    // （同 applyResurrectedCtorState 纪律，不炸 spawn 主腿）。字母 'a' 系重载高发名，
+    // 判别=名对榫+单参+void 返回+形参 isInstance(AILiving) 四条件（AI 与 Entity 无
+    // 继承关系，Entity/World 形参重载不误中）。
+    private static void attachAI(Object ent, boolean tnt) {
+        if (tnt || T.setAIM == null || T.aiLivingClassG == null) {
+            return;
+        }
+        try {
+            Object ai = Class.forName(T.aiLivingClassG, false,
+                    ent.getClass().getClassLoader()).getConstructor().newInstance();
+            for (Method m : ent.getClass().getMethods()) {
+                Class<?>[] pt = m.getParameterTypes();
+                if (pt.length == 1 && m.getReturnType() == void.class
+                        && m.getName().equals(T.setAIM) && pt[0].isInstance(ai)) {
+                    m.invoke(ent, ai);
+                    return;
+                }
+            }
+        } catch (Exception ignore) {
+            // AI 面不可达=保持悬停（宁缺勿错挂，不炸主腿）
         }
     }
 

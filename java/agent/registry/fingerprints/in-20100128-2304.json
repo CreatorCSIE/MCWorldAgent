@@ -15,6 +15,7 @@
     },
     "ops": {
         "addStackM": "a",
+  "aiLivingClassG": "net.minecraft.a.b.b",
         "blockBlocksListF": "d",
         "blockClassG": "net.minecraft.a.a.a.q",
         "chestClassG": "net.minecraft.a.a.a.a.b",
@@ -70,6 +71,7 @@
         "posXF": "g",
         "posYF": "h",
         "posZF": "i",
+  "setAIM": "a",
         "setBlockM": "b",
         "setEntityDeadM": "b",
         "setPosRotDesc": "(FFFFF)V",

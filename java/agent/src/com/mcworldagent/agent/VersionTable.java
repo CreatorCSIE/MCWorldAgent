@@ -486,6 +486,17 @@ public final class VersionTable {
                                         // 0106×2 写面少 -16 支=母本代云层未分化注记；
                                         // 0104×2=null 缺位——同代 World 无字段）
 
+    // [§141] Indev spawn AI 挂接面（0122~0202 十八件逐件 javap 直证全同形：
+    // EntityLiving=a.b.d、setAI 字母恒 'a'（public final void a(La/b/a;)V，AI 抽象基类
+    // =a.b.a）、AILiving=a.b.b 无参构造 extends a.b.a）。物理（重力 0.08/跳击 0.42/
+    // moveSpeed 0.7 游走）全在 AILiving.onLivingUpdate 体内，EntityLiving.onLivingUpdate
+    // 仅 entityAI!=null 委托——不挂=spawn mob 悬停静止（原版 MobSpawner 配方
+    // new AILiving()→setAI→spawnEntityInWorld，0125 树 L66-72/0202 树 L98-104 对榫，
+    // 叶构造器零自挂=无覆写风险）。0205-1558/0213/0223=EL tick 体重力自持免钉
+    // （null=不挂，零行为变化）；0204×2 过渡形制挂账不钉。
+    public String setAIM;               // EntityLiving.setAI 方法字母（单参 AI 抽象类）
+    public String aiLivingClassG;       // AILiving 类全名（无参构造 new 后挂 setAI）
+
     /** spawn 白名单：kind→实体类全名（含 tnt/giant/mob 特例）。 */
     public final Map<String, String> mobClasses = new HashMap<String, String>();
 

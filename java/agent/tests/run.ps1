@@ -369,6 +369,30 @@ foreach ($ev in $envVers) {
     $results += [pscustomobject]@{ Name = ('McLevelEnvPinTest(' + $ev + ')'); Status = 'SKIP'; Summary = 'jar absent' }
   }
 }
+# [§141/gap318] Indev spawn AI 挂接面真 jar 对榫（18 件正腿：setAIM/aiLivingClassG/
+# AILiving 无参 ctor/EL.setAI 法在位，jar 按 SHA1 扫描对榫=落名别名免疫）
+# + 负腿一批（pre-0122 十五件+0204×2/0205×2/0213/0223 双槽必 null）。
+& "$J\javac.exe" -encoding UTF-8 -cp 'out\classes;libs\asm-9.7.jar' -d "$O\b5out" `
+  "$T\src\com\mcworldagent\agent\AiPinTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'AiPinTest javac failed' }
+$aiVers = @(
+  'in-20100122-2251','in-20100124-2119','in-20100124-2310','in-20100125',
+  'in-20100128-2200','in-20100128-2304','in-20100129-1447','in-20100129-1452',
+  'in-20100129-2332','in-20100130','in-20100131-2156','in-20100131-2229',
+  'in-20100131-2236','in-20100131-2241','in-20100131-2244','in-20100201-0025',
+  'in-20100201-2227','in-20100202')
+foreach ($av in $aiVers) {
+  Invoke-Test ('AiPinTest(' + $av + ')') "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.AiPinTest' `
+    @($av, (Join-Path $env:APPDATA '.betacraft\versions'))
+}
+$aiNeg = @(
+  'in-20091223-0040','in-20091223-1459','in-20091231-2033','in-20091231-2147','in-20091231-2255',
+  'in-20100104-2154','in-20100104-2258','in-20100106-2158','in-20100106-2220',
+  'in-20100107-1851','in-20100107-1947','in-20100107-2010','in-20100109-1939','in-20100109-2003',
+  'in-20100110','in-20100111-2207','in-20100111-2210','in-20100112-0826','in-20100113-2015','in-20100114',
+  'in-20100204-1541','in-20100204-2027','in-20100205-1558','in-20100205-2241',
+  'in-20100213','in-20100223')
+Invoke-Test 'AiPinTest(neg26)' "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.AiPinTest' (@('neg') + $aiNeg)
 # [E1] era REPLACE 织入冒烟（账本 §52）：真实 0227/0313 jar 的 BlockChest/BlockFurnace
 # .blockActivated 泛化注入器产出合法（指纹中/REPLACED/非 null/注入体形制）。
 $eraJ27 = Join-Path $env:APPDATA '.betacraft\versions\inf-20100227.jar'

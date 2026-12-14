@@ -232,6 +232,9 @@ public class A2TableIndev031Test {
             eq(id + " creeper", "net.minecraft.a.b.a.c", t.mobClasses.get("creeper"));
             eq(id + " zombie", "net.minecraft.a.b.a.d", t.mobClasses.get("zombie"));
         }
+        // [§141/gap318] spawn AI 挂接双槽（Band C 九件全钉，金标准=逐件 javap 直证）
+        eq(id + " setAIM", "a", t.setAIM);
+        eq(id + " aiLivingClassG", "net.minecraft.a.b.b", t.aiLivingClassG);
     }
 
     public static void main(String[] args) {
@@ -335,26 +338,26 @@ public class A2TableIndev031Test {
 
         // ---- Band C（0124+ 九件）----
         // itemCls/itemStackCls/blockCls 省 net.minecraft. 前缀；gui 省 net/minecraft/ 前缀
-        bandC("in-20100124-2310", "2cd03bcfc26c95bcf31b5d5e1d4dda7dc071ca6a", 68,
+        bandC("in-20100124-2310", "2cd03bcfc26c95bcf31b5d5e1d4dda7dc071ca6a", 70,
                 "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false, true);
         // 0125=GateFix 批终审真无闸特例（setLevel 体 offset 0 原生无条件 putfield d，
         // 案卷「0025 唯一无闸」句推翻）：gate=false 负断言。
-        bandC("in-20100125", "baf0c7b1e231f0984e1c35e27f38eea2743f8ee2", 68,
+        bandC("in-20100125", "baf0c7b1e231f0984e1c35e27f38eea2743f8ee2", 70,
                 "a.d.d", "a.d.e", "a.a.a.p", "d", "g", "U", null, 2, "client/b/m", false, false);
-        bandC("in-20100128-2304", "3f2418f906d438b26ae6c9dbbadf3942f5845504", 68,
+        bandC("in-20100128-2304", "3f2418f906d438b26ae6c9dbbadf3942f5845504", 70,
                 "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false, true);
-        bandC("in-20100129-1452", "03b858d31c090b629f406aa1d548ac7b25341f02", 68,
+        bandC("in-20100129-1452", "03b858d31c090b629f406aa1d548ac7b25341f02", 70,
                 "a.c.g", "a.c.h", "a.a.a.q", "d", "g", "U", null, 2, "client/b/q", false, true);
-        bandC("in-20100130", "c871e820d5356b88b3ad854789162f8b9227c80c", 68,
+        bandC("in-20100130", "c871e820d5356b88b3ad854789162f8b9227c80c", 70,
                 "a.c.h", "a.c.i", "a.a.a.r", "d", "h", "U", null, 2, "client/b/n", false, true);
-        bandC("in-20100131-2244", "3522a5de5641e90199b835e02f05aa0fb3d0ef5d", 69,
+        bandC("in-20100131-2244", "3522a5de5641e90199b835e02f05aa0fb3d0ef5d", 71,
                 "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false, true);
         // 0025=案卷原判无闸件（不在 GateFix 24 件表范围）：gate=false 负断言。
-        bandC("in-20100201-0025", "1f2ca31fc761207bcabc07f0cf4b725a9a3286e4", 69,
+        bandC("in-20100201-0025", "1f2ca31fc761207bcabc07f0cf4b725a9a3286e4", 71,
                 "a.c.h", "a.c.i", "a.a.a.r", "d", "i", "V", "d", 2, "client/b/l", false, false);
-        bandC("in-20100201-2227", "38d4df5132077ac60f0bdf67564f5fff4ee309e2", 69,
+        bandC("in-20100201-2227", "38d4df5132077ac60f0bdf67564f5fff4ee309e2", 71,
                 "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/b/l", false, true);
-        bandC("in-20100202", "b2abb22e001abf01ca7555ced5d6024350955d70", 68,
+        bandC("in-20100202", "b2abb22e001abf01ca7555ced5d6024350955d70", 70,
                 "a.c.h", "a.c.i", "a.a.a.r", "c", "i", "V", "d", 2, "client/c/l", true, true);
 
         System.out.println("A2TableIndev031Test PASS checks=" + checks);

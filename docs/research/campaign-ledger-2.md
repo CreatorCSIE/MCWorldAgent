@@ -850,3 +850,24 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - 切界后 `loadmclevel` mca-float2→CHANNEL_DONE OK（代次 3→4 零异常），**用户目检判决=云层归位岛底+Floating 形态正常，PASS**。
 
 **余账**（§139 余账①销账，其余不变）：①颜色三键逐版钉（§129 旧账）；②/world new Band 0 分支（等 T Chat 大前提，savemclevel/loadmclevel 即其组件）；③mob 回灌（§129 旧账）。
+
+
+## §141 Indev spawn AI 挂接批（2026-12-15，用户判决 A=18 件全修「给定1小时无人窗修18件」；gap318）
+
+**①根因取证**：0122~0202 带 mob=泛型 EntityLiving（net.minecraft.a.b.d），物理全在 AILiving（net.minecraft.a.b.b，无参 ctor；重力 0.08/跳击 0.42/moveSpeed 0.7 ldc 实测在体），EntityLiving.onLivingUpdate 仅 `if(entityAI!=null) entityAI.onLivingUpdate(world,this)`；原版配方=new EL→init(World)→setPosRot→new AILiving→init()V→EL.setAI→spawnEntityInWorld（0125 树 MobSpawner L66-72+EntityLiving L49/L175、0202 树 MobSpawner L98-104 双树对榫；0202 creeper 叶 ctor 零自挂=挂接无覆写风险）。agent spawn op 缺 setAI 挂接=悬停静止。
+
+**②18 件逐件 javap 直证**：`setAIM='a'`+`aiLivingClassG=net.minecraft.a.b.b` 全同形（0122-2251/0124×2/0125/0128×2/0129×3/0130/0131×5/0201×2/0202；转储 %TEMP%\mcaut\aifix\，结果件 tmp\aifix\pins12/3/4.jsonl）。0131 带补扫翻「17 件」旧账=实 18 件（2241 此前漏计；0129-2332 系 pinall3 脚本 L 前缀过滤 bug 漏检、javap 直证补钉）。边界：0204×2=过渡形制（无 a.b.d，Entity 子类仅 a.b.b/a+a.b.d/a，形制待补查=挂账余账①）；0205×2/0213/0223=EL tick 体重力自持免修（pins3 legs=0+0.08 在 EL 体）。
+
+**③0122 前补扫（用户两问触发，17 件全量）**：
+- **setter 形 15 件**（0104×2/0106×2/0107×3/0109×2/0110/0111×2/0112/0113/0114，含高仿七件）：与 0122+ 带完全同构仅包字母异——EL=a.a.d（ctor(World)+setAI `a(La/a/a;)V`+onEntityUpdate b()）、AI 基类=a.a.a（抽象，a(World,EL)）、AILiving=a.a.b（无参 ctor，0.08/0.42 在体）、MobSpawner=a.b.a（new a.a.d+new a.a.b→setAI 腿）、tick 链 World→EntityMap→Entity.b()→EL.b()→c()→AI 派发逐环直证。
+- **Band A 2 件**（1223-1459/1231-2255）=字段写形：AI=public 字段（1459 W/1231 V，类型 a.b.a 抽象基类），无 setter；EL ctor `aconst_null` 置空不挂；spawner a.a.b `new a.b.b→<init>()V→putfield`；tick 链 b_()→b()/c()→字段委托在位。
+- **agent 受损面判决不变=18 件**：pre-0122 全件 mobs=∅（batch-a §0 判决），spawn 入口 UNSUPPORTED 无可损。前瞻：将来 pre-0122 setter 形 15 件若钉 mobs={mob}，本批双槽+代码腿零改动兼容（钉 a.a.* 字母组）；Band A 需另立字段写槽（戒律 2.2-10 无第二用例不抽象，暂不建）。
+- **扫描纪律两教训（假阴源，入台架脚本规范）**：①javap 对同类方法引用输出裸格式 `// Method e:()V`（无 owner 前缀），跨类才带全名——强制 `owner\.name` 正则=假阴（本窗「Band A 断链」「18 件委托无调用方」两轮误判根因，已当场翻案；registry 既有钉表全走跨类腿不受波及）；②高仿 jar javap 头首行可为 `Compiled from "x.java"`，类声明判定不能只看 splitlines()[0]（「无 mob 形×7」误判根因，复检七件=完整 mob 面）。
+
+**④钉表+代码腿**：VersionTable 新增 `setAIM`/`aiLivingClassG` 两公开槽（注释引本账）；registry 18 件 ops 段字母序回写（tmp\aifix\pin_ai.py，26 件负腿核验+尺寸硬门全过）；WorldOps.spawn 于 spawnEntityInWorld 前挂 attachAI（门控=双槽已钉且非 tnt；实现=Class.forName(aiLivingClassG).getConstructor().newInstance()→实例类四条件判别法（名对榫+单参+void+形参 isInstance）→invoke；静默 best-effort 不炸主腿，同 applyResurrectedCtorState 纪律）。
+
+**⑤台架**：A2TableIndev031Test bandC 九件 ops 计数门 68→70/69→71+双槽 eq 断言；新增 AiPinTest 真 jar 台架（18 件正腿：registry 双槽值+mob=a.b.d+spawnEntityM 在位+jar 反射核验 EL.setAI(AI) public final void/AILiving 无参 ctor+extends a.b.a+AI 基类抽象+EL extends Entity；jar 按 SHA1 扫描对榫=落名别名免疫；neg26 负腿=pre-0122 十五件+Band A 五件+0204×2/0205×2/0213/0223 双槽必 null）。run.ps1 **161/161 全绿**（142+18+1）。
+
+**⑥活窗（挂账余账②）**：launch_hud.ps1 -Version in-20100124-2310 -Tag aifix1——验收=spawn mob 走动+落地目检+agent-hooks.log 零异常。静态链+台架已全绿，活体复核按戒律 2.2-7 待窗。
+
+**余账**：①0204×2 过渡形制补查（mob 面定性）；②活窗 aifix1 目检；③pre-0122 setter 形 15 件 mobs={mob}+双槽补钉候选批（需逐件类语义终审，§114 L94 翻案下游）；④Band A 字段写槽（aiFieldF 形态）待第二用例立项。
