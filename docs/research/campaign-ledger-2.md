@@ -926,3 +926,19 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑤活窗判决（moblv，in-20100110 原始件，launch_hud.ps1 裸环境通路）**：进界 TICK 流正常；spawn mob×2 全 OK（§142 spawn 面复确认）；负门复现=getplayer UNSUPPORTED（healthF 闸，§115 判决）；**savemclevel→f1 peek（mobpeek.py，tmp 不入库）：total=246=LocalPlayer 1+Mob 245**——玩家未双写=同一性排除腿活验（entitylist 时点 N=276 为原生 spawner churn，快照自洽）；loadmclevel f1 status=OK+hooks log **MCLEVEL_MOB_REFLOW n=245**；重载后 entitylist player(a)=1+mob(d)=320（245 回灌+自然增量）；坐标漂移容忍对榫=**231/245 在 4 格邻域**（余者 AILiving wander 游走，§142 同面对账）；hooks ERROR/Exception/Throwable=0、无 CHANNEL_FAIL。**PASS**。
 
 **余账**：Mob 条目无 Health 键=healthF 未钉 Band 0 闸（活窗 d 条目无 [h=] 后缀自洽，转正需先钉 health 面）；SurroundingGroundType 恒 0（§139 无宿主挂账不变）；SkyBrightness 恒 100（§143 判决不变）。Band 0 三批（mobs/颜色/mob 回灌）全收官，外挂 mclevel 面 Entities 段闭环。
+
+## §145 Sound 模块可行性讨论记账（2026-12-15，用户判决=**挂起**，非批不立 gap 后续若开工另起 §；防忘全案）
+
+**①背景**：姊妹仓案卷 `minecraft-audio-engine-0.0.22a-to-alpha-v1.0.14-analysis.md`（音效引擎考古 0.0.22a→a1.0.14，逐版行为规格 ✓ 级钉死：§8 谱系总表+§9 存疑 U1~U5+ambient 定位案姊妹卷）触发讨论：是否值得做独立 SoundAgent 项目（重实现音效引擎+音乐 Playlist/SoundList 管理）。
+
+**②用户判决链**：agent 初判=值得做但应为本项目 sound 战役批系列（基础设施复用 ≥80%，独立仓=重放 gap1~324 全史且脱离索引圭臬后无差异化）；用户追问 0.0.22a 前时代（无 Sound 引擎时代）后定性收敛：**本质=Reimpl（重实现+引入新特性）而非取证复原**，独立项目可能性不排除，想法**暂时挂起**。本账=挂起时的全量笔记。
+
+**③技术记账（讨论确立的事实与推论）**：
+- **混淆不对称**：0104+ paulscode 库具名塞 jar（混淆器只吃 MC 命名空间，jarnbjo/lwjgl 同理）；0104 前自研栈具名（G1 可读拓扑红利，来源不同）。→ 钉表负担集中在 MC 侧胶水层（SoundManager 类字母/sndSystem 字段/调度法/IWorldAccess 链）；库侧=jar 条目清单机械核验（0104=29 音频条目含 JavaSound 三类，0207-1 起=26 物理移除——断代维度零映射）。但库不混淆≠库不变（JavaSound 出库即证），库在位性须做逐件布尔门（hasJavaSound/soundSystemPresent 类槽），戒律 2.2-5 对库侧同样生效仅核验手段降级。
+- **playsound op 已做=可行性证明+第一块砖**：消费端腿全链（require→per-instance 解析 double/float 双档→游戏线程 invoke→四因 UNSUPPORTED）已活体打通，playSoundM/worldSoundM/worldSoundPosM 三槽在表（L114/L414/L418），ReimplExplosion/ReimplPlacement 声音腿已是内部消费者。边界=只覆盖 World→SoundManager 广播入口，引擎侧/调度侧/池/音乐面零覆盖——缺口即 Sound 模块立项内容。
+- **五时代成本结构**（取证价值递减、工程成本递增）：0.0.22a~0.30 引擎在位但取音腿悬空（OnDemandUrlStream 远程 URL 今日可达性**待活窗核**，若不可达=Classic 实机静音，本地资源注入成唯一复原路径，成本极低）；1223~1231 真空期=唯一"真·引擎复原"目标（语料树证明曾存在被拆，装回有明确形态）；0104~0206 引擎活音乐=一次性启动赠品（==3 触发，经典心跳可 overlay）；0207-1~0223 OpenAL only+0212-2 断电桩（JavaSound 回退注入=0104 件库移植有原件可依；0212-2 接线复原规格=0212-1 在树）；0227~v1.0.13 **主菜**=引擎活、音乐整链被摘 47 版（调度器+池复原，v1.0.14 形态为复原基准，摘链每刀逐行有码证）。
+- **0.0.22a 前=创作非复原**：原件从未有声（wiki Sound 表 0.0.22a 才是 Added），无原貌可对照→**证据链外**：不进指纹表正式槽、不进 verscan 十节、账本单列扩展模块支。资产层判决=**绕开 legacyfix-attic 资产层**——legacyfix 映射面向"原件会发起的请求"，注入件会凭空制造历史上不存在的资源请求；正解=注入件自带资源管线（agent 本地直读，零资产层耦合，不新增 legacyfix 映射行），与 legacyfix 只剩戒律 2.2-12 类变换注册序关系。语料=最近源回填定性（0.0.22a 原始件声组=可 SHA1 对榫的最近源+每条资产标出处）。宿主难点=无挂载点（无资源注册链/无心跳插座/无 GameSettings），移植=连引擎带管线整套搬，逐版真代码活非钉表活；操作纪律=**单版试点**（锚版候选=0.0.20a 系，以索引行三态定）再谈铺量。
+- **验收方法论**：OpenAL 代=命令层状态对榫为主（playing("BgMusic")/SoundPool 计数/源位置参数/log 回显），波形层人工抽听；**自研栈代（含真空期移植件）=javax.sound 纯 Java，假线可截混音输出做波形级自动对榫**——全案唯一能把音频验收做到自动化的一代，sound 批台架先行区。
+- **若开工的第一步**（未执行）：verscan 补"声音面"节+VersionTable 档位设计四维（引擎在位性/调度形态/池名/失败形态）讨论稿。排期草案：sound-0=U4 拆雷（sndSystem==null×loaded==true 失配支，§6.3 案底）→sound-1=0227~v1.0.13 音乐复活+ops musiclist/musicnow/playmusic/playlist 族→sound-2=0212-2 接线+JavaSound 回退注入→sound-3=1223~1231 自研栈移植→sound-x=0.0.22a 前试点（证据链外）。
+
+**状态**：**挂起**（用户判决 2026-12-15）。重启触发条件=用户明确立项（本项目 sound 批 or 独立 SoundAgent 仓二选一，届时按本账③的复用率论证再核）。本账非批非取证，无 registry/代码/台架变动。
