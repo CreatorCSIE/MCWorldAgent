@@ -113,7 +113,10 @@ public class A2TableIndev031Test {
         ok(t.hudFontF == null, id + " hudFontF NOT pinned (无 HUD 钩带)");
         ok(t.hudSettingsF == null, id + " hudSettingsF NOT pinned");
         ok(t.hudDebugGateF == null, id + " hudDebugGateF NOT pinned");
-        ok(t.mobClasses.isEmpty(), id + " mobs EMPTY (无实体子类)");
+        // [§142] Band 0 setter 形 mobs 补钉：mob=EL 具体类 a.a.d+双槽同钉
+        eq(id + " mob", "net.minecraft.a.a.d", t.mobClasses.get("mob"));
+        eq(id + " setAIM", "a", t.setAIM);
+        eq(id + " aiLivingClassG", "net.minecraft.a.a.b", t.aiLivingClassG);
         ok(!t.hookSpecs.containsKey("SAVE_WORLD"), id + " SAVE_WORLD hook absent");
         ok(!t.hookSpecs.containsKey("HUD_RENDER"), id + " HUD_RENDER hook absent");
         eq(id + " RUN_TICK", "net/minecraft/client/d|d|()V|2|1|ENTRY", t.hookSpecs.get("RUN_TICK"));
@@ -294,7 +297,7 @@ public class A2TableIndev031Test {
         ok(t1231.mobClasses.isEmpty(), "1231 mobs EMPTY");
 
         // ---- Band B（0104/0110）----
-        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 37, 5);
+        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 39, 5);
         bandABCommon("0104", t0104);
         eq("0104 getBlockM", "b", t0104.getBlockM);
         eq("0104 playerF", "n", t0104.playerF);
@@ -316,7 +319,7 @@ public class A2TableIndev031Test {
         ok(t0104.envGroundF == null, "0104 envGroundF NOT pinned (同代无字段)");
         ok(t0104.envFluidF == null, "0104 envFluidF NOT pinned (同代无字段)");
 
-        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 41, 5);
+        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 43, 5);
         bandABCommon("0110", t0110);
         eq("0110 getBlockM", "c", t0110.getBlockM);
         eq("0110 playerF", "q", t0110.playerF);

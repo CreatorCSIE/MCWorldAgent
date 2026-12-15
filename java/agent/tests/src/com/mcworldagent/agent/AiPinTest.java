@@ -66,11 +66,12 @@ public final class AiPinTest {
         }
         String ver = args[0];
         File dir = new File(args[1]);
+        // [§142] 字母组参数化：args[2..4]=EL/AIL/AIB（默认 Band C a.b.*；Band 0 传 a.a.*）
+        String EL = args.length > 2 ? args[2] : "net.minecraft.a.b.d";
+        String AIL = args.length > 3 ? args[3] : "net.minecraft.a.b.b";
+        String AIB = args.length > 4 ? args[4] : "net.minecraft.a.b.a";
         ok(VersionRegistry.activate(ver), ver + " activate");
         VersionTable T = VersionRegistry.current();
-        String EL = "net.minecraft.a.b.d";
-        String AIL = "net.minecraft.a.b.b";
-        String AIB = "net.minecraft.a.b.a";
         ok("a".equals(T.setAIM), ver + " registry setAIM==a");
         ok(AIL.equals(T.aiLivingClassG), ver + " registry aiLivingClassG==" + AIL);
         ok(EL.equals(T.mobClasses.get("mob")), ver + " mob==" + EL);
@@ -102,7 +103,7 @@ public final class AiPinTest {
         Class<?> el = Class.forName(EL, false, cl);
         Class<?> ail = Class.forName(AIL, false, cl);
         Class<?> aib = Class.forName(AIB, false, cl);
-        ok(el.getSuperclass() != null && "net.minecraft.a.b.c".equals(
+        ok(el.getSuperclass() != null && T.entityClassG.equals(
                 el.getSuperclass().getName()), ver + " EL extends Entity");
         ok(Modifier.isAbstract(aib.getModifiers()), ver + " AI base abstract");
         ok(AIB.equals(ail.getSuperclass().getName()), ver + " AILiving extends AI");

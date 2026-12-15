@@ -10,6 +10,7 @@
     "jarSha1": "a0b58472ebf12f7e562b09b8a51dcb4cacc57005",
     "ops": {
         "addStackM": "a",
+  "aiLivingClassG": "net.minecraft.a.a.b",
         "eiItemF": "K",
         "entityClassG": "net.minecraft.a.a.c",
         "entityMapEntitiesF": "e",
@@ -40,6 +41,7 @@
         "posXF": "f",
         "posYF": "g",
         "posZF": "h",
+  "setAIM": "a",
         "setBlockM": "b",
         "setEntityDeadM": "b",
         "setPosRotDesc": "(FFFFF)V",
@@ -51,7 +53,8 @@
         "worldEntityMapF": "j",
         "yawF": "l"
     },
-    "provenance": "批4a（账本 §114）原始件（本地实算 SHA1=索引行全值钉）。Band B 形制（0104 姊妹件但字母独立终审，MD5 diff 件证）：World=a.b.e getBlock=c(III)I（0104=b→0110=c 字母漂移实锤）/setBlock b(IIII)Z/light6 c(IIII)V/spawnEntity a/setEntityDead b（EntityMap a.b.f 腿实测）/player=q（0104=n→0110=q 漂移）/spawnXYZ d/e/f/EntityMap o=a.b.f 平表 e。Entity=a.a.c pos f/g/h mot i/j/k yaw l；pitch 不钉（同 0104 判）；setPosRotM=a (FFFFF)V。Minecraft=client.d runTick=d()V private（run() invokespecial+World.b()V tick 腿实测）；setLevel private=LOAD_WORLD 钩 access 2。无 GuiIngame（HUD 不存在级）。ItemStack=a.d.d（ctor(int,int) 实测 iload_1→c=id、iload_2→a=count）；EntityPlayer=a.a.b.a（inventory I=a.a.b.b：ItemStack[] a+cur b+addStack a(LItemStack)Z）；EntityItem=a.a.a.b（ItemStack 字段 K）→eiItemF=K。无存盘/无 TE/mobs=∅（同 0104 判）。LevelGenerator=a.b.b.a a(String,III)→World public final 17+rand i（0104=e 漂移）。randSeedF/worldTimeF/difficultyF/getMeta/setMetaSilent/explode/entityType/playSound/entityList/getLight 不钉（不存在级）。status=fingerprint（活体窗后移）。tiny=20100110 对榫 130/130 类全中。批4b 活体窗 b4-0110b（2026-12-12，账本 §115）双 bad=0 转正 live。Phase0 三钩 RUN_TICK/LOAD_WORLD/GEN_SEED（hits=1 改钉后活验）+WORLD_CREATED a.b.e+GEN-BOUND+TICK。worldEntityMapF 改钉 j（0104c 窗同案勘误 §6 前向修正，改钉后 entitylist N=31 平表 e 活验，SimpleName d）。tp/setlook 跨 tick 持久实锤（n01→n03 回显 65.28≈64.5 目标位；c08 回显 yaw 90.0=前写仍在）=Band B setPosRot 腿活验。写侧全带顶层 save:false；h1/h2 load/save 负门+90s tick 耐受通过；getplayer/sethealth UNSUPPORTED（healthF 闸）✓；give/drop UNSUPPORTED（itemClassG 缺位）✓表判决（addStackM=a 已钉但物品类面整体不成立，四因=指纹未确认维持）；inv OK：0110 初始背包=工具 256-259+方块堆（cur=2）=isId/isCount 键谱活验（id>255 无截断）；clearinv cleared 64=main[64]；spawn mobClasses 空表✓；负面门 f01-f08 全对；b07 fill changed=18=真实差值计数（底层天然石）窗账注记。r1 窗（b4-0110）除 b07 断言外全对，判决以 b 轮为准。 [§129 Band 0 外挂 mclevel+GUI 死钮复活批：hooks GUI_SCREEN(b.g.d ENTRY)/GUI_ACTION(b.e.a REPLACE access 20)+ops mclevel 五槽 s/t/a/b/c 逐件 javap 终审（getBlockM=b 越界返 0 索引同构 (y*b+z)*a+x）；agent 扩展形态非原貌（§106③）。]",
+ "mobs": {"mob": "net.minecraft.a.a.d"},
+    "provenance": "批4a（账本 §114）原始件（本地实算 SHA1=索引行全值钉）。Band B 形制（0104 姊妹件但字母独立终审，MD5 diff 件证）：World=a.b.e getBlock=c(III)I（0104=b→0110=c 字母漂移实锤）/setBlock b(IIII)Z/light6 c(IIII)V/spawnEntity a/setEntityDead b（EntityMap a.b.f 腿实测）/player=q（0104=n→0110=q 漂移）/spawnXYZ d/e/f/EntityMap o=a.b.f 平表 e。Entity=a.a.c pos f/g/h mot i/j/k yaw l；pitch 不钉（同 0104 判）；setPosRotM=a (FFFFF)V。Minecraft=client.d runTick=d()V private（run() invokespecial+World.b()V tick 腿实测）；setLevel private=LOAD_WORLD 钩 access 2。无 GuiIngame（HUD 不存在级）。ItemStack=a.d.d（ctor(int,int) 实测 iload_1→c=id、iload_2→a=count）；EntityPlayer=a.a.b.a（inventory I=a.a.b.b：ItemStack[] a+cur b+addStack a(LItemStack)Z）；EntityItem=a.a.a.b（ItemStack 字段 K）→eiItemF=K。无存盘/无 TE/mobs=∅（同 0104 判）。LevelGenerator=a.b.b.a a(String,III)→World public final 17+rand i（0104=e 漂移）。randSeedF/worldTimeF/difficultyF/getMeta/setMetaSilent/explode/entityType/playSound/entityList/getLight 不钉（不存在级）。status=fingerprint（活体窗后移）。tiny=20100110 对榫 130/130 类全中。批4b 活体窗 b4-0110b（2026-12-12，账本 §115）双 bad=0 转正 live。Phase0 三钩 RUN_TICK/LOAD_WORLD/GEN_SEED（hits=1 改钉后活验）+WORLD_CREATED a.b.e+GEN-BOUND+TICK。worldEntityMapF 改钉 j（0104c 窗同案勘误 §6 前向修正，改钉后 entitylist N=31 平表 e 活验，SimpleName d）。tp/setlook 跨 tick 持久实锤（n01→n03 回显 65.28≈64.5 目标位；c08 回显 yaw 90.0=前写仍在）=Band B setPosRot 腿活验。写侧全带顶层 save:false；h1/h2 load/save 负门+90s tick 耐受通过；getplayer/sethealth UNSUPPORTED（healthF 闸）✓；give/drop UNSUPPORTED（itemClassG 缺位）✓表判决（addStackM=a 已钉但物品类面整体不成立，四因=指纹未确认维持）；inv OK：0110 初始背包=工具 256-259+方块堆（cur=2）=isId/isCount 键谱活验（id>255 无截断）；clearinv cleared 64=main[64]；spawn mobClasses 空表✓；负面门 f01-f08 全对；b07 fill changed=18=真实差值计数（底层天然石）窗账注记。r1 窗（b4-0110）除 b07 断言外全对，判决以 b 轮为准。 [§129 Band 0 外挂 mclevel+GUI 死钮复活批：hooks GUI_SCREEN(b.g.d ENTRY)/GUI_ACTION(b.e.a REPLACE access 20)+ops mclevel 五槽 s/t/a/b/c 逐件 javap 终审（getBlockM=b 越界返 0 索引同构 (y*b+z)*a+x）；agent 扩展形态非原貌（§106③）。] [§142 mobs 补钉批：mobs={mob}=net.minecraft.a.a.d+setAIM=a+aiLivingClassG=a.a.b，逐件 javap 直证（tmp/aifix/pins_band0+b0b），setter 形与 0122+ 带同构仅字母组异（a.a.*）。]",
     "schema": "mca-runtime-v1",
     "status": "live",
     "versionId": "in-20100110"

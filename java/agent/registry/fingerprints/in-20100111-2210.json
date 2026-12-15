@@ -13,6 +13,7 @@
  },
  "ops": {
   "addStackM": "a",
+  "aiLivingClassG": "net.minecraft.a.a.b",
   "eiItemF": "K",
   "entityClassG": "net.minecraft.a.a.c",
   "entityMapEntitiesF": "e",
@@ -43,6 +44,7 @@
   "posXF": "f",
   "posYF": "g",
   "posZF": "h",
+  "setAIM": "a",
   "setBlockM": "b",
   "setEntityDeadM": "b",
   "setPosRotDesc": "(FFFFF)V",
@@ -54,7 +56,7 @@
   "worldEntityMapF": "j",
   "yawF": "l"
  },
- "mobs": {},
+ "mobs": {"mob": "net.minecraft.a.a.d"},
  "provenance": {
   "parent": "高仿重建件（索引备注=有对应jar但基于其他版本mod过=维护者总结），母本=in-20100110（同=199 改=3 只T=1 只P=0 类）",
   "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
@@ -62,6 +64,7 @@
   "name": "本地落名=索引名",
   "diff": "重建件新增类 1 个：client/b/r",
   "win": "hc30活体窗双bad=0：GEN_SEED钩活验；give/drop UNSUPPORTED（itemClassG缺位）=母本判决；inv=工具256+方块堆main[64]；tp跨tick持久；无存盘负门全对；90s tick耐受",
-  "band0": "§129 Band 0 外挂 mclevel+GUI 死钮复活：GUI_SCREEN(b.g.d()V ENTRY)/GUI_ACTION(b.e.a(b.p)V REPLACE=20 protected final) + mclevel 五槽逐件 javap 终审（0104×2=s/t+getBlockM=b 越界返 0 索引同构 (y*b+z)*a+x；0113 floodFillCounters=杂项缓冲非 data，v/w 定谳）；agent 扩展形态非原貌（§106③）。"
+  "band0": "§129 Band 0 外挂 mclevel+GUI 死钮复活：GUI_SCREEN(b.g.d()V ENTRY)/GUI_ACTION(b.e.a(b.p)V REPLACE=20 protected final) + mclevel 五槽逐件 javap 终审（0104×2=s/t+getBlockM=b 越界返 0 索引同构 (y*b+z)*a+x；0113 floodFillCounters=杂项缓冲非 data，v/w 定谳）；agent 扩展形态非原貌（§106③）。",
+  "ai": "[§142 mobs 补钉批：mobs={mob}=net.minecraft.a.a.d+setAIM=a+aiLivingClassG=a.a.b，逐件 javap 直证（tmp/aifix/pins_band0+b0b），setter 形与 0122+ 带同构仅字母组异（a.a.*）。]"
  }
 }

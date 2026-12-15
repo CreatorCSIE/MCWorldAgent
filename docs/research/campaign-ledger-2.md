@@ -885,3 +885,17 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - **判决**：gap318/319 attachAI 代码腿活体复核通过（戒律 2.2-7 满足），受损面 20 件双槽形制定谳；余账②销账（窗1 目检）+勘误批 0204 抽样验收完成。两窗现场留屏供用户目检复核。
 
 **目检补记**：用户双窗目检判决=**通过**（2026-12-15，mob 走动+落地肉眼确认，与实体位数据自洽）；§141 spawn AI 挂接批（含勘误批）全案收官。
+
+## §142 pre-0122 setter 形 15 件 mobs 补钉批（2026-12-15，用户判决「两批并一连做」批①；§141 余账③兑现；gap322）
+
+**①名单**（=§141③ setter 形 15 件，Band 0 字母组 a.a.*）：in-20100104-2154/2258、0106-2158/2220、0107-1851/1947/2010、0109-1939/2003、0110、0111-2207/2210、0112-0826、0113-2015、0114（含高仿件，逐件 SHA1 扫描对榫不信落名，戒律 2.1-2/2.2-5 禁借表逐件独立钉）。
+
+**②javap 直证判决**：15 件全同形——EL=`net.minecraft.a.a.d`（extends a.a.c Entity；ctor(World a.b.e)；setAI=`a(Lnet/minecraft/a/a/a;)V` public final void；AI 字段 `aa`:La/a/a;）、AI 基类=`a.a.a`（抽象）、AILiving=`a.a.b`（extends a.a.a，public 无参 ctor，0.08 重力 ldc 在体）。**假阴翻案一笔**：首扫脚本 pinband0.py 七件空集=§141③教训②（`Compiled from` 首行）同源复发，修正版 pinband0b.py（类声明行扫描）重扫七件全同形直证——教训②第三次发作，扫描纪律固化=类声明判定必须行级正则。证据件 tmp\aifix\pins_band0.jsonl（22 行，15 件全中）。**独立旁证**：0110 原生 MobSpawner=`a.b.a` 生成腿字节码=`new a.a.d → a(FFFFF)V(setPosRot) → new a.a.b → <init>()V → d.a(La/a/a;)V(setAI) → World.a(Entity)V(spawnEntity)`——与本批钉值/§141 attachAI 配方逐指令吻合（原版配方自证钉表正确性）。附带定性：0110 时代自然生成面已在位（泛型 EntityLiving，无具名叶——具名叶族=0122+ 断代不变），窗内 N≈259~319 涨落=原生生成+死亡 churn，非 agent 产物。
+
+**③registry 回写**（tmp\aifix\pin_b0ai.py）：ops 段插 `setAIM="a"`+`aiLivingClassG="net.minecraft.a.a.b"`（字母序位）+`mobs={"mob":"net.minecraft.a.a.d"}`+provenance §142 注记；尺寸硬门全过（整件 max 4137≤65536、单串 max 2379≤4096，戒律 2.2-11）。脚本坑两枚（tmp 不入库留注）：注记含反斜杠=非法 JSON 转义（改正斜杠）；dict 形 provenance 末键插键需补前键逗号。
+
+**④台架**：A2TableIndev031Test bandABCommon mobs EMPTY 断言改 mob/setAIM/aiLivingClassG 三 eq（L116-119）；计数门 0104-2258 ops 37→39、0110 41→43；AiPinTest 字母组参数化（args[2..4]=EL/AIL/AIB，默认 Band C a.b.*，Band 0 传 a.a.*；EL 父类断言改用 T.entityClassG 零硬编码）；run.ps1 新增 $aiVersB0 15 件正腿循环+负腿收缩 neg24→neg9（余=2009×5 Band A+0205×2/0213/0223 免修件）。build.ps1 重建 jar（191 json 入包）；run.ps1 **178/178 全绿**（163+15）。代码腿零改动预判成立：WorldOps.spawn/attachAI 全字母无关（registry 驱动），Band 0 件 spawnEntityM/setPosRot/worldEntityMapF/entityMapEntitiesF 早已钉，era 分支不触发（spawnEntityM 非 null，活窗回显无 (era-grid) 后缀实证走 attachAI+spawnEntity 正腿）。
+
+**⑤活窗判决（mob01，in-20100110 原始件，launch_hud.ps1 裸环境通路）**：进界全绿（WORLD_CREATED a.b.e@30bf667e+GEN_SEED 绑定+TICK 流；本件无 GuiIngame=HUD_PAINT 恒缺为已知形制，玩家坐标改从 entitylist `a` 条目=EntityPlayer a.a.b.a 简名读取，(66.2,35.6,186.4)）。负门核验：getinfo UNSUPPORTED（difficultyF 闸）/getplayer UNSUPPORTED（healthF 闸）=§115 既有判决复现，非缺陷。spawn 四件全 status=OK：@(102,50,45) 入表；@(66,55,187) 追踪 `d@65.2,31.4,183.2`（基线无件=新现，**落地** y55→31.4 崖台）；@(64,40,184) 时序差分锁定 `d@65,31.1,183.7`（基线最近 18.6 外=确新）；判别件 @(100,35,97)→t+8s `d@100.3,35.0,97.3`（y=35.0 稳定=落地柱顶）→t+43s `d@100.6,35.0,97.6`（x/z 位移 0.42=走动启动）→t+103s 已离 ±8 框（AILiving wander 走出柱缘坠落，位移速率与 0.22b/s 量级自洽）——**无 AI 件仅垂直坠落 x/z 恒冻结，本件 x/z 持续漂移=attachAI 生效活证**。群体旁证：全体 d 条目逐快照位移+N 涨落（原生 AI 面）。hooks 日志 20 命令 CHANNEL_DONE 全 OK、ERROR/Exception/Throwable=0、TICK 流至 20520 无中断。**PASS**；§141 余账③销账。
+
+**余账**：批②颜色三键逐版钉（SkyColor/CloudColor/FogColor 现=McLevelCodec L120-122 硬编码 0114 控制组常量，任务=15 件逐件 javap World 钉三字段字母+VersionTable 新槽+codec 实值读写+台架+活窗=§143）；批③ mclevel Entities 段 mob 回灌（save 遍历平表非玩家实体+load 构造→setPosRot→attachAI→spawnEntity 回灌链=§144）；Band A 字段写槽余账④不受本批波及（15 件=setter 形专属）。

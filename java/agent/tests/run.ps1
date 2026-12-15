@@ -385,14 +385,22 @@ foreach ($av in $aiVers) {
   Invoke-Test ('AiPinTest(' + $av + ')') "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.AiPinTest' `
     @($av, (Join-Path $env:APPDATA '.betacraft\versions'))
 }
+# [§142] Band 0 setter 形 15 件正腿（字母组 a.a.*：EL=a.a.d/AILiving=a.a.b/AI 基=a.a.a，
+# pins_band0.jsonl 逐件直证）。
+$aiVersB0 = @(
+  'in-20100104-2154','in-20100104-2258','in-20100106-2158','in-20100106-2220',
+  'in-20100107-1851','in-20100107-1947','in-20100107-2010','in-20100109-1939',
+  'in-20100109-2003','in-20100110','in-20100111-2207','in-20100111-2210',
+  'in-20100112-0826','in-20100113-2015','in-20100114')
+foreach ($av in $aiVersB0) {
+  Invoke-Test ('AiPinTest(' + $av + ')') "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.AiPinTest' `
+    @($av, (Join-Path $env:APPDATA '.betacraft\versions'), 'net.minecraft.a.a.d', 'net.minecraft.a.a.b', 'net.minecraft.a.a.a')
+}
 $aiNeg = @(
   'in-20091223-0040','in-20091223-1459','in-20091231-2033','in-20091231-2147','in-20091231-2255',
-  'in-20100104-2154','in-20100104-2258','in-20100106-2158','in-20100106-2220',
-  'in-20100107-1851','in-20100107-1947','in-20100107-2010','in-20100109-1939','in-20100109-2003',
-  'in-20100110','in-20100111-2207','in-20100111-2210','in-20100112-0826','in-20100113-2015','in-20100114',
   'in-20100205-1558','in-20100205-2241',
   'in-20100213','in-20100223')
-Invoke-Test 'AiPinTest(neg24)' "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.AiPinTest' (@('neg') + $aiNeg)
+Invoke-Test 'AiPinTest(neg9)' "$O\b5out;$jar;$asm" 'com.mcworldagent.agent.AiPinTest' (@('neg') + $aiNeg)
 # [E1] era REPLACE 织入冒烟（账本 §52）：真实 0227/0313 jar 的 BlockChest/BlockFurnace
 # .blockActivated 泛化注入器产出合法（指纹中/REPLACED/非 null/注入体形制）。
 $eraJ27 = Join-Path $env:APPDATA '.betacraft\versions\inf-20100227.jar'
