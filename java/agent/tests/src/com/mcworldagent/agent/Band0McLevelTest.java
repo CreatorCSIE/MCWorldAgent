@@ -24,8 +24,16 @@ public final class Band0McLevelTest {
         }
     }
 
-    /** 假玩家（Entity 基类抽象=具体叶）。 */
-    static final class P extends net.minecraft.a.a.c {
+    /** 假玩家（[§144 翻案] 真 0110 EntityPlayer=a.a.b.a **extends** a.a.d=
+     * EntityLiving 子类，javap 直证=假件同形；instanceof 单条件误写风险实演）。 */
+    static final class P extends net.minecraft.a.a.d {
+        P(net.minecraft.a.b.e w) {
+            super(w);
+        }
+    }
+
+    /** 假 EntityItem 形（真 a.a.a.b 直继 Entity=instanceof 天然排除腿）。 */
+    static final class E extends net.minecraft.a.a.c {
     }
 
     private static net.minecraft.a.b.e mkWorld() {
@@ -52,11 +60,27 @@ public final class Band0McLevelTest {
         w.n = 0x112233;
         w.o = 0x445566;
         w.p = 0x778899;
-        P p = new P();
+        P p = new P(w);
         p.f = 3.5f;
         p.g = 64.25f;
         p.h = 1.75f;
         w.q = p;
+        // [§144] EntityMap 平表注入：玩家（真游戏玩家也在平表=entitylist 活证）+
+        // 1 件 mob（a.a.d）+1 件 EntityItem 形干扰件 E。
+        w.j = new net.minecraft.a.b.f(w.a, w.c, w.b);
+        w.j.e.add(p);
+        net.minecraft.a.a.d m1 = new net.minecraft.a.a.d(w);
+        m1.f = 5.5f;
+        m1.g = 41.25f;
+        m1.h = 2.75f;
+        m1.i = 0.125f;
+        m1.j = -0.5f;
+        m1.k = 0.25f;
+        m1.l = 90.0f; // yawF=l
+        w.j.e.add(m1);
+        E decoy = new E();
+        decoy.f = 9.5f;
+        w.j.e.add(decoy);
         return w;
     }
 
@@ -131,12 +155,26 @@ public final class Band0McLevelTest {
                 && ((Byte) env.get("SurroundingWaterType")).byteValue() == 9,
                 "env boundary real values -40/-24/9 (neg ground sign kept)");
         List<Object> ents = (List<Object>) lvl.get("Entities");
-        ok(ents.size() == 1, "Entities=LocalPlayer only");
+        ok(ents.size() == 2, "Entities=LocalPlayer+Mob (player-in-table identity-excluded"
+                + " + EntityItem instanceof-excluded, §144)");
         Map<String, Object> pe = (Map<String, Object>) ents.get(0);
         List<Object> pos = (List<Object>) pe.get("Pos");
         ok("LocalPlayer".equals(pe.get("id")) && ((Float) pos.get(0)) == 3.5f
                 && ((Float) pos.get(1)) == 64.25f && ((Float) pos.get(2)) == 1.75f,
                 "LocalPlayer id+Pos floats");
+        // [§144] mob 条目形制：id="Mob" 恒串+Pos/Motion List[F×3]+Rotation[yaw,0]
+        Map<String, Object> me = (Map<String, Object>) ents.get(1);
+        List<Object> mpos = (List<Object>) me.get("Pos");
+        List<Object> mmot = (List<Object>) me.get("Motion");
+        List<Object> mrot = (List<Object>) me.get("Rotation");
+        ok("Mob".equals(me.get("id")) && mpos.size() == 3 && mmot.size() == 3
+                && mrot.size() == 2
+                && ((Float) mpos.get(0)) == 5.5f && ((Float) mpos.get(1)) == 41.25f
+                && ((Float) mpos.get(2)) == 2.75f
+                && ((Float) mmot.get(0)) == 0.125f && ((Float) mmot.get(1)) == -0.5f
+                && ((Float) mmot.get(2)) == 0.25f
+                && ((Float) mrot.get(0)) == 90.0f && ((Float) mrot.get(1)) == 0f,
+                "Mob id+Pos/Motion floats+Rotation [yaw,0] (§144)");
 
         // 回灌腿
         net.minecraft.client.d mc = new net.minecraft.client.d();
@@ -157,6 +195,14 @@ public final class Band0McLevelTest {
         ok(w2.n == 0x112233 && w2.o == 0x445566 && w2.p == 0x778899,
                 "colors re-pinned n/o/p (§143)");
         ok(w2.j != null && w2.called == 1, "a()V rebuild leg ran via enter");
+        // [§144] mob 回灌三腿对榫：spawnEntity 入新界平表（干扰件无 Mob id=不回灌）、
+        // setPosRot 自解析腿记账、Motion/yaw 回填、attachAI 挂 AILiving。
+        ok(w2.j.e.size() == 1 && w2.spawned == 1, "mob reflow: 1 spawned into new flat table");
+        net.minecraft.a.a.d m2 = (net.minecraft.a.a.d) w2.j.e.get(0);
+        ok(m2.posRotCalls == 1 && m2.f == 5.5f && m2.g == 41.25f && m2.h == 2.75f
+                && m2.l == 90.0f, "mob pos+yaw via setPosRot leg (§144)");
+        ok(m2.i == 0.125f && m2.j == -0.5f && m2.k == 0.25f, "motion re-pinned (§144)");
+        ok(m2.ai != null && m2.world == w2, "AILiving attached + ctor(World) bound new world");
 
         // GuiHijack Band 0 喂钮/路由
         StringWriter sw = new StringWriter();

@@ -3,7 +3,8 @@ package net.minecraft.a.b;
 import java.util.ArrayList;
 import java.util.List;
 
-// Band 0 假光源/实体表件（0114=a.b.f 形制）：e=主表 List（entityMapEntitiesF）。
+// Band 0 假 EntityMap 件（0114=a.b.f 形制，[§144 翻案] 旧注「光源」误标作废）：
+// d=List[] 网格、e=平表 List（entityMapEntitiesF）、ctor(III)V（进界腿尾自造形制）。
 public final class f {
     public int a;
     public int b;

@@ -1580,7 +1580,9 @@ public final class WorldOps {
     // （同 applyResurrectedCtorState 纪律，不炸 spawn 主腿）。字母 'a' 系重载高发名，
     // 判别=名对榫+单参+void 返回+形参 isInstance(AILiving) 四条件（AI 与 Entity 无
     // 继承关系，Entity/World 形参重载不误中）。
-    private static void attachAI(Object ent, boolean tnt) {
+    // [§144 批③] McLevelCodec mob 回灌腿复用本法=包内可见（r1 判决：复刻判别腿 vs
+    // 改可见性二选一取最小改动）。
+    static void attachAI(Object ent, boolean tnt) {
         if (tnt || T.setAIM == null || T.aiLivingClassG == null) {
             return;
         }
