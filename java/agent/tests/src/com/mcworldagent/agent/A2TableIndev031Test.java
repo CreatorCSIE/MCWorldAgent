@@ -297,7 +297,7 @@ public class A2TableIndev031Test {
         ok(t1231.mobClasses.isEmpty(), "1231 mobs EMPTY");
 
         // ---- Band B（0104/0110）----
-        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 39, 5);
+        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 42, 5);
         bandABCommon("0104", t0104);
         eq("0104 getBlockM", "b", t0104.getBlockM);
         eq("0104 playerF", "n", t0104.playerF);
@@ -318,8 +318,12 @@ public class A2TableIndev031Test {
         eq("0104 envWaterF", "j", t0104.envWaterF);
         ok(t0104.envGroundF == null, "0104 envGroundF NOT pinned (同代无字段)");
         ok(t0104.envFluidF == null, "0104 envFluidF NOT pinned (同代无字段)");
+        // [§143] 0104 代颜色三键=k/l/m（ctor 条件初始化腿+消费腿双证，0104 树 tiny 对照）
+        eq("0104 envSkyColorF", "k", t0104.envSkyColorF);
+        eq("0104 envFogColorF", "l", t0104.envFogColorF);
+        eq("0104 envCloudColorF", "m", t0104.envCloudColorF);
 
-        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 43, 5);
+        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 46, 5);
         bandABCommon("0110", t0110);
         eq("0110 getBlockM", "c", t0110.getBlockM);
         eq("0110 playerF", "q", t0110.playerF);
@@ -338,6 +342,10 @@ public class A2TableIndev031Test {
         eq("0110 envWaterF", "k", t0110.envWaterF);
         eq("0110 envFluidF", "h", t0110.envFluidF);
         eq("0110 envCloudF", "m", t0110.envCloudF); // [§140]
+        // [§143] 颜色三键=n/o/p（13 件形制；o=Fog/p=Cloud 翻案正名）
+        eq("0110 envSkyColorF", "n", t0110.envSkyColorF);
+        eq("0110 envFogColorF", "o", t0110.envFogColorF);
+        eq("0110 envCloudColorF", "p", t0110.envCloudColorF);
 
         // ---- Band C（0124+ 九件）----
         // itemCls/itemStackCls/blockCls 省 net.minecraft. 前缀；gui 省 net/minecraft/ 前缀

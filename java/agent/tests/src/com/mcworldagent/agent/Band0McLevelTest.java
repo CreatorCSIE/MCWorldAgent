@@ -48,6 +48,10 @@ public final class Band0McLevelTest {
         w.k = -24; // waterLevel=ground+16 带内值
         w.h = 9;   // defaultFluid=waterMoving.id
         w.m = -16; // [§140] Floating 形制云层（cloudHeight=-16 支）
+        // [§143] 颜色三键异值注入：证 save 走实值非兜底常量（n=sky/o=fog/p=cloud）
+        w.n = 0x112233;
+        w.o = 0x445566;
+        w.p = 0x778899;
         P p = new P();
         p.f = 3.5f;
         p.g = 64.25f;
@@ -67,6 +71,8 @@ public final class Band0McLevelTest {
         ok("c".equals(T.mclevelHeightF), "mclevelHeightF=c");
         ok("l".equals(T.envGroundF) && "k".equals(T.envWaterF) && "h".equals(T.envFluidF)
                 && "m".equals(T.envCloudF), "env slots l/k/h/m (§139/§140)");
+        ok("n".equals(T.envSkyColorF) && "o".equals(T.envFogColorF)
+                && "p".equals(T.envCloudColorF), "color slots n/o/p (§143)");
         ok(McLevelCodec.active(), "codec active gate");
         String gs = T.hookSpecs.get("GUI_SCREEN");
         String ga = T.hookSpecs.get("GUI_ACTION");
@@ -106,8 +112,12 @@ public final class Band0McLevelTest {
         ok(((List<Object>) lvl.get("TileEntities")).isEmpty() && !map.containsKey("TileEntities"),
                 "TileEntities top-level empty (0124 件 573 实锤)");
         Map<String, Object> env = (Map<String, Object>) lvl.get("Environment");
-        ok(env.get("SkyColor") instanceof Integer && ((Integer) env.get("SkyColor")).intValue() == 10079487,
-                "SkyColor int 0x99CCFF");
+        ok(env.get("SkyColor") instanceof Integer && ((Integer) env.get("SkyColor")).intValue() == 0x112233,
+                "SkyColor int real value n (§143)");
+        // [§143] 云/雾=实值且字母正名（o=Fog/p=Cloud，翻案 §129 旧注误标）
+        ok(((Integer) env.get("CloudColor")).intValue() == 0x778899
+                && ((Integer) env.get("FogColor")).intValue() == 0x445566,
+                "CloudColor=p FogColor=o real values (§143 rename)");
         ok(env.get("SkyBrightness") instanceof Byte && ((Byte) env.get("SkyBrightness")).byteValue() == 100,
                 "SkyBrightness byte 100");
         ok(env.get("CloudHeight") instanceof Short
@@ -144,6 +154,8 @@ public final class Band0McLevelTest {
         ok(w2.d == 3 && w2.e == 2 && w2.f == 1, "spawn re-pinned");
         ok(w2.l == -40 && w2.k == -24 && w2.h == 9, "env boundary re-pinned (§139)");
         ok(w2.m == -16, "cloudHeight re-pinned (§140)");
+        ok(w2.n == 0x112233 && w2.o == 0x445566 && w2.p == 0x778899,
+                "colors re-pinned n/o/p (§143)");
         ok(w2.j != null && w2.called == 1, "a()V rebuild leg ran via enter");
 
         // GuiHijack Band 0 喂钮/路由
@@ -207,6 +219,8 @@ public final class Band0McLevelTest {
                     "gui load world pinned");
             ok(mc.d.l == -40 && mc.d.k == -24 && mc.d.h == 9, "gui load env re-pinned (§139)");
             ok(mc.d.m == -16, "gui load cloud re-pinned (§140)");
+            ok(mc.d.n == 0x112233 && mc.d.o == 0x445566 && mc.d.p == 0x778899,
+                    "gui load colors re-pinned (§143)");
             ok(sw.toString().contains("GUI_LOAD_OK mclevel="), "gui load log");
             ok("Loading level".equals(mc.o.title) && "Reading..".equals(mc.o.line),
                     "band0 load progress era-aligned");

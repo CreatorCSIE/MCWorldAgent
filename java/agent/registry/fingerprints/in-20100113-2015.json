@@ -18,9 +18,12 @@
   "eiItemF": "K",
   "entityClassG": "net.minecraft.a.a.c",
   "entityMapEntitiesF": "e",
+  "envCloudColorF": "p",
   "envCloudF": "m",
   "envFluidF": "h",
+  "envFogColorF": "o",
   "envGroundF": "l",
+  "envSkyColorF": "n",
   "envWaterF": "k",
   "getBlockM": "c",
   "invCurF": "b",
@@ -68,6 +71,7 @@
   "diff": "创造变体件 in-20100113c.jar(sha1=295f4c69) 非索引独立行不入表，vs 主件差 client/c/c+client/d 两类；重建件新增类 2 个：a/b/a/x,client/b/r",
   "win": "hc30活体窗双bad=0：GEN_SEED钩活验；give/drop UNSUPPORTED（itemClassG缺位）=母本判决；inv=工具256+方块堆main[64]；tp跨tick持久；无存盘负门全对；90s tick耐受；client/d双闸门形过闸（BC代理通路）",
   "band0": "§129 Band 0 外挂 mclevel+GUI 死钮复活：GUI_SCREEN(b.g.d()V ENTRY)/GUI_ACTION(b.e.a(b.p)V REPLACE=20 protected final) + mclevel 五槽逐件 javap 终审（0104×2=s/t+getBlockM=b 越界返 0 索引同构 (y*b+z)*a+x；0113 floodFillCounters=杂项缓冲非 data，v/w 定谳）；agent 扩展形态非原貌（§106③）。",
-  "ai": "[§142 mobs 补钉批：mobs={mob}=net.minecraft.a.a.d+setAIM=a+aiLivingClassG=a.a.b，逐件 javap 直证（tmp/aifix/pins_band0+b0b），setter 形与 0122+ 带同构仅字母组异（a.a.*）。]"
+  "ai": "[§142 mobs 补钉批：mobs={mob}=net.minecraft.a.a.d+setAIM=a+aiLivingClassG=a.a.b，逐件 javap 直证（tmp/aifix/pins_band0+b0b），setter 形与 0122+ 带同构仅字母组异（a.a.*）。]",
+  "color": "[§143 颜色三键批：sky/fog/cloud=k/l/m(0104 代)/n/o/p(0106+)，逐件 javap 三腿直证（tmp/aifix/pins_color.jsonl）：ctor ldc 10079487→sky、/clouds.png 宿主读 sky+cloud、glFogf 宿主读 sky+fog；翻案 §129 旧注 o=Cloud/p=Fog 误标（正名 o=Fog/p=Cloud，双白常量下旧形制无行为差）。]"
  }
 }

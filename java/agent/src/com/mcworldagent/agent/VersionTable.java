@@ -485,6 +485,15 @@ public final class VersionTable {
                                         // 生成腿三写点 i4+2/-16/i4+2 对榫 0110 树 L441/445/460；
                                         // 0106×2 写面少 -16 支=母本代云层未分化注记；
                                         // 0104×2=null 缺位——同代 World 无字段）
+    // [§143] mclevel 颜色三键逐件钉（Band 0 十五件全在位，无缺位代）。取证=逐件
+    // javap 三腿（tmp/aifix/pins_color.jsonl）：①World <init> ldc 10079487→sky、
+    // ldc 16777215 双写=fog/cloud 候选；②/clouds.png 宿主类（client.a.b 系）读
+    // sky+cloud=云层上色腿；③glFogf 宿主类（client.a.e 系）读 sky+fog=雾色腿。
+    // 0114 控制组旧注释「o=Cloud/p=Fog」本批翻案=o=Fog/p=Cloud（消费腿实锤+
+    // 0110/0104 树 tiny 对照；双白常量下无行为差，转实值后必须正名）。
+    public String envSkyColorF;         // World.skyColor（13 件="n"；0104×2="k"，public int）
+    public String envFogColorF;         // World.fogColor（13 件="o"；0104×2="l"）
+    public String envCloudColorF;       // World.cloudColor（13 件="p"；0104×2="m"）
 
     // [§141] Indev spawn AI 挂接面（0122~0202 十八件逐件 javap 直证全同形：
     // EntityLiving=a.b.d、setAI 字母恒 'a'（public final void a(La/b/a;)V，AI 抽象基类

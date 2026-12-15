@@ -60,9 +60,14 @@ public final class McLevelEnvPinTest {
 
         boolean band0104 = ver.startsWith("in-20100104");
         String[][] pinned = band0104
-                ? new String[][] { { "envWaterF", "j" } }
+                ? new String[][] { { "envWaterF", "j" }, { "envSkyColorF", "k" },
+                        { "envFogColorF", "l" }, { "envCloudColorF", "m" } }
                 : new String[][] { { "envGroundF", "l" }, { "envWaterF", "k" },
-                        { "envFluidF", "h" }, { "envCloudF", "m" } };
+                        { "envFluidF", "h" }, { "envCloudF", "m" },
+                        // [§143] 颜色三键逐件直证（pins_color.jsonl 三腿：ctor ldc→sky、
+                        // clouds.png 宿主读 sky+cloud、glFogf 宿主读 sky+fog）
+                        { "envSkyColorF", "n" }, { "envFogColorF", "o" },
+                        { "envCloudColorF", "p" } };
         URLClassLoader cl = new URLClassLoader(
                 new URL[] { new File(jarPath).toURI().toURL() },
                 McLevelEnvPinTest.class.getClassLoader());

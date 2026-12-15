@@ -34,8 +34,10 @@ import com.mcworldagent.storage.NbtWriter;
  *   TileEntities: List[]（Band 0=0122 判决 TE 缺位=恒空表）
  *
  * Band 0 消费面差异（取证=%TEMP%\mcaut\band0gui\0114\world_sig.txt/world_c.txt）：
- *   SkyColor=n(ctor 10079487=0x99CCFF) / CloudColor=o / FogColor=p（16777215 双白）——
- *   渲染消费腿 client.a.b(a.b 世界渲染读 n/p) + client.a.e(云/天渲染读 n/o) 实锤；
+ *   [§143 翻案] 颜色三键转逐件实值（envSkyColorF/envFogColorF/envCloudColorF）——
+ *   本注旧判「CloudColor=o / FogColor=p」系误标作废：消费腿终审 n=Sky(ctor 10079487)、
+ *   o=Fog(glFogf 宿主 client.a.e 读 n/o)、p=Cloud(/clouds.png 宿主 client.a.b 读 n/p)，
+ *   0110/0104 树 tiny 对照同判决（双白常量下旧形制无行为差，故当时未暴露）；
  *   s:F=1.0f 无消费腿证据（Band 0 无昼夜面）→ SkyBrightness 恒写 100；
  *   [§139 翻案] 边界三键原「水位/地型无对应字段→常量 0」判决作废——Floating 活窗
  *   实证 groundLevel 为负值、写 0 重载必乱边界：SurroundingGroundHeight/WaterHeight/
@@ -50,8 +52,8 @@ import com.mcworldagent.storage.NbtWriter;
  * （ENTRY 钩顺路更 capturedWorld；WORLD_GATE_BYPASS 同法=进界闸直穿）。
  *
  * 读侧缺 tag 耐受=§110⑤a 定谳（0223 原生 load 读 0124 schema 件全绿先例）；本件
- * 自读消费 Map 组+Environment 边界三键（§139：ground/water/fluid 回灌在
- * enterLeg.invoke 之前——进界腿 a()V 不覆写三字段，0110 树 load() 实证；0104 代
+ * 自读消费 Map 组+Environment 边界三键+云层高+颜色三键（§139/§143：回灌一律在
+ * enterLeg.invoke 之前——进界腿 a()V 不覆写这些 env 字段，0110 树 load() 实证；0104 代
  * a()V 仅在 waterLevel==0 时重算，实值回灌天然绕开），About/Entities 回灌语义留账（spawn 游戏重寻先例
  * §110⑤a=Spawn tag 值被载入重算覆盖，Band 0 回灌钉 d/e/f 后 a()V 不覆写 spawn=
  * 活窗对榫门）。
@@ -114,12 +116,15 @@ public final class McLevelCodec {
         spawn.add(Short.valueOf((short) intField(world, T.spawnZF)));
         map.put("Spawn", spawn);
         Map<String, Object> env = new LinkedHashMap<String, Object>();
-        // 颜色/亮度组=装饰位：Band 0 渲染消费腿在（client.a.b/a.e 读 n/o/p）但字母
-        // 逐版未钉（禁借表）——写 0114 控制组 ctor 默认常量（n=10079487/o=p=16777215/
-        // s=1.0f），自读不消费、0223 原生读腿仅上色=零行为影响；逐版颜色钉留账。
-        env.put("CloudColor", Integer.valueOf(16777215));
-        env.put("SkyColor", Integer.valueOf(10079487));
-        env.put("FogColor", Integer.valueOf(16777215));
+        // [§143] 颜色三键=实值（逐件钉 envSkyColorF/envFogColorF/envCloudColorF；
+        // 消费腿证据见 VersionTable 注）。槽 null（防御位，本批 15 件全钉无落此者）
+        // =回退 0114 控制组 ctor 默认常量=旧语义。SkyBrightness 仍恒 100（s 无昼夜面）。
+        env.put("CloudColor", Integer.valueOf(T.envCloudColorF == null
+                ? 16777215 : intField(world, T.envCloudColorF)));
+        env.put("SkyColor", Integer.valueOf(T.envSkyColorF == null
+                ? 10079487 : intField(world, T.envSkyColorF)));
+        env.put("FogColor", Integer.valueOf(T.envFogColorF == null
+                ? 16777215 : intField(world, T.envFogColorF)));
         env.put("SkyBrightness", Byte.valueOf((byte) 100)); // s:F=1.0 无昼夜面=恒写
         // [§140] CloudHeight=实值（envCloudF 逐件钉 m；Floating 代=-16 云层在岛下，
         // 写死 128 重载云层错位）。槽 null（0104 代缺位）=回退 128 旧常量语义。
@@ -239,6 +244,10 @@ public final class McLevelCodec {
             setEnv(world, T.envWaterF, eg.get("SurroundingWaterHeight"));
             setEnv(world, T.envFluidF, eg.get("SurroundingWaterType"));
             setEnv(world, T.envCloudF, eg.get("CloudHeight")); // [§140]
+            // [§143] 颜色三键回灌（tag 值即 World int 色位；缺键/缺槽=跳过=ctor 默认）。
+            setEnv(world, T.envSkyColorF, eg.get("SkyColor"));
+            setEnv(world, T.envCloudColorF, eg.get("CloudColor"));
+            setEnv(world, T.envFogColorF, eg.get("FogColor"));
         }
         // [§129] 种子回绑腿：件内 CreatedOn → SeedIndex 查表（同构 §128 盘载读侧，
         // 键宿主=外挂 NBT 值非 World 字段——Band 0 无字段在案）。
