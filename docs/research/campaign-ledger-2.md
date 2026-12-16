@@ -1007,3 +1007,15 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **③台架**：FakeOps0618Test（36 checks）/FakeOps0629Test（47 checks）getinfo 负腿**翻正**（断言=time/spawn/seed 在位+difficulty 段缺席）；unconfirmed 计数注释随正（16→15/10→9，无计数门影响）。run.ps1 **179/179 全绿**。
 
 **余账**：a) Band 0/0618 带 getinfo 活窗复验未做（下窗顺带，非阻塞）；b) 兼容登记表 getinfo 列（docs/compatibility 三态表）随下次表批同步。
+
+## §150 Band 0 healthF 预审批（2026-12-16，无人窗 C 批——预审批收口，正式钉表另窗）
+
+**①翻案一笔（T=气泡条非 health）**：§146① 旧注记「GuiIngame 读 hearts=T」作废——0114 jar `b.k` 内 `g/a.T` 使用体=`T−2 → ×10/300 → Math.ceil`（10 气泡=air=300 时代形制，树证 air=300 声明位对榫）=**氧气条腿**。T 出局 healthF 候选。
+
+**②层级定谳**：0114 player 父链 javap 实锤=`client.g.a(EntityPlayerSP) → a.b.a(EntityPlayer) → a.a.d(EntityLiving) → a.a.c(Entity)`——**§142 mobs 钉 a.a.d=EntityLiving 层非 Mob 层**（0110 树层级映射，Mob 中间层本带不存在；mobs 值语义=可生成层，行为零影响，注记随下批）。
+
+**③候选集（0114 直证）**：GuiIngame 读 player int 字段全序列=`S,S,Q,R,T,T,M`；`a.a.d` <init> 双 20 初始化对=**N,Q**（树证 EntityLiving `heartsHalvesLife=20`+`health=20` 声明序对位候选）。组合推断（**未终审**）：Q=health、R=prevHealth、S=heartsHalvesLife、N=死亡/心跳计数类、M=arrows 类—— hearts blit 腿终判据=树 L73/77/82 `(i5<<1)+1` 与 health/prevHealth 比对模式对榫。
+
+**④十五件扫描底账**：v1/v2 批扫（tmp/hb0/scan_health*.py）=mob/entity 类双腿零命中正身=宿主在 EntityLiving 层 a.a.d ✓ 全件同字母面（0104×2 待逐件复扫）；0114 单件深核已毕。
+
+**状态**=预审批落账（零 registry 变动、零台架变动）。**下批终审腿**：a) 0114 `b.k` javap -c 全量 hearts 段（blit 52,0 图标坐标+`(i5<<1)+1` 比对模式）钉 Q/R 语义；b) 十五件逐件扫 a.a.d init-20 对+GuiIngame 读序；c) healthF 入表+codec Mob 条目 Health 键（§144 余账并批）+台架。
