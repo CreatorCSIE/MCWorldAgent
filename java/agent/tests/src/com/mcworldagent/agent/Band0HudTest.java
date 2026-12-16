@@ -68,7 +68,7 @@ public final class Band0HudTest {
         ok("net/minecraft/client/b/k|a|()V|17|1|EXIT".equals(hr), "HUD_RENDER spec: " + hr);
         ok("f".equals(T.hudPlayerF) && "m".equals(T.hudFontF) && "v".equals(T.hudSettingsF)
                 && "d".equals(T.hudDebugGateF), "hud slots f/m/v/d");
-        ok(T.hudPaintY0 != null && T.hudPaintY0.intValue() == 22, "hudPaintY0=22");
+        ok(T.hudPaintY0 != null && T.hudPaintY0.intValue() == 32, "hudPaintY0=32 (§147b)");
         ok(VersionRegistry.activate("in-20100104-2154"), "activate 0104-2154");
         VersionTable T4 = VersionRegistry.current();
         ok("b".equals(T4.hudDebugGateF), "0104 gate=b");
@@ -94,7 +94,8 @@ public final class Band0HudTest {
             MCAHooks.onHud(gui);
             ok(net.minecraft.client.b.i.draws.isEmpty(), "no draws (player null)");
             ok(!sw.toString().contains("HUD_HOOK_DISABLED"), "no DISABLED (player null)");
-            // 门开+player 就位：实画 y0=22 起（XYZ/seed/javaagents 行距 10）
+            // 门开+player 就位：实画 y0=32 起（§147b 纠案=列底 y12 留一空行，
+            // §125④ 底=12 带统一口径；XYZ/seed/javaagents 行距 10）
             net.minecraft.a.b.e w = new net.minecraft.a.b.e();
             net.minecraft.a.a.d p = new net.minecraft.a.a.d(w);
             p.f = 1.5f;
@@ -104,9 +105,9 @@ public final class Band0HudTest {
             MCAHooks.onHud(gui);
             List<String> draws = net.minecraft.client.b.i.draws;
             ok(draws.size() >= 3, "draws>=3: " + draws);
-            ok(draws.contains("XYZ 1.50 / 64.00 / 2.50@2,22"), "XYZ@2,22: " + draws);
-            ok(draws.contains("seed Fetching...@2,32"), "seed@2,32");
-            ok(draws.contains("javaagents:@2,42"), "agents@2,42");
+            ok(draws.contains("XYZ 1.50 / 64.00 / 2.50@2,32"), "XYZ@2,32: " + draws);
+            ok(draws.contains("seed Fetching...@2,42"), "seed@2,42");
+            ok(draws.contains("javaagents:@2,52"), "agents@2,52");
             ok(sw.toString().contains("HUD_PAINT #1"), "HUD_PAINT #1 log");
             ok(!sw.toString().contains("HUD_HOOK_DISABLED"), "no DISABLED across legs: "
                     + (sw.toString().contains("HUD_HOOK_DISABLED") ? sw : ""));

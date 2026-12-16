@@ -114,7 +114,7 @@ public class A2TableIndev031Test {
         eq(id + " hudFontF", "m", t.hudFontF);
         eq(id + " hudSettingsF", "v", t.hudSettingsF);
         eq(id + " hudDebugGateF", id.equals("0104") ? "b" : "d", t.hudDebugGateF);
-        eq(id + " hudPaintY0", Integer.valueOf(22), t.hudPaintY0);
+        eq(id + " hudPaintY0", Integer.valueOf(32), t.hudPaintY0); // [§147b] 22→32 空行纠案
         // [§142] Band 0 setter 形 mobs 补钉：mob=EL 具体类 a.a.d+双槽同钉
         eq(id + " mob", "net.minecraft.a.a.d", t.mobClasses.get("mob"));
         eq(id + " setAIM", "a", t.setAIM);
