@@ -10,7 +10,8 @@
   "WORLD_GATE_BYPASS": "net/minecraft/client/d|a|(Lnet/minecraft/a/b/e;)V|2|1|PREFIX_INSTALL",
   "RUN_TICK": "net/minecraft/client/d|d|()V|2|1|ENTRY",
   "GUI_SCREEN": "net/minecraft/client/b/g|d|()V|1|1|ENTRY",
-  "GUI_ACTION": "net/minecraft/client/b/e|a|(Lnet/minecraft/client/b/p;)V|20|1|REPLACE"
+  "GUI_ACTION": "net/minecraft/client/b/e|a|(Lnet/minecraft/client/b/p;)V|20|1|REPLACE",
+  "HUD_RENDER": "net/minecraft/client/b/k|a|()V|17|1|EXIT"
  },
  "ops": {
   "addStackM": "a",
@@ -35,6 +36,11 @@
   "itemStackClassG": "net.minecraft.a.d.d",
   "levelGenRandF": "i",
   "light6M": "c",
+  "hudPlayerF": "f",
+  "hudFontF": "m",
+  "hudSettingsF": "v",
+  "hudDebugGateF": "d",
+  "hudPaintY0": 22,
   "mclevelBlocksF": "v",
   "mclevelDataF": "w",
   "mclevelWidthF": "a",
@@ -72,6 +78,7 @@
   "win": "hc30活体窗双bad=0：GEN_SEED钩活验；give/drop UNSUPPORTED（itemClassG缺位）=母本判决；inv=工具256+方块堆main[64]；tp跨tick持久；无存盘负门全对；90s tick耐受；client/d双闸门形过闸（BC代理通路）",
   "band0": "§129 Band 0 外挂 mclevel+GUI 死钮复活：GUI_SCREEN(b.g.d()V ENTRY)/GUI_ACTION(b.e.a(b.p)V REPLACE=20 protected final) + mclevel 五槽逐件 javap 终审（0104×2=s/t+getBlockM=b 越界返 0 索引同构 (y*b+z)*a+x；0113 floodFillCounters=杂项缓冲非 data，v/w 定谳）；agent 扩展形态非原貌（§106③）。",
   "ai": "[§142 mobs 补钉批：mobs={mob}=net.minecraft.a.a.d+setAIM=a+aiLivingClassG=a.a.b，逐件 javap 直证（tmp/aifix/pins_band0+b0b），setter 形与 0122+ 带同构仅字母组异（a.a.*）。]",
-  "color": "[§143 颜色三键批：sky/fog/cloud=k/l/m(0104 代)/n/o/p(0106+)，逐件 javap 三腿直证（tmp/aifix/pins_color.jsonl）：ctor ldc 10079487→sky、/clouds.png 宿主读 sky+cloud、glFogf 宿主读 sky+fog；翻案 §129 旧注 o=Cloud/p=Fog 误标（正名 o=Fog/p=Cloud，双白常量下旧形制无行为差）。]"
+  "color": "[§143 颜色三键批：sky/fog/cloud=k/l/m(0104 代)/n/o/p(0106+)，逐件 javap 三腿直证（tmp/aifix/pins_color.jsonl）：ctor ldc 10079487→sky、/clouds.png 宿主读 sky+cloud、glFogf 宿主读 sky+fog；翻案 §129 旧注 o=Cloud/p=Fog 误标（正名 o=Fog/p=Cloud，双白常量下旧形制无行为差）。]",
+  "hud": "[§147 HUD 补钉批：GuiIngame=client.b.k 十五件直证（ctor(d,int,int)+render a()V public final=access 17 单 RETURN）；五槽逐件 javap 终审：font=m/settings=v/player=f（client.g.a=EntityPlayerSP，链→Entity pos 腿）十五件恒，gate=o.d（0104×2=o.b，b.k 布尔读腿唯一+树 showFPS 对榫），paintY0=22（原版 (2,2) 版本+(2,12) 调试列下方）。§146① 翻案兑现（旧判「无 GuiIngame（HUD 不存在级）」作废）。][§146② Mob 串翻案：mclevel Entities id=「Mob」=0124 原生 EntityLiving.getEntityString() 同值（树 L248-250 直证），旧 §144③「agent 自定恒串」升格原生先例；0124 原生载腿丢弃=write-only，读侧无原件参照系（判决=不做读测）。]"
  }
 }

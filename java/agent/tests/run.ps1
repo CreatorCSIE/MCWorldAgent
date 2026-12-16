@@ -460,6 +460,17 @@ foreach ($gv in $gateVers) {
 Invoke-Test 'D8GateTest(0624)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('inf-20100624')
 Invoke-Test 'D8GateTest(a1.0.3)' "$O\b5out;out\classes;libs\asm-9.7.jar" 'com.mcworldagent.agent.D8GateTest' @('a1.0.3')
 
+# [§147 Band 0 HUD 补钉批] 假件链（ctor 三参放宽+门关观测+player-null+门开实画 y0=22）
+# + 表侧五槽/钩对榫 + 0104 gate=b 断代腿 + 真 0110 b.k 织入冒烟（onHud x1+link 过）。
+& "$J\javac.exe" -encoding UTF-8 -cp "out\classes;$O\b5out;$O\gui0_cls;libs\asm-9.7.jar" -d "$O\b5out" `
+  "$T\src\com\mcworldagent\agent\Band0HudTest.java"
+if ($LASTEXITCODE -ne 0) { throw 'Band0HudTest javac failed' }
+$hj = Join-Path $env:APPDATA '.betacraft\versions\in-20100110.jar'
+if (-not (Test-Path $hj)) { $hj = Join-Path $env:APPDATA '.attic\versions\in-20100110.jar' }
+$g4j = Join-Path $env:APPDATA '.betacraft\versions\in-20100104-2154.jar'
+if (-not (Test-Path $g4j)) { $g4j = Join-Path $env:APPDATA '.attic\versions\in-20100104-2154.jar' }
+Invoke-Test 'Band0HudTest' "$O\b5out;out\classes;$O\gui0_cls;libs\asm-9.7.jar" 'com.mcworldagent.agent.Band0HudTest' @('in-20100110', $hj, 'in-20100104-2154', $g4j)
+
 # [IsoFix batch ledger 126] isometric-screenshot patch class-replacement bench:
 # real-jar SHA1 tie-out + patch resource SHA1 pins + this_class tie-out +
 # transform output == patch bytes + ISOFIX-REPLACED log + non-whitelist /

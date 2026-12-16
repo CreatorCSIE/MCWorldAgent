@@ -109,16 +109,20 @@ public class A2TableIndev031Test {
         ok(t.mcSetLevelM == null, id + " mcSetLevelM NOT pinned (setLevel=private)");
         ok(t.healthF == null, id + " healthF NOT pinned (无 NBT 腿=未确认)");
         ok(t.iframesF == null, id + " iframesF NOT pinned");
-        ok(t.hudPlayerF == null, id + " hudPlayerF NOT pinned");
-        ok(t.hudFontF == null, id + " hudFontF NOT pinned (无 HUD 钩带)");
-        ok(t.hudSettingsF == null, id + " hudSettingsF NOT pinned");
-        ok(t.hudDebugGateF == null, id + " hudDebugGateF NOT pinned");
+        // [§147 HUD 补钉批] 旧「无 HUD 钩带」负腿作废（§146① 翻案兑现）：五槽正腿
+        eq(id + " hudPlayerF", "f", t.hudPlayerF);
+        eq(id + " hudFontF", "m", t.hudFontF);
+        eq(id + " hudSettingsF", "v", t.hudSettingsF);
+        eq(id + " hudDebugGateF", id.equals("0104") ? "b" : "d", t.hudDebugGateF);
+        eq(id + " hudPaintY0", Integer.valueOf(22), t.hudPaintY0);
         // [§142] Band 0 setter 形 mobs 补钉：mob=EL 具体类 a.a.d+双槽同钉
         eq(id + " mob", "net.minecraft.a.a.d", t.mobClasses.get("mob"));
         eq(id + " setAIM", "a", t.setAIM);
         eq(id + " aiLivingClassG", "net.minecraft.a.a.b", t.aiLivingClassG);
         ok(!t.hookSpecs.containsKey("SAVE_WORLD"), id + " SAVE_WORLD hook absent");
-        ok(!t.hookSpecs.containsKey("HUD_RENDER"), id + " HUD_RENDER hook absent");
+        // [§147] HUD_RENDER 转正腿（b.k a()V public final=17 单 RETURN EXIT，十五件恒）
+        eq(id + " HUD_RENDER", "net/minecraft/client/b/k|a|()V|17|1|EXIT",
+                t.hookSpecs.get("HUD_RENDER"));
         eq(id + " RUN_TICK", "net/minecraft/client/d|d|()V|2|1|ENTRY", t.hookSpecs.get("RUN_TICK"));
         eq(id + " LOAD_WORLD", "net/minecraft/client/d|a|(Lnet/minecraft/a/b/e;)V|2|1|ENTRY",
                 t.hookSpecs.get("LOAD_WORLD"));
@@ -297,7 +301,7 @@ public class A2TableIndev031Test {
         ok(t1231.mobClasses.isEmpty(), "1231 mobs EMPTY");
 
         // ---- Band B（0104/0110）----
-        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 42, 5);
+        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 47, 6);
         bandABCommon("0104", t0104);
         eq("0104 getBlockM", "b", t0104.getBlockM);
         eq("0104 playerF", "n", t0104.playerF);
@@ -323,7 +327,7 @@ public class A2TableIndev031Test {
         eq("0104 envFogColorF", "l", t0104.envFogColorF);
         eq("0104 envCloudColorF", "m", t0104.envCloudColorF);
 
-        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 46, 5);
+        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 51, 6);
         bandABCommon("0110", t0110);
         eq("0110 getBlockM", "c", t0110.getBlockM);
         eq("0110 playerF", "q", t0110.playerF);

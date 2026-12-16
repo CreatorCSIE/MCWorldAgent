@@ -959,3 +959,26 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **④落名别名先例+1**：`in-20100106-2159.jar`（本地落名）SHA1=`30fbc76e…`=registry in-20100106-2158 行 **MATCH**——启动器落名差一先例（同 1414/1419 史），对榫前置纪律再证。
 
 **余账汇总**：a) Band 0 HUD 补钉批（15 件五槽+`b.k|a|()V|EXIT` 钩+台架+活窗，未排）；b) ③ 的四件生成器常数探针；c) registry provenance「Mob 串」注记随下批顺改；d) getinfo difficultyF 负腿解耦（§129 余账 b 旧项，双钮面外，另核）。本批性质=审计+判决账，run.ps1 未触（零代码变动）。
+
+## §147 Band 0 HUD 补钉批（2026-12-16，§146① 兑现+余账 c 并批；十五件五槽+HUD_RENDER 钩+ctor 放宽+台架+双活窗）
+
+**①名单与取证法**：十五件=§142 同名单（0104×2/0106×2/0107×3/0109×2/0110/0111×2/0112-0826/0113-2015/0114）。件取 `%APPDATA%\.attic\versions`（落名=registry id 十五件全直配，含 0106-2158 行——`.betacraft` 落名 2159 别名件同 SHA1=§146④ 先例），SHA1 对榫 registry 十五件全 MATCH 后取证（戒律 2.1-2）。批扫=`tmp/hudb0/scan_hud_b0.py`（GuiIngame 候选=字节面 gui.png+client/d 引用+八指纹串排序；五槽=b.k 字节码 getfield client.d.X 腿反推；钩候选=a()V 非 static 唯一+access 直读），转储=`tmp/hudb0/pins_hud.jsonl`。
+
+**②取证判决（十五件终审定谳）**：
+- **GuiIngame=`client.b.k` 十五件全同**（含 0104×2——§146① 「字母未必 b.k」保守案翻正：异族面只在 EntityPlayer=a.a.b.b 与 gate 字母，gui 类本身同族同字母）；ctor `(Lnet/minecraft/client/d;II)V` 唯一+render `a()V` **public final（access=17）单 RETURN**，十五件恒。
+- **钩六元组=`net/minecraft/client/b/k|a|()V|17|1|EXIT`**——第四槽语义纠案：=精确 access flags（HookTargets.fromTable p[3]→Target.access 严格匹配门），非 §146① 设计注记所猜「行号槽」；0122 例 17=public final 同解。
+- **五槽**：hudPlayerF=**f**/hudFontF=**m**/hudSettingsF=**v** 十五件恒（f 型=client.g.a=EntityPlayerSP，extends 链→a.a.b.a→a.a.d→a.a.c=entityClassG 达 Entity pos 腿；0110 树 `thePlayer:EntityPlayerSP` 对榫——§146① 候选 u 作废，b.k 实读腿=d.f）；hudDebugGateF=**d**（0106+ 十三件）/**b**（0104×2，b.k 唯一布尔读腿 `o.b:Z` 直门 (2,12) 绘制+树 showFPS 腿对榫）；hudPaintY0=**22** 十五件恒（原版 (2,2) 版本串+(2,12) 调试行，我方列紧邻下方——活窗目视同形制）。
+
+**③Java 腿（ctor 形状放宽）**：MCAHooks.onHud 首帧解析旧硬门=「唯一构造器且单参」（0122+ 形制），Band 0 三参 ctor 必 throw=HUD_HOOK_DISABLED——放宽为**扫全部构造器非原始参型取首个命中实例字段**（findFieldByType 语义不变，单参带逐字节等价；int 参天然无字段可中）。织入器零改（EXIT 腿 ALOAD 0+onHud desc 无关，GUI_SCREEN ()V 先例）。
+
+**④registry 回写（r2）**：十五件 hooks+HUD_RENDER、ops+hud 五槽（全现成表槽，零新槽）、provenance 双注记（§146② Mob 串升格=0124 原生 EntityLiving.getEntityString() 同值+write-only 定性；§147 五槽终审账+旧「无 GuiIngame（HUD 不存在级）」判决作废标注）。回写=`tmp/hudb0/patch_hud_b0.py` 行级插入保 MiniJson 形制（字符串形 provenance=串尾追加；dict 形=新键 "hud"）+尺寸门（总长≤65536/单串≤4096 全过）+python json 严格解析十五件全过。缺陷一枚自纠：首版钩行带尾逗号插 hooks 块尾=尾逗号破件，git 回退重跑（前向修复纪律）。
+
+**⑤台架（r3）**：rootb0 假件三扩（`client/b/k.java`=ctor(d,int,int)+a()V public final 形制直钉；`client/b/i.java`=font 绘制记账腿；`client/o.java`=settings d 门）+假 `client/d` 扩 f/m/v 三槽；新 **Band0HudTest**（35 断言：表侧钩六元组+五槽+0104 gate=b 断代腿；假件链四腿=门关 HUD_RENDER #1 观测/player-null 静默/门开实画 **XYZ@2,22+seed@2,32+javaagents@2,42** 排版对榫/零 DISABLED；真 0110+0104-2154 双件 b.k 织入冒烟=onHud×1+access 17 保持+parent-last HotSpot 链接过）。A2TableIndev031Test §125 旧「无 HUD 钩带」五负腿翻正腿+计数门随批（0104-2258 ops 42→47/hooks 5→6；0110 46→51/5→6）。run.ps1 178→**179 全绿**；build.ps1 jar 重建（B5LoaderTest(jar) 分支同绿）。
+
+**⑥活窗（r4，双窗 PASS）**：
+- **hudb0 窗（in-20100110 原始件）**：`HOOKED json:in-20100110:HUD_RENDER @ net/minecraft/client/b/k [a()V]`；`HUD_PAINT #1/#120 pos=121.5,44.62,147.5 agents=3`（options.txt 预置 showFrameRate:true=门开腿直入，gate-closed 观测腿台架覆盖）；零 HUD_HOOK_DISABLED；用户目视=正常，我方列在 fps 行下方紧邻无空行（y22 排版活体实锤）、无重叠无伪色。
+- **hudb0c 窗（in-20100104-2154）**：`HOOKED json:in-20100104-2154:HUD_RENDER`；`HUD_PAINT #1/#120 pos=52.5,35.62,33.5`——**gate=o.b 断代腿活体实锤**（门开=本件布尔读成功）；零 DISABLED。
+
+**⑦§146① 设计注记纠偏录**（防后批再借）：a) 钩第四槽=access 非行号；b) player 候选 u 作废=f（EntityPlayerSP 直字段，b.k 实读腿定谳）；c) 0104×2 GuiIngame 非异族=b.k 同族（异族面=EntityPlayer/gate 字母两处）。
+
+**余账**：a) 十五件逐件活窗未做——同形制族抽双窗（0110 锚+0104 断代维）§124 家族锚抽样判决先例，余件=台架真 jar 织入两腿+批扫直证覆盖；b) §146③ 世界形态断代探针（1223×2/0104×2 生成器尺寸常数）仍未排；c) getinfo difficultyF 负腿解耦（§129 余账旧项）不变。status 面：十五件维持现态（live/fingerprint 各按旧账），本批零 status 翻转（HUD 面不单独转正）。

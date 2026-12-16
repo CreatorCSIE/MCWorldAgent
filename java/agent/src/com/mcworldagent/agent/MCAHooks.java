@@ -483,10 +483,25 @@ public final class MCAHooks {
                 // GuiIngame 唯一构造 (Minecraft)V → 参数类型即 Minecraft 类；
                 // 再按该类型扫描字段（hud-1 教训：mc 字段实名是 c.m.d，名字不可假设）。
                 java.lang.reflect.Constructor<?>[] ctors = gui.getClass().getDeclaredConstructors();
-                if (ctors.length != 1 || ctors[0].getParameterTypes().length != 1) {
-                    throw new NoSuchMethodException("gui ctor shape " + ctors.length);
+                if (ctors.length == 0) {
+                    throw new NoSuchMethodException("gui no ctor");
                 }
-                mcF = findFieldByType(gui.getClass(), ctors[0].getParameterTypes()[0]);
+                // [§147 Band 0] GuiIngame=ctor(Minecraft,int,int) 三参形（0122+ 才单参）：
+                // 扫全部构造器非原始参型，取首个命中实例字段的类型（int 参天然无字段可中）。
+                for (java.lang.reflect.Constructor<?> c0 : ctors) {
+                    for (Class<?> pt : c0.getParameterTypes()) {
+                        if (pt.isPrimitive()) {
+                            continue;
+                        }
+                        mcF = findFieldByType(gui.getClass(), pt);
+                        if (mcF != null) {
+                            break;
+                        }
+                    }
+                    if (mcF != null) {
+                        break;
+                    }
+                }
                 if (mcF == null) {
                     throw new NoSuchFieldException("gui mc field");
                 }
