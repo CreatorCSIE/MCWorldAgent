@@ -667,14 +667,17 @@ public final class WorldOps {
      *  difficultyF era 六件已钉（§53 树+字节码双实锤：GS.difficulty(client.p.u)
      *  每帧→World.difficultySetting，EntityMob 抹杀/EntityPlayer 和平回血消费）。 */
     public static String getInfo(Object world) throws Exception {
-        require("difficultyF", F_DIFFICULTY); // 未钉代响亮 UNSUPPORTED（spec §3）
+        // [§149 difficultyF 负腿解耦，账本 §129 余账 c 销案] 旧形制=整 op require：未钉代
+        // （Band 0/1223×2/0618~0629 带）被 difficulty 负腿整拦，连带丢 seed/spawn/time 段
+        // （活窗 getinfo 负腿正身）。解耦=time/difficulty 逐槽可选拼装（能力面逐槽判定，
+        // 戒律 2.2-9），seed/spawn 段照常返回；randSeedF 支 require 保留（无种子源代=响亮）。
         Object wi = timeHolder(world);
-        long time = getLongV(worldTime, wi);
         int sx = getIntV(spawnX, wi);
         int sy = getIntV(spawnY, wi);
         int sz = getIntV(spawnZ, wi);
-        int diff = difficulty.getInt(world);
-        String head = "time=" + time + " spawnX=" + sx + " spawnY=" + sy + " spawnZ=" + sz;
+        String head = (F_WORLD_TIME == null ? "" : "time=" + getLongV(worldTime, wi) + " ")
+                + "spawnX=" + sx + " spawnY=" + sy + " spawnZ=" + sz;
+        String diffSeg = F_DIFFICULTY == null ? "" : " difficulty=" + difficulty.getInt(world);
         if (T.levelGenRandF != null) {
             // [Indev 批1，账本 §108] 0223 World 本体无 randSeed 字段（h=createTime 非种子）——
             // 真源=GEN_SEED 钩捕获 (seed,world) 对；盘载世界无对=unknown
@@ -683,19 +686,19 @@ public final class WorldOps {
             // (indexed) 注记；缺记录=unknown(no-record) 响亮。
             Long s = MCAHooks.seedFor(world);
             if (s != null) {
-                return head + " seed=" + s + " difficulty=" + diff;
+                return head + " seed=" + s + diffSeg;
             }
             Long ix = MCAHooks.indexedSeedFor(world);
             return head + " seed=" + (ix == null
                     ? (T.createdOnF == null ? "unknown(not-generated)" : "unknown(no-record)")
-                    : ix + "(indexed)") + " difficulty=" + diff;
+                    : ix + "(indexed)") + diffSeg;
         }
         if (Boolean.TRUE.equals(T.noiseSeedLeg)) {
-            return head + " seed=" + noiseSeedInfo(world) + " difficulty=" + diff;
+            return head + " seed=" + noiseSeedInfo(world) + diffSeg;
         }
         require("randSeedF", F_RAND_SEED);
         long seed = getLongV(randSeed, wi);
-        return head + " seed=" + seed + " difficulty=" + diff;
+        return head + " seed=" + seed + diffSeg;
     }
 
     /** [getinfo 种子源批 / L-64b 双路修正，账本 §64 追加] 统一种子真源快照（getinfo+HUD 共用，

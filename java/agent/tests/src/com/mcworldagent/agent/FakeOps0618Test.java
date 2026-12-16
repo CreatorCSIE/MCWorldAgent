@@ -174,9 +174,11 @@ public class FakeOps0618Test {
         ok("health 10 -> 15".equals(WorldOps.setHealth(w, 15)), "sethealth");
         ok(w.e.Z == 15, "sethealth 直写 Z");
 
-        // ---- 16 件 unconfirmed → UnsupportedOp 带槽名 ----
-        unsupported("getinfo", new RunnableEx() {
-            public void run() throws Exception { WorldOps.getInfo(w); } }, "difficultyF");
+        // ---- 15 件 unconfirmed → UnsupportedOp 带槽名（§149 getinfo 解耦翻正出列）----
+        // [§149] getinfo：difficultyF 未钉只缺 difficulty 段，time/spawn/seed 照常返回
+        String gi = WorldOps.getInfo(w);
+        ok(gi.contains("time=") && gi.contains("spawnX=") && gi.contains("seed=")
+                && !gi.contains("difficulty="), "getinfo decoupled: " + gi);
         unsupported("give", new RunnableEx() {
             public void run() throws Exception { WorldOps.give(w, 5, 1, 0); } }, "addStackM");
         unsupported("setarmor", new RunnableEx() {

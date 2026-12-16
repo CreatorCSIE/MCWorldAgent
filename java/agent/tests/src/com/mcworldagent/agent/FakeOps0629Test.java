@@ -12,7 +12,7 @@ import java.util.List;
  * 全部经反射驱动（默认包类不可被命名包 import）。
  * 覆盖：26 OK 面走通（含 saveWorld (Liw;)V 传 null 路径——el0629-2 活体翻案：
  * iw=具体类非接口，本体 null 守卫，Proxy 作废=教训 20）+
- * 9 件 unconfirmed UnsupportedOp 带槽名（getinfo 随 difficultyF 未钉归 unconfirmed）。
+ * 9 件 unconfirmed UnsupportedOp 带槽名（§149 起 getinfo 随 difficultyF 解耦翻正，不再入列）。
  */
 public class FakeOps0629Test {
 
@@ -166,9 +166,11 @@ public class FakeOps0629Test {
         ok(WorldOps.clearGroundItems(w, null, null, null, null).startsWith("cleared 1"), "clear gt 实体");
         ok((Boolean) get(item, "dead"), "setEntityDead static b(em)V");
 
-        // ---- 10 件 unconfirmed → UnsupportedOp 带槽名 ----
-        unsupported("getinfo", new RunnableEx() {
-            public void run() throws Exception { WorldOps.getInfo(w); } }, "difficultyF");
+        // ---- 9 件 unconfirmed → UnsupportedOp 带槽名（§149 getinfo 解耦翻正出列）----
+        // [§149] getinfo：difficultyF 未钉只缺 difficulty 段，time/spawn/seed 照常返回
+        String gi = WorldOps.getInfo(w);
+        ok(gi.contains("time=") && gi.contains("spawnX=") && gi.contains("seed=")
+                && !gi.contains("difficulty="), "getinfo decoupled: " + gi);
         unsupported("invulnerable", new RunnableEx() {
             public void run() throws Exception { WorldOps.invulnerable(w, 100); } }, "iframesF");
         set(w, "teStore", newInstance("bf"));

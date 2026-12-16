@@ -997,3 +997,13 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **③回写**：1223×2 provenance 注记（key=gate 段追加，dict/str 两形制分路；尺寸门过）。registry 零槽值变动；零台架变动（纯取证批，GuardTest 计数门不受 provenance 文本影响）。
 
 **状态**=§146③/§147b 余账 b 销案。余账：本探针可作后续 1223~0104 段新件（若得）断代快检腿（两步=名串零扫+128<<i1 宿主位）。
+
+## §149 getinfo difficultyF 负腿解耦批（2026-12-16，用户令「做静态的账」B 批；§129 余账 c 五段连挂销案）
+
+**①病灶**：[WorldOps.getInfo](../../java/agent/src/com/mcworldagent/agent/WorldOps.java) 首行 `require("difficultyF")` 整 op 拦——difficultyF 未钉代（Band 0×15、1223×2、0618~0629 带）getinfo 整 op UNSUPPORTED，连带丢 time/spawn/seed 段（活窗负腿正身；§129→§130→§138→§146→§147 五段复挂）。
+
+**②判决与改法**：解耦=**time/difficulty 逐槽可选拼装**（能力面逐槽判定，戒律 2.2-9；`F_WORLD_TIME`/`F_DIFFICULTY` null→对应段省略），seed/spawn 段照常；`randSeedF` 支 require 保留（真无种子源代=响亮，正合 §148 判决——1223×2 无 levelGenRandF/noiseSeedLeg/randSeedF 三腿，getinfo 仍响亮 UNSUPPORTED(randSeedF)=形态不存在非误拦）。Band 0 十五件 getinfo 翻正=seed 走 GEN_SEED 捕获支（levelGenRandF 在册✓）+无 time 段（worldTimeF 未钉）。零表槽变动、零 registry 变动。
+
+**③台架**：FakeOps0618Test（36 checks）/FakeOps0629Test（47 checks）getinfo 负腿**翻正**（断言=time/spawn/seed 在位+difficulty 段缺席）；unconfirmed 计数注释随正（16→15/10→9，无计数门影响）。run.ps1 **179/179 全绿**。
+
+**余账**：a) Band 0/0618 带 getinfo 活窗复验未做（下窗顺带，非阻塞）；b) 兼容登记表 getinfo 列（docs/compatibility 三态表）随下次表批同步。
