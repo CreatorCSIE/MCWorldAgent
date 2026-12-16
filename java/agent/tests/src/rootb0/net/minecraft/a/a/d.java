@@ -6,6 +6,7 @@ package net.minecraft.a.a;
 public class d extends c {
     public net.minecraft.a.b.e world;
     public b ai;
+    public int Q = 20; // [§151] healthF=Q（真 0114 a.a.d init-20 对同形，台架 Health 键腿）
 
     public d(net.minecraft.a.b.e w) {
         this.world = w;

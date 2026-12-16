@@ -27,6 +27,7 @@
   "envSkyColorF": "n",
   "envWaterF": "k",
   "getBlockM": "c",
+  "healthF": "Q",
   "invCurF": "b",
   "invF": "I",
   "invMainF": "a",
@@ -79,6 +80,7 @@
   "band0": "§129 Band 0 外挂 mclevel+GUI 死钮复活：GUI_SCREEN(b.g.d()V ENTRY)/GUI_ACTION(b.e.a(b.p)V REPLACE=20 protected final) + mclevel 五槽逐件 javap 终审（0104×2=s/t+getBlockM=b 越界返 0 索引同构 (y*b+z)*a+x；0113 floodFillCounters=杂项缓冲非 data，v/w 定谳）；agent 扩展形态非原貌（§106③）。",
   "ai": "[§142 mobs 补钉批：mobs={mob}=net.minecraft.a.a.d+setAIM=a+aiLivingClassG=a.a.b，逐件 javap 直证（tmp/aifix/pins_band0+b0b），setter 形与 0122+ 带同构仅字母组异（a.a.*）。]",
   "color": "[§143 颜色三键批：sky/fog/cloud=k/l/m(0104 代)/n/o/p(0106+)，逐件 javap 三腿直证（tmp/aifix/pins_color.jsonl）：ctor ldc 10079487→sky、/clouds.png 宿主读 sky+cloud、glFogf 宿主读 sky+fog；翻案 §129 旧注 o=Cloud/p=Fog 误标（正名 o=Fog/p=Cloud，双白常量下旧形制无行为差）。]",
-  "hud": "[§147 HUD 补钉批：GuiIngame=client.b.k 十五件直证（ctor(d,int,int)+render a()V public final=access 17 单 RETURN）；五槽逐件 javap 终审：font=m/settings=v/player=f（client.g.a=EntityPlayerSP，链→Entity pos 腿）十五件恒，gate=o.d（0104×2=o.b，b.k 布尔读腿唯一+树 showFPS 对榫），paintY0=32（§147b 纠案：列底 y12 留一空行=§125④ 底=12 带 0124→0201 统一口径 32；旧钉 22 贴底=规则误推作废）。§146① 翻案兑现（旧判「无 GuiIngame（HUD 不存在级）」作废）。][§146② Mob 串翻案：mclevel Entities id=「Mob」=0124 原生 EntityLiving.getEntityString() 同值（树 L248-250 直证），旧 §144③「agent 自定恒串」升格原生先例；0124 原生载腿丢弃=write-only，读侧无原件参照系（判决=不做读测）。]"
+  "hud": "[§147 HUD 补钉批：GuiIngame=client.b.k 十五件直证（ctor(d,int,int)+render a()V public final=access 17 单 RETURN）；五槽逐件 javap 终审：font=m/settings=v/player=f（client.g.a=EntityPlayerSP，链→Entity pos 腿）十五件恒，gate=o.d（0104×2=o.b，b.k 布尔读腿唯一+树 showFPS 对榫），paintY0=32（§147b 纠案：列底 y12 留一空行=§125④ 底=12 带 0124→0201 统一口径 32；旧钉 22 贴底=规则误推作废）。§146① 翻案兑现（旧判「无 GuiIngame（HUD 不存在级）」作废）。][§146② Mob 串翻案：mclevel Entities id=「Mob」=0124 原生 EntityLiving.getEntityString() 同值（树 L248-250 直证），旧 §144③「agent 自定恒串」升格原生先例；0124 原生载腿丢弃=write-only，读侧无原件参照系（判决=不做读测）。]",
+  "health": "[§151 healthF 终审批：GuiIngame b.k hearts 段树对榫终审（锚=312871 setSeed+blit 列，树 GuiIngame L46-88）：锚前 player 读序尾四 [X,X,Y,Z]=heartsLife 重复对（/3%2+<10 闪门）/health（≤4 抖动门+blit 52/61 比对链）/prevHealth（z9 门+blit 70/79），air=−2×10/300 ceil 腿；mobs.mob <init> 双 20 对=heartsHalvesLife/health 声明序对位。十五件逐件 javap 全腿过（tmp/hb0/pins_final.jsonl）。断代字母面=0104×2 healthF=M（heartsLife=O/prev=N/air=P，init-20 对=a,M）/0106+ 十三件 healthF=Q（S/R/T，init-20 对=N,Q）——§150④「全件同字母」经逐件复扫翻案。§150③ 候选推断兑现（Q=health 终审定谳）。getplayer/sethealth 闸翻 supported（health 面）。] [§150② 层级注记：mobs.mob=a.a.d=EntityLiving 层非 Mob 层（本带无 Mob 中间层，§150 javap 父链终审 g.a→a.b.a→a.a.d→a.a.c）；值语义=可生成层，行为零影响。]"
  }
 }

@@ -77,6 +77,7 @@ public final class Band0McLevelTest {
         m1.j = -0.5f;
         m1.k = 0.25f;
         m1.l = 90.0f; // yawF=l
+        m1.Q = 14; // [§151] healthF=Q 非默认值注入（真件 init-20，证 save 走实值）
         w.j.e.add(m1);
         E decoy = new E();
         decoy.f = 9.5f;
@@ -173,8 +174,10 @@ public final class Band0McLevelTest {
                 && ((Float) mpos.get(2)) == 2.75f
                 && ((Float) mmot.get(0)) == 0.125f && ((Float) mmot.get(1)) == -0.5f
                 && ((Float) mmot.get(2)) == 0.25f
-                && ((Float) mrot.get(0)) == 90.0f && ((Float) mrot.get(1)) == 0f,
-                "Mob id+Pos/Motion floats+Rotation [yaw,0] (§144)");
+                && ((Float) mrot.get(0)) == 90.0f && ((Float) mrot.get(1)) == 0f
+                && me.get("Health") instanceof Integer
+                && ((Integer) me.get("Health")).intValue() == 14,
+                "Mob id+Pos/Motion floats+Rotation [yaw,0]+Health int (§144/§151)");
 
         // 回灌腿
         net.minecraft.client.d mc = new net.minecraft.client.d();
@@ -202,6 +205,7 @@ public final class Band0McLevelTest {
         ok(m2.posRotCalls == 1 && m2.f == 5.5f && m2.g == 41.25f && m2.h == 2.75f
                 && m2.l == 90.0f, "mob pos+yaw via setPosRot leg (§144)");
         ok(m2.i == 0.125f && m2.j == -0.5f && m2.k == 0.25f, "motion re-pinned (§144)");
+        ok(m2.Q == 14, "health re-pinned via Health key=14 (§151)");
         ok(m2.ai != null && m2.world == w2, "AILiving attached + ctor(World) bound new world");
 
         // GuiHijack Band 0 喂钮/路由

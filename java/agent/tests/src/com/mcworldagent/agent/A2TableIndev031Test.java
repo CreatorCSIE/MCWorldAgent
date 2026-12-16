@@ -107,7 +107,9 @@ public class A2TableIndev031Test {
         ok(t.entityTypeM == null, id + " entityTypeM NOT pinned");
         ok(t.playSoundM == null, id + " playSoundM NOT pinned (无声学面)");
         ok(t.mcSetLevelM == null, id + " mcSetLevelM NOT pinned (setLevel=private)");
-        ok(t.healthF == null, id + " healthF NOT pinned (无 NBT 腿=未确认)");
+        // [§151 healthF 终审批] 旧「无 NBT 腿=未确认」负腿转正（断代字母面：
+        // 0104×2=M / 0106+ 十三件=Q，逐件 javap hearts 段树对榫，tmp/hb0/pins_final.jsonl）
+        eq(id + " healthF", id.equals("0104") ? "M" : "Q", t.healthF);
         ok(t.iframesF == null, id + " iframesF NOT pinned");
         // [§147 HUD 补钉批] 旧「无 HUD 钩带」负腿作废（§146① 翻案兑现）：五槽正腿
         eq(id + " hudPlayerF", "f", t.hudPlayerF);
@@ -301,7 +303,7 @@ public class A2TableIndev031Test {
         ok(t1231.mobClasses.isEmpty(), "1231 mobs EMPTY");
 
         // ---- Band B（0104/0110）----
-        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 47, 6);
+        VersionTable t0104 = load("in-20100104-2258", "38958105bfe0f7064b3c4996905cb6978d4d4b0b", 48, 6);
         bandABCommon("0104", t0104);
         eq("0104 getBlockM", "b", t0104.getBlockM);
         eq("0104 playerF", "n", t0104.playerF);
@@ -327,7 +329,7 @@ public class A2TableIndev031Test {
         eq("0104 envFogColorF", "l", t0104.envFogColorF);
         eq("0104 envCloudColorF", "m", t0104.envCloudColorF);
 
-        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 51, 6);
+        VersionTable t0110 = load("in-20100110", "a0b58472ebf12f7e562b09b8a51dcb4cacc57005", 52, 6);
         bandABCommon("0110", t0110);
         eq("0110 getBlockM", "c", t0110.getBlockM);
         eq("0110 playerF", "q", t0110.playerF);

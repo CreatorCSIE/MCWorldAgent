@@ -1019,3 +1019,17 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **④十五件扫描底账**：v1/v2 批扫（tmp/hb0/scan_health*.py）=mob/entity 类双腿零命中正身=宿主在 EntityLiving 层 a.a.d ✓ 全件同字母面（0104×2 待逐件复扫）；0114 单件深核已毕。
 
 **状态**=预审批落账（零 registry 变动、零台架变动）。**下批终审腿**：a) 0114 `b.k` javap -c 全量 hearts 段（blit 52,0 图标坐标+`(i5<<1)+1` 比对模式）钉 Q/R 语义；b) 十五件逐件扫 a.a.d init-20 对+GuiIngame 读序；c) healthF 入表+codec Mob 条目 Health 键（§144 余账并批）+台架。
+
+## §151 Band 0 healthF 终审+codec Mob Health 键批（2026-12-16，用户令「先做 healthF 终审续窗」；§150 预审批兑现+§144 余账并批；gap337）
+
+**①0114 hearts 段终审（r1，javap -c b.k 全量 ↔ 树 GuiIngame L46-88 逐指令对榫）**：锚前 player 读序尾四=S,S,Q,R 语义定谳——S=heartsLife（双读腿 `/3%2==1` 闪门 @231-247+`<10` 压制门 @255-264 逐令对榫）；**Q=health**（istore4→`≤4` 抖动门 nextInt(2) 腿 @362-379+blit **52/61** 列 `(i5<<1)+1` 比对链 @458-510）；R=prevHealth（z9 闪门支路 blit **70/79** @402-458）；T=air（`−2 ×10/300 ceil` 气泡条 @536-545，§150① 翻案复确认）。`a.a.d <init>` 双 20 对=N@8,Q@94（bipush 20→putfield，树声明序 heartsHalvesLife L10/health L18 对位）+Q 伤害腿写回双点（637/652）。**§150③ 候选推断兑现：Q=health 终审定谳**。
+
+**②十五件逐件批扫（r2）**：`tmp/hb0/scan_final.py`（模式锚=312871 setSeed，禁借字母；判据腿=读序尾四形制+istore/iload 槽距追踪+blit 列对榫+双闪门+air 腿+mobs.mob 声明与 init-20）十五件全绿（转储 `tmp/hb0/pins_final.jsonl`）。**断代字母面判决**：0104×2=healthF **M**（heartsLife=O/prev=N/air=P，init-20 对=a,M——第二 20 初始化=小写 a）；0106~0114 十三件=healthF **Q**（S/R/T，init-20 对=N,Q）。§150④「全件同字母面」经逐件复扫**翻案**（0104×2 待复扫保守案兑现，戒律 2.2-5 禁借表再证）；声明位=mobs.mob（a.a.d=EntityLiving 层）十五件全在位。
+
+**③registry 回写（r3）**：`tmp/hb0/patch_health_b0.py` 行级插入（ops 字母序插位 getBlockM 后；provenance=串形两件（0104-2258/0110）串尾追加、dict 形十三件新键 "health"）；注记双段=[§151 终审账]+[§150② 层级注记兑现：mobs.mob=EntityLiving 层非 Mob 层（本带无中间层，父链 g.a→a.b.a→a.a.d→a.a.c），值语义=可生成层行为零影响]。MiniJson 三门（总长≤65536/单串≤4096/严格解析）十五件全过。
+
+**④codec Mob Health 键（r4，§144 余账并批兑现）**：McLevelCodec save 侧=mob 条目补 `Health:I`——**钉件才写**（0124 原生 EntityLiving 存侧补 Health 同形，§146②b；未钉代键缺位=旧形制零变化）；load 侧 reflowMobs=`Health` 数值 tag→setInt healthF（键缺位/非数值=ctor 默认耐受，setEnv 同纪律）。**消费腿零 Java 变动**：WorldOps.healthField livingClass 探针（mobs.mob 声明链 int 门）天然覆盖 Band 0——getplayer/sethealth/entitylist `[h=]` 的 require("healthF") 闸随入表翻 supported（health 面）。
+
+**⑤台架**：rootb0 假 d.java 补 `Q=20`（真件 init-20 同形）；Band0McLevelTest 三腿扩（m1.Q=14 实值注入+save 断言 Health=14+回灌断言 m2.Q=14——Health 键存/载回环闭环）；A2TableIndev031Test healthF 负腿（「无 NBT 腿=未确认」）转正腿（0104=M/0110=Q 断代双值）+计数门 0104-2258 ops 47→**48**/0110 51→**52**。run.ps1 **179/179 全绿**；build.ps1 jar 重建（191 json 入罐）。
+
+**余账**：a) 活体窗未开（Band 0 health 面=getplayer/sethealth 实值+HUD hearts 条实画目视，可并 §147 形制窗下窗顺验）；b) 高仿件三态维持 §113③ 不转正（healthF 逐件终审≠原始件行为保证）；c) heartsHalvesLife/prevHealth 等旁槽未入表（无消费方，按需另批）。

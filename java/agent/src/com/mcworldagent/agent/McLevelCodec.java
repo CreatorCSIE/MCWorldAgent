@@ -31,7 +31,8 @@ import com.mcworldagent.storage.NbtWriter;
  *        SurroundingGroundType/SurroundingWaterType=**B**
  *   Entities: List[{id:S, Pos:List[F×3]}]（0124 件走 entity.c 自写；Band 0 无 NBT
  *        件=agent 手构；[§144] LocalPlayer 一条+mob 条目 {id:"Mob"(agent 自定串，
- *        entityTypeM 不存在级), Pos/Motion:List[F×3], Rotation:[yaw,0]}）
+ *        entityTypeM 不存在级), Pos/Motion:List[F×3], Rotation:[yaw,0],
+ *        Health:I([§151] healthF 钉件才写)}）
  *   TileEntities: List[]（Band 0=0122 判决 TE 缺位=恒空表）
  *
  * Band 0 消费面差异（取证=%TEMP%\mcaut\band0gui\0114\world_sig.txt/world_c.txt）：
@@ -192,6 +193,11 @@ public final class McLevelCodec {
                     rot.add(Float.valueOf(floatField(e, T.yawF)));
                     rot.add(Float.valueOf(0f)); // pitch 缺位面=恒 0（见类注）
                     me.put("Rotation", rot);
+                    // [§151] Health 键=钉件才写（0124 原生 EntityLiving 存侧补 Health 同形，
+                    // §146②b）；未钉代=键缺位，读侧 ctor 默认耐受旧文件。
+                    if (T.healthF != null) {
+                        me.put("Health", Integer.valueOf(intField(e, T.healthF)));
+                    }
                     entities.add(me);
                 }
             }
@@ -389,6 +395,10 @@ public final class McLevelCodec {
                     setFloat(ent, T.motXF, mot[0]);
                     setFloat(ent, T.motYF, mot[1]);
                     setFloat(ent, T.motZF, mot[2]);
+                }
+                // [§151] Health 回灌：键缺位/非数值=ctor 默认（旧文件耐受，setEnv 同纪律）。
+                if (T.healthF != null && c.get("Health") instanceof Number) {
+                    setInt(ent, T.healthF, ((Number) c.get("Health")).intValue());
                 }
                 WorldOps.attachAI(ent, false);
                 spawn.invoke(world, ent);
