@@ -39,7 +39,7 @@
  "provenance": {
   "parent": "高仿重建件（索引备注=有对应jar但基于其他版本mod过=维护者总结），母本=in-20091223-1459（同=107 改=6 只T=0 只P=0 类）",
   "evidence": "逐类 MD5 全量比对母本：未改类槽=字节同一性直证；差类槽=本件 javap -p -s 复验 name+desc（ALT=同描述符改字母）；五钩逐件 javap 实锤 access/hits；mobs/G 槽类在位核验",
-  "gate": "仅 urlprefix 无握手（client 门形类 client/i,client/k）",
+  "gate": "仅 urlprefix 无握手（client 门形类 client/i,client/k） [§148 断代探针终审：生成器三段形制=1223×2 内联字段装填形（128<<i1×2+64 常数在 client.e 体内实锤，无 (String,III) 形法⇒GEN_SEED 缺位=形态不存在非漏钉）→0104×2 LevelGen.a(String,III) 调用形→0106+ mclevel 探查形；三固定尺寸=128/256/512（GuiNewLevel 按钮 id 0/1/2，树证 1223-2/0104 双件），§146③ normal/nether/last-mill 命名串假设翻案（五件全 jar 零地图名串）。]",
   "name": "本地落名=索引名",
   "diff": "无表槽级差面（差类内槽位全部复验在位）",
   "win": "hc30活体窗双bad=0：三钩RUN/LOAD/HUD形制活验；无存盘负门全对（load/save/playsound/explode UNSUPPORTED）；tp同刻镜像写+跨tick回弹=母本Classic遗风transient形制；entitylist平表全d；母本1459"
