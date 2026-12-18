@@ -1061,7 +1061,7 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 
 **⑤obsidian 死引用终判（2026-12-18 用户指偏，本批踩坑正账）**：初版账记「obsidian 地板（id=49 全代稳定）」=**只核了 getstatic 字母集与 id 表、未追循环体内赋值覆盖链**——三树同构实锤：`i7 = i5<spawnY-1 ? Block.obsidian : 0` 先赋地板层，紧随外壳判定 `if(...|| i5==spawnY-2 ||...)` **命中同一地板层**再赋 `i7 = mossy`（宅 A/0124-2~0212）或 `i7 = stone`（宅 B/0213~0223，L427-428）——**obsidian 分支永不可达，房子实际从不放 obsidian**（Notch 遗留死代码）。id 表本身无罪：22 件 jar 批扫（tex37 锚）obsidian=49/mossy=48 Indev~Alpha 恒稳；错在**材料语义判定**——op 重建有效材料集=宅 A{mossy,torch}、宅 B{stone,planks,torch}（比初版各少一块）。**教训入戒律口径：方法体材料/字段语义判定必须追赋值覆盖顺序（死 store 在字母集层面不可见），与戒律 2.2-6「截断引用不得采信」同源**。
 
-**状态**=调研账落（含 ⑤ 正账），实现批（generatehouse 优先=零新钉；generatedungeon 需 spawner 钉表批）待令。
+**状态**=调研账落（含 ⑤ 正账）。**排程判决（用户 2026-12-18）**：generatehouse/generatedungeon 实现批**一律挂后于 T 键 Chat 通道兑现**（卷一 §87 旧账大前提，=§837③ /world 族同列前置），且 **Indev 阶段收口判决不含此族 op**（收口不被其阻塞）——§152 调研账=Indev 结构面取证定格，op 化随 Chat 通道批再启。
 
 **⑥两代房子方法本质区别判（2026-12-18 用户追问+用户实测补证）**：
 - **管线位置**：`flipPlayer`=客户端控制器**运行时补建**（调用点=树证 Minecraft.java L802 `playerController.flipPlayer(thePlayer)`，进界/载存档后在玩家脚下现搭，房子不在生成流程=世界已存在后的补丁行为）；`generateHouse`=LevelGenerator **生成管线正式阶段**（setNextPhase 进度条腿同族，随地形一次生成入档）——0213「迁移」实质=结构生成从客户端控制器收编进世界生成器。
@@ -1081,4 +1081,4 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 
 **⑤回写**：十件 `status=fingerprint→live`+provenance.livewin 注记（`flip_clone_alpha.py`，MiniJson 三门 assert 全过 size≈2.5K）；run.ps1 **179/179** 全绿。高仿不转正维持 §113③（live=运行时接管实证，非原始件行为保证）。
 
-**余账**：a) 0.31 期三十件（§119/§4 表）活窗状态本批未盘——下批先盘点再定；b) generatehouse/generatehouse-museum 实现批（§152）待令；c) generatedungeon spawner 钉表批（§152④）待令。
+**余账**：a) 0.31 期三十件（§119/§4 表）活窗状态本批未盘——下批先盘点再定；b) ~~generatehouse 实现批待令~~ **§152 排程判决=挂后于 T 键 Chat 通道**（用户 2026-12-18，Indev 收口不含此族）；c) generatedungeon spawner 钉表批同列挂后（纯取证钉表可先行，op 实现同 b）。
