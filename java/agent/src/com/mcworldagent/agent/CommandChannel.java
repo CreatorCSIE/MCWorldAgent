@@ -835,8 +835,15 @@ public final class CommandChannel {
     /** 写操作默认存盘（§3：save=false 显式关闭），返回 detail 后缀。 */
     private static String saveSuffix(Object world, Command c) throws Exception {
         if (!Boolean.FALSE.equals(c.env.get("save"))) {
-            WorldOps.saveWorld(world);
-            return " saved=true";
+            try {
+                WorldOps.saveWorld(world);
+                return " saved=true";
+            } catch (WorldOps.UnsupportedOp u) {
+                // [§151 活窗判] saveWorldM 缺位代（Band 0 无原生存盘腿，外挂=独立
+                // savemclevel op，§139）：写侧已生效，存盘尾巴优雅降级回显，
+                // 不再连坐整 op UNSUPPORTED（旧窗 save:false 纪律仍兼容）。
+                return " saved=false(no-native-save)";
+            }
         }
         return "";
     }

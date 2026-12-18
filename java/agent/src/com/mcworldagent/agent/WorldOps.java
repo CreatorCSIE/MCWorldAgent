@@ -968,7 +968,10 @@ public final class WorldOps {
                 + " z=" + ePosZ.getDouble(p)
                 + " motX=" + eMotX.getDouble(p) + " motY=" + eMotY.getDouble(p)
                 + " motZ=" + eMotZ.getDouble(p)
-                + " yaw=" + eYaw.getFloat(p) + " pitch=" + ePitch.getFloat(p)
+                + " yaw=" + eYaw.getFloat(p)
+                // [§151 活窗判] Band 0 pitchF 不钉（§144 r1 无俯仰语义）=ePitch null——
+                // 旧直取 getFloat NPE 连坐 getplayer 全 op；缺位回显 n/a。
+                + " pitch=" + (ePitch == null ? "n/a" : Float.valueOf(ePitch.getFloat(p)))
                 + " health=" + health;
     }
 

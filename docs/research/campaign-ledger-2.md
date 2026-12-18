@@ -1032,4 +1032,10 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 
 **⑤台架**：rootb0 假 d.java 补 `Q=20`（真件 init-20 同形）；Band0McLevelTest 三腿扩（m1.Q=14 实值注入+save 断言 Health=14+回灌断言 m2.Q=14——Health 键存/载回环闭环）；A2TableIndev031Test healthF 负腿（「无 NBT 腿=未确认」）转正腿（0104=M/0110=Q 断代双值）+计数门 0104-2258 ops 47→**48**/0110 51→**52**。run.ps1 **179/179 全绿**；build.ps1 jar 重建（191 json 入罐）。
 
-**余账**：a) 活体窗未开（Band 0 health 面=getplayer/sethealth 实值+HUD hearts 条实画目视，可并 §147 形制窗下窗顺验）；b) 高仿件三态维持 §113③ 不转正（healthF 逐件终审≠原始件行为保证）；c) heartsHalvesLife/prevHealth 等旁槽未入表（无消费方，按需另批）。
+**⑥活窗补账（2026-12-18，用户令「先开活体窗验证 health 面实值」，双窗 bad=0）**：
+- **hb0q5（in-20100110，Q 面 Full 回环）**：g1 `health=20`→s1 `health 20 -> 15 saved=false(no-native-save)`→g2 回读 15→spawn mob→e1 N=29 mob 全 `[h=20]`+玩家 `a@[h=15]`→sv1 落盘→peek **Mob_with_Health=28/28**（Health=20 逐件在键）→ld1→**MCLEVEL_MOB_REFLOW n=28**→e2 `[h=]` 复现；hooks ERROR/Exception/CHANNEL_FAIL=0。§144 余账「活窗 d 条目无 [h=] 后缀」翻正；Health 键存/载回环活体闭环。
+- **hb0m1（in-20100104-2258，M 面轻量腿）**：g1=20→s1→g2=15→e1 N=132 全 `[h=20]`；卫生零违。断代两代字母面（0106+=Q/0104×2=M）全活验。
+- **真缺陷两枚抓获+前向修复（gap338）**：a) `WorldOps.getPlayer` 直取 `ePitch.getFloat`——Band 0 pitchF 不钉（§144 r1）=ePitch null=NPE 连坐 getplayer 全 op（Band 0 getplayer 腿此前一直被 healthF 闸挡着=从未活体首跑，拆闸即爆）；修=缺位回显 `pitch=n/a`（tp/setlook 腿早有守卫，全库仅此一雷）。b) `CommandChannel.saveSuffix`——Band 0 无原生存盘腿（saveWorldM 不存在级，§139 外挂存盘=独立 op），默认存盘尾巴抛 UNSUPPORTED 连坐**写侧已成功**的 op（sethealth 实写生效却报失败）；修=优雅降级回显 `saved=false(no-native-save)`（旧窗 save:false 纪律兼容）。
+- 窗迭代五轮账：一败=驱动重发同名 id 撞通道 duplicate-id 闸（REJECTED 只落 outbox=空等 360s，驱动缺陷）；二败=getplayer NPE 现形；三/四败=驱动路径正则两枚 bug（`(\S+\.mclevel)` 截空格路径 `default instance`／`$Matches[0]` 带 "saved " 前缀）；五跑双窗 PASS。build+run.ps1 **179/179** 复确认全绿。
+
+**余账**：a) 高仿件三态维持 §113③ 不转正（healthF 逐件终审≠原始件行为保证）；b) heartsHalvesLife/prevHealth 等旁槽未入表（无消费方，按需另批）。~~活体窗未开~~=本批 ⑥ 销案。
