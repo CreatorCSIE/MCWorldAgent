@@ -1062,3 +1062,9 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑤obsidian 死引用终判（2026-12-18 用户指偏，本批踩坑正账）**：初版账记「obsidian 地板（id=49 全代稳定）」=**只核了 getstatic 字母集与 id 表、未追循环体内赋值覆盖链**——三树同构实锤：`i7 = i5<spawnY-1 ? Block.obsidian : 0` 先赋地板层，紧随外壳判定 `if(...|| i5==spawnY-2 ||...)` **命中同一地板层**再赋 `i7 = mossy`（宅 A/0124-2~0212）或 `i7 = stone`（宅 B/0213~0223，L427-428）——**obsidian 分支永不可达，房子实际从不放 obsidian**（Notch 遗留死代码）。id 表本身无罪：22 件 jar 批扫（tex37 锚）obsidian=49/mossy=48 Indev~Alpha 恒稳；错在**材料语义判定**——op 重建有效材料集=宅 A{mossy,torch}、宅 B{stone,planks,torch}（比初版各少一块）。**教训入戒律口径：方法体材料/字段语义判定必须追赋值覆盖顺序（死 store 在字母集层面不可见），与戒律 2.2-6「截断引用不得采信」同源**。
 
 **状态**=调研账落（含 ⑤ 正账），实现批（generatehouse 优先=零新钉；generatedungeon 需 spawner 钉表批）待令。
+
+**⑥两代房子方法本质区别判（2026-12-18 用户追问+用户实测补证）**：
+- **管线位置**：`flipPlayer`=客户端控制器**运行时补建**（调用点=树证 Minecraft.java L802 `playerController.flipPlayer(thePlayer)`，进界/载存档后在玩家脚下现搭，房子不在生成流程=世界已存在后的补丁行为）；`generateHouse`=LevelGenerator **生成管线正式阶段**（setNextPhase 进度条腿同族，随地形一次生成入档）——0213「迁移」实质=结构生成从客户端控制器收编进世界生成器。
+- **触发语义**：宅 A 中心=玩家**实时坐标** `(int)posX/Y/Z`，触发条件=**玩家实体重建**（非世界首生）；宅 B 中心=`world.xSpawn/ySpawn/zSpawn`（存档记录量），全图一次。方法名 "flip" =调试/复位玩家遗留化石。
+- **用户实测实锤（本判最强证据）**：Indev 存档**删除 player 全部键**→重载自然触发玩家重建→flipPlayer 再跑→**房子 duplicate 成功**——「玩家行为」定性活体验证（同图可多座宅，且每次可再刷五箱 loot）。
+- **op 设计含义**：两形态算法骨架同构（7×5×7 盒+门洞+双火把、零 RNG），`generatehouse` op 一套重建代码可覆盖——但 op 语义天然属宅 B 族（指定坐标盖一次）；宅 A 的「进界自动补建/可重复」原生语义=hook 腿（LOAD_WORLD 后触发）非 op，属另一产品决策，挂账不并入实现批。
