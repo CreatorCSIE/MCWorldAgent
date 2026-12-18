@@ -1039,3 +1039,24 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - 窗迭代五轮账：一败=驱动重发同名 id 撞通道 duplicate-id 闸（REJECTED 只落 outbox=空等 360s，驱动缺陷）；二败=getplayer NPE 现形；三/四败=驱动路径正则两枚 bug（`(\S+\.mclevel)` 截空格路径 `default instance`／`$Matches[0]` 带 "saved " 前缀）；五跑双窗 PASS。build+run.ps1 **179/179** 复确认全绿。
 
 **余账**：a) 高仿件三态维持 §113③ 不转正（healthF 逐件终审≠原始件行为保证）；b) heartsHalvesLife/prevHealth 等旁槽未入表（无消费方，按需另批）。~~活体窗未开~~=本批 ⑥ 销案。
+
+## §152 Indev 房子/Infdev 地牢→生成 op 可行性调研账（2026-12-18，用户新想法「0213 前后两代房子+0625-2 地牢能否组合成新 op，能否跨版本」，**只挂账不实现**）
+
+**①名单与语料**：用户点名迭代=0124-2119/0124-2310/0125/0128-2304/0129-1452/0130（6 ID）。树覆盖=0.31 带五树+0206/0213/0218/0223+Infdev 全系（0625-1/2、0627、0629、0630-2）；0124~0130 无 indev 名前缀树（0.31-前缀树=同代）。批扫=`tmp/hb0/scan_house.py`（29 件）+`scan_house2.py`（Infdev/Alpha 补扫）+tiny 反查（0124-2 client.tiny）。
+
+**②房子形态树证定谳（三代六型，非「一段简单算法」）**：
+- **博物馆宅（0124-2/0125/0128）**：`PlayerControllerSP.flipPlayer(EntityPlayer)V`（Notch 命名化石）=mossy 盒 7×5×7+obsidian 地板+双 torch+门洞 **＋五箱**：箱 1=Item.itemsList[256..1024] 前 27 件满堆、箱 4/5=TNT 满堆×27、箱 2/3=mainChestArray 46 方块 loot 表（含 bookshelf/tnt/chest 自身）。
+- **缩减博物馆（0129/0130）**：loot 表缩至 31 块、箱数缩（0129=三箱）；**0130 方法改名 ronRespawn**（同算法换名）。
+- **纯宅（0131~0212）**：mossy/obsidian/torch 三材料，箱腿全删（0206 树证）。
+- **LevelGenerator 宅（0213~0223）**：`generateHouse(World)V` 迁至生成器（a.b.b.a 系），中心=world.xSpawn/ySpawn/zSpawn，墙=planks（y≥spawn-1）+顶/基=stone+obsidian 地板+双 torch+门洞，**仍零 RNG 纯确定**。
+- 批扫在位性：形态 A 命中 **0124-2119~0212 十三件恒在、0213 起消失**；形态 B 命中 **0213/0214/0218/0219/0223 五件恒在**（blocks 字母集=材料集，tiny 反查 ac=tnt/ad=bookshelf/ae=mossy/af=obsidian/ag=torch/ak=chest 对榫）。时代边界与用户判断一致，但**「5 版迭代」实为四节奏**：0124-2119=mossy/obsidian/torch/chest 四材料（**无 TNT 箱腿**，ac 缺位）→0124-2310/0125/0128=+tnt 五材料博物馆全型→0129/0130=缩减 31 块表→0130+ 改名 ronRespawn→（0131~0212 纯宅）。
+
+**③地牢断代（0625-2 首见，串探针 Skeleton+Zombie+Spider 同 class）**：0625-1（别名 0922）**无** WG；**0625-2（别名 1917）首见**=net/minecraft/a/a/c/b/c ✓树证；0627/0629/0630-1/0630-2/a1.0.1(高仿)/a1.0.15/a1.2.2-1 **WG 恒在**（0625-1 前 Infdev 无地牢）。形制（0625-2 树）=`generate(World,Random,III)Z`：RNG 房间 (2..3)×4×(2..3)、预验证（顶底实心+四壁破口数 1..5 才生成）、cobblestone/mossy 混墙、箱 2×3 次尝试 loot 八轮抽、spawner mobID=Skeleton/Zombie/Spider 四选一；触发=ChunkProviderGenerate 每 chunk 4 试 y∈[0,128)。id 钉：cobblestone=4/mossy=48/spawner=52/chest=54（Indev~Alpha 稳定）。
+
+**④op 可行性判决（组合=「build <structure>」命令族，重建路线非接管原函数）**：
+- **generatehouse：可做，零新指纹**。原函数是生成流内联私腿（flipPlayer 依赖 mc.thePlayer 实时坐标/generateHouse 依赖 spawn 槽），接管价值低；agent 用既有 setBlockM（Indev 20 件全钉）+同算法重建即可。材料 id 常数（1/5/48/49/50）Indev 全代稳定。style 按件代选四型（museum46/museum31/plain/levelgen）。博物馆腿需 chest TE+ItemStack=§139 getchest/setchest 原语在位（Indev 件 chestClassG/chestStacksF/teGetM 已钉）+Item.itemsList 遍历腿（itemBlocksListF 覆盖需逐件核，=实现批前置小账）。
+- **generatedungeon：可做但需新钉**。依赖升层：spawner TE 类+mobID 字段=**全库零钉**（新增逐件指纹腿，戒律 2.2-5 逐版终审）；材质实心判定原语（getBlockMaterial）未钉——可用 id 集合近似或补钉；RNG=seed 注入形制有 GEN_SEED 先例。跨版本窗=0625-2~a1.2.2+（WG 串证 7 件形制同型，loot 表演化小差需逐版对）。
+- **跨版本结论**：房子族=Indev 20 件全通（四形态分代）；地牢族=0625-2 起 Infdev/Alpha 通（0625-1 前物理不存在）。高仿件三态纪律照旧（行为不保证，入表标注）。
+- 附带翻案一笔：本地 0625 系落名=0922/1917 别名（§96 已钉），本次批扫一度误判 JAR_ABSENT——**探针纪律：Infdev/Alpha jar 类在根包（el.class 系）非 net/**，串探针 glob 必须全 jar**（首版脚本只扫 net/** 致 0627+ 假阴性，已修）。
+
+**状态**=调研账落，实现批（generatehouse 优先=零新钉；generatedungeon 需 spawner 钉表批）待令。
