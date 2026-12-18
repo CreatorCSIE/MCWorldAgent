@@ -52,14 +52,20 @@
 - **缺位/未取证（一律 absent 不钉）**：difficulty、HUD 信息腿（F3/坐标绘制面）、
   渲染腿、TE-chest/drops 腿；a1.0.8+ cow/chicken F1 HIGH 按带内先例未钉。
 - a1.2.1/a1.2.2-1617 LOAD 三参形=与母本带同相（非差面）。
+- **§153 活窗批（2026-12-18）十件全 PASS→status=live**：五钩 HOOKED+WORLD_CREATED+
+  getplayer/sethealth 20→10→20/setlook/spawn giant/entitylist/save 全绿 bad=0。
+  **活窗新抓系统差面=HUD paint 腿缺位**：十件 GuiIngame 均无 `a(String,III)`
+  （真实 Alpha 件有=F3/文本绘制腿）→agent 自动禁 paint=优雅降级，HUD_RENDER
+  钩本体在位渲染环活。§94「HUD 信息腿未取证」由活窗终判=**不存在级**（非未取证）。
 
 ## 3. 使用规则
 
 1. 引用本表 14 件的断代/行为结论时，必须标「高仿重建件，母本=X 带」；
    原始件事实仍以索引+原始件 verscan 为准。
-2. 运行时接管可用（表已入 registry），但活体行为未验证——op 面 UNSUPPORTED
-   判定含「指纹未确认」因（戒律 2.2-9）。
-3. 活体窗开启后逐件转正（status→live），差面复核以本表 §2 为清单。
+2. 运行时接管可用（表已入 registry）；**Alpha 十件+Infdev 四件已活窗转正 live**
+   （§153/§93 后续批；十件共同差面=HUD paint 腿不存在级）——op 面 UNSUPPORTED
+   判定含「指纹未确认」因（戒律 2.2-9）仅余未活测件适用。
+3. 活体窗开启后逐件转正（status→live），差面复核以本表 §2 为清单。~~十件未活测~~=§153 销。
 
 ## 4. Indev 0.31 期三十件（账本 §119，2026-12-12 纯静态批）
 

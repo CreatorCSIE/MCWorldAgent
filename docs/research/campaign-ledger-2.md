@@ -1068,3 +1068,17 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - **触发语义**：宅 A 中心=玩家**实时坐标** `(int)posX/Y/Z`，触发条件=**玩家实体重建**（非世界首生）；宅 B 中心=`world.xSpawn/ySpawn/zSpawn`（存档记录量），全图一次。方法名 "flip" =调试/复位玩家遗留化石。
 - **用户实测实锤（本判最强证据）**：Indev 存档**删除 player 全部键**→重载自然触发玩家重建→flipPlayer 再跑→**房子 duplicate 成功**——「玩家行为」定性活体验证（同图可多座宅，且每次可再刷五箱 loot）。
 - **op 设计含义**：两形态算法骨架同构（7×5×7 盒+门洞+双火把、零 RNG），`generatehouse` op 一套重建代码可覆盖——但 op 语义天然属宅 B 族（指定坐标盖一次）；宅 A 的「进界自动补建/可重复」原生语义=hook 腿（LOAD_WORLD 后触发）非 op，属另一产品决策，挂账不并入实现批。
+
+## §153 高仿件活体窗批——Alpha 十件 fingerprint→live（2026-12-18，用户令「先做高仿件活体窗批，把 §93/§94 余账还本」）
+
+**①范围收敛**：盘账先纠一条本会话旧认知——**Infdev 四件（1414/1545/1203/2210）早已 `live`**（§93 余账此前已还；1414 registry 已绑 nasko 重传件 954f0f9a ✓对榫）；本批实还=**§94 Alpha 十件**（a1.0.1/a1.0.2/a1.0.5-2133/a1.0.6_02/a1.0.8/a1.0.17/a1.0.17_01/a1.1.0-101840/a1.2.1/a1.2.2-1617）。
+
+**②通路**：`seed_clone_alpha.ps1` 十件按 registry jarSha1 直投 `.attic\versions` 全对榫；`launch_clone.ps1`（attic-cli temp launch+agent 注入钉 JDK8）+`verify_clone.ps1`（钩活动态键+WORLD_CREATED+十能力腿，钉面须 OK/未钉面须响亮 UNSUPPORTED）；`batch_clone_alpha2.ps1` 九件逐件批跑（首件 hcA101b 手动趟线）。
+
+**③驱动正账两枚（首件 bad=2 现形，均非窗败）**：a) f-info 期望陈旧——§149 已解耦 getinfo/difficultyF（负腿），驱动仍按 UNSUPPORTED 判→改恒 OK+difficulty 字段仅钉件才查；b) HUD_HOOK_DISABLED 首跑计 FAIL——经判=**高仿真差面而非窗败**（见④），降为 WARN 记录项。
+
+**④十件判决（全 PASS bad=0）**：五钩 HOOKED（LOAD/RUN/SAVE/HUD/WORLD_CTOR）+WORLD_CREATED（World=fi/cf/ci/cm/cn/cu/cw 随带对榫）+getplayer→sethealth 20→10→20→setlook yaw90/pitch-45→spawn giant→entitylist→save 全腿绿。**系统性差面新抓=HUD paint 腿缺位**：十件 GuiIngame 均无 `a(String,III)`（真实 Alpha 件在位=F3/文本绘制腿）→NoSuchMethod→agent 自动禁 paint=优雅降级（HUD_RENDER 钩本体在位、渲染环活）——**§94「HUD 信息腿未取证」由活窗终判=不存在级**，nasko 重建件 Alpha 全系同相。三态表已同步（high-clone-registry.md §2 Alpha 段+使用规则 2/3）。
+
+**⑤回写**：十件 `status=fingerprint→live`+provenance.livewin 注记（`flip_clone_alpha.py`，MiniJson 三门 assert 全过 size≈2.5K）；run.ps1 **179/179** 全绿。高仿不转正维持 §113③（live=运行时接管实证，非原始件行为保证）。
+
+**余账**：a) 0.31 期三十件（§119/§4 表）活窗状态本批未盘——下批先盘点再定；b) generatehouse/generatehouse-museum 实现批（§152）待令；c) generatedungeon spawner 钉表批（§152④）待令。
