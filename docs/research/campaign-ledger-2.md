@@ -1110,3 +1110,21 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑤§154④ 清单终态**：a)✅双窗 PASS；f)✅销账（④）；b) Band 0 逐件窗=**用户裁量项**（§151 双窗+§120 批窗+§129 GUI 窗在案，抽样制下已可宣告覆盖）；c) aifix1 目检/d) isoshot+dummyBuf/e) 2027 深查=维持挂账（d/e 属 ops 延伸非版本覆盖）。
 
 **状态**=§154④a/f 双销；**Indev 阶段收口条件全满足**（静态零欠账+活测抽样覆盖），收口宣言待用户令。
+
+## §156 setgamemode 语义窗判决+Classic/Indev 两面挂账（2026-12-19，用户输入判决，纯账零代码）
+
+**①现状对榫**：`setgamemode(mode0..1)` op 在位（CommandChannel L689，**capGamemode=b1.8+ 门**，D13 模式面槽 VersionTable L200）——用户「b1.8 面已备齐」确认无差。
+
+**②语义窗四段判决（用户钉，通用于历次 gamemode 面设计账）**：
+| 窗 | 语义 | op 面处置 |
+|---|---|---|
+| ~0.23 | **早期意义创造**（有创造语义——自由建造/破坏，但不符现代 GameMode 定义，无模式概念无对象可切） | UNSUPPORTED=不存在级（正确） |
+| 0.24~0.27 | **只有生存**（创造语义全无） | UNSUPPORTED=不存在级（正确） |
+| **0.28 起** | GameMode 面出现，**survival/creative 切换有实际意义**；0.28+ 可经 op 切回生存（另一面） | **扩展候选**——现 b1.8+ 门把此带挡在外面=语义窗宽于实现门 |
+| b1.8+ | 旗标面（isInTestMode 类） | 已备齐（在册） |
+
+**③挂账一（Classic 面，待调研）**：Classic 0.28~0.30 运行期**改 GameMode 实例是否可行**未定谳——静态取证点=GameMode 面形态（枚举/实例/每读点缓存 or 字段随取）+切换后行为腿（飞行/破坏速度/物品栏闸）是否响应。归 **Classic 阶段取证批顺案**（戒律 2.2-8：G1 Classic 与 G2/G3 形态差异禁结构外推，本窗必须逐版 javap 实证）。
+
+**④挂账二（Indev 面，CreativeRedo 联动契机）**：Indev 时期创造=**运行期换控制器**（PlayerControllerSP↔PlayerControllerCreative，无 GameMode 字段可改——机制与 Classic/b1.8 两面皆不同）；且属 **CreativeRedo 特性回扩面**（§118④ 分工：控制器/供给语义=CreativeRedo 侧，本项目 op=消费/切换入口）。**自 1231 起**官方 Creative 控制器复活（§118④「0.31+ 复活官方控制器」口径，供给=伪创造上限维持）——若两项目联动，此为 gamemode op 在 Indev 带的实现契机；不联动则 Indev 带维持 UNSUPPORTED 响亮。
+
+**状态**=判决入账；两挂账分别归 Classic 取证批（③）与 CreativeRedo 联动决策（④），均不阻塞 Indev 收口宣言。
