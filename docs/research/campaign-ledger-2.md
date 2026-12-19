@@ -1144,3 +1144,5 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **⑥指纹候选（实现批钉表，禁借 mod 表逐件 javap 终审）**：`pcFieldF=a`、`pcBaseG`（三带）、`pcCreativeG=<基类包>.c`、`pcSPG=<基类包>.b`、`pcTestModeF=b`、`pcMcRefF=a`。实现批形制=ops `setgamemode 0/1`（Indev 带=换实例腿，tick 边界 drain 时机既有）；供给语义（创造物品栏/方块给料）=**CreativeRedo 侧维持 §118④ 分工**，我方 op=切换入口（联动契机=1231+ 死类复活，官方控制器伪创造上限不变）。
 
 **状态**=挂账二静态调研**收口**（可行性定谳+候选表就绪）；实现批待令（可并 Classic 批或 CreativeRedo 联动批）。
+
+**补记（用户 2026-12-19）**：换实例可行性范围**不止 Indev——Infdev~b1.7.3 全带可行**，该带的探查与坑（混淆字母断代、构造器剥除形态、控制器注入位）**均由姊妹项目 CreativeRedo 事先踩过**（§118 接口案卷=其底稿审计，creative 维锚表底稿在案）——我方实现批可直接引用其**路线结论**降风险，但指纹终表仍按戒律 2.2-5 逐件 javap 终审（其表按构建生成，禁借表纪律不变，§157④ 1223 行活例犹在）。`setgamemode` op 语义窗（§156②）就此扩为：**0.28 起~b1.7.3=换控制器/GameMode 实例族可行带**（机制逐代异：Classic=GameMode 实例、Indev~Infdev=PlayerController 子类、b1.8+=旗标面已备）+b1.8+ 旗标面在册。
