@@ -129,6 +129,24 @@ public class A2TableIndev223Test {
         eq(id + " noiseSeedLeg", Boolean.TRUE, t.noiseSeedLeg);
         eq(id + " createdOnF", "h", t.createdOnF); // [种子持久化批 §128]
 
+        // ---- §159 pc-swap 十槽（试点 0223，本 jar javap 终审，账本二卷 §159）----
+        eq(id + " capPcSwap", Boolean.TRUE, t.capPcSwap);
+        eq(id + " pcFieldF", "a", t.pcFieldF);
+        eq(id + " pcBaseG", "net.minecraft.client.d.a", t.pcBaseG);
+        eq(id + " pcCreativeG", "net.minecraft.client.d.c", t.pcCreativeG);
+        eq(id + " pcSPG", "net.minecraft.client.d.b", t.pcSPG);
+        eq(id + " pcTestModeF", "b", t.pcTestModeF);
+        eq(id + " pcMcRefF", "a", t.pcMcRefF);
+        eq(id + " pcOnWorldChangeM", "a", t.pcOnWorldChangeM);
+        eq(id + " pcOnWorldChangeDesc", "(Lnet/minecraft/a/a/g;)V", t.pcOnWorldChangeDesc);
+        eq(id + " survivalWorldF", "z", t.survivalWorldF);
+        // 试点门负腿：邻件未钉=op 响亮 UNSUPPORTED（禁借表，逐件随批）
+        VersionTable tNeigh = VersionRegistry.byVersionId("in-20100213");
+        ok(tNeigh != null && tNeigh.capPcSwap == null, "in-20100213 capPcSwap NOT pinned (pilot gate)");
+        VersionTable tBeta = VersionRegistry.byVersionId("b1.8.1");
+        ok(tBeta != null && tBeta.capPcSwap == null && Boolean.TRUE.equals(tBeta.capGamemode),
+                "b1.8.1 capPcSwap NOT pinned + capGamemode 在册（D13 腿不受连坐）");
+
         // ---- mobs 八键（loadEntity -c ldc 终判件，禁借表独立核）----
         eq(id + " mobs size", Integer.valueOf(8), Integer.valueOf(t.mobClasses.size()));
         eq(id + " pig", "net.minecraft.a.c.b.c", t.mobClasses.get("pig"));

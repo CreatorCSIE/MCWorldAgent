@@ -190,6 +190,21 @@ public final class WorldOps {
     private static final Boolean CAP_GAMEMODE = T.capGamemode;
     private static final String F_GAME_TYPE = T.gameTypeF;
 
+    // §159 Indev 换实例面（表值；取证注释见 VersionTable pc-swap 块+账本二卷 §159。
+    // 门=capPcSwap，优先于 D13 旗标面；配方=GameModeSwitch 两元件直采
+    // （Unsafe.allocateInstance 绕剥除构造器 + a=mc/b=旗标手填）+我方运行期增量
+    // （onWorldChange 虚调=原生 mobSpawner/免伤门重建，§158④/§159 更正）。
+    private static final Boolean CAP_PC_SWAP = T.capPcSwap;
+    private static final String F_PC_FIELD = T.pcFieldF;
+    private static final String G_PC_BASE = T.pcBaseG;
+    private static final String G_PC_CREATIVE = T.pcCreativeG;
+    private static final String G_PC_SP = T.pcSPG;
+    private static final String F_PC_TESTMODE = T.pcTestModeF;
+    private static final String F_PC_MCREf = T.pcMcRefF;
+    private static final String M_PC_ONWC = T.pcOnWorldChangeM;
+    private static final String D_PC_ONWC = T.pcOnWorldChangeDesc;
+    private static final String F_SURVIVAL_WORLD = T.survivalWorldF;
+
     // biome 面（a1.2.0 首版；读回链三锚 verscan/a1.2.0_02.md §8：World.a()Lpb;→pb.a(II)Lfy;
     // →fy.m:String 全 public；WCM 大方法纯读（噪声器现算 temp/hum→4096 查找表），零副作用
     // 零 chunk 加载依赖——未加载坐标亦返回。beta 前版本槽 null=require 响亮 UNSUPPORTED）
@@ -306,6 +321,10 @@ public final class WorldOps {
     private static volatile Field foodLevelField, foodSatField;
     // D13 游戏模式面惰性缓存（WorldInfo.gameType private int）
     private static volatile Field gameTypeField;
+    // §159 Indev 换实例面惰性缓存（Minecraft.playerController 字段 + sun.misc.Unsafe
+    // 反射件——零编译期依赖，Object 持有）
+    private static volatile Field pcSwapField;
+    private static volatile Object pcUnsafe;
     /** A2 档位一：resolve 逐槽跳 null 后，缓存判据不能再用单槽非空（用完成标志）。 */
     private static volatile boolean resolved;
 
@@ -3084,17 +3103,22 @@ public final class WorldOps {
     }
 
     /**
-     * 游戏模式写（op=setgamemode，D13 门控，案卷 §6.1：b1.8+ creative 旗标）。
-     * 门=capGamemode。写面=WorldInfo.gameType（经 timeHolder 取 WorldInfo 实例，
+     * 游戏模式写（op=setgamemode，双门：§159 Indev 换实例门 capPcSwap 优先，
+     * D13 b1.8+ 旗标门 capGamemode 次之）。
+     * b1.8+ 腿=写 WorldInfo.gameType（经 timeHolder 取 WorldInfo 实例，
      * getDeclaredField+setAccessible 写 private p——rl.p NBT "GameType" L26/L104 实锤）。
-     * mode∈[0,1]（b1.8 仅 survival=0/creative=1；adventure=2 系 b1.9-pre 后，越界 Rejected）。
-     * ⚠️ 语义标清：本写=level.dat 持久层（重进世界生效），会话内即时飞行/破坏联动需
-     * 玩家能力面（b1.8 无独立 capabilities 对象）=到场包活体判决，与 setdifficulty 同纪律。
+     * mode∈[0,1]（survival=0/creative=1；adventure=2 系 b1.9-pre 后，越界 Rejected）。
+     * ⚠️ 语义标清：b1.8+ 腿=level.dat 持久层（重进世界生效），会话内即时飞行/破坏联动需
+     * 玩家能力面（b1.8 无独立 capabilities 对象）=到场包活体判决，与 setdifficulty 同纪律；
+     * Indev 腿=运行期即时生效（见 swapPlayerController 注）。
      */
     public static String setGameMode(Object world, int mode) throws Exception {
+        if (Boolean.TRUE.equals(CAP_PC_SWAP)) {
+            return swapPlayerController(world, mode);
+        }
         if (!Boolean.TRUE.equals(CAP_GAMEMODE)) {
-            throw new UnsupportedOp("setgamemode: version-gated b1.8+ (capGamemode unset for "
-                    + T.versionId + ")");
+            throw new UnsupportedOp("setgamemode: version-gated b1.8+/Indev-0223 (capGamemode"
+                    + "/capPcSwap unset for " + T.versionId + ")");
         }
         require("gameTypeF", F_GAME_TYPE);
         if (mode < 0 || mode > 1) {
@@ -3113,6 +3137,146 @@ public final class WorldOps {
         gameTypeField.setInt(wi, mode);
         return "gamemode " + old + " -> " + mode + " (WorldInfo level.dat face; live behavior"
                 + " linkage=live-verification item per §6.1)";
+    }
+
+    /**
+     * §159 Indev 带 setgamemode=运行期换 playerController 实例（门=capPcSwap，试点 0223）。
+     * 线程=游戏线程 tick 边界 drain（CommandChannel 既有纪律）——行为闸双轨全动态随取
+     * （旗标读点 isInTestMode + instanceof 读点：HUD/左键冷却/渲染，§157⑤ 零启动期缓存）
+     * =换引用当次生效，无需重启（§157 补记二：对 GameModeSwitch 启动前注入面的时机扩展）。
+     * 配方三段：a) Unsafe.allocateInstance 绕构造器（NMS 剥 ctor 类存活，mod 元件直采）；
+     * b) 基类手填 a=mc（protected final，setAccessible 可写）+ b=isInTestMode（1=true/0=零态 false）；
+     * c) 虚调 onWorldChange(theWorld)=原生状态重建——0223 树+字节码双证：SP 覆写=super+
+     * mobSpawner=new MobSpawner(world)（putfield j 实锤）、Creative 覆写=super+
+     * world.survivalWorld=false+mobSpawner 填（putfield c 实锤）；两覆写 onUpdate 均裸调
+     * mobSpawner.performSpawning()（§159 更正：0223 代 Creative 亦裸调——§158④「Creative 腿
+     * 不受影响」仅 0110~0128 代成立），故 onWorldChange 虚调一并覆盖 mobSpawner+免伤门，
+     * 优于裸字段填（§158④  burst 弃案前提=旧代 onWorldChange 带爆发刷怪腿，0223 无此腿）。
+     * SP 腿额外恢复 survivalWorld=true（原生无运行期回切先例；对称语义判决=账本 §159）。
+     * 宅面零处理（§158⑦⑨：切换与造房解耦且无害，宅随各代原生语义走）；供给语义
+     * （创造给料）=CreativeRedo 侧维持 §118④ 分工，本 op=纯切换入口。
+     */
+    private static String swapPlayerController(Object world, int mode) throws Exception {
+        require("pcFieldF", F_PC_FIELD);
+        require("pcBaseG", G_PC_BASE);
+        require("pcCreativeG", G_PC_CREATIVE);
+        require("pcSPG", G_PC_SP);
+        require("pcTestModeF", F_PC_TESTMODE);
+        require("pcMcRefF", F_PC_MCREf);
+        require("pcOnWorldChangeM", M_PC_ONWC);
+        require("pcOnWorldChangeDesc", D_PC_ONWC);
+        require("survivalWorldF", F_SURVIVAL_WORLD);
+        if (mode < 0 || mode > 1) {
+            throw new Rejected("gamemode-out-of-range [0,1] (survival/creative): " + mode);
+        }
+        Object mc = MCAHooks.capturedMinecraft;
+        if (mc == null) {
+            throw new Rejected("no-minecraft-capture");
+        }
+        ClassLoader cl = world.getClass().getClassLoader();
+        Class<?> baseC = Class.forName(G_PC_BASE, false, cl);
+        Class<?> creativeC = Class.forName(G_PC_CREATIVE, false, cl);
+        Class<?> target = Class.forName(mode == 1 ? G_PC_CREATIVE : G_PC_SP, false, cl);
+        if (!baseC.isAssignableFrom(target) || target == baseC) {
+            throw new UnsupportedOp("pc target " + target.getName() + " not proper subtype of "
+                    + G_PC_BASE);
+        }
+        if (pcSwapField == null) {
+            Field f = mc.getClass().getDeclaredField(F_PC_FIELD);
+            f.setAccessible(true);
+            if (!baseC.isAssignableFrom(f.getType())) {
+                throw new UnsupportedOp("pc field " + F_PC_FIELD + " type " + f.getType().getName()
+                        + " not assignable from pcBaseG " + G_PC_BASE);
+            }
+            pcSwapField = f;
+        }
+        Object cur = pcSwapField.get(mc);
+        int old = creativeC.isInstance(cur) ? 1 : 0;
+        if (cur != null && cur.getClass() == target) {
+            return "gamemode " + mode + " unchanged (playerController="
+                    + cur.getClass().getName() + ")";
+        }
+        Object inst = allocateInstance(target);
+        Field mcRef = declaredField(baseC, F_PC_MCREf);
+        mcRef.setAccessible(true);
+        mcRef.set(inst, mc);
+        Field tm = declaredField(baseC, F_PC_TESTMODE);
+        tm.setAccessible(true);
+        tm.setBoolean(inst, mode == 1);
+        // 原生状态重建：基类声明名+World 精确参型解析，虚调派到目标类覆写
+        Method owc = baseC.getDeclaredMethod(M_PC_ONWC, world.getClass());
+        owc.setAccessible(true);
+        if (!D_PC_ONWC.equals(descOf(owc))) {
+            throw new UnsupportedOp("onWorldChange desc drift: pinned=" + D_PC_ONWC + " actual="
+                    + descOf(owc));
+        }
+        owc.invoke(inst, world);
+        if (mode == 0) {
+            Field sw = world.getClass().getDeclaredField(F_SURVIVAL_WORLD);
+            sw.setAccessible(true);
+            sw.setBoolean(world, true);
+        }
+        pcSwapField.set(mc, inst);
+        return "gamemode " + old + " -> " + mode + " (playerController="
+                + inst.getClass().getName() + ", testMode=" + (mode == 1)
+                + ", onWorldChange replayed"
+                + (mode == 0 ? "; survivalWorld restored true" : "; survivalWorld=false (Creative leg)")
+                + "; house/supply faces=§158⑨/§118④)";
+    }
+
+    /** sun.misc.Unsafe.allocateInstance（反射取件，零编译期依赖；NMS 剥构造器对策）。 */
+    private static Object allocateInstance(Class<?> c) throws Exception {
+        if (pcUnsafe == null) {
+            Class<?> uc = Class.forName("sun.misc.Unsafe");
+            Field uf = uc.getDeclaredField("theUnsafe");
+            uf.setAccessible(true);
+            pcUnsafe = uf.get(null);
+        }
+        Method alloc = pcUnsafe.getClass().getMethod("allocateInstance", Class.class);
+        return alloc.invoke(pcUnsafe, c);
+    }
+
+    /** 方法描述符自算（校验钉表 desc 槽对榫，与 javap -s 同形）。 */
+    private static String descOf(Method m) {
+        StringBuilder sb = new StringBuilder("(");
+        for (Class<?> p : m.getParameterTypes()) {
+            sb.append(typeDesc(p));
+        }
+        return sb.append(')').append(typeDesc(m.getReturnType())).toString();
+    }
+
+    private static String typeDesc(Class<?> c) {
+        if (c == void.class) {
+            return "V";
+        }
+        if (c == int.class) {
+            return "I";
+        }
+        if (c == boolean.class) {
+            return "Z";
+        }
+        if (c == float.class) {
+            return "F";
+        }
+        if (c == double.class) {
+            return "D";
+        }
+        if (c == long.class) {
+            return "J";
+        }
+        if (c == byte.class) {
+            return "B";
+        }
+        if (c == char.class) {
+            return "C";
+        }
+        if (c == short.class) {
+            return "S";
+        }
+        if (c.isArray()) {
+            return "[" + typeDesc(c.getComponentType());
+        }
+        return "L" + c.getName().replace('.', '/') + ";";
     }
 
     /**

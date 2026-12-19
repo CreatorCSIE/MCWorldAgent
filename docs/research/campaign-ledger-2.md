@@ -1189,3 +1189,18 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **状态（终）**=副作用调研九段收口（①②③定谳+④修正 §157⑤+⑤⑥触发链/Creative 面+⑦切换×造房解耦+⑧两层分工+⑨造房无害）；实现批钉表范围+SP 状态重建腿随批，宅面零处理。
 
 **定位补记（用户 2026-12-19）**：姊妹仓 `minecraft-creative-mode-0.30-to-alpha-decay-analysis.md`（创造退化案）=**CreativeRedo 立项根本**，同时亦为本项目 **gamemode op 考证的有效层面**——§158② 守卫代差/flipPlayer 归属等件证即与该案卷同源互证（退化案管「语义如何衰减断代」，我方 op 管「运行期如何切换」，两案共用语料不共结论义务）。
+
+## §159 setgamemode Indev 换实例实现批（试点 0223，2026-12-19，用户令「我打算试试2，只试点钉0223」）
+
+**①取证判决（0223 单件，javap 转储=`java/agent/tmp/pc0223/`）**：SHA1=801ce486 对榫索引行（原始件）+registry 现件互证。十槽逐件 javap -p/-c 终审（禁借 mod 表，§157④ 纪律）：`capPcSwap=true`、`pcFieldF=a`（Minecraft.client.d 持 `a:client.d.a`）、`pcBaseG=net.minecraft.client.d.a`、`pcCreativeG=net.minecraft.client.d.c`、`pcSPG=net.minecraft.client.d.b`、`pcTestModeF=b`（**旗标在基类** public boolean=isInTestMode，Creative 不重声明——§157⑥ 候选注记随终审正形）、`pcMcRefF=a`（基类 protected final Minecraft，setAccessible 可写）、`pcOnWorldChangeM=a`+`pcOnWorldChangeDesc=(Lnet/minecraft/a/a/g;)V`（基类声明、两子覆写，虚派即原生重建腿）、`survivalWorldF=z`（World 唯一 boolean，Creative 字节码 `putfield g.z:Z` 实锤=免伤门）。
+
+**②§158④ 更正一笔（0223 代形制差）**：§158④「Creative 腿无此状态不受影响」仅 0110~0128 代成立——0223 代 **Creative 亦有 mobSpawner 字段**（javap `c:net.minecraft.a.a.b`）+onUpdate 裸调 performSpawning；且该代两覆写 onWorldChange=**干净赋值**（SP=super+new MobSpawner(world) putfield j；Creative=super+world.survivalWorld=false+putfield c），**无旧代 volume/64³ 爆发刷怪腿**——故实现腿定形=**虚调 onWorldChange(theWorld)** 替代裸字段填（一刀覆盖 mobSpawner+免伤门两态，GameModeSwitch 启动前注入靠原生 loadWorld 补腿的免费午餐在运行期由本调用复刻）。
+
+**③实现形制（Java 三件）**：a) WorldOps.setGameMode **双门分流**——capPcSwap=TRUE 优先走换实例腿，否则 capGamemode=TRUE 走 D13 WorldInfo 持久层腿（b1.8+ 原行为零变化），皆 null=响亮 UNSUPPORTED；b) swapPlayerController 三段=Unsafe.allocateInstance（反射取 theUnsafe，零编译期依赖）+基类手填 a=mc/b=旗标+onWorldChange 虚调；**SP 腿额外恢复 survivalWorld=true**（原生无运行期回切先例，对称语义判决=切回生存即恢复伤害门；钉表 desc 自算对榫负腿=drift 响亮）；c) CommandChannel LISTOPS 自表面双门注记。宅面零处理兑现（§158⑦⑨）；供给语义维持 §118④ CreativeRedo 分工。
+
+**④台架**：run.ps1 **179/179 全绿**——A2TableIndev223Test 123→135 checks（十槽正腿+试点门两负腿：in-20100213/b1.8.1 capPcSwap null=邻件禁连坐、b1.8.1 capGamemode 在册不受连坐）；GuardTest 448 checks 计数门零变动（件数不变，仅 0223 ops 81→91）。
+
+**⑤活体窗（tag=pcs1，0223，2026-12-19）**：进界后命令序列全中——`setgamemode 1`→OK（playerController=client.d.c, testMode=true, onWorldChange replayed, survivalWorld=false）；`1` 幂等=unchanged OK；`2` 越界=REJECTED；`0` 回切 OK（survivalWorld restored true）；**双向快循环 1↔0 四次零异常**；tick 3620 持续健康 20TPS=**SP mobSpawner 重建腿实锤**（裸调缺件 ≤1 tick 即崩环）；getplayer health=20 回读正常。**用户目检三面全中**：切 1 后 HUD 准星/心条消失（shouldDrawHUD=false 虚派生效）、左键秒碎（Creative clickBlock 直拆腿）、受击不掉血（survivalWorld=false 免伤门）——§157⑤「行为闸双轨全动态随取」判决**活体兑现**。
+
+**状态**=试点批收口（取证+钉表+实现+台架+活窗五腿全绿）；0223 件 setgamemode=运行期双向切换正式在册。
+**余账**：a) **扩带逐件钉表**=Indev 其余 19 件+Infdev 带（§157③ 三带字母仅候选，戒律 2.2-5 逐件 javap 终审另批；逐件需复核 0223 代「onWorldChange 干净赋值」形制是否带内恒成立——旧代 burst 腿件=SP 侧退化裸字段方案，见 §158④）；b) Classic 0.28~0.30 GameMode 实例面=挂账一另批；c) LOAD 钩腿进界默认面扩展（§158⑧c）仍裁量不入最小形；d) 创造给料联动=CreativeRedo 侧 §118④。

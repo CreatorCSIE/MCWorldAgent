@@ -110,7 +110,7 @@ public final class CommandChannel {
           + "giveeffect(effectId1..31,durationTicks,amplifier0..255)w[b1.8+ gated capEffect];"
           + "removeeffect(effectId1..31)w[b1.8+ gated capEffect];"
           + "sethunger(food0..20[,saturation0..20])w[b1.8+ gated capHunger;FoodStats private];"
-          + "setgamemode(mode0..1)w[b1.8+ gated capGamemode;WorldInfo GameType persistent];"
+          + "setgamemode(mode0..1)w[b1.8+ gated capGamemode;WorldInfo GameType persistent | Indev-20100223 gated capPcSwap;live playerController swap via allocateInstance+testMode+onWorldChange replay, tick-boundary game-thread, damage gate flips, house/supply zero-handled §158⑦⑨/§118④];"
           + "getxp r[b1.8+ gated capXp;level/xp/total/score];"
           + "gethunger r[b1.8+ gated capHunger;food/sat];"
           + "sleep(on bool,x,y,z)w[b1.5+ gated capSleep;on=sleepInBedAt(bed coords,night+dist+provider gates),off=wakeUpPlayer];"

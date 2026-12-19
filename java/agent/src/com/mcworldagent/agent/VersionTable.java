@@ -205,6 +205,22 @@ public final class VersionTable {
     // （b1.8 无独立 capabilities 对象，1.3+ 才有）=到场包活体判决，勿当即时 op。
     public String gameTypeF;        // WorldInfo gameType int（b1.8.1=rl.p private）
 
+    // §159 setgamemode Indev 换实例面（试点=0223；与 D13 旗标面双门：capPcSwap=TRUE 走
+    // 换实例腿，否则 capGamemode=TRUE 走 WorldInfo 持久层腿）。取证=本 jar javap -p/-c
+    // 终审+src-minecraft-indev-20100223 树对榫（账本二卷 §157⑤⑥/§158④/§159，
+    // 转储 java/agent/tmp/pc0223/）；禁借表——GameModeSwitch mod 表仅结构参考（§157④）。
+    public Boolean capPcSwap;           // Indev 带运行期换控制器能力宣告（null=op 响亮 UNSUPPORTED）
+    public String pcFieldF;             // Minecraft.playerController 字段（0223=a，类型=pcBaseG）
+    public String pcBaseG;              // PlayerController 基类（0223=net.minecraft.client.d.a）
+    public String pcCreativeG;          // PlayerControllerCreative 类（0223=net.minecraft.client.d.c，1231+ 死类复活靶）
+    public String pcSPG;                // PlayerControllerSP 类（0223=net.minecraft.client.d.b，原生默认实例型）
+    public String pcTestModeF;          // 基类 isInTestMode boolean 字段（0223=b public；切 1 置 true）
+    public String pcMcRefF;             // 基类 mc 引用字段（0223=a protected final；setAccessible 可写）
+    public String pcOnWorldChangeM;     // 基类 onWorldChange 方法名（0223=a；虚派到子类覆写=原生状态重建腿）
+    public String pcOnWorldChangeDesc;  // onWorldChange 参型（0223=(Lnet/minecraft/a/a/g;)V，参=World）
+    public String survivalWorldF;       // World.survivalWorld boolean 字段（0223=z，World 唯一 boolean；
+                                        // Creative 腿 onWorldChange 置 false=免伤门，SP 腿显式恢复 true）
+
     // D10 XP 面（b1.8+；键名与锚库 b1.9-pre2.json ops 段逐一对榫——b1.8.1 实值见锚库 b1.8.1.json，
     // 取证=src-minecraft-beta-1.8.1 树 EntityPlayer.java 直读：field_35211_aX:NBT"Xp"/
     // field_35210_aY:"XpLevel"/field_35209_aZ:"XpTotal"/field_35214_aG:"XpCooldown"/ay=score，
