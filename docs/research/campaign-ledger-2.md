@@ -1151,7 +1151,7 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 
 ## §158 换实例副作用面调研——「切实例会否造房」定谳+§157⑤ SP 侧限定（2026-12-19，用户追问「切实例是否会因一次 PlayerControllerSP 造实例（§152⑥ 宅 A 在账语义）生成一次 Indev 房子？」，纯静态树证零代码）
 
-**①结论：造实例本身不造房（三腿）**：a) 宅算法在**方法腿**不在构造器——`PlayerControllerSP.flipPlayer(EntityPlayer)V`（0124-2/0125/0128 博物馆宅；0130/0131 改名 ronRespawn；0212-1 再改名 `a(EntityPlayer)` L28 mossy 腿仍在位），SP 构造器全代纯 `super(mc)`（1223-2 L12-14/0128 L27-29 树证）；b) 我方换实例腿=`Unsafe.allocateInstance`（连构造器都不跑）+填字段+换引用，不调 flipPlayer 不触 thePlayer=**实例化瞬间零副作用**；c) 宅唯一调用点=loadWorld **玩家重建分支**守卫 `if (thePlayer == null)`（0110 L644/0124-2 L724/0206/0207 L803/0212-1 L821 恒同形——§152⑥「玩家行为触发」判再证）。
+**①结论：造实例本身不造房（三腿）**：a) 宅算法在**方法腿**不在构造器——`PlayerControllerSP.flipPlayer(EntityPlayer)V`（0124-2/0125/0128 博物馆宅；0130/0131 改名 ronRespawn；0212-1 再改名 `a(EntityPlayer)` L28 mossy 腿仍在位），SP 构造器全代纯 `super(mc)`（1223-2 L12-14/0128 L27-29 树证）；b) 我方换实例腿=`Unsafe.allocateInstance`（连构造器都不跑）+填字段+换引用，不调 flipPlayer 不触 thePlayer=**实例化瞬间零副作用**；c) 宅唯一调用点=loadWorld **玩家重建分支**守卫 `if (thePlayer == null)`（宅 era 件证=0124-2 L724/0206/0207 L803/0212-1 L821 恒同形——§152⑥「玩家行为触发」判再证）。**用户更正（2026-12-19）**：宅自 0124-2 起，**0110 无宅**——0110 L644 调用点虽在且守卫同形，但该代 flipPlayer=测试料腿（初版误将 0110 列入宅 era 件证名单，与②自相矛盾，正账）。
 
 **②守卫代差新证（1223/1231 带异相）**：1223-2 L1306/1231 L1303 调用点守卫=**`if (thePlayer != null)`**=每次 load 都跑 flipPlayer（非仅重建）——但该代 SP **未覆写** flipPlayer（基类=空方法，1231 PlayerController L85）=切实例后 reload 无房无料；该代 Creative.flipPlayer=9 格填装（1223-2 L24）=**切 Creative 后 reload=热栏重填**（供给语义面 §118④ 分工不变，切换腿知情即可）。宅 era（0124-2~0212）回到 ==null 守卫；0213+ 控制器调用点消失（宅迁 LevelGenerator.generateHouse，与控制器无关）。附带：0110/0114 代 flipPlayer=测试料腿（mainInventory[4..8]×99+循环）非宅——重建分支的延迟副作用**内容逐代异**，见③。
 
@@ -1164,3 +1164,5 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - **旁证一笔**：GameModeSwitch 只注 Creative 且注在启动前——启动注后原生 loadWorld→onWorldChange 随即补上 mobSpawner，mod 从未碰该状态面；运行期切换无此免费午餐=我方增量成本所在（§157 补记二「时机扩展」的具体代价形态）。
 
 **状态**=副作用调研入账（①②③定谳+④修正 §157⑤ 一条）；实现批钉表范围+SP 状态重建腿随批。
+
+**定位补记（用户 2026-12-19）**：姊妹仓 `minecraft-creative-mode-0.30-to-alpha-decay-analysis.md`（创造退化案）=**CreativeRedo 立项根本**，同时亦为本项目 **gamemode op 考证的有效层面**——§158② 守卫代差/flipPlayer 归属等件证即与该案卷同源互证（退化案管「语义如何衰减断代」，我方 op 管「运行期如何切换」，两案共用语料不共结论义务）。
