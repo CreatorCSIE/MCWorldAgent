@@ -1096,3 +1096,17 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **④收口挂活测清单（用户令「活测之后安排」，静态批零动）**：a) §128a 种子持久化复测双窗（0223+Band I/II 抽样）；b) §147a Band 0 十五件逐件活窗（§151 已抽双窗=0110/0104-2258，家族锚余 13 件按戒律 2.2-7 抽样制可宣告覆盖，逐件与否待用户裁）；c) §141② aifix1 目检残项；d) §132c isoshot ops 接管批+§132d dummyBuf 50k 边界活测；e) §120a 2027 崩溃面深查（可选）；f) Environment 回灌腿活窗复核补账（§139 兑现时窗=旧形制，Floating 类世界边界实值回灌未见专门窗账——归 a 批顺验）。
 
 **状态**=Indev 静态面**零欠账**；收口判决=待 ④ 活测批安排后宣（或用户令即宣，④ 按 §152 同法挂后）。
+
+## §155 Indev 收口活测批·种子复测双窗+Environment 复核销账（2026-12-19，用户令「好开始B」=先活测后宣）
+
+**①0223 Full 窗（sd223b，Band II 代表）PASS bad=0**：getinfo seed=186540555476972→place id=1→save（native mca-save.mclevel 248901B）→**peek Environment 实值**（Ground=23/Water=32/WaterType=8）→dig(**save=false**)→getblock=0→**load**→getblock=**1 复活实证**→getinfo=`seed=…(indexed)` 回绑→SEED_INDEX_WRITE ok=true→卫生零违。§128a「0223 抽一窗」兑现。
+
+**②Band I 窗（sd206=in-20100206-2103，BandI 模式）PASS bad=0**：getinfo seed=199845446918900→place→save→Environment 实值 peek PASS→SEED_INDEX_WRITE ok=true→卫生零违。读侧 HIT 不重复开腿=0206 无自动 load op（load=0223 LevelLoader 专属），同机制家族由 §128 0130 锚窗覆盖（戒律 2.2-7 抽样制+§128⑦「一件两代通吃」判决）。§128a「Band I 抽一窗」兑现。
+
+**③首跑 sd223 bad=2 定性=驱动缺陷两枚（非 agent/表缺陷），修复四处**：a) **dig 默认 auto-save 覆盖 sv1 件**（dg1 detail `saved=true`=写操作默认存盘 §3 纪律，文件被挖空态覆盖→load 后 id=0 属正确行为）——修=信封顶层 `save:false`（saveSuffix L837 既有通道）；b) **`'=1'` 正则误中 `x=192`** 致 gb3 假 OK——修=`id=1$` 锚定；c) HIT 判据过窄（0223 load 重绑走 seedFor 索引回读腿，hooks 无 HIT 行但 getinfo `(indexed)` 回显=实证）——修=二者其一；d) peek_env.py 三修（0223 native 件=**gzip** 需解压；键名正名=`SurroundingWaterHeight` 非缩写；compound 分支多跳一字节 bug）。
+
+**④§154④f Environment 活窗复核=闭合免新窗**：12/13 §140 窗三件 codec 产物手验实值回灌——`mca-cloud`=23/32/8、**`mca-float2`/`mca-op`=Ground -128/Water -127**（正是 §138③「Floating 世界 groundLevel 负值、写 0 重载必乱」关键场景的实值实证）；`0114.mclevel` 全 0=**§139 修复前旧件**（12/13 18:19 早于修复批）非回潮。附带结构注记：**Band 0 codec 外挂件=双层包装**（root 空名+`MinecraftLevel` 子 compound）vs native=root 名 `MinecraftLevel` 直挂——自产自销闭环一致（loadmclevel 读己格式），与 native 存档**非字节互兼容**（§129 外挂设计本意，入登记表口径）。
+
+**⑤§154④ 清单终态**：a)✅双窗 PASS；f)✅销账（④）；b) Band 0 逐件窗=**用户裁量项**（§151 双窗+§120 批窗+§129 GUI 窗在案，抽样制下已可宣告覆盖）；c) aifix1 目检/d) isoshot+dummyBuf/e) 2027 深查=维持挂账（d/e 属 ops 延伸非版本覆盖）。
+
+**状态**=§154④a/f 双销；**Indev 阶段收口条件全满足**（静态零欠账+活测抽样覆盖），收口宣言待用户令。
