@@ -1148,3 +1148,19 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **补记（用户 2026-12-19）**：换实例可行性范围**不止 Indev——Infdev~b1.7.3 全带可行**，该带的探查与坑（混淆字母断代、构造器剥除形态、控制器注入位）**均由姊妹项目 CreativeRedo 事先踩过**（§118 接口案卷=其底稿审计，creative 维锚表底稿在案）——我方实现批可直接引用其**路线结论**降风险，但指纹终表仍按戒律 2.2-5 逐件 javap 终审（其表按构建生成，禁借表纪律不变，§157④ 1223 行活例犹在）。`setgamemode` op 语义窗（§156②）就此扩为：**0.28 起~b1.7.3=换控制器/GameMode 实例族可行带**（机制逐代异：Classic=GameMode 实例、Indev~Infdev=PlayerController 子类、b1.8+=旗标面已备）+b1.8+ 旗标面在册。
 
 **补记二（用户 2026-12-19）**：本批定谳的恰是 **GameModeSwitch 未做成的一面=运行期换实例**。该 mod 注入位=`postAppletInit`（Minecraft 实例构后、游戏环启动前）=**启动前一次性换模式**（且受 launcher Addon 协议限制只有此前启动钩）；§157⑤「行为闸双轨全动态零启动期缓存」判决证明**运行期（游戏环进行中）换实例同样可行**——各读点当次生效，无需重启实例。故我方 op `setgamemode`（Indev 带）形制定调=对该 mod 的**时机扩展**而非复刻：启动前换→运行期双向换（0↔1，tick 边界 drain 时机既有，规避 tick 中途引用漂移）；GameModeSwitch 贡献仍有效=`Unsafe.allocateInstance` 绕剥除构造器+状态迁移填字段配方（a=mc/b=true）两元件直采。
+
+## §158 换实例副作用面调研——「切实例会否造房」定谳+§157⑤ SP 侧限定（2026-12-19，用户追问「切实例是否会因一次 PlayerControllerSP 造实例（§152⑥ 宅 A 在账语义）生成一次 Indev 房子？」，纯静态树证零代码）
+
+**①结论：造实例本身不造房（三腿）**：a) 宅算法在**方法腿**不在构造器——`PlayerControllerSP.flipPlayer(EntityPlayer)V`（0124-2/0125/0128 博物馆宅；0130/0131 改名 ronRespawn；0212-1 再改名 `a(EntityPlayer)` L28 mossy 腿仍在位），SP 构造器全代纯 `super(mc)`（1223-2 L12-14/0128 L27-29 树证）；b) 我方换实例腿=`Unsafe.allocateInstance`（连构造器都不跑）+填字段+换引用，不调 flipPlayer 不触 thePlayer=**实例化瞬间零副作用**；c) 宅唯一调用点=loadWorld **玩家重建分支**守卫 `if (thePlayer == null)`（0110 L644/0124-2 L724/0206/0207 L803/0212-1 L821 恒同形——§152⑥「玩家行为触发」判再证）。
+
+**②守卫代差新证（1223/1231 带异相）**：1223-2 L1306/1231 L1303 调用点守卫=**`if (thePlayer != null)`**=每次 load 都跑 flipPlayer（非仅重建）——但该代 SP **未覆写** flipPlayer（基类=空方法，1231 PlayerController L85）=切实例后 reload 无房无料；该代 Creative.flipPlayer=9 格填装（1223-2 L24）=**切 Creative 后 reload=热栏重填**（供给语义面 §118④ 分工不变，切换腿知情即可）。宅 era（0124-2~0212）回到 ==null 守卫；0213+ 控制器调用点消失（宅迁 LevelGenerator.generateHouse，与控制器无关）。附带：0110/0114 代 flipPlayer=测试料腿（mainInventory[4..8]×99+循环）非宅——重建分支的延迟副作用**内容逐代异**，见③。
+
+**③延迟触发判决（Indev 独特面=控制器类型决定玩家重建行为）**：切到 SP 后，下一次 loadWorld 若玩家重建（ops load/死亡重生/删 player 键重载=§152⑥ 复现法）→游戏会对**我方注入的 SP 实例**自然调 flipPlayer→宅 era 件出博物馆宅+五箱 loot、0110 代出测试料=**原生语义忠实还原非 bug**；op 文档与活窗判据必须记「切 0→重载→宅现」为预期行为链（勿判窗败）。
+
+**④§157⑤ 限定（本批真坑=SP 非无状态，「切回 SP 对称天然零态」不成立）**：
+- **Indev 宅 era+0110 代**（树证 0110/0128/0212-1）：`mobSpawner` 仅 `onWorldChange(World)` 赋值（0110 L124-126/0128 L178-180/0212-1 L142），`onUpdate()` 裸调 `mobSpawner.performSpawning()`（0110 L135-136）→allocateInstance SP 的 mobSpawner=null=**下一 tick NPE**。
+- **Infdev 0413/0414**（§91 在册）：SpawnEntry j/k=构造器赋值，tick 腿裸调 `j.a(world)`/`k.a(world)`→绕构造器=同型 NPE。
+- **处置=实现批 SP 腿补构造器初始化态重建**：Indev 腿反射填 `mobSpawner=new MobSpawner(mc.theWorld)`（优于调 onWorldChange——后者自带 volume/64³ 轮 performSpawning 爆发刷怪腿=语义过强）；Infdev 腿按各件 javap 原构造器参数填 j/k 两 SpawnEntry；Creative 腿无此状态不受影响。§157⑤ 六槽候选仍有效，但 SP 侧需追加槽（`spMobSpawnerF`/Infdev `spEntryF·F2`=钉表批定形）。
+- **旁证一笔**：GameModeSwitch 只注 Creative 且注在启动前——启动注后原生 loadWorld→onWorldChange 随即补上 mobSpawner，mod 从未碰该状态面；运行期切换无此免费午餐=我方增量成本所在（§157 补记二「时机扩展」的具体代价形态）。
+
+**状态**=副作用调研入账（①②③定谳+④修正 §157⑤ 一条）；实现批钉表范围+SP 状态重建腿随批。
