@@ -1155,7 +1155,7 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 
 **②守卫代差新证（1223/1231 带异相）**：1223-2 L1306/1231 L1303 调用点守卫=**`if (thePlayer != null)`**=每次 load 都跑 flipPlayer（非仅重建）——但该代 SP **未覆写** flipPlayer（基类=空方法，1231 PlayerController L85）=切实例后 reload 无房无料；该代 Creative.flipPlayer=9 格填装（1223-2 L24）=**切 Creative 后 reload=热栏重填**（供给语义面 §118④ 分工不变，切换腿知情即可）。宅 era（0124-2~0212）回到 ==null 守卫；0213+ 控制器调用点消失（宅迁 LevelGenerator.generateHouse，与控制器无关）。附带：0110/0114 代 flipPlayer=测试料腿（mainInventory[4..8]×99+循环）非宅——重建分支的延迟副作用**内容逐代异**，见③。
 
-**③延迟触发判决（Indev 独特面=控制器类型决定玩家重建行为）**：切到 SP 后，下一次 loadWorld 若玩家重建（ops load/死亡重生/删 player 键重载=§152⑥ 复现法）→游戏会对**我方注入的 SP 实例**自然调 flipPlayer→宅 era 件出博物馆宅+五箱 loot、0110 代出测试料=**原生语义忠实还原非 bug**；op 文档与活窗判据必须记「切 0→重载→宅现」为预期行为链（勿判窗败）。
+**③延迟触发判决（Indev 独特面=控制器类型决定玩家重建行为）**：切到 SP 后，下一次 setLevel 若玩家重建（新生成世界恒是；载档仅当玩家段缺失，见⑤）→游戏会对**我方注入的 SP 实例**自然调 flipPlayer→宅 era 件出博物馆宅+五箱 loot、0110 代出测试料=**原生语义忠实还原非 bug**；op 文档与活窗判据必须记「切 0→新界/缺玩家载档→宅现」为预期行为链（勿判窗败）。
 
 **④§157⑤ 限定（本批真坑=SP 非无状态，「切回 SP 对称天然零态」不成立）**：
 - **Indev 宅 era+0110 代**（树证 0110/0128/0212-1）：`mobSpawner` 仅 `onWorldChange(World)` 赋值（0110 L124-126/0128 L178-180/0212-1 L142），`onUpdate()` 裸调 `mobSpawner.performSpawning()`（0110 L135-136）→allocateInstance SP 的 mobSpawner=null=**下一 tick NPE**。
@@ -1163,6 +1163,17 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 - **处置=实现批 SP 腿补构造器初始化态重建**：Indev 腿反射填 `mobSpawner=new MobSpawner(mc.theWorld)`（优于调 onWorldChange——后者自带 volume/64³ 轮 performSpawning 爆发刷怪腿=语义过强）；Infdev 腿按各件 javap 原构造器参数填 j/k 两 SpawnEntry；Creative 腿无此状态不受影响。§157⑤ 六槽候选仍有效，但 SP 侧需追加槽（`spMobSpawnerF`/Infdev `spEntryF·F2`=钉表批定形）。
 - **旁证一笔**：GameModeSwitch 只注 Creative 且注在启动前——启动注后原生 loadWorld→onWorldChange 随即补上 mobSpawner，mod 从未碰该状态面；运行期切换无此免费午餐=我方增量成本所在（§157 补记二「时机扩展」的具体代价形态）。
 
-**状态**=副作用调研入账（①②③定谳+④修正 §157⑤ 一条）；实现批钉表范围+SP 状态重建腿随批。
+**⑤「重载触发宅」全路径枚举（用户追问「重载到底什么情况触发一次房子生成？」，树证批）**：充要条件=setLevel 时 `thePlayer==null`（重建分支）且当时控制器实例的 flipPlayer=宅腿（宅 era SP）。逐路判决（宅 era 0124-2~0212）：
+- **新生成世界**（GuiNewLevel→generateLevel→setLevel）：**必触发**，每新界一次（宅在脚下=出生点）——这才是宅的主触发面，非「重载」。
+- **正常载档**：**不触发**——0124-2 起 `PlayerLoader.loadEntity`（L18-19）按 `"LocalPlayer"` 串回读 `EntityPlayerSP`（存盘串=EntityPlayerSP L63），`findSubclassOf(EntityPlayerSP)` 命中→不进重建分支。
+- **存档玩家缺失**：触发——删 player 全部键（§152⑥ 用户复现法）/LocalPlayer id 损坏/entities 段丢失→回读落空→重建→宅。我方 ops load 腿同理，取决于所载入档的玩家段完整性。
+- **死亡**：**不触发**——`EntityPlayer.onDeath`=布娃娃物理腿（0124-2 L89-），全带无 `thePlayer=null` 置空腿（0124-2/0206 树 grep 零），无重生重建流；死≠宅。
+
+**⑥Creative 面正解（用户问「处于 Creative 是否不存玩家？」）**：**玩家存盘与控制器无关，但 Band 0 全代物理无存档**——
+- 1223-2/1231/0104/0110/0114 树证：**GuiSaveLevel/GuiLoadLevel=空壳**（0110 `openLevel` L80-82 仅关屏不载任何物；`World.load()` L49=纯光照/随机数后置、零实体回读腿；全树 FileOutputStream 仅 F7 截图腿——1231 Minecraft L759=ImageIO png）=**玩家从不落盘**——非「Creative 不存」，是**该代根本没有序列化**（与 §155「Band 0 codec=自产格式非 native 兼容」互证）。故 Band 0 上 setLevel 只由新生成触发、thePlayer 恒 null→重建必发生→flipPlayer 每次必跑（1223-2 默认 Creative=9 格填装；1231 默认 SP=基类空方法；0110/0114 SP=测试料腿）。
+- 0124-2 起 LocalPlayer 无条件写盘（LevelLoader.save 遍历 entityMap.all），**无论当时控制器是 SP 还是 Creative 都存**；控制器只决定「重建分支干什么」（填 9 格/给料/造宅）——切换 op 的行为面正身=**改变重建分支的执行内容**，而非改变存盘。
+- **切换 op 含义收口**：Band 0 无「重载出宅」问题（无重载，只有新界）；宅 era 切 SP 后新生成/玩家缺失载=宅（③延迟触发判不变）；切 Creative 后新生成=9 格重填（1223-2 代）；0213+ 宅归生成器与控制器无关。
+
+**状态**=副作用调研入账（①②③定谳+④修正 §157⑤ 一条+⑤⑥触发链/Creative 面收口）；实现批钉表范围+SP 状态重建腿随批。
 
 **定位补记（用户 2026-12-19）**：姊妹仓 `minecraft-creative-mode-0.30-to-alpha-decay-analysis.md`（创造退化案）=**CreativeRedo 立项根本**，同时亦为本项目 **gamemode op 考证的有效层面**——§158② 守卫代差/flipPlayer 归属等件证即与该案卷同源互证（退化案管「语义如何衰减断代」，我方 op 管「运行期如何切换」，两案共用语料不共结论义务）。
