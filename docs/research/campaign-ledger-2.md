@@ -1128,3 +1128,19 @@ Indev 段（§102+§105 静态调研全收口=14 件）转入落地，四批切�
 **④挂账二（Indev 面，CreativeRedo 联动契机）**：Indev 时期创造=**运行期换控制器**（PlayerControllerSP↔PlayerControllerCreative，无 GameMode 字段可改——机制与 Classic/b1.8 两面皆不同）；且属 **CreativeRedo 特性回扩面**（§118④ 分工：控制器/供给语义=CreativeRedo 侧，本项目 op=消费/切换入口）。**自 1231 起**官方 Creative 控制器复活（§118④「0.31+ 复活官方控制器」口径，供给=伪创造上限维持）——若两项目联动，此为 gamemode op 在 Indev 带的实现契机；不联动则 Indev 带维持 UNSUPPORTED 响亮。
 
 **状态**=判决入账；两挂账分别归 Classic 取证批（③）与 CreativeRedo 联动决策（④），均不阻塞 Indev 收口宣言。
+
+## §157 挂账二静态调研批——Indev 创造控制器换实例可行性定谳（2026-12-19，用户令「先做挂账二静态调研（毕竟我们还在 Indev）」+参考件 GameModeSwitch.jar）
+
+**①参考件解码（用户投 `GameModeSwitch.jar`，betacraft Addon，自带源码）**：机制=`postAppletInit` 时机（Minecraft 实例构后、游戏环前）扫字段→**`Unsafe.allocateInstance` 绕构造器**（NMS 剥 ctor 对策，其注释自证「init method removed in c0.28-creative c0.30s」）→手填状态→`field.set` 换控制器。三元组表=(Minecraft 类, 控制器基类, Creative 子类)——与我方指纹槽设计天然对榫。
+
+**②树面断代**：`PlayerControllerCreative` **Indev 全系在位**（1223-2~0223 二十树）；**1223-2 树默认控制器=Creative**（Minecraft.java L62=创造实验期）；**1231 起默认=SP 且全树零 Creative 实例化点=死类**——用户「自 1231 开始」实底=原生入口消失窗口，非类不存在。
+
+**③jar 面终审 14 件批扫**（tmp/gms/scan_pc2.py，SHA1 全对榫）：**Creative 死类未被 NMS 剥光——14/14 全存活**（判别=MobSpawner 型字段宿主，4-6 方法）=**op 回扩物理可行**（allocateInstance 有靶）。默认实例断代 jar 面复确认：1223×2=**c（Creative）**、1231×3/0110/0114/0124-2310/0131/0201×2/0206/0207/0213/0223=**b（SP）**。三带字母：基类=`client.e.a`（1223/1231）→`client.c.a`（0110~0201）→`client.d.a`（0206+）；pc 字段恒=`a`；SP 特征=int×4 挖掘态（Band I 起 f=**float** 挖掘进度=带特征）。
+
+**④mod 表对榫+戒律 2.2-5 活例一枚**：mod 六带行 **5/6 与我方实测原始件全中**（含其 0201 排除逻辑=0201 走 01xx 带，实测证实）；**唯 1223 行不合**（mod Creative=e.b vs 我方 0040/1459 实测=c）——mod 按 1223-2 构建写表，ProGuard 每构建重生成字母=**禁借表再证**，mod 表仅可作结构参考不可作终表。
+
+**⑤运行期换实例静态判决=可行（三条件齐）**：行为闸**双轨**且**全动态字段随取**（树证 0110~0223 恒）：a) `playerController.isInTestMode` 旗标读点（Minecraft L458/L667 生存行为闸）；b) `instanceof PlayerControllerCreative` 读点（GuiIngame HUD 支/Minecraft L373 左键冷却/L490/EntityRenderer 渲染闸）——**零启动期缓存**=换实例后各读点当次生效。状态迁移面极小：Creative 实例仅填 **a=mc 引用+b=true（isInTestMode）**（mod indevInject 配方与 tiny L721 `f Z b isInTestMode` 对榫互证；1231+ 树 Creative ctor 纯 super 不设旗标=旗标必手置，mod 行为与树形制吻合）；切回 SP 对称（allocateInstance 天然零态）。**仅改旗标不可行**（instanceof 闸仍见旧类=HUD/冷却/渲染三面穿帮）——必须换实例。
+
+**⑥指纹候选（实现批钉表，禁借 mod 表逐件 javap 终审）**：`pcFieldF=a`、`pcBaseG`（三带）、`pcCreativeG=<基类包>.c`、`pcSPG=<基类包>.b`、`pcTestModeF=b`、`pcMcRefF=a`。实现批形制=ops `setgamemode 0/1`（Indev 带=换实例腿，tick 边界 drain 时机既有）；供给语义（创造物品栏/方块给料）=**CreativeRedo 侧维持 §118④ 分工**，我方 op=切换入口（联动契机=1231+ 死类复活，官方控制器伪创造上限不变）。
+
+**状态**=挂账二静态调研**收口**（可行性定谳+候选表就绪）；实现批待令（可并 Classic 批或 CreativeRedo 联动批）。
